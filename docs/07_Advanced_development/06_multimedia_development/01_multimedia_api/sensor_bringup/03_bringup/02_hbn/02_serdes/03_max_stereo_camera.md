@@ -38,7 +38,7 @@ src/deserial/
 必须拿到双目模组的信息才能进行驱动和 vp_sensors 的配置
 
 ### 硬件框图
-待补充
+![KKC5M01硬件框图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/KKC5M01.png)
 ### 加串器引脚分配
 
 瞰瞰双目双目模组的加串器 MAX9295D 引脚分配如下（来源：KK 提供的串行器硬件接口配置表，备注列照录原文）：

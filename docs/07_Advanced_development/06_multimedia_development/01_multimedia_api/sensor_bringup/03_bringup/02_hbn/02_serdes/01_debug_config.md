@@ -13,10 +13,10 @@ description: "Sensor/Deserial/ 配置设计：extra_mode、config_index、调试
 2. 双目模组：两个 sensor 共用同一个加串器
 #### 单目
 一个 sensor 模组中只有一个 sensor，以瞰瞰的单目模组举例
-
+![单目示意图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/single_module.png)
 #### 双目
 一个 sensor 模组中有两个 sensor，以瞰瞰的双目模组举例
-
+![双目示意图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/stereo_module.png)
 ## 配置
 
 GMSL camera sensor 驱动需要实现的内容和 MIPI 驱动类似，这里以 ar0820std 为例，解释差异部分。其中 std 是 HBN 后期重构的、长期维护的 sensor 驱动，建议参考 std 驱动增加新模组配置。
