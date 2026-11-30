@@ -1,10 +1,21 @@
 ---
 sidebar_position: 1
-title: "Serdes 配置设计说明"
+title: "Serdes 模组概述"
 description: "Sensor/Deserial/ 配置设计：extra_mode、config_index、调试配置"
 ---
 
-# Sensor 概述
+# Serdes 模组概述
+
+## 模组分类
+
+按照单 link 接入Sensor的个数分类：
+1. 单目模组：一个 sensor 对应一个加串器
+2. 双目模组：两个 sensor 共用同一个加串器
+#### 单目
+一个 sensor 模组中只有一个 sensor，以瞰瞰的单目模组举例
+
+#### 双目
+一个 sensor 模组中有两个 sensor，以瞰瞰的双目模组举例
 
 ## 配置
 
@@ -209,7 +220,9 @@ gpio_mfp 常用于 sensor 多路相机同步曝光
 link_desp 用于描述多路的连接关系,为字符串数组，用户程序需要描述每个 link 的对应的 extra_mode 和 config_index 去跑对应的模组配置
 以下是几个常见的情况，link 和 VC 的映射关系
 
-**连接场景一**：四路 serial camera 连接到 max96712 的 PortA、PortB、PortC、PortD
+##### **场景一**：四路单目
+
+四路 serial camera 连接到 max96712 的 PortA、PortB、PortC、PortD
 
 | Port 口 | 模组        | extra_mode | config_index |
 | ------- | ----------- | ---------- | ------------ |
@@ -242,7 +255,8 @@ VC 的分配情况:
 | PortD  | sc1336_gmsl | 3  |
 
 
-**连接场景二**：两路 serial camera 连接到 max96712 的 PortB 和 PortD
+##### **场景二**：两路单目 PortB + PortD
+两路 serial camera 连接到 max96712 的 PortB 和 PortD
 
 | Port 口 | 模组        | extra_mode | config_index |
 | ------ | ----------- | ---------- | ------------ |
@@ -269,7 +283,8 @@ VC 的分配情况:
 | PortD  | sc1336_gmsl | 1  |
 
 
-**连接场景三**：两路 serial camera 连接到 max96712 的 PortA 和 PortC
+##### **场景三**：两路单目 PortA + PortC
+两路 serial camera 连接到 max96712 的 PortA 和 PortC
 
 
 | Port 口 | 模组      | extra_mode | config_index |
@@ -292,6 +307,60 @@ VC 的分配情况:
 | ------ | --------- | -- |
 | PortA  | ar0820std | 0  |
 | PortC  | ar0820std | 1  |
+
+##### **场景四**：一路单目+一路双目
+两路 serial camera 连接到 max96712 的 PortA 和 PortC， 其中PortA 是单目，PortC是双目
+
+注意一个双目占用两个 vc
+
+
+| Port 口 | 模组      | extra_mode | config_index |
+| ------ | --------- | ---------- | ------------ |
+| PortA  | ar0820std | 5          | 512          |
+| PortC  | og05d1sstd 双目| 0和1       | 512          |
+
+```c
+static deserial_config_t deserial_config = {
+    .name = "max96712",
+    .link_desp[0] = "ar0820std:5@512",
+    .link_desp[2] = "og05d1sstd:0@512+og05d1sstd:1@512",
+    ...
+};
+```
+
+VC 的分配情况:
+
+| Port 口 | 模组      | VC |
+| ------ | --------- | -- |
+| PortA  | ar0820std | 0  |
+| PortC  | og05d1sstd 双目 | 1 和 2  |
+
+##### **场景五**：两路双目
+两路 serial camera 连接到 max96712 的 PortA 和 PortB， 其中PortA 是双目，PortB是双目
+
+注意一个双目占用两个 vc
+
+
+| Port 口 | 模组      | extra_mode | config_index |
+| ------ | --------- | ---------- | ------------ |
+| PortA  | og05d1sstd 双目| 0和1       | 512          |
+| PortB  | og05d1sstd 双目| 0和1       | 512          |
+
+```c
+static deserial_config_t deserial_config = {
+    .name = "max96712",
+    .link_desp[0] = "og05d1sstd:0@512+og05d1sstd:1@512",
+    .link_desp[1] = "og05d1sstd:0@512+og05d1sstd:1@512",
+    ...
+};
+```
+
+VC 的分配情况:
+
+| Port 口 | 模组      | VC |
+| ------ | --------- | -- |
+| PortA  | og05d1sstd 双目 | 0 和 1  |
+| PortB  | og05d1sstd 双目 | 2 和 3  |
 
 ### lpwm 配置
 
@@ -396,9 +465,20 @@ poc_map 本身不是 MAX20087 的寄存器，是相机驱动侧定义的一个 1
 2. poc_map 如果 app 配置优先使用 app 的 poc_map 的值，poc_map 为 0 才回退去读 dts 的 vcon poc_map
 :::
 
-## 运行流程
-### 单目
-待补充
+## 初始化流程
 
-### 双目
-待补充
+由于双目模组中两个 sensor 共用同一个加串器并且加串器只能初始化一次，所以加串器的初始化由框架来调用
+下面针对两种情况详细说明初始化流程
+### 单目模组
+`hbn_deserial_attach_to_vin` 函数会触发如下流程:
+1. 解串器初始化：框架自动调用
+2. sensor 驱动的初始化： 框架自动调用
+    - 加串器初始化： 用户编写的驱动程序中调用
+    - sensor 初始化：用户编写的驱动程序中实现
+
+### 双目模组
+两个sensor 都调用`hbn_deserial_attach_to_vin` 函数后，才会触发如下流程:
+1. 解串器初始化：框架自动调用
+2. 加串器初始化：框架自动调用
+3. sensor 驱动的初始化： 框架自动调用（依次调用两个sensor的初始化）
+    - sensor 初始化：用户编写的驱动程序中实现

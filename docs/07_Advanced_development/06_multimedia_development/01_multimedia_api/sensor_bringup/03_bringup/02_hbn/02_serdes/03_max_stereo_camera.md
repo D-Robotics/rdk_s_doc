@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-title: "MAXIM 双目 camera Bring-Up"
+title: "MAXIM GMSL 双目 camera Bring-Up"
 description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D + MAX96712 双目模组为例）"
 ---
 
@@ -10,10 +10,16 @@ description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D
 ## 范围
 
 - 本文以 **OG05D1S ×2（KK 双目模组 KKC5M01）+ MAX9295D + MAX96712** RAW sensor 为例，说明"一根 GMSL link 上挂两颗 sensor"的双目模组适配流程。
-- 相对单目流程（见 [MAXIM camera Bring-Up](./02_max_camera.md)），双目的差异集中在三处：
-  1. **驱动**：用两个 mode_type（emode）区分左右目，两颗 sensor 共享一颗加串器，加串器初始化下沉到 serial 模块；
-  2. **App 配置**：左右目各一份 vp_sensor 配置，`addr` 错开、`extra_mode` 与驱动左右目 emode 一一对应，`sensor_group_count = 2`；
-  3. **示例程序**：按 link 运行时拼接 `link_desp`（`+` token 分隔同链多颗 sensor），做整组校验与 VC 分配。
+- 相对单目流程（见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md)），双目的差异集中在三处：
+  1. **sensor 驱动**：
+    - 用两个 mode_type（emode）区分左右目，两颗 sensor 共享一颗加串器
+    - 加串器初始化下沉到 serial 模块， 不在sensor 驱动中调用
+  2. **App 配置：vp_sensors**：
+    - 左右目各一份 vp_sensor 配置，`addr` 错开、`extra_mode` 与驱动左右目 emode 一一对应
+    - `sensor_group_count = 2`： SDK中的多媒体示例程序用来做参数校验，用户正式程序可以忽略
+  3. **应用程序**：
+    - SDK 中的示例程序：调用`vp_sensors.c` 中实现的函数 按 link 运行时拼接 `link_desp`（`+` 分隔同链多颗 sensor）和 vc 分配。
+    - 用户自己的程序：按照实际接入的sensor 情况，配置固定的 `link_desp` 与 vc (参考[Serdes 模组概述](./01_debug_config.md#link_desp) 中**场景四**和**场景五**)
 - 通用概念与 dts 配置请先阅读 [Camera 调试指南](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview)。
 
 :::note
@@ -22,44 +28,76 @@ description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D
 
 **源码位置**
 
-- sensor 驱动目录：`source/hobot-camera/drivers/sensor`
 - og05d1s 驱动目录：`source/hobot-camera/drivers/sensor/og05d1sstd`
-- serial 驱动目录：`source/hobot-camera/drivers/sensor/serial`（双目加串器模块在 `serial/max9295d/`）
-- deserial 驱动目录：`source/hobot-camera/drivers/deserial`
-- App 配置目录：`source/hobot-multimedia-samples/debian/app/multimedia_samples/vp_sensors/og05d1sstd`
+- serial 驱动目录：`source/hobot-camera/drivers/sensor/serial/max9295d`
+- deserial 驱动目录：`source/hobot-camera/drivers/deserial/max96712`
+- App 配置 vp_sensors目录：`source/hobot-spdev/src/vp_sensors/og05d1sstd`
+- 示例程序目录：`source/hobot-multimedia-samples/debian/app/multimedia_samples/sample_vin`
+src/deserial/
+## 双目模组信息
+### 硬件框图
 
-## 双目模组形态
+### 加串器引脚分配
 
-单目模组是"一颗 sensor + 一颗加串器 + 一根 GMSL link"。本例的双目模组在同一根 GMSL link 上串了两颗 OG05D1S：
+瞰瞰双目双目模组的加串器 MAX9295D 引脚分配如下（来源：KK 提供的串行器硬件接口配置表，备注列照录原文）：
 
-```mermaid
-flowchart LR
-    A["OG05D1S 左目（slot A，i2c 0x36）"] -->|MIPI| SER["MAX9295D 加串器（i2c 0x40）"]
-    B["OG05D1S 右目（slot B，i2c 0x37）"] -->|MIPI| SER
-    SER -->|"GMSL 同轴（1 根 link，2 路 VC）"| DES["MAX96712 解串器（i2c 0x29）"]
-    DES -->|MIPI| V0["VIN pipeline 左目（mipi_rx 4，VC0）"]
-    DES -->|MIPI| V1["VIN pipeline 右目（mipi_rx 4，VC1）"]
-```
+| 引脚 | 接线网络 | 备注 |
+| --- | --- | --- |
+| MFP0 | IMU_FSIN | IMU同步输入/输出 |
+| MFP1 | IMU_FSOUT | IMU同步输出(预留) |
+| MFP2 | EEPROM_WP | EEPROM写保护 |
+| MFP3 | CAMR1_RESET | SENSOR1复位 |
+| MFP4 | CFG0 | 串行器I2C地址选择0X80 |
+| MFP5 | CFG1 | 串行器COAX、GMSL2、6Gbps模式选择 |
+| MFP6 | CAMR1_INTR | SENSOR1错误中断输出(INTR,ERRB) |
+| MFP7 | FSYNC | SENSOR1,SENSOR2 PWM同步 |
+| MFP8 | CAMR2_RESET | SENSOR2复位 |
+| MFP9 | CAMR2_INTR | SENSOR2错误中断输出(INTR,ERRB) |
+| MFP10 | IMU_RST | IMU复位脚 |
+| MFP11 | IMU_I2C_SDA | IMU I2C/UART_RX (预留) |
+| MFP12 | IMU_I2C_SCL | IMU I2C/UART_TX (预留) |
+| MFP13 | IMU_ACCEL_INT1 | IMU ACCEL中断 |
+| MFP14 | IMU_GYRO_INT3 | IMU GYRO中断 |
+| MFP15 | I2C_SDA | Sensor_L,Sensor_R,EEPROM,IMU |
+| MFP16 | I2C_SCL | Sensor_L,Sensor_R,EEPROM,IMU |
 
-这个拓扑决定了双目适配的几个前提：
+表中与驱动配置直接相关的引脚：
 
-- 两颗 sensor 的 i2c 都经加串器透传到同一总线，SoC 侧访问地址（App 配置的 `addr`）必须错开；
-- 两路图像数据经加串器打到不同 VC，VIN 侧两个 pipeline 各取一个 VC；
-- 两颗 sensor 共享一颗加串器，加串器只能初始化一次（见 [init](#init) 段）；
-- 左右目硬件连接基本一致，仅复位引脚不同（R3 / R8，见 [OG05D1S_MODE_TYPE](#og05d1s_mode_type两个-mode_type-区分左右目) 段）。
+- MFP3（CAMR1_RESET）/ MFP8（CAMR2_RESET）分别是 SENSOR1 / SENSOR2 的复位引脚，对应 emode 中的 `R3` / `R8`，即 SENSOR1 为左目（slot A）、SENSOR2 为右目（slot B）；
+- MFP7（FSYNC）是 SENSOR1、SENSOR2 的同步信号，对应 emode 中的 `T7`；
+- MFP4（CFG0）选择串行器 I2C 地址，表中的 0X80 是 7 位地址 0x40 的 8 位写地址，与 `emode_data` 中 `serial_addr = 0x40` 一致；
+- MFP15 / MFP16 是两颗 sensor、EEPROM 与 IMU 共用的 I2C 总线，这些器件经加串器透传到 SoC 侧同一总线，因此左右目 App 配置的 `addr` 必须错开（见 [emode_data](#emode_data) 段）。
+
+### 模组 I2C 地址分配
+
+瞰瞰双目模组内各 I2C 器件地址如下（I2C 地址为 KK 原文的 8 位写地址，7 位地址为换算值）：
+
+| 模块 | 型号 | I2C 地址（8bit） |  I2C 地址(7bit) |
+| --- | --- | --- | --- |
+| Sensor_1 | OG05D10 | 0X6C | 0x36 |
+| Sensor-2 | OG05D10 | 0X20 | 0x10 |
+| Serializer | MAX9295D | 0x80(8bit) | 0x40 |
+| EEPROM | FM24C64DA1 | 0XA0(8bit) | 0x50 |
+| IMU | IMU611E | 0X30(8bit) | 0x18 |
+
+`emode_data` 依赖这个表格的配置：
+1. Sensor_1 / Sensor-2 对应左右目 `sensor_addr`（0x36 / 0x10）
+2. EEPROM 对应 `eeprom_addr = 0x50`
+3. MAX9295D 对应 `serial_addr = 0x40`
 
 ## dts配置
 
 - GMSL dts 涉及 vcon GMSL RX、poc_map、deserial 节点等，与单目一致，配置方法参考 [修改平台设备树](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#修改平台设备树-dts)。
 
-## 驱动
+## sensor 驱动
+### 枚举与变量
+#### sensor_module_t
 
-### sensor_module_t 与文件命名
 
-- 文件名：`og05d1sstd_utility.c`（emode 枚举与 setting 在 `og05d1sstd_setting.h`）；结构体/模块名：`og05d1sstd`；库名：`libog05d1sstd.so.1.0.0`，部署到板端 `/usr/hobot/lib/sensor/`。
 - 需实现的接口：`init`、`deinit`、`start`、`stop`、`power_on`、`power_off`。
-- OG05D1S 是 RAW12 sensor，板端跑 ISP，因此**额外注册** `aexp_line_gain_control` / `awb_cct_control` / `userspace_control`（单目 YUV 模组 ar0820std 不注册这三个接口，差异见 [MAXIM camera Bring-Up](./02_max_camera.md)）。
+- OG05D1S 是 RAW12 sensor，板端跑 ISP，因此**额外注册** `aexp_line_gain_control` / `awb_cct_control` / `userspace_control`（单目 YUV 模组 ar0820std 不注册这三个接口，差异见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md)）。
 - `CAM_MODULE_FLAG_A16D8` 表示寄存器 16 位地址 / 8 位值（REG16_VAL8）。
+- 文件名：`og05d1sstd_utility.c`（emode 枚举与 setting 在 `og05d1sstd_setting.h`）；结构体/模块名：`og05d1sstd`；库名：`libog05d1sstd.so.1.0.0`，部署到板端 `/usr/hobot/lib/sensor/`。
 
 ```c
 SENSOR_MODULE_ECF(og05d1sstd, sensor_emode, sensor_config_index_funcs, CAM_MODULE_FLAG_A16D8);
@@ -77,7 +115,7 @@ sensor_module_t og05d1sstd = {
 };
 ```
 
-### OG05D1S_MODE_TYPE：两个 mode_type 区分左右目
+#### mode_type
 
 双目模组在驱动侧的建模就是**一个驱动库 + 两个 emode**：slot A（左目）/ slot B（右目）。枚举定义在 `og05d1sstd_setting.h`，枚举数值即 vp_sensors 配置中的 `extra_mode`：
 
@@ -90,7 +128,7 @@ enum OG05D1S_MODE_TYPE {
 };
 ```
 
-枚举命名按模组实际情况解码（通用字段规则见 [Serdes 配置设计说明](./01_debug_config.md#emode_data-配置)）：
+枚举命名按模组实际情况解码（通用字段规则见 [Serdes Serdes 模组概述](./01_debug_config.md#emode_data-配置)）：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -101,8 +139,8 @@ enum OG05D1S_MODE_TYPE {
 | `P0A2` / `E5` | 模组厂自定义扩展字段，通用框架不解析 |
 | `S5` | 加串器类型 MAX9295D（双目场景两颗 sensor 共享这颗加串器） |
 | `N4` | 加串器侧 MIPI 4 lane |
-| `R3` / `R8` | **两颗 sensor 的复位引脚不同**：左目复位接加串器 MFP3，右目复位接 MFP8 |
-| `T7` | 加串器 MFP7 触发同步曝光，左右目共用同一条触发链路 |
+| `R3` / `R8` | **两颗 sensor 的复位引脚不同**：左目复位接加串器 MFP3，右目复位接 MFP8（完整引脚分配见 [加串器引脚分配](#加串器引脚分配)） |
+| `T7` | 加串器 MFP7（FSYNC）触发同步曝光，左右目共用同一条触发链路（见 [加串器引脚分配](#加串器引脚分配)） |
 
 注意两个 emode 只有 `A/B` 与 `R3/R8` 两段不同——两颗 sensor 除复位引脚外硬件连接完全一致，因此共用同一套 init setting、stream on/off setting 与效果库，仅 i2c 地址与复位信息由 emode 区分。
 
@@ -113,7 +151,7 @@ enum OG05D1S_MODE_TYPE {
 | 0 | `KKC5M01_A_M24F190D12P0A2_S5N4R3T7E5` | 左目（slot A） | 0x36 | `linear_2592x1944_raw12_30fps_left.c`（addr 0x36） |
 | 1 | `KKC5M01_B_M24F190D12P0A2_S5N4R8T7E5` | 右目（slot B） | 0x10 | `linear_2592x1944_raw12_30fps_right.c`（addr 0x37） |
 
-### emode_data
+#### emode_data
 
 ```c
 /* KK dual og05d1s stereo module: two OG05D1S sensors behind one MAX9295D
@@ -145,53 +183,11 @@ static const sensor_emode_type_t sensor_emode[OG05D1S_MODE_NUM] = {
 ```
 
 - 左右目共享同一颗 MAX9295D（`serial_addr` 相同）、同一颗 EEPROM 与同一份效果库 `lib_KK_dual_og05d1s_PWL.so`，差异只在 `sensor_addr`。
-- `emode_data` 中的 `sensor_addr`（A: 0x36 / B: 0x10）是器件**默认** i2c 地址，用于地址重映射过程；SoC 侧最终访问地址由 App 配置中的 `addr` 指定（重映射机制见 [Serdes 配置设计说明](./01_debug_config.md#emode_data-配置)）。**左右目 App 配置的 `addr` 必须错开**（本例 0x36 / 0x37），否则两颗 sensor 在同一 i2c 总线上地址冲突。
+- `emode_data` 中的 `sensor_addr`（A: 0x36 / B: 0x10）是器件**默认** i2c 地址，用于地址重映射过程；SoC 侧最终访问地址由 App 配置中的 `addr` 指定（重映射机制见 [Serdes Serdes 模组概述](./01_debug_config.md#emode_data-配置)）。**左右目 App 配置的 `addr` 必须错开**（本例 0x36 / 0x37），否则两颗 sensor 在同一 i2c 总线上地址冲突。
 
-### sensor_config_index_funcs
+### 回调函数
 
-`CONFIG_INDEX_INIT` 与单目 RAW 驱动一致，本例只有触发同步一路：
-
-```c
-#define CONFIG_INDEX_INIT ( \
-			TRIG_STANDARD | \
-			TRIG_SHUTTER_SYNC \
-			)
-
-static SENSOR_CONFIG_FUNC sensor_config_index_funcs[B_CONFIG_INDEX_MAX] = {
-    [B_TRIG_SHUTTER_SYNC]  = sensor_config_index_trig_mode,
-    [B_TRIG_EXTERNAL]      = sensor_config_index_trig_mode,
-};
-```
-
-本例 App `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**，由 `sensor_config_do` 调用 `sensor_config_index_trig_mode`，配置 deserial TX / serial RX 的 mfp，把 SoC LPWM 触发波形经 GMSL 反向通道透传到 sensor 侧 FSYNC——左右目共用 T7 触发链路，保证两颗 sensor 同步曝光（双目立体匹配的前提）。各 bit 位含义见 [config_index 配置](./01_debug_config.md#config_index-配置)。
-
-```c
-static int32_t sensor_config_index_trig_mode(sensor_info_t *sensor_info)
-{
-    // ... 变量与判空省略
-    // 1. 取 maxim deserial 操作集
-    maxops = DESERIAL_MAXOPS(deserial_if);
-    // 2. 从 emode 解析 serial 的 trigger mfp 编号（T7 → 7）
-    ser_trig_mfp = vin_sensor_emode_parse(sensor_info, 'T');
-    // 3. 统计已配置触发 pin 数，决定 gpio_id
-    for (int32_t i = 0; i < DES_LINK_NUM_MAX; i++)
-        if (TRIG_PIN(deserial_if, i) >= 0)
-            trig_pin_num++;
-    if (trig_pin_num == 1)
-        gpio_id = 1;
-    else
-        gpio_id = sensor_info->deserial_port;
-    // 4. deserial TX mfp 配置（发触发）
-    ret = maxops->mfp_cfg(deserial_if, GPIO_TX_GMSL, gpio_id, sensor_info->deserial_port);
-    // 5. serial RX mfp 配置（收触发）
-    ret = max_serial_mfp_config(sensor_info, ser_trig_mfp, GPIO_RX_GMSL, gpio_id);
-    return 0;
-}
-```
-
-流程中通用层接口（`vin_sensor_emode_parse` / `DESERIAL_MAXOPS` / `TRIG_PIN` / `mfp_cfg` / `max_serial_mfp_config`）的说明见 [MAXIM camera Bring-Up](./02_max_camera.md#sensor_config_index_trig_shutter_mode)。
-
-### init
+#### init
 
 与单目 GMSL 驱动相比，双目 og05d1sstd 的 init 有两点关键差异：
 
@@ -236,7 +232,7 @@ static int32_t sensor_init(sensor_info_t *sensor_info)
 - GPIO 上电由模块注册的 `power_on`/`power_off` 接口完成（配合 dts 的 `gpio_pin` / `gpio_level` / `power_mode` 配置），`sensor_init` 内部不调用 poweron（与 ar0820std 在 init 里调用 sensor_poweron 的写法不同）。
 - sensor_init 调用时机为 camera attach 阶段（示例程序 get_multi_vin_data 中为 hbn_camera_attach_to_deserial），左右目各调用一次，`extra_mode` 分别选中 A/B 两个 emode。
 
-### start / stop
+#### start / stop
 
 - RAW sensor 由软件写 stream 寄存器出流/关流（对比 YUV shutter-sync 模组不写 stream 寄存器）。
 - 双目关键点：**每个槽位只操作自己的 sensor**——start/stop 只向本颗 sensor 的 `sensor_addr` 写 stream on/off setting，左右目互不影响：
@@ -257,9 +253,9 @@ static int32_t sensor_start(sensor_info_t *sensor_info)
 
 `sensor_stop` 同理写 `og05d1s_stream_off_setting`。sensor_start / sensor_stop 调用时机为 hbn_vflow_start / hbn_vflow_stop。
 
-### power_on / power_off / deinit
+#### power_on / power_off / deinit
 
-- `power_on` / `power_off` 通过 `vin_power_ctrl` 按 GPIO 序列上/下电，写法与单目一致（见 [MAXIM camera Bring-Up](./02_max_camera.md#power_on)）。
+- `power_on` / `power_off` 通过 `vin_power_ctrl` 按 GPIO 序列上/下电，写法与单目一致（见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md#power_on)）。
 - `deinit` 为**空实现**：双目模组的供电由 POC 按整条 link 管理、复位经加串器 MFP（R3/R8）由 serial 模块处理，sensor 驱动无需在 deinit 中单独下电。
 
 ```c
@@ -270,7 +266,51 @@ int sensor_deinit(sensor_info_t *sensor_info)
 }
 ```
 
-### aexp_line_gain_control / awb_cct_control / userspace_control
+#### sensor_config_index_funcs
+
+`CONFIG_INDEX_INIT` 与单目 RAW 驱动一致，本例只有触发同步一路：
+
+```c
+#define CONFIG_INDEX_INIT ( \
+			TRIG_STANDARD | \
+			TRIG_SHUTTER_SYNC \
+			)
+
+static SENSOR_CONFIG_FUNC sensor_config_index_funcs[B_CONFIG_INDEX_MAX] = {
+    [B_TRIG_SHUTTER_SYNC]  = sensor_config_index_trig_mode,
+    [B_TRIG_EXTERNAL]      = sensor_config_index_trig_mode,
+};
+```
+
+本例 App `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**，由 `sensor_config_do` 调用 `sensor_config_index_trig_mode`，配置 deserial TX / serial RX 的 mfp，把 SoC LPWM 触发波形经 GMSL 反向通道透传到 sensor 侧 FSYNC——左右目共用 T7 触发链路，保证两颗 sensor 同步曝光（双目立体匹配的前提）。各 bit 位含义见 [config_index 配置](./01_debug_config.md#config_index-配置)。
+
+```c
+static int32_t sensor_config_index_trig_mode(sensor_info_t *sensor_info)
+{
+    // ... 变量与判空省略
+    // 1. 取 maxim deserial 操作集
+    maxops = DESERIAL_MAXOPS(deserial_if);
+    // 2. 从 emode 解析 serial 的 trigger mfp 编号（T7 → 7）
+    ser_trig_mfp = vin_sensor_emode_parse(sensor_info, 'T');
+    // 3. 统计已配置触发 pin 数，决定 gpio_id
+    for (int32_t i = 0; i < DES_LINK_NUM_MAX; i++)
+        if (TRIG_PIN(deserial_if, i) >= 0)
+            trig_pin_num++;
+    if (trig_pin_num == 1)
+        gpio_id = 1;
+    else
+        gpio_id = sensor_info->deserial_port;
+    // 4. deserial TX mfp 配置（发触发）
+    ret = maxops->mfp_cfg(deserial_if, GPIO_TX_GMSL, gpio_id, sensor_info->deserial_port);
+    // 5. serial RX mfp 配置（收触发）
+    ret = max_serial_mfp_config(sensor_info, ser_trig_mfp, GPIO_RX_GMSL, gpio_id);
+    return 0;
+}
+```
+
+流程中通用层接口（`vin_sensor_emode_parse` / `DESERIAL_MAXOPS` / `TRIG_PIN` / `mfp_cfg` / `max_serial_mfp_config`）的说明见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md#sensor_config_index_trig_shutter_mode)。
+
+#### 2A相关回调函数
 
 RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar0820std 正好相反）：
 
@@ -279,12 +319,11 @@ RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar08
 - `userspace_control`：上报用户空间可控项 `HAL_AWB_CCT_CONTROL + HAL_AE_LINE_GAIN_CONTROL`。
 
 ### 驱动部署
+1. 进入 RDK 根目录， 执行 `./mk_debs.sh hobot-camera` 编译并打包
+2. 把生成的deb包 `out/product/deb_packages/hobot-camera_*_arm64.deb`，传输到 RDK板子上
+3. 在板子中执行 `dpkg -i hobot-camera_*_arm64.deb` 命令安装 deb 包
 
-1. 进入 `source/hobot-camera/drivers` 目录，执行 `make` 编译。
-2. 将 `libog05d1sstd.so.1.0.0` 拷贝到板端 `/usr/hobot/lib/sensor/`。
-3. 加串器模块 `libmax9295d.so` 同样部署在 `/usr/hobot/lib/sensor/`，负责 MAX9295D 的按 link 初始化与复位（R3/R8）时序。
-
-## App 配置
+## App 配置：vp_sensors
 
 - 配置目录：`source/hobot-multimedia-samples/debian/app/multimedia_samples/vp_sensors/og05d1sstd/`，双目需要**两份**配置：
   - `linear_2592x1944_raw12_30fps_left.c` → `og05d1sstd_linear_2592x1944_raw12_30fps_left`（左目）
@@ -335,7 +374,10 @@ RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar08
 |           | `pingpong_ring`             | 1                                               |
 | ISP       | `isp_attr` 等               | 非 NULL（hw_id 3 / slot_id 4），RAW 走板端 ISP  |
 
-### sensor_group_count：整组校验
+### SDK的示例程序需要的参数
+由于 SDK 支持多种 serdes模组，并且模组是可插拔的，所以增加如下3个环节，适配这种动态插拔的情况（客户的正式程序中不需要）
+
+#### sensor_group_count 校验
 
 `sensor_group_count = 2` 告诉示例程序：该模组在**同一条 link** 上有 2 颗 sensor。`get_multi_vin_data` 统计每条 link 上实际运行的 sensor 数，与 `sensor_group_count` 不符直接报错退出，避免"只点亮单目"的半配置状态：
 
@@ -353,7 +395,7 @@ if((sensor_cfg->sensor_group_count >= 2) &&
 
 因此运行示例程序时，左右目两份配置必须一起选择，只选一份会得到 `The module includes 2 sensors, but only 1 is running` 并退出。
 
-### link_desp 运行时拼接与 VC 分配
+#### link_desp 拼接
 
 示例程序按 pipeline 顺序处理同一条 (mipi_rx, link_port) 上的多颗 sensor：第 1 颗**写入** link_desp，第 2 颗起**追加** `+` token：
 
@@ -373,18 +415,75 @@ if(g_des_perlink_sensor_count[mipi_rx][g_pipeline_info[i].link_port] == 1){
 ```text
 og05d1sstd:0@512+og05d1sstd:1@512
 ```
+`+` token 表示同一根 link 上的多颗 sensor，每个 token 携带自己的 `extra_mode` 与 `config_index`。
 
-`+` token 表示同一根 link 上的多颗 sensor，每个 token 携带自己的 `extra_mode` 与 `config_index`。随后按 token 顺序分配 VC（左目 VC0、右目 VC1），并回填各 pipeline 的 VIN 配置；未用到的 link 会被清空：
+#### VC 分配
+VC 分配在上一节 link_desp 拼接完成之后、deserial 与 vin node 创建之前进行，分两步：
+1. 示例程序对每个用到的 deserial 调一次 `vp_deserial_vc_alloc_idx`，按 link_desp 的 token 顺序统一分配；
+2. 创建每条 pipeline 的 vin node 前，再用 `vp_deserial_vc_get_idx` 按 `extra_mode` 查回本颗 sensor 分到的 VC，填进 `cim_attr.vc_index`。
 
-```c
-vin_node_attr->cim_attr.vc_index = vc_start_index;   // 左目回填 0，右目回填 1
-```
-
-驱动侧框架解析同一份 link_desp，把组内序号填进 `sensor_info->group_sensor_index / group_sensor_count`（左目 0/2、右目 1/2），与驱动 init 的打印对应。
+接口实现 ：`source/hobot-spdev/src/vp_sensors/vp_sensors.c` 
+示例程序的调用： `sample_vin/get_multi_vin_data/get_multi_vin_data.c`。
 
 ## 程序验证
 
-1. **get_multi_vin_data**：同时选择左右目两份配置运行，确认两路 RAW12 出图、分辨率 2592×1944、帧率符合 30fps 配置。
-2. **双目同步**：检查两路画面的帧号/时间戳对齐，确认 fsync 触发链路（config_index=512）生效。
+### 同时获取双目图像
+ **get_multi_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:1@512`（`+`号两端分别对应左目和右目）时表示当前link 接入了一个双目
+    ```sh
+     ./get_multi_vin_data -c "sensor=22 link=0" -c "sensor=23 link=0"
+        Using index:22  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_left.c
+        Using index:23  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_right.c
+        Pipeline index 0:
+                Sensor index: 0
+                Sensor name: og05d1sstd-30fps
+                Active mipi host: 0
+        Pipeline index 1:
+                Sensor index: 0
+                Sensor name: og05d1sstd-30fps
+                Active mipi host: 0
+        Verbose: 1
+        Deserial[0] link vc alloc info:
+                [link_port:0] [slot0 extra_mode 0 -> vc start 0 count 1] [slot1 extra_mode 1 -> vc start 1 count 1]
+                [link_port:1] no sensor
+                [link_port:2] no sensor
+                [link_port:3] no sensor
+        [vin node init] sensor(og05d1sstd-30fps) fix vin ipi info: vc_index:0 ipi_channels:1
+        [vin node init] sensor(og05d1sstd-30fps) fix vin ipi info: vc_index:1 ipi_channels:1
+        Deserial[0] link info:
+                [link_port:0] og05d1sstd:0@512+og05d1sstd:1@512
+                [link_port:1] no sensor
+                [link_port:2] no sensor
+                [link_port:3] no sensor
+        deserial_config:29_max96712, des_handle:148274
+        Created deserial for mipi_rx=0, des_fd=148274
+        Dumping RAW data: handle 34661, resolution: 2592x1944 (stride: 3904), size: 7589376, frame id: 1, timestamp: 444916626088275, sys_timestamp: 1781118698640969225
+        Dumping RAW data: handle 100197, resolution: 2592x1944 (stride: 3904), size: 7589376, frame id: 1, timestamp: 444916626109350, sys_timestamp: 1781118698640989825
+        Dump image to file(handle_34661_chn0_2592x1944_stride_3904_frameid_1_ts_444916626088275.raw), size(7589376) succeeded
+        Dump image to file(handle_100197_chn0_2592x1944_stride_3904_frameid_1_ts_444916626109350.raw), size(7589376) succeeded
+    ```
+### 只获取单目图像
+ **get_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:0@512`（`+`号两端的配置完全一致）时表示 双目模组只跑单目
+    ```sh
+    ./get_vin_data -s 22 -l 0
+        Using index:22  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_left.c
+        Deserial[0] link info:
+                [link_port:0] og05d1sstd:0@512+og05d1sstd:0@512
+                [link_port:1] no sensor
+                [link_port:2] no sensor
+                [link_port:3] no sensor
+        vc_index:0
+        deserial_config:,29,max96712, des_handle:82738
 
+        ***************  Command Lists  ***************
+        g      -- get single frame
+        l      -- get a set frames
+        q      -- quit
+        h      -- print help message
+
+        Command: g
+        Dumping RAW data: handle 34661, resolution: 2592x1944 (stride: 3904), size: 7589376, frame id: 25, timestamp: 444703303660200, sys_timestamp: 1781118485318540650
+        Dump image to file(handle_34661_chn0_2592x1944_stride_3904_frameid_25_ts_444703303660200.raw), size(7589376) succeeded
+
+        Command:
+    ```
 常见问题见 [Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq)。

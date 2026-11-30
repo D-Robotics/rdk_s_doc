@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2
-title: "MAXIM camera Bring-Up"
+title: "MAXIM GMSL 单目相机 Bring-Up"
 description: "MAXIM sensor 点亮流程（以 AR0820[max9295a] + MAX96712 为例）"
 ---
 
@@ -86,7 +86,7 @@ static const sensor_emode_type_t sensor_emode[MODE_TYPE_NUM] = {
 };
 ```
 
-命名规则（如 `D4`/`S0`/`R0`/`T7` 含义）见 [Serdes 配置设计说明](./01_debug_config.md) 的 emode_data 段。
+命名规则（如 `D4`/`S0`/`R0`/`T7` 含义）见 [Serdes Serdes 模组概述](./01_debug_config.md) 的 emode_data 段。
 
 ![emode_data 命名规则示例](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/multimedia_api/sensor_bringup/serdes_config/extra_mode_naming.png)
 
