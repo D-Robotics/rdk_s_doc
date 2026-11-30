@@ -57,34 +57,34 @@ S600 implements audio based on ALSA. The following explains the meanings of comm
 
   - List sound card and digital audio device information
 
-  ```
+  ```text
   arecord -l
   aplay -l
   ```
 
   - Hardware support capabilities
 
-  ```
+  ```text
   arecord --dump-hw-params -Dhw:0,0
   aplay --dump-hw-params -Dhw:0,1 /dev/zero
   ```
 
   - Loopback test command
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 10 | aplay -Dhw:0,1
   ```
 
   - Data storage in non-interleaved mode. Note: data stored in non-interleaved mode is a raw PCM stream
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 5 -I 0
   aplay -Dhw:0,1 -c 2 -r 48000 -f S16_LE -t wav -I 0
   ```
 
   - Data storage in interleaved mode
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 16000 -f S16_LE -t wav -d 5 test.wav
   aplay -Dhw:0,1 test.wav
   ```
@@ -93,7 +93,7 @@ S600 implements audio based on ALSA. The following explains the meanings of comm
 
 - Query all control information of the current codec and their corresponding values
 
-```
+```text
 amixer scontrols
 amixer scontents
 ```
@@ -102,7 +102,7 @@ amixer scontents
 
 For example, adjust the playback volume
 
-```
+```text
 amixer sset 'DAC' 120 # set
 amixer sget 'DAC' # get
 ```
@@ -120,7 +120,7 @@ If `arecord -l` outputs `no soundcards found...`, it means the audio daughter bo
 
 - arecord -l
 
-```
+```text
 **** List of CAPTURE Hardware Devices ****
 card 0: s100snd2 [s100snd2], device 0: s100dailink0 ES7210 4CH ADC 0-0 []
   Subdevices: 1/1
@@ -129,7 +129,7 @@ card 0: s100snd2 [s100snd2], device 0: s100dailink0 ES7210 4CH ADC 0-0 []
 
 - /proc/asound/cards node
 
-```
+```text
 root@ubuntu:/userdata# cat /proc/asound/cards
  0 [s100snd2       ]: s100snd2 - s100snd2
                       s100snd2
@@ -169,7 +169,7 @@ After this audio board is connected to S100 and the driver is loaded, the genera
 
 - Recording
 
-```
+```text
 arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 5 test.wav
 ```
 
@@ -177,7 +177,7 @@ This records a 5-second wav audio file with 48k/2ch/16bit bit width. The data fo
 
 - Playback
 
-```
+```text
 aplay -Dhw:0,1 test.wav
 ```
 
@@ -230,17 +230,17 @@ USB sound card verification notes:
 Run ls /dev/snd to check whether there are `pcmC*D*` nodes. If so, the USB sound card is loaded successfully.
 
 Check the attributes supported by the sound card
-```
+```text
 arecord -Dhw:1,0 --dump-hw-params
 ```
 From this step, we can learn the channel count/sample rate/bit width attribute values that this USB sound card supports, and then specify the relevant parameters when testing the recording/playback functions.
 
 Recording command
-```
+```text
 arecord -Dhw:1,0 -c 2 -r 16000 -f S16_LE -t wav -d 10 test.wav
 ```
 Playback command
-```
+```text
 aplay -Dhw:1,0 test.wav
 ```
 

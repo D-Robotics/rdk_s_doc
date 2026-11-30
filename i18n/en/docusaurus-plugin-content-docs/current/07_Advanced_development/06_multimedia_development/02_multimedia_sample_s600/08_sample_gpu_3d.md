@@ -24,7 +24,7 @@ Function description: `sample_matrix_multiply` performs the same matrix operatio
 #### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_gpu_3d/cl/sample_matrix_multiply`
 - Directory structure
-```
+```text
 └── sample_matrix_multiply
     ├── Makefile
     └── matrix_multiply.c
@@ -68,7 +68,7 @@ Function description: `sample_bezier` uses the 3D GPU to draw a Bezier curve, di
 #### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier`
 - Directory structure
-```
+```text
 sample_bezier/
 ├── bezier.c
 └── Makefile

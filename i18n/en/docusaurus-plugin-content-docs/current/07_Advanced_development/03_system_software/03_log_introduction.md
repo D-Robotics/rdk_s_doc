@@ -85,7 +85,7 @@ The Log system is responsible for collecting, storing and archiving the runtime 
     -   mcu: log output from MCU firmware
     -   bpu*: log output from bpu* firmware
     -   hsm: log output from HSM firmware, stored with encryption
-    -  uboot: log output from U-Boot
+    -  U-Boot: log output from U-Boot
 
 4.  ALOG system
     -   Log information printed through the `pr_*` interfaces of the libalog library
@@ -186,7 +186,7 @@ Log file generation and directory space management are mainly handled by hobot-l
                 -   Example: SuperSoC_Usr-0003~2025_05_06_08_01_00_131599.Log
                 -   Naming convention: [board]_[module]-[count]-[time]\_\<inode>.Log
                     -   board: SuperSoC
-                    -   module: Usr, Uboot, Pstore, etc., with the first letter capitalized
+                    -   module: Usr, U-Boot, Pstore, etc., with the first letter capitalized
                     -   count: 4-digit number from 0000 to 9999; in the example above, it represents the 3rd reboot
                     -   time: such as 2025_05_06_08_01_00
                     -   inode: such as 131599; normally omitted unless multiple files transferred in the same second would cause naming conflicts, in which case the inode number is added for distinction

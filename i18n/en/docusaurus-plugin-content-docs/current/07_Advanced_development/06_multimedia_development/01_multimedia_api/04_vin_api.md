@@ -20,13 +20,13 @@ The responsibilities and bring-up limits of MIPI RX and the CIM are in [Hardware
 
 <DocScope products="RDK S100">
 
-![S100 media pipeline hardware overview: camera input → CIM → CPE0/CPE1 (ISP/YNR/PYM) and CIM4 offline output, Online/Offline colour-coded](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview.jpeg)
+![S100 media pipeline hardware overview: camera input → CIM → CPE0/CPE1 (ISP/YNR/PYM) and CIM4 offline output, Online/Offline colour-coded](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview.jpeg)
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-![S600 media pipeline hardware overview: 6× camera input → CIM0-5 → CPE0-3 (ISP/YNR/PYM) and CPElite (GDC/STITCH/PYM4), Online/Offline colour-coded](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview-s600.png)
+![S600 media pipeline hardware overview: 6× camera input → CIM0-5 → CPE0-3 (ISP/YNR/PYM) and CPElite (GDC/STITCH/PYM4), Online/Offline colour-coded](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview-s600.png)
 
 </DocScope>
 
@@ -271,10 +271,10 @@ How EMB data is extracted is decided by `vin_emb_attr_t.embeded_dependence`, mat
 ### Typical Combinations
 The four IPIs of one CIM can **mix** Online and Offline, feeding different downstream blocks. Four typical combinations:
 
-![Typical CIM combinations: four scenarios](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/scenes/cim-scenes-zh.png)
+![Typical CIM combinations: four scenarios](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/scenes/cim-scenes-zh.png)
 
 ### API Call Flow
-![API call flow: 11 grouped calls from opening the module to closing the vnode, with the per-frame loop](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/fig4-api-flow.png)
+![API call flow: 11 grouped calls from opening the module to closing the vnode, with the per-frame loop](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/fig4-api-flow.png)
 
 <details>
 <summary>Expand: function call reference</summary>

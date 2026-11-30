@@ -60,7 +60,7 @@ The IP configurations for S600 and S100 are as follows:
 
 ## Software Driver
 
-The PWM driver uses a layered design: the application layer calls the driver through the Pwm API, the low-level LLD operates the hardware registers directly, and the configuration is provided by PBCfg.
+The PWM driver uses a layered design: the application layer calls the driver through the PWM API, the low-level LLD operates the hardware registers directly, and the configuration is provided by PBCfg.
 
 ```mermaid
 flowchart LR
@@ -207,7 +207,7 @@ pwmtest <pwm_id> stop <pwm_channel>
 ```
 
 For example, to set the period of PWM channel 0 to 1000us and the duty cycle to 50%:
-```
+```text
 pwmtest 0 0 0x30d40 0x4000
 ```
 

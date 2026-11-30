@@ -209,7 +209,7 @@ If the RNDIS device is not recognized correctly after connecting on Windows, pos
 1. **OS descriptors not loaded on first connection**: Windows records device information in the registry. If the correct OS descriptors were not present on the first connection, subsequent connections will not request them again.
 
    **Solution**: Delete the device record in the registry:
-   ```
+   ```text
    HKLM\SYSTEM\CurrentControlSet\Control\usbflags\[USB_VID+USB_PID+bcdRelease]\osvc
    ```
 

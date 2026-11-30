@@ -22,7 +22,7 @@ The example source code is pre-installed in the `/app/cdev_demo/decode2display/`
 
 On-board path: `/app/cdev_demo/decode2display/`
 
-```
+```text
 decode2display/
 ├── Makefile
 └── decoder2display.c

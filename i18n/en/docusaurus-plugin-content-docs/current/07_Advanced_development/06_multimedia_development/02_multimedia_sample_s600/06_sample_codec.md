@@ -20,7 +20,7 @@ sample_codec is an example program for video encoding and decoding. It performs 
 
 - Code location: `/app/multimedia_samples/sample_codec`
 - Directory structure
-```
+```text
 sample_codec/
 ├── 1280x720_NV12.yuv
 ├── 1920x1080_NV12.yuv
@@ -46,7 +46,7 @@ sample_codec/
 Execute the program `./sample_codec -h` to get help information:
 
 ### Program Parameter Options Description
-```
+```bash
 ./sample_codec -h
 Usage: sample_codec -f config_file [-e encode_option] [-d decode_option] [-v] [-h]
 Options:
@@ -86,33 +86,33 @@ Examples:
 
 - Start encoding/decoding using the configuration items in `codec_config.ini` by default (one H264 encoding channel is enabled by default: `encode_streams = 0x1`). Run the program without any parameters:
 
-  ```
+  ```bash
   ./sample_codec
   ```
 
 - Start specified encoding streams (defined in `codec_config.ini`):
 
-  ```
+  ```bash
   ./sample_codec -e 0x1  # Start venc_stream1
   ./sample_codec -e 0x3  # Start venc_stream1 and venc_stream2
   ```
 
 - Start specified decoding streams (defined in `codec_config.ini`):
 
-  ```
+  ```bash
   ./sample_codec -e 0 -d 0x1 # Disable encoding, start vdec_stream1
   ./sample_codec -e 0 -d 0x3  # Disable encoding, start vdec_stream1 and vdec_stream2
   ```
 
 - Enable verbose mode for more log information:
 
-  ```
+  ```bash
   ./sample_codec -v
   ```
 
 - Display help information:
 
-  ```
+  ```bash
   ./sample_codec -h
   ```
 
@@ -122,7 +122,7 @@ The `codec_config.ini` configuration defines different video encoding and decodi
 
 The encoding parameter options are described as follows:
 
-```
+```text
 [encode]
 ; Enable encoding, bitwise operation
 ; 0x0 means disable encoding
@@ -199,7 +199,7 @@ output = 1920x1080.yuv
 
 Take the first H264 encoding channel enabled in the configuration file (encode_streams = 0x1) as an example.
 
-```
+```bash
 ./sample_codec
 Config file: codec_config.ini
 encode_streams: 0x1

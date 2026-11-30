@@ -141,7 +141,7 @@ The application samples all run on the Acore side and communicate with MCU1. The
 IpcBox is an application extension based on the IPC communication framework on the MCU side. It is used to manage the passthrough functionality of peripherals. The implementation block diagram is as follows:
 Various peripherals are managed through a unified interface into the IpcBox. Simply put, peripheral data is forwarded through the IPC Box and returned to the Acore side. Similarly, data from the Acore side is forwarded through the IpcBox to operate the actual peripherals. The data flow is: `Acore<->IPC<->MCU<->Peri`
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-ipbox.jpg" alt="IpcBox Feature Introduction{#IPCBOX} diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-ipbox.jpg" alt="IpcBox Feature Introduction{#IPCBOX} diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::tip
 Refer to the [IPC Module Introduction](../03_system_software/12_driver_ipc.md) section for the corresponding Acore side application.
@@ -162,7 +162,7 @@ IpcBox underwent a refactoring during the upgrade from version `RDKS100 V4.0.4-B
 | RunCmd    | Implemented          | None                   |
 | SPI       | Implemented          | None                   |
 | I2C       | Implemented          | None                   |
-| Uart      | Implemented          | Fixed using Uart5      |
+| UART      | Implemented          | Fixed using Uart5      |
 
 **Protocol Packet Parsing**
 
@@ -280,7 +280,7 @@ The data forwarding for various peripherals via IPC Box is similar. The implemen
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-runcmd.jpg" alt="Data Passthrough Architecture Diagram between Acore and MCU for CAN Data" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### Implementation of IpcBox Uart
+#### Implementation of IpcBox UART
 Similar to the RunCmd implementation, in this scenario, when the MCU sends data to the Acore, it triggers an interrupt on the MCU, but does not use a queue for storage.
 
 The implementation principle is mainly divided into the following two processes:
@@ -289,7 +289,7 @@ The implementation principle is mainly divided into the following two processes:
 2. `MCU->Ipc->Acore` process
     - There is a resident thread on the MCU that continuously calls the UART peripheral to receive data. When data is available, it packages the data and forwards it to the Acore.
 
-#### Implementation of IpcBox I2c
+#### Implementation of IpcBox I2C
 Similar to the RunCmd implementation, in this scenario, when the MCU sends data to the Acore, it triggers an interrupt on the MCU. In the interrupt callback, the data is stored in a queue and then returned to the Acore via IPC.
 The implementation principle is mainly divided into the following two processes:
 1. `Acore->Ipc->MCU` process
@@ -299,7 +299,7 @@ The implementation principle is mainly divided into the following two processes:
     - Implements detect/get/set operations based on the command code.
     - Since slave devices vary (e.g., address width and operation steps), the implementation of get/set operations differs. Customers need to implement `IpcBox_I2cGetValue` and `IpcBox_I2cSetValue` according to the actual scenario. These APIs are located in `Service/HouseKeeping/ipc_box/src/ipc_i2c.c`.
 
-#### Implementation of IpcBox Spi
+#### Implementation of IpcBox SPI
 Similar to the RunCmd implementation, in this scenario, when the MCU sends data to the Acore, it triggers an interrupt on the MCU. In the interrupt callback, the data is stored in a queue and then returned to the Acore via IPC.
 The implementation principle is mainly divided into the following two processes:
 1. `Acore->Ipc->MCU` process

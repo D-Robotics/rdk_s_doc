@@ -45,7 +45,7 @@ Note: The minimum resolution output by PYM is 32. If the scaled width or height 
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_vpu`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_vpu.c
@@ -100,7 +100,7 @@ Example: With an ovx3cstd Serdes sensor connected to mipi host 2 and link port 1
 
 Sample log output is as follows:
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_vpu -s 0
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -299,7 +299,7 @@ The `single_pipe_vin_isp_ynr_pym_gdc` example chains the `VIN`, `ISP`, `PYM`, an
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc.c
@@ -354,7 +354,7 @@ Example: With an ovx3cstd Serdes sensor connected to mipi host 2 and link port 1
 
 Sample log output is as follows:
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_gdc -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -411,7 +411,7 @@ The `single_pipe_vin_isp_ynr_pym_gdc_vpu` example chains the `VIN`, `ISP`, `YNR`
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -528,7 +528,7 @@ Notes:
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure
-```
+```text
 multi_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── multi_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -683,7 +683,7 @@ All deserial link info:
 
 The following files will be saved during execution:
 
-```
+```text
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```

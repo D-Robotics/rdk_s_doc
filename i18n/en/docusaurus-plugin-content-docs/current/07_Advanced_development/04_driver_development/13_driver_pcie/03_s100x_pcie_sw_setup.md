@@ -39,7 +39,7 @@ CONFIG_PCIE_HOBOT_EP_DEV=m
 CONFIG_PCIE_HOBOT_EP_DEV_MAN=m
 ```
 
-The configurations required for NVME support in RC mode are as follows:
+The configurations required for NVMe support in RC mode are as follows:
 
 ```shell
 CONFIG_BLK_DEV_NVME=m
