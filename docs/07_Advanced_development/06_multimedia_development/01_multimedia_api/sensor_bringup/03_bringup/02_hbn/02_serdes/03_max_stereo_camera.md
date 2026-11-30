@@ -35,8 +35,10 @@ description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D
 - 示例程序目录：`source/hobot-multimedia-samples/debian/app/multimedia_samples/sample_vin`
 src/deserial/
 ## 双目模组信息
-### 硬件框图
+必须拿到双目模组的信息才能进行驱动和 vp_sensors 的配置
 
+### 硬件框图
+待补充
 ### 加串器引脚分配
 
 瞰瞰双目双目模组的加串器 MAX9295D 引脚分配如下（来源：KK 提供的串行器硬件接口配置表，备注列照录原文）：
@@ -75,13 +77,13 @@ src/deserial/
 | 模块 | 型号 | I2C 地址（8bit） |  I2C 地址(7bit) |
 | --- | --- | --- | --- |
 | Sensor_1 | OG05D10 | 0X6C | 0x36 |
-| Sensor-2 | OG05D10 | 0X20 | 0x10 |
+| Sensor_2 | OG05D10 | 0X20 | 0x10 |
 | Serializer | MAX9295D | 0x80(8bit) | 0x40 |
 | EEPROM | FM24C64DA1 | 0XA0(8bit) | 0x50 |
 | IMU | IMU611E | 0X30(8bit) | 0x18 |
 
 `emode_data` 依赖这个表格的配置：
-1. Sensor_1 / Sensor-2 对应左右目 `sensor_addr`（0x36 / 0x10）
+1. Sensor_1 / Sensor_2 对应左右目 `sensor_addr`（0x36 / 0x10）
 2. EEPROM 对应 `eeprom_addr = 0x50`
 3. MAX9295D 对应 `serial_addr = 0x40`
 
