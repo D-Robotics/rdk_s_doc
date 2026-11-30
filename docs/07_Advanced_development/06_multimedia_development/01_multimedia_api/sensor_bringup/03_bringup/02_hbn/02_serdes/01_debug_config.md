@@ -4,14 +4,13 @@ title: "Serdes 配置设计说明"
 description: "Sensor/Deserial/ 配置设计：extra_mode、config_index、调试配置"
 ---
 
-# Sensor 配置调试说明
+# Sensor 概述
 
-## 简述
+## 配置
 
 GMSL camera sensor 驱动需要实现的内容和 MIPI 驱动类似，这里以 ar0820std 为例，解释差异部分。其中 std 是 HBN 后期重构的、长期维护的 sensor 驱动，建议参考 std 驱动增加新模组配置。
 
 对于标准化 Sedes sensor 库，其第一个规范就是对 Sedes sensor 自定义配置字段 `extra_mode` 与 `config_index` 的使用规则，分别用于定义模组信息与功能配置。
-
 
 ### emode_data 配置
 
@@ -186,9 +185,6 @@ typedef enum CONFIG_INDEX_B {
   - 用 `config_index` 区分配置。
 :::
 
-## 用户程序
-
-该部分可以参考 MIPI camera 配置，侧重于 deserial 的一些配置说明。
 
 ### deserial 配置
 
@@ -202,38 +198,13 @@ typedef enum CONFIG_INDEX_B {
 | mipi_config_t                                          | 参见 MIPI camera 对应的配置，注意 extra_mode 和 config_index 配置                                                                                                                                                         |
 | end_flag                                               | 固定为 DESERIAL_CONFIG_END_FLAG                                                                                                                                                                                           |
 
-
-#### Soc lpwm 配置 解释
-
-### lpwm_attr_t
-| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
-| --- | --- | --- | --- | --- | --- |
-| `lpwm_chn_attr` | `lpwm_chn_attr_t[LPWM_CHN_NUM]` | 逐通道配置 | — | — | — |
-
-这里表示使用哪个 lpwm chn,板端 LPWM 的输出通道,根据原理图确认链接到对应的 解串器的 MFP 管脚，下面 gpio_mfp 用于配置 库板端 LPWM 触发信号物理接到 MAX96712 的哪根 MFP 引脚上
-lpwm_chn_attr_t 是 每个 lpwm chn 的配置参数
-
-
-### lpwm_chn_attr_t
-| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
-| --- | --- | --- | --- | --- | --- |
-| `enable` | `uint32_t` | 该通道使能 | 0 | 0 | `0` / `1` |
-| `trigger_source` | `uint32_t` | 触发源选择 | 0 | 0 | `0` / `1` |
-| `trigger_mode` | `uint32_t` | 触发模式 | 0 | 0 | `0` / `1` |
-| `period` | `uint32_t` | 周期 | — | — | — |
-| `offset` | `uint32_t` | 相位偏移 | — | — | — |
-| `duty_time` | `uint32_t` | 脉冲宽度 | — | — | — |
-| `threshold` | `uint32_t` | 缓慢同步的相位误差门限（微秒），取值 0-65535。`0` 表示关闭缓慢同步；非 0 时按 `adjust_step` 逐步把触发相位拉向同步源，**并要求 `offset` 小于 `period`** | 0 | 0 | `0`~`65535`，单位 µs；`0` 关闭缓慢同步 |
-| `adjust_step` | `uint32_t` | 缓慢同步每次调整的步进量，取值 0-15。仅在 `threshold` 非 0 时起作用 | 0 | 0 | `0`~`15` |
-
-
-#### **gpio_mfp 配置解释**
+#### **gpio_mfp**
 
 gpio_mfp 常用于 sensor 多路相机同步曝光
 
 告诉 deserial 库板端 LPWM 触发信号物理接到 MAX96712 的哪根 MFP 引脚上，以便把 SOC 输出的曝光触发波形经 SerDes 反向通道透传到 sensor 侧的 FSYNC，实现多路相机同步曝光
 
-#### **link_desp 配置解释**
+#### **link_desp**
 
 link_desp 用于描述多路的连接关系,为字符串数组，用户程序需要描述每个 link 的对应的 extra_mode 和 config_index 去跑对应的模组配置
 以下是几个常见的情况，link 和 VC 的映射关系
@@ -322,6 +293,51 @@ VC 的分配情况:
 | PortA  | ar0820std | 0  |
 | PortC  | ar0820std | 1  |
 
+### lpwm 配置
+
+#### lpwm_attr_t
+| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
+| --- | --- | --- | --- | --- | --- |
+| `lpwm_chn_attr` | `lpwm_chn_attr_t[LPWM_CHN_NUM]` | 逐通道配置 | — | — | — |
+
+这里表示使用哪个 lpwm chn,板端 LPWM 的输出通道,根据原理图确认链接到对应的 解串器的 MFP 管脚，下面 gpio_mfp 用于配置 库板端 LPWM 触发信号物理接到 MAX96712 的哪根 MFP 引脚上
+lpwm_chn_attr_t 是 每个 lpwm chn 的配置参数
+
+
+#### lpwm_chn_attr_t
+| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
+| --- | --- | --- | --- | --- | --- |
+| `enable` | `uint32_t` | 该通道使能 | 0 | 0 | `0` / `1` |
+| `trigger_source` | `uint32_t` | 触发源选择 | 0 | 0 | `0` / `1` |
+| `trigger_mode` | `uint32_t` | 触发模式 | 0 | 0 | `0` / `1` |
+| `period` | `uint32_t` | 周期 | — | — | — |
+| `offset` | `uint32_t` | 相位偏移 | — | — | — |
+| `duty_time` | `uint32_t` | 脉冲宽度 | — | — | — |
+| `threshold` | `uint32_t` | 缓慢同步的相位误差门限（微秒），取值 0-65535。`0` 表示关闭缓慢同步；非 0 时按 `adjust_step` 逐步把触发相位拉向同步源，**并要求 `offset` 小于 `period`** | 0 | 0 | `0`~`65535`，单位 µs；`0` 关闭缓慢同步 |
+| `adjust_step` | `uint32_t` | 缓慢同步每次调整的步进量，取值 0-15。仅在 `threshold` 非 0 时起作用 | 0 | 0 | `0`~`15` |
+
+### lpwm 配置
+#### lpwm_attr_t
+| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
+| --- | --- | --- | --- | --- | --- |
+| `lpwm_chn_attr` | `lpwm_chn_attr_t[LPWM_CHN_NUM]` | 逐通道配置 | — | — | — |
+
+这里表示使用哪个 lpwm chn,板端 LPWM 的输出通道,根据原理图确认链接到对应的 解串器的 MFP 管脚，下面 gpio_mfp 用于配置 库板端 LPWM 触发信号物理接到 MAX96712 的哪根 MFP 引脚上
+lpwm_chn_attr_t 是 每个lpwm chn 的配置参数
+
+
+#### lpwm_chn_attr_t
+| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
+| --- | --- | --- | --- | --- | --- |
+| `enable` | `uint32_t` | 该通道使能 | 0 | 0 | `0` / `1` |
+| `trigger_source` | `uint32_t` | 触发源选择 | 0 | 0 | `0` / `1` |
+| `trigger_mode` | `uint32_t` | 触发模式 | 0 | 0 | `0` / `1` |
+| `period` | `uint32_t` | 周期 | — | — | — |
+| `offset` | `uint32_t` | 相位偏移 | — | — | — |
+| `duty_time` | `uint32_t` | 脉冲宽度 | — | — | — |
+| `threshold` | `uint32_t` | 缓慢同步的相位误差门限（微秒），取值 0~65535。`0` 表示关闭缓慢同步；非 0 时按 `adjust_step` 逐步把触发相位拉向同步源，**并要求 `offset` 小于 `period`** | 0 | 0 | `0`~`65535`，单位 µs；`0` 关闭缓慢同步 |
+| `adjust_step` | `uint32_t` | 缓慢同步每次调整的步进量，取值 0~15。仅在 `threshold` 非 0 时起作用 | 0 | 0 | `0`~`15` |
+
 ### poc 配置
 
 | 字段                         | 描述                                                             |
@@ -339,7 +355,7 @@ VC 的分配情况:
 - POC 通道：MAX20087 的 4 个 power output（OUT1~OUT4），每条给一根同轴馈电，对应 CONFIG 寄存器 bit0~bit3（EN1~EN4）。
   - poc_map 就是用来告诉软件 96712 的 link N 这根线，它的电是从 20087 的哪条 OUT 来的
 
-### poc_map 是什么？如何配置？
+#### poc_map
 
 poc_map 本身不是 MAX20087 的寄存器，是相机驱动侧定义的一个 16 位编码，规则只有两条：
 
@@ -379,3 +395,10 @@ poc_map 本身不是 MAX20087 的寄存器，是相机驱动侧定义的一个 1
 1. 解码侧也是同一套：port = (poc_map >> (link × 4)) & 0xf，软件拿到 port 后去置 CONFIG 的对应 EN bit。
 2. poc_map 如果 app 配置优先使用 app 的 poc_map 的值，poc_map 为 0 才回退去读 dts 的 vcon poc_map
 :::
+
+## 运行流程
+### 单目
+待补充
+
+### 双目
+待补充

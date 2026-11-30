@@ -5,7 +5,7 @@ description: "MAXIM sensor 点亮流程（以 AR0820[max9295a] + MAX96712 为例
 ---
 
 
-#  MAXIM GMSL camera Bring-Up
+#  MAXIM GMSL 单目相机 Bring-Up
 
 ## 范围
 
