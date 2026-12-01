@@ -68,7 +68,8 @@ sudo srpi-config
 
 接口选项菜单，有以下选项可启用/禁用：SSH，外设等功能。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/srpi-config-gui-intf_s100.png" alt="srpi-config Interface Options接口选项菜单" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<!-- 临时 cache-busting：OSS 对象无 Cache-Control，同名覆盖后浏览器命中旧缓存。确认看到新图后必须去掉 ?v= -->
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/srpi-config-gui-intf_s100.png?v=20261201" alt="srpi-config Interface Options接口选项菜单" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 - **SSH**
 
@@ -91,6 +92,10 @@ sudo srpi-config
 - **外设配置**
 
   建议参考 [config.txt 配置指南](../05_config_txt/00_overview.md) 进行外设的配置。
+
+- **Time Sync**
+
+  配置每个网口的 PTP / gPTP 时间同步角色与协议，管理系统时钟来源与 NTP 服务。服务由 hobot-configs 包的 hobot-timesync 提供，需要 hobot-configs、hobot-io 5.3.0 及以上。详见 [PTP / gPTP 时间同步](../17_ptp_timesync.md)。
 
 
 ## Performance Options

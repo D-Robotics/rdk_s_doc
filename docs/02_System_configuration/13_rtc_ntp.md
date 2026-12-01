@@ -6,15 +6,16 @@ description: "系统时间、RTC 硬件时钟与 NTP 授时"
 
 # 时钟与 RTC 同步
 
-板端时间涉及三处——系统时钟、RTC（Real-Time Clock，实时时钟）和 NTP（Network Time Protocol，网络时间协议）——默认关系如下：
+板端时间涉及以下几处：系统时钟、RTC（Real-Time Clock，实时时钟）、NTP（Network Time Protocol，网络时间协议），以及可选的 PTP/gPTP 授时。默认关系如下：
 
 | 时间来源 | 作用 | 默认行为 |
 |---|---|---|
 | 系统时钟 | 内核维护，系统实际使用的时间 | 启动时从 RTC 恢复，运行中由 NTP 同步 |
 | NTP | 网络授时 | 默认开启（`systemd-timesyncd`），自动同步系统时钟 |
 | RTC | 硬件时钟 | 默认不自动写入；出厂不带电池，断电后时间不维持 |
+| PHC（PTP/gPTP） | 网卡硬件时钟授时 | 默认关闭；由 srpi-config 的 Time Sync 启用，可选让某个网口的 PHC 通过 phc2sys 同步系统时钟，此时 NTP 被停止 |
 
-简单说：**NTP 同步系统时钟，系统时钟不会自动回写 RTC**。要让断电后时间不丢，需自备 RTC 电池，并手动把系统时钟写入外置 RTC。
+简单说：**NTP 同步系统时钟，系统时钟不会自动回写 RTC**。要让断电后时间不丢，需自备 RTC 电池，并手动把系统时钟写入外置 RTC。PTP/gPTP 授时的配置见 [PTP / gPTP 时间同步](./17_ptp_timesync.md)。
 
 ## 系统时间
 
@@ -76,6 +77,8 @@ sudo systemctl restart systemd-timesyncd   # 重启服务，立即重新同步
 
 :::note
 NTP 只同步系统时钟，不回写 RTC。
+
+若通过 srpi-config 配置了 PTP / gPTP 时间同步，并在 phc2sys 行勾选了 CLOCK_REALTIME 目标，hobot-timesync 服务会停止 `systemd-timesyncd`，`timedatectl` 中 NTP service 显示 inactive；服务停止后 NTP 自动恢复。详见 [PTP / gPTP 时间同步](./17_ptp_timesync.md)。
 :::
 
 ## RTC 硬件时钟
@@ -155,4 +158,5 @@ sudo systemctl disable --now rtc-sync.timer # 停用并移除
 
 - **断电后系统时间不对**：默认不写 RTC 且出厂不带电池，断电后启动从外置 RTC 恢复的时间是错的（可能是默认值）。联网后 NTP 会纠正；如需断电保时，自备电池并 `sudo hwclock --rtc /dev/rtc1 --systohc` 写入真实时间。
 - **NTP 不生效**：确认网络可达、`timedatectl` 中 `NTP service` 为 `active`；看 `systemctl status systemd-timesyncd` 的同步状态。
+- **没有关闭 NTP 但 `NTP service` 显示 inactive**：hobot-timesync 服务正在用某个网口的 PHC 向系统时钟同步（phc2sys 目标含 CLOCK_REALTIME），按设计停止了 NTP。在 srpi-config 的 phc2sys 行去掉 CLOCK_REALTIME 目标，或停用服务，NTP 自动恢复；见 [PTP / gPTP 时间同步](./17_ptp_timesync.md)。
 - **`hwclock` 报 adjtime 警告**：`/etc/adjtime` 格式异常，按提示重建或忽略（不影响主功能）。

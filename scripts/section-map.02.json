@@ -94,5 +94,10 @@
     "pos": 16,
     "title": "2.16 调试串口",
     "h1": "2.16 调试串口"
+  },
+  "docs/02_System_configuration/17_ptp_timesync.md": {
+    "pos": 17,
+    "title": "2.17 PTP / gPTP 时间同步",
+    "h1": "2.17 PTP / gPTP 时间同步"
   }
 }

@@ -307,6 +307,10 @@ MCU 侧编译环境使用 MCU 代码中的 build 工具，详见 [MCU 编译](/A
 
 `ptp4l` 支持 gPTP 功能，可以作为 master，也可以作为 slave；作为 slave 时，从 master 获取时间，同步网卡 PHC 时间。
 
+:::note
+可通过 srpi-config 的 Time Sync 菜单按网口配置角色与协议，自动完成下文手工命令的等价配置，并支持多网口、PHC 对齐与系统时钟来源管理。见 [PTP / gPTP 时间同步](/System_configuration/ptp_timesync)。下文的手工命令适合调试或更早版本。
+:::
+
 ### 综合示例
 
 下面示范如何通过 ptp4l 和 phc2sys，将 master 的网卡时间同步到 slave 的网卡时间和系统时间。用户需要保证 master 设备和 slave 设备之间网络连通。
