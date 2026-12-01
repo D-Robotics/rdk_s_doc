@@ -341,7 +341,7 @@ spi0: spi@39800000 {
 
 Additionally, locate `peri_spi0` in `source/hobot-drivers/kernel-dts/drobot-xxx-pinctrl.dtsi` and remove the cs1-related pins from pinmux and pinconf (to avoid conflicts with the GPIO configuration):
 
-```
+```text
 peri_spi0: peri_spi0_func {
 	pinmux {
 		function = "peri_spi0";

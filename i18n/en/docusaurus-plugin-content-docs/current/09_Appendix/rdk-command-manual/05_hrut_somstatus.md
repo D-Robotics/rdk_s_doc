@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Syntax
 
-```
+```bash
 sudo hrut_somstatus
 ```
 

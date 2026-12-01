@@ -38,7 +38,7 @@ The kernel configuration file for the S600 is `hobot-drivers/configs/drobot_s600
 
 First, navigate to the `source/bootloader` directory. The directory structure is as follows:
 
-```
+```text
 ├── build # Compilation system code directory, provides shell scripts for compiling various functional modules, and tools used for compilation
 ├── device # Board-level configuration directory, each hardware has its own configuration file, where compilation options and partition tables can be set
 ├── miniboot # Generates a minimal boot firmware that includes gpt, mbr, bl2, ddr, bl3x
@@ -47,7 +47,7 @@ First, navigate to the `source/bootloader` directory. The directory structure is
 ```
 
 `build/xbuild.sh` is the main compilation script and provides the following command to help users configure U-Boot options. This command automatically uses the U-Boot configuration file set in the board-level configuration file, and after configuration, automatically completes savedefconfig and saves the work.
-```
+```bash
 ./xbuild.sh uboot menuconfig
 ```
 
@@ -61,7 +61,7 @@ After completing the configuration on the menuconfig interface, select `Exit` to
 
 After exiting the configuration, the configuration file will be automatically saved. The automatic process includes:
 
-```
+```text
 # Call savedefconfig to clean the configuration file, retain necessary items, remove dependencies, and generate a defconfig file
 make savedefconfig
 # Overwrite the U-Boot configuration file set in the board-level configuration file with the defconfig file
@@ -79,7 +79,7 @@ First, navigate to the `source/bootloader/uboot` directory and execute `make ARC
 
 The expanded execution command is:
 
-```
+```bash
 make -f ./scripts/Makefile.build obj=scripts/kconfig hobot_s100_defconfig
 ```
 
@@ -128,7 +128,7 @@ make mrproper
 
 `mk_kernel.sh` provides the following command to help users configure Kernel options. This command automatically uses the Kernel configuration file set in the board-level configuration file, and after configuration, automatically completes savedefconfig and saves the work.
 
-```
+```bash
 ./mk_kernel.sh menuconfig
 ```
 
@@ -142,7 +142,7 @@ After completing the configuration on the menuconfig interface, select `Exit` to
 
 After exiting the configuration, the configuration file will be automatically saved. The automatic process includes:
 
-```
+```text
 # Call savedefconfig to clean the configuration file, retain necessary items, remove dependencies, and generate a defconfig file
 make savedefconfig
 # Overwrite the Kernel configuration file set in the board-level configuration file with the defconfig file
@@ -157,31 +157,31 @@ First, navigate to the `source/kernel` directory, then follow these steps to con
 
 - Use `drobot_s100_defconfig` to generate `.config`. If a full compilation of the source code has been performed, the `.config` file will already be configured.
 
-```
+```bash
 make ARCH=arm64 drobot_s100_defconfig
 ```
 
 - Execute the following command to modify the configuration:
 
-```
+```bash
 make ARCH=arm64 menuconfig
 ```
 
 - After modification, you can check the differences between the modified and unmodified versions:
 
-```
+```text
 diff .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 - Overwrite `drobot_s100_defconfig` with the new configuration:
 
-```
+```bash
 cp .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 - Clean up files like `.config` in the source directory; otherwise, when recompiling the system, you will be prompted that "xxx is not clean, please run 'make mrproper'".
 
-```
+```bash
 make distclean
 # or
 make mrproper

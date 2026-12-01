@@ -8,7 +8,7 @@ sidebar_position: 7
 
 ## Syntax
 
-```
+```bash
 ifconfig [-a] [-v] [-s] <interface> [[<AF>] <address>]
   [add <address>[/<prefixlen>]]
   [del <address>[/<prefixlen>]]
@@ -49,7 +49,7 @@ ifconfig [-a] [-v] [-s] <interface> [[<AF>] <address>]
 ## Common Commands
 Common commands
 
-```
+```bash
 ifconfig   # Network interface in active state
 ifconfig -a  # All configured network interfaces, regardless of whether they are active
 ifconfig eth0  # Display network card information for eth0

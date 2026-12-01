@@ -18,7 +18,7 @@ flowchart LR
 ### Code Location and Directory Structure  
 - Code location: `/app/multimedia_samples/sample_pym`  
 - Directory structure:  
-```
+```text
 sample_pym/
 ├── Makefile
 └── sample_pym.c
@@ -38,7 +38,7 @@ make
 Execute the program directly with `./sample_pym` to get help information:  
 
 ### Program Parameter Options  
-```
+```bash
 ./sample_pym
 Usage: sample_pym [OPTIONS]
 Options:
@@ -67,7 +67,7 @@ Feed a YUV image into the PYM, initialize 6 channels, perform scaling operations
   - Channel 5 outputs an image scaled down by a factor of 32 in both width and height: 60 x 32.  
 
 The output log is as follows:  
-```
+```text
 pym vnode work mode: vflow
 Using input file:/app/res/assets/nv12_1920x1080.yuv, input:1920x1080
 (read_yuvv_nv12_file):file read(/app/res/assets/nv12_1920x1080.yuv), y-size(2073600)

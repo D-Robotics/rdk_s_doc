@@ -107,9 +107,9 @@ Solution features:
 - CAN physical layer topologies are mainly closed-loop bus and open-loop bus networks. One suits high-speed communication and the other suits long-distance communication. **The S100 sample defaults to a closed-loop bus network architecture**.
 
 - CAN bus pins are on the S100 MCU expansion board. Five CAN interfaces are brought out. Each connector is a green 3-pin screw terminal. Pin 1 (triangle mark) is GND, the middle pin is CAN_L, and the remaining pin is CAN_H.
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_phy-en.jpg" alt="Hardware Connection diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_phy-en.jpg" alt="Hardware Connection diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 - The MCU daughter board uses a 2-pin jumper to select whether a 120-ohm resistor is connected between CAN_H and CAN_L. When the jumper is inserted, the resistor is connected for terminal matching impedance required by closed-loop networks. When removed, the termination resistor is disconnected for open-loop networks or relay nodes.
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_sche-en.jpg" alt="MCU CAN schematic sketch" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_sche-en.jpg" alt="MCU CAN schematic sketch" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 Using two 120-ohm resistors in a CAN closed-loop network is standard. The following uses S100 as an example for correct resistor connection:
 :::info Note
@@ -127,7 +127,7 @@ In general, open-loop networks do not require 120-ohm resistors, while closed-lo
 - The MCU daughter board uses DIP switches to select whether a 120-ohm resistor is connected between CAN_H and CAN_L. When the DIP switch is set to ON, the resistor is connected for terminal matching impedance required by closed-loop networks. When set to the numbered position, the resistor is disconnected for open-loop networks or relay nodes.
 - CAN and DIP switches on the MCU expansion board:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/mcu.png" alt="Hardware Connection diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/mcu.png" alt="Hardware Connection diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 - Correspondence between CAN and DIP switches:
 
@@ -139,7 +139,7 @@ In general, open-loop networks do not require 120-ohm resistors, while closed-lo
 
 - CAN and DIP switches on the S600 base board:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/Baseboard.png" alt="Hardware Connection photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/Baseboard.png" alt="Hardware Connection photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 - J16 on the base board is the CAN connector location. Signal names on J16 from top to bottom:
 
@@ -159,7 +159,7 @@ In general, open-loop networks do not require 120-ohm resistors, while closed-lo
 | CAN9_L      |
 
 - Base board DIP switches are on the back of the base board
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/baseboard_dpi_switch.png" alt="Hardware Connection photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/baseboard_dpi_switch.png" alt="Hardware Connection photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 - Correspondence between CAN and DIP switches:
 
 |             | DIP switch |             | DIP switch |
@@ -434,7 +434,7 @@ Using the same method, parameters for 1M can be calculated. Because some registe
 
 #### 6. Update results in the configuration file
 Configuration file path:
-```
+```text
 ${mcu_sdk}/Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_PBcfg.c
 ```
 
@@ -757,7 +757,7 @@ CAN receive and send functions depend on IPC resources. When transmission rate i
 #### Simple CAN Send/Receive Sample
 
 **Directory Structure**
-```
+```text
 // /app/Can/can_send
 .
 ├── Makefile // Main build script
@@ -837,7 +837,7 @@ Send end, send package total: 1 frame total: 1
  0x0  0xaa  0xaa  0xaa  0xaa  0xaa  0xaa  0xfc
 ```
 4. The following output indicates success:
-```
+```text
 [canhal_get] [bypass] [canframe] canid is 0x00000131 timestamp is 0x10b221 data is:
  0x0  0xaa  0xaa  0xaa  0xaa  0xaa  0xaa  0xfc
 ```
@@ -1008,7 +1008,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     ```
 
 - Hardware configuration in use: CAN controllers, IPC instance and channel
-    ```
+    ```text
     group name is can6_ins0ch6
     group name is can7_ins4ch7
     group name is can8_ins4ch2
@@ -1017,7 +1017,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     ```
 
 - Hardware configuration in use: CAN controllers, IPC instance and channel
-    ```
+    ```text
     group name is can6_ins0ch6
     group name is can7_ins4ch7
     group name is can8_ins4ch2
@@ -1040,7 +1040,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     ```
 
 - Send thread output showing how many frames were forwarded to MCU and the rate
-    ```
+    ```text
     [send_frame_data 266] [INFO]: Target can5_ins0ch4 Time: 0.005230s
     [send_frame_data 268] [INFO]: Send success count: 5 Total:5
     [send_frame_data 271] [INFO]: 61185.468750 byte/s -> 59.751434kb/s
@@ -1058,7 +1058,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     ```
 
 - Receive timeout: after starting receive threads, the program waits for data. Long periods without data report -303 errors. Judge whether this is abnormal based on context. Threads exit after 100s.
-    ```
+    ```text
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
@@ -1075,7 +1075,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     ```
 
 - After pressing Ctrl+C, each receive thread shows packet count and maximum delay (CAN FD only). Because CAN5 has no device connected, received packet count is 0
-    ```
+    ```text
     Target :can7_ins4ch7 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:32209 us
     Target :can6_ins0ch6 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:41182 us
     Target :can8_ins4ch2 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:22676 us
@@ -1083,7 +1083,7 @@ Example running `./can_multi_ch -t 2 -l 64 -n 5`:
     Target :can5_ins0ch4 recv frame num: 0 Total recv frame num: 5 Maximum transmission time:0 us
     ```
 - Resource release
-    ```
+    ```text
     [INFO][hb_ipcf_hal.cpp:553] [channel] can5_ins0ch4 [ins] 0 [id] 4 deinit success.
     [INFO][hb_ipcf_hal.cpp:553] [channel] can8_ins4ch2 [ins] 0 [id] 2 deinit success.
     [INFO][hb_ipcf_hal.cpp:553] [channel] can9_ins0ch3 [ins] 0 [id] 3 deinit success.
@@ -1106,7 +1106,7 @@ Continuously updated
 ### Library Log Switch
 
 `CAN_HAL_DEBUG_LEVEL` is an environment variable that controls log output level of `libhbcanhal.so`. Values represent log levels that determine which messages are recorded:
-```
+```text
 0 (log_trace): Trace level.
 1 (log_debug): Debug level.
 2 (log_info): Info level.
@@ -1120,13 +1120,13 @@ Setting `CAN_HAL_DEBUG_LEVEL` controls verbosity. For example, value 2 prints `l
 ### MCU-Side DEBUG Application
 1. Enter the MCU1 console
 2. Run command: `can_tran_debug`
-```
+```text
 can_tran_debug
 ```
 
 3. Under `/sys/class/remoteproc/remoteproc_mcu1`, use `cat log` to view results
 
-   <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug log" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug log" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 
 ### Application Programming Interface

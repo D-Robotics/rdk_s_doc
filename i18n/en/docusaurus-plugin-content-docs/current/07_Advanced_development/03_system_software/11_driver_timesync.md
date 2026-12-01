@@ -57,7 +57,7 @@ ptp4l supports gptp functionality and can act as either a master or a slave; if 
 
 You can view the help information via ptp4l -h:
 
-```
+```text
   root@ubuntu:/userdata# ptp4l -h
 
   usage: ptp4l [options]
@@ -115,7 +115,7 @@ For detailed information on the configuration file, please refer to: [https://li
 
 automotive-master.cfg:
 
-```
+```text
 #
 # Automotive Profile example configuration for master containing those
 # attributes which differ from the defaults.  See the file, default.cfg, for
@@ -149,7 +149,7 @@ inhibit_delay_req       1
 
 automotive-slave.cfg:
 
-```
+```text
 #
 # Automotive Profile example configuration for slaves containing those
 # attributes which differ from the defaults.  See the file, default.cfg, for
@@ -196,7 +196,7 @@ phc2sys is used to synchronize the Linux system time to the PHC time, or to sync
 
 You can view the usage instructions via phc2sys --h:
 
-```
+```text
   root@ubuntu:/userdata# phc2sys -h
 
   usage: phc2sys [options]
@@ -243,13 +243,13 @@ The following demonstrates how to use ptp4l and phc2sys to synchronize the maste
 
 Execute the following commands on the Master side:
 
-```
+```text
   ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-master.cfg -m -l 7
 ```
 
 Execute the following commands on the Slave side:
 
-```
+```text
   ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-slave.cfg -m -l 7 > ptp4l.log &
   phc2sys -s eth0 -c CLOCK_REALTIME --transportSpecific=1 -m --step_threshold=1000 -w > phc2sys.log &
 ```
@@ -258,7 +258,7 @@ Execute the following commands on the Slave side:
 
 Slave side log:
 
-```
+```text
   ptp4l[8330.884]: PI servo: sync interval 1.000 kp 0.700 ki 0.300000
   ptp4l[8330.885]: master offset 21 s3 freq -391 path delay 690
   ptp4l[8330.998]: port 1: delay timeout
@@ -270,7 +270,7 @@ Slave side log:
 ```
 
 Master side log:
-```
+```text
   ptp4l[3469.136]: config item /var/run/ptp4l.inhibit_delay_req is 1
   ptp4l[3469.136]: config item (null).uds_address is '/var/run/ptp4l'
   ptp4l[3469.136]: port 0: INITIALIZING to LISTENING on INIT_COMPLETE
@@ -299,7 +299,7 @@ When using the ptp time synchronization solution, for example, if the radar acts
 The following modification is only effective when the SoC acts as the ptp4l master. This modification will affect the functionality when the SoC acts as a ptp4l slave!
 :::
 
-```
+```text
   diff --git a/ethernet/hobot/hobot_eth_super_ptp.c b/ethernet/hobot/hobot_eth_super_ptp.c
   index 0bfe2250..60577ea4 100755
   --- a/ethernet/hobot/hobot_eth_super_ptp.c
@@ -320,7 +320,7 @@ Since there are multiple timelines in the current system, such as systime, phc, 
 
 Parse the default timeline configuration in the dts, as follows:
 
-```
+```text
   globaltime: globaltime {
     compatible = "hobot,globaltime";
     globaltime = <2>; /* 0-systime, 1-phc, 2-rtc */
@@ -331,7 +331,7 @@ Parse the default timeline configuration in the dts, as follows:
 
 The globaltime attribute in the dts indicates the default global timeline used by the system. RTC time is used by default. The mapping is as follows:
 
-```
+```text
   0:systime
   1:phc
   2:rtc
@@ -339,7 +339,7 @@ The globaltime attribute in the dts indicates the default global timeline used b
 
 If the timeline selects the network card phc time, the phc-index attribute further determines which network card's phc time is currently used. The mapping is as follows:
 
-```
+```text
   0:phc0
   1:phc1
 ```
@@ -348,13 +348,13 @@ Provide /sys interface to the application layer to set or get the current system
 
 View the current system-wide timeline configuration:
 
-```
+```bash
   cat /sys/devices/platform/soc/soc:globaltime/globaltime
 ```
 
 Set the system-wide timeline option:
 
-```
+```bash
   echo 0 >/sys/devices/platform/soc/soc:globaltime/globaltime
   or
   echo 1 >/sys/devices/platform/soc/soc:globaltime/globaltime
@@ -366,13 +366,13 @@ Provide /sys interface to the application layer to set or get the currently sele
 
 View the currently selected phc index:
 
-```
+```bash
   cat /sys/devices/platform/soc/soc:globaltime/phcindex
 ```
 
 Set the phc index:
 
-```
+```bash
   echo 0 >/sys/devices/platform/soc/soc:globaltime/phcindex
   or
   echo 1 >/sys/devices/platform/soc/soc:globaltime/phcindex
@@ -384,7 +384,7 @@ Set the phc index:
 
 Provide interfaces to other kernel modules to check which timeline is currently used by the system and which phc is used, as follows:
 
-```
+```text
   int32_t hobot_get_global_time_type(uint32_t *global_time_type);
   int32_t hobot_get_phc_index(uint32_t *phc_index);
 ```
@@ -418,7 +418,7 @@ Determine which time synchronization method to use by modifying the configuratio
 
 PHC synchronizes RTC
 
-```
+```text
   /*TimeSync Config Begin*/
   uint8 ConfigSource[] = {
     TIMEKEEPER_NONE, //TimeKeeperRTC Source
@@ -453,7 +453,7 @@ ConfigSource: Configure the time source for each time. If a time does not need t
 
 The configurable time sources are:
 
-```
+```c
   typedef enum TimeKeeperIndexEnum {
     TIMEKEEPER_RTC_INDEX,
     TIMEKEEPER_GPS_INDEX,
@@ -473,7 +473,7 @@ Enable\_HobotTimesync\_Debug: Configure whether to enable printing;
 
 TimeSync\_PPS\_Index: Configure which PPS to use for time synchronization. The available PPS options are as follows:
 
-```
+```text
   #define TIMESYNC_AON_RTC_PPS 0
   #define TIMESYNC_PPS0 2
   #define TIMESYNC_PPS1 3
@@ -490,7 +490,7 @@ TimeSync\_PPS\_Index: Configure which PPS to use for time synchronization. The a
 
 If you want to configure RTC and GPS for time synchronization, the configuration is as follows:
 
-```
+```text
   /*TimeSync Config Begin*/
   uint8 ConfigSource[] = {
     TIMEKEEPER_GPS_INDEX, //TimeKeeperRTC Source
@@ -591,7 +591,7 @@ The following example illustrates how to modify the configuration to set the PPS
 
 <DocScope products="RDK S100">
 1. Modify the default pps_source in the Port configuration to ETH PPS
-```
+```c
  static const Port_Lld_PpsConfigType PpsConfig =
  {
      (boolean)TRUE,
@@ -600,7 +600,7 @@ The following example illustrates how to modify the configuration to set the PPS
  };
 ```
 2. Configure the pin as PPS_OUT func 
-```
+```text
 -    {(uint8)2, "PPS_OUT", (boolean)TRUE, {(boolean)TRUE, (boolean)FALSE, (boolean)TRUE, (boolean)TRUE, (boolean)TRUE, GPIO, PORT_PIN_CONFIG_TYPE0, PORT_PULL_NONE, PORT_DRIVE_DEFAULT, PORT_PIN_DIR_OUT, PORT_PIN_LEVEL_HIGH}},
 +    {(uint8)2, "PPS_OUT", (boolean)TRUE, {(boolean)TRUE, (boolean)FALSE, (boolean)TRUE, (boolean)TRUE, (boolean)TRUE, PPS_OUT, PORT_PIN_CONFIG_TYPE0, PORT_PULL_NONE, PORT_DRIVE_DEFAULT, PORT_PIN_DIR_OUT, PORT_PIN_LEVEL_HIGH}},
 ```
@@ -608,7 +608,7 @@ The above is implemented by modifying `McalCdd/gen_s100_sip_B/Port/src/Port_PBcf
 </DocScope>
 <DocScope products="RDK S600">
 1. Modify the default pps_source in the Port configuration to ETH PPS
-```
+```c
  static const Port_Lld_PpsConfigType PpsConfig =
  {
      (boolean)TRUE,
@@ -691,7 +691,7 @@ To modify the output period, change the last parameter `<1000000000>`, which is 
 
 To configure Acore Eth PPS as a flex output, use the ethtool tool with the following command format:
 
-```
+```text
 ethtool hobot_gmac --set-flex-pps ethX index 0 fpps on interval 1000000000;
 ```
 
@@ -722,13 +722,13 @@ Constraints:
 
 After configuration is enabled, check the sys node assert change to confirm whether the PPS configuration is effective.
 
-```
+```bash
 cat /sys/class/pps/pps[4]/assert
 ```
 
 /sys/class/pps contains multiple PPS entries. Identify which PPS corresponds to the MCU PPS via the name.
 
-```
+```bash
 cat /sys/class/pps/pps[*]/name
 ```
 
@@ -774,14 +774,14 @@ After installing the hobot-sp-samples\_\*.deb package on the board, the timesync
 
 This sample mainly relies on the API header files provided by ipcfhal and timesync
 
-```
+```c
 #include "hb_ipcf_hal.h"
 #include "hobot_clock_hal.h"
 ```
 
 The libraries that the compilation depends on are as follows:
 
-```
+```text
   LIBS := -lhbipcfhal -lhbtimesynchal -lpthread -lalog
 ```
 
@@ -789,7 +789,7 @@ Compilation command:
 
 Enter the /app/timesync_demo/sample_timesync directory on the board and execute
 
-```
+```bash
   make
 ```
 
@@ -801,7 +801,7 @@ The build environment for this sample on the MCU side uses the build tool in the
 
 Compile the FreeRtos image version. Note:
 
-```
+```text
   # Enter the Build/FreeRtos directory
   python build_freertos.py lite matrix B s100 gcc debug # Hardware board or project name
   python build_freertos.py lite matrix B s600 gcc debug # Hardware board or project name
@@ -823,7 +823,7 @@ If you need to run gptp time synchronization, ensure network connectivity.
 
 To prevent interference from the Linux operating system's built-in time synchronization service, execute the following command to disable the Linux built-in time synchronization service.
 
-```
+```bash
   systemctl stop systemd-timesyncd
 ```
 
@@ -833,7 +833,7 @@ To prevent interference from the Linux operating system's built-in time synchron
 
 Modify the configuration in the ./Service/TimeSync/src/Hobot_TimeSync.c code on the MCU side as follows:
 
-```
+```text
 /* Timesync Config Begin */
 uint8_t ConfigSource[] = {
     TIMEKEEPER_IPC_INDEX,   // TimeKeeperRTC Source
@@ -864,21 +864,21 @@ When modifying the MCU side, pay attention to the impact of the PRODUCT_IMAGE ma
 
 After burning and starting, the MCU executes the following commands by default. The first command specifies the PPS trigger source as mcu eth; the second command starts the time synchronization service.
 
-```
+```text
   TimeSyncCtrl 4 10
   TimeSyncCtrl 6
 ```
 
 The command to enable MCU side log printing is as follows:
 
-```
+```text
 TimeSyncCtrl 1
 ```
 
 :::tip
 The MCU does not start the time synchronization service by default. If you want to configure default startup, in addition to modifying the configurations described above, you also need to add initialization actions, as shown below:
 
-```
+```text
 TASK(OsTask_SysCore_Startup)
 {
   ......
@@ -893,7 +893,7 @@ After completing the above configuration, upon loading the MCU1 firmware, the ti
 Execute the following commands on Acore. The first command sets the log level to allow output to the console; the second command starts ptp time synchronization, synchronizing the external ptp master time to the Acore network card;
 The third command synchronizes the network card time to the Linux system time; the fifth command starts the time synchronization program, synchronizing the Acore network card time to the MCU side Rtc.
 
-```
+```bash
 export LOGLEVEL=15
 ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-slave.cfg -m -l 7 > ptp4l.log &
 phc2sys -s eth0 -c CLOCK_REALTIME --transportSpecific=1 -m --step_threshold=1000 -w > phc2sys.log &
@@ -909,7 +909,7 @@ Key parameter descriptions:
 
 Acore time synchronization log is as follows:
 
-```
+```text
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:510] ************************************************
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:517] Monotonic_raw time: second = 222, nanosecond = 557846725
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:520] PPS fetch infobuf time: second = 1745925136, nanosecond = 454616475
@@ -929,7 +929,7 @@ The "timesync ipc send data succeed" message indicates that the Acore network ca
 
 MCU time synchronization log is as follows:
 
-```
+```text
 [0162.799758 0]*
 [0162.802970 0]RTC snapshot time:1745925071.455114934
 [0163.000408 0]Timesync_RecvCallback.

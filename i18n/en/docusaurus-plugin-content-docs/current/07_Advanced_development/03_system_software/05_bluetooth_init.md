@@ -89,7 +89,7 @@ sudo systemctl disable hobot-bluetooth
 
 The Bluetooth initialization script `/usr/bin/startbt.sh` detects and initializes Bluetooth devices in the following order:
 
-```
+```text
 ┌─────────────────────────────┐
 │    Bluetooth init start     │
 └──────────────┬──────────────┘
@@ -222,7 +222,7 @@ hciconfig hci0
 ```
 
 Example output:
-```
+```text
 hci0:   Type: Primary  Bus: USB
         BD Address: 00:11:22:33:44:55  ACL MTU: 1021:8  SCO MTU: 64:1
         UP RUNNING PSCAN ISCAN

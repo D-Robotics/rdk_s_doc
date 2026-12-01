@@ -42,7 +42,7 @@ The S100 MCU provides 4 I2C controllers (I2C6~9) in total, with Fast Mode Plus a
 
 ## Software Architecture
 
-The I2C driver uses a layered design: the application layer calls the driver through the I2c API, the driver then calls the low-level LLD to operate hardware registers directly, and the configuration is provided by PBCfg and board-level configuration.
+The I2C driver uses a layered design: the application layer calls the driver through the I2C API, the driver then calls the low-level LLD to operate hardware registers directly, and the configuration is provided by PBCfg and board-level configuration.
 
 ```mermaid
 flowchart LR

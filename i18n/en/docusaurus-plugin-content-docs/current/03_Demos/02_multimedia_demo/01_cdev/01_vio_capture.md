@@ -21,7 +21,7 @@ The example source code is pre-installed in the `/app/cdev_demo/vio_capture/` di
 
 On-board path: `/app/cdev_demo/vio_capture/`
 
-```
+```text
 vio_capture/
 ├── Makefile
 └── capture.c

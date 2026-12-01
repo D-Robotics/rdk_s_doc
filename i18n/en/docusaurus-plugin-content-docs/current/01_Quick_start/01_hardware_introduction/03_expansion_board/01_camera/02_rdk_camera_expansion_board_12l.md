@@ -43,11 +43,11 @@ The RDK S100 Camera Expansion Board (12 channels) (hereinafter referred to as th
 
 ### Topology Diagram
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image_s100_camera_expansion_board_12CH.png" alt="RDK S100 Camera Expansion Board 12 Channels architecture topology diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image_s100_camera_expansion_board_12CH.png" alt="RDK S100 Camera Expansion Board 12 Channels architecture topology diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ### Interface Overview
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-s100_camera_expansion_board_interface_12l.png" alt="RDK S100 Camera Expansion Board 12 Channels interface diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-s100_camera_expansion_board_interface_12l.png" alt="RDK S100 Camera Expansion Board 12 Channels interface diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 <div className="table-responsive">
 

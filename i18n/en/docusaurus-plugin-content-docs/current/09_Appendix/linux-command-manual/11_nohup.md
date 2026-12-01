@@ -10,7 +10,7 @@ By default (when not redirected), it outputs a file named nohup.out to the curre
 
 ## Syntax
 
-```
+```text
 nohup COMMAND [ARG]... [ & ]
 nohup OPTION
 ```
@@ -30,7 +30,7 @@ nohup OPTION
 
 The following command executes the test.sh script in the background under the root directory:
 
-```
+```text
 nohup /root/test.sh &
 ```
 
@@ -42,13 +42,13 @@ nohup test output
 
 To stop the execution, you need to use the following command to find the PID of the running script using nohup, and then use the kill command to delete it:
 
-```
+```bash
 ps aux | grep "test.sh" 
 ```
 
 The following command executes the test.sh script in the background under the root directory and redirects the input to the test.log file:
 
-```
+```text
 nohup /root/test.sh > test.log 2>&1 &
 ```
 
