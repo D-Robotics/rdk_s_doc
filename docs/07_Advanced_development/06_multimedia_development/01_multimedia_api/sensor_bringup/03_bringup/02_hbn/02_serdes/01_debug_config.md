@@ -177,13 +177,11 @@ typedef enum CONFIG_INDEX_B {
 :::note
 上述配置在代码中定义：`inc/develop/camera_mod_sensor_data.h`、`inc/develop/camera_mod_sensor_cfbit.h`
 
-关于 EMBEDDED_MODE / EMBEDDED_DATA 定义的说明，功能适配可按如下建议：
+关于 EMBEDDED_MODE / EMBEDDED_DATA 用于控制 EMB的两种模式，详细见 [EMB DATA接收解析](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/features/emb_data)。
 
 | EMBEDDED_MODE | EMBEDDED_DATA | 说明                                  |
 | ------------- | ------------- | ------------------------------------- |
-| 0             | 0             | 正常出图无 EMB 模式                   |
-| 1             | 0             | EEMB 默认模式                         |
-| 1             | 1             | EEMB 扩展模式（如果有，可自定义增加） |
+| 1             | 0             | EEMB 模式                         |
 | 0             | 1             | IEMB 模式                             |
 :::
 
