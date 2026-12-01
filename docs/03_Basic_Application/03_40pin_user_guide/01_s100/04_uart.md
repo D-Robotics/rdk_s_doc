@@ -8,9 +8,27 @@ sidebar_position: 4
 import DocScope from '@site/src/components/DocScope';
 ```
 
-RDK S100 在 40PIN 支持 UART2，没有使能，物理管脚号 8 和 10，IO 电压 3.3V。
+RDK S100 在 40PIN 支持 UART2，没有使能，物理管脚号 8 和 10，IO 电压 3.3V。`I2C5` 与 `UART2` 复用同一组 40-pin，二者互斥，不能同时使能。
 
-:::info
+<DocScope versions=">=4.1.0">
+
+:::info 说明
+
+- 先拨动 40pin 排针旁的拨码开关，标有 **40PIN** 的那一组往右拨接 `UART2`。
+
+    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="40PIN 与 UART2、I2C5 拨码开关" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0,0' }} />
+
+- 4.1.0 及以上版本，在 [srpi-config 工具配置](../../../02_System_configuration/02_srpi-config.md) 的 Interface Options 中打开 **Peripheral bus config**（外设总线配置），选择使能 `UART2`。若只修改软件配置而不拨动拨码开关，串口回环测试会出现只能发送、接收不到数据的情况。
+
+- 管脚定义请参考 [管脚配置与定义](./01_40pin_define.md#40pin_define)。
+
+:::
+
+</DocScope>
+
+<DocScope versions="<4.1.0">
+
+:::info 说明
 
 40pin 上需要拨动拨码开关来选择使用 UART2 还是 I2C5, 具体细节可以查看下图：
 
@@ -58,6 +76,8 @@ i2c5: i2c@39470000 {
 
 :::
 
+</DocScope>
+
 请参阅 `/app/40pin_samples/test_serial.py`了解如何使用串口的详细信息。
 
 :::tip
@@ -78,7 +98,7 @@ i2c5: i2c@39470000 {
 
 
 - 运行 `python3 /app/40pin_samples/test_serial.py`
-- 从打印的串口设备（其中 /dev/ttyS0 是系统调试口，不建议对它进行测试，除非你完全明白它的作用）中选择总线号和片选号作为输入选项，例如 RDK S100 选择测试 `/dev/ttyS2`按回车键确认，并输入波特率参数：
+- 从打印的串口设备（其中 /dev/ttyS0 是系统调试口，不建议对它进行测试，除非你完全明白它的作用）中选择要测试的设备作为输入选项，例如 RDK S100 选择测试 `/dev/ttyS2`，按回车键确认，并输入波特率参数：
 
 ```
 root@ubuntu:/app/40pin_samples# ./test_serial.py

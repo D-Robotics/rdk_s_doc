@@ -530,11 +530,14 @@ RDK S100默认配置了6组参数，用户可以通过修改 Can_aControllerConf
 | 3                    | 1M         | 5M（短距离:小于50m） |
 | 4                    | 1M         | 5M（长距离:大于50m） |
 | 5                    | 1M         | 8M         |
+
 <DocScope products="RDK S100">
-## Bus Off自恢复配置
-`Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_Lld_Ip_PBcfg.c`中
-ctrlOptions成员添加`FLEXCAN_IP_BUSOFF_RECOVERY_U32`宏，将使能CAN控制器的硬件Bus Off自恢复功能（默认已经使能）
-```
+
+## Bus Off 自恢复配置
+
+`Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_Lld_Ip_PBcfg.c` 中 ctrlOptions 成员添加 `FLEXCAN_IP_BUSOFF_RECOVERY_U32` 宏，将使能 CAN 控制器的硬件 Bus Off 自恢复功能（默认已经使能）。
+
+```c
 const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 {
     /* Hardware Channel FLEXCAN_0 */
@@ -550,26 +553,32 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 
 ## 禁止自动重传配置
 
-启用MCU侧的禁止自动重传需执行以下步骤：
-1. `Config/McalCdd/gen_s100_sip_B_mcu1/Can/inc/Can_Cfg.h`中启用`CAN_TX_ERR_ABORT_SUPPORT`宏
-```
-/**
-*   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
-*/
-#define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
-```
-2. `Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`中使能对应实例的错误中断
-```
-{Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
-{Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
-{Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
-{Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
-{Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
-```
+启用 MCU 侧的禁止自动重传需执行以下步骤：
+
+1. 在 `Config/McalCdd/gen_s100_sip_B_mcu1/Can/inc/Can_Cfg.h` 中启用 `CAN_TX_ERR_ABORT_SUPPORT` 宏。
+
+   ```c
+   /**
+   *   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
+   */
+   #define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
+   ```
+
+2. 在 `Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c` 中使能对应实例的错误中断。
+
+   ```c
+   {Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   ```
+
 ## 软复位
 
-若需复位CAN控制器，可执行以下代码：
-```
+若需复位 CAN 控制器，可执行以下代码：
+
+```c
     /* 复位CAN5 */
     Can_SetControllerMode(CanController_5, CAN_CS_STOPPED);
     Can_SetControllerMode(CanController_5, CAN_CS_STARTED);
@@ -578,6 +587,32 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
     Can_SetControllerMode(CanController_6, CAN_CS_STARTED);
 
     ...
+```
+</DocScope>
+
+<DocScope products="RDK S600">
+## 禁止自动重传配置
+
+启用MCU侧的禁止自动重传需执行以下步骤：
+1. `Config/McalCdd/gen_s600_md_mcu1/Can/inc/Can_Cfg.h`中启用`CAN_TX_ERR_ABORT_SUPPORT`宏
+```c
+/**
+*   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
+*/
+#define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
+```
+2. `Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`中使能对应实例的错误中断（S600 默认使用 CAN1~CAN10，需将使用到的实例对应错误中断修改为 `ENABLE`）
+```c
+{Os_IntChannel_Can1_ErrorIsr, Os_Isr_Can1_ErrorIsr, OS_IMASK_FOR_Can1_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can2_ErrorIsr, Os_Isr_Can2_ErrorIsr, OS_IMASK_FOR_Can2_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can3_ErrorIsr, Os_Isr_Can3_ErrorIsr, OS_IMASK_FOR_Can3_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can4_ErrorIsr, Os_Isr_Can4_ErrorIsr, OS_IMASK_FOR_Can4_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can5_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can6_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can7_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can8_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can9_ErrorIsr/8, ENABLE},
+{Os_IntChannel_Can10_ErrorIsr, Os_Isr_Can10_ErrorIsr, OS_IMASK_FOR_Can10_ErrorIsr/8, ENABLE},
 ```
 </DocScope>
 
@@ -743,9 +778,9 @@ $ tree /app/Can/can_multi_ch
 └── run.sh // 运行脚本
 
 ```
-json 文件配置主要包括3个 json 配置文件：`node.json`、`ipcf_channel.json`、`channels.json`。目前为了支持多进程，各个进程都会去当前路径下的 `config` 目录下寻找这3个配置文件。
+json 文件配置主要包括3个 json 配置文件：`nodes.json`、`ipcf_channel.json`、`channels.json`。目前为了支持多进程，各个进程都会去当前路径下的 `config` 目录下寻找这3个配置文件。
 
-`node.json` 负责创建虚拟 CAN 设备节点给 CANHAL API 访问。关键配置选项包括：
+`nodes.json` 负责创建虚拟 CAN 设备节点给 CANHAL API 访问。关键配置选项包括：
 - `channel_id` 字段指定该虚拟 CAN 设备从 ipc 配置文件 `ipcf_channel.json` 中哪一个节点获取数据。
 - `target` 字段表示该虚拟 CAN 设备节点的名称，CANHAL API 通过该名称访问指定的节点。
 - `enable` 字段表示该节点是否使能。
@@ -785,7 +820,7 @@ json 文件配置主要包括3个 json 配置文件：`node.json`、`ipcf_channe
   ]
 }
 ```
-ipcf_channel.json 将 node.json 中用到的 ipc 节点映射到具体的 instance 和 channel。
+ipcf_channel.json 将 nodes.json 中用到的 ipc 节点映射到具体的 instance 和 channel。
 ```json
 {
   "enable" : true,
@@ -1346,17 +1381,6 @@ RDK S100 / S600 上 CANHAL 默认走 IPCF 通道，将 MCU 侧 CAN 数据转发�
 ```bash
 export CAN_HAL_DEBUG_LEVEL=4
 ```
-#### MCU侧DEBUG应用说明
-1. 进入 MCU1的控制台
-2. 输入命令：can_tran_debug
-```
-can_tran_debug
-```
-
-3. 在 `/sys/class/remoteproc/remoteproc_mcu1` 路径下使用 `cat log` 命令查看结果
-
-   <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug日志" style={{ width: '100%' }} />
-
 
 #### 常见错误现象
 
@@ -1372,38 +1396,33 @@ can_tran_debug
 | 发送失败 | `-400` / `-401` | 检查指针、长度，以及单次发送是否超过 4096 字节 |
 | 未 Init 就收发 | `-204` / `-309` | 调整调用顺序：`canInit` → 收发 → `canDeInit` |
 
-打开 CANHAL 日志有助于定位具体失败点：
-
-```bash
-export CAN_HAL_DEBUG_LEVEL=4
-```
-
 ### MCU 侧 DEBUG 应用说明
-1. 进入 MCU1的控制台
-2. 输入命令：can_tran_debug
-```
-can_tran_debug
-```
 
-3. 在 `/sys/class/remoteproc/remoteproc_mcu1` 路径下使用 `cat log` 命令查看结果
+1. 进入 MCU1 的控制台。
+2. 输入命令 `can_tran_debug`。
 
-   <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug日志" style={{ width: '100%' }} />
+   ```bash
+   can_tran_debug
+   ```
+
+3. 在 `/sys/class/remoteproc/remoteproc_mcu1` 路径下使用 `cat log` 命令查看结果。
+
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug 日志" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### 典型错误日志解析
-**Q**: 打印`Exceed max delay!err_cnt: 67, acore time:1756707954010 ms, can mintime: 1756707948933 ms,can delay: 5077 ms, limit_ms: 28 ms`
+**Q**: 打印 `Exceed max delay!err_cnt: 67, acore time:1756707954010 ms, can mintime: 1756707948933 ms,can delay: 5077 ms, limit_ms: 28 ms`
 
-**A**: 类似这种错误具体原因是mcu打上时间戳到acore接收到can数据时会在算一个时间，通过计算差值来统计（mcu->acore）延时，如果超过阈值就会报此错误。
+**A**: MCU 在发送时打上时间戳。Acore 收到 CAN 数据后计算时间差，用来统计 MCU 到 Acore 的延时。差值超过阈值就报这个错误。较大可能是系统没有及时调度 IPC 接收线程。可以尝试提高 IPC 中断线程的优先级。
 
-**Q**: 打印`put_data_tofifo()[1151]: [0][4] failed fifo in len 97 avail61 cnt 1`
+**Q**: 打印 `put_data_tofifo()[1151]: [0][4] failed fifo in len 97 avail61 cnt 1`
 
-**A**: 出现这个错误的时候表示recv can包的内存不够，需要排查两处：
-- 1：read是不是可以及时执行，中间不要有太多依赖。
-- 2：acore的处理速度跟不上mcu的处理速度，需要提高kfifio data区域大小。
+**A**: 出现这个错误的时候表示 recv can 包的内存不够，需要排查两处：
+- read 是不是可以及时执行，中间不要有太多依赖。
+- Acore 的处理速度跟不上 MCU 的处理速度，需要提高 kfifo data 区域大小。
 
-**Q**: 打印`ipc-drv: ipc_shm_acquire_buf() [1209]: instance 4 noready`
+**Q**: 打印 `ipc-drv: ipc_shm_acquire_buf() [1209]: instance 4 noready`
 
-**A**: 出现这种错一般是mcu1挂了，或者mcu1没有起来。
-
+**A**: 出现这种错一般是 mcu1 挂了，或者 mcu1 没有起来。
 
 ### 应用程序接口
 
