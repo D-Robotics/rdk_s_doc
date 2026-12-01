@@ -95,7 +95,7 @@ The data flow is shown in the figure above:
 Solution features:
 - Supports data passthrough correctness verification.
 - Supports data passthrough packet loss detection.
-- Supports transmission timeout detection. When the MCU-side CAN2IPC forwards data, it stamps packets with an MCU-side timestamp. After Acore CANHAL receives data, it reads the Acore timestamp. An alarm is raised if transmission times out. Note: time synchronization must be started in advance to synchronize MCU RTC time with Acore NIC phc0 time.
+- Supports transmission timeout detection. When the MCU-side CAN2IPC forwards data, it stamps packets with an MCU-side timestamp. After Acore CANHAL receives data, it reads the Acore timestamp. An alarm is raised if transmission times out. Note: time synchronization must be started in advance to synchronize MCU RTC time with Acore NIC phc0 time. For details, see [Time Synchronization Solution](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-time-synchronization-explanation).
 - Supports parallel transmission on multiple CAN channels. Data from multiple MCU-side CAN controllers can be forwarded to Acore simultaneously. Acore applications read CAN data from different channel numbers through CANHAL.
 - Because CANHAL uses IPC for underlying transport, and IPC currently does not support multiple processes or threads reading/writing the same channel, CANHAL does not support this either.
 
@@ -532,6 +532,65 @@ RDK S100 configures 6 parameter sets by default. Users can select baud rate by m
 | 4                    | 1M                  | 5M (long distance: &gt;50m) |
 | 5                    | 1M                  | 8M           |
 
+<DocScope products="RDK S100">
+
+## Bus Off self-recovery
+
+In `Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_Lld_Ip_PBcfg.c`, add the `FLEXCAN_IP_BUSOFF_RECOVERY_U32` macro to the `ctrlOptions` member. This enables hardware Bus Off self-recovery for the CAN controller. It is enabled by default.
+
+```c
+const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
+{
+    /* Hardware Channel FLEXCAN_0 */
+    {
+        ...
+        /* Loopback enabled or not */
+        FLEXCAN_NORMAL_MODE,
+        /* Controller Options */
+        (uint32)( FLEXCAN_IP_BUSOFF_RECOVERY_U32 | FLEXCAN_IP_ISO_U32 |FLEXCAN_IP_EACEN_U32),
+    },
+}
+```
+
+## Disable automatic retransmission
+
+To disable automatic retransmission on the MCU, follow these steps:
+
+1. Enable the `CAN_TX_ERR_ABORT_SUPPORT` macro in `Config/McalCdd/gen_s100_sip_B_mcu1/Can/inc/Can_Cfg.h`.
+
+   ```c
+   /**
+   *   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
+   */
+   #define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
+   ```
+
+2. Enable the error interrupt for the corresponding instance in `Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`.
+
+   ```c
+   {Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
+   ```
+
+## Soft reset
+
+To reset a CAN controller, run the following code:
+
+```c
+    /* Reset CAN5 */
+    Can_SetControllerMode(CanController_5, CAN_CS_STOPPED);
+    Can_SetControllerMode(CanController_5, CAN_CS_STARTED);
+    /* Reset CAN6 */
+    Can_SetControllerMode(CanController_6, CAN_CS_STOPPED);
+    Can_SetControllerMode(CanController_6, CAN_CS_STARTED);
+
+    ...
+```
+
+</DocScope>
 
 ## Multi-Frame Merge Configuration
 
@@ -556,6 +615,113 @@ Acore also supports multi-packet merge transmission. Only related data structure
 #define CAN_FRAME_NUM (1)   // Number of merged packets on Acore side
 struct pack_info pack = { 0 };
 pack.data_num = CAN_FRAME_NUM;
+```
+
+## Hardware Timestamp Acquisition
+
+The CAN driver supports capturing timestamps in hardware when frames are sent or received (CAN FD High Resolution Time Stamp). Each frame is stamped with a microsecond-level hardware time, avoiding jitter caused by software interrupts and task scheduling.
+
+### Configuration Method
+
+Hardware timestamps are disabled by default. For both S100 and S600, you must manually enable the feature macros in the product-specific `Can_Lld_Ip_Cfg.h` and use the RTC as the timestamp source. Each product uses its own configuration file and driver:
+
+<DocScope products="RDK S600">
+S600 uses the `McalCdd/Can_Pro` driver. The configuration file is `${mcu_sdk}/Config/McalCdd/gen_s600_md_mcu1/Can/inc/Can_Lld_Ip_Cfg.h`. The configuration items to modify are:
+
+```c
+/* @brief Has FlexCAN Timestamp enabled */
+#define FLEXCAN_IP_FEATURE_HAS_TS_ENABLE    (STD_ON)
+/* @brief Has FlexCAN High Resolution Timer for Time stamp CAN Message */
+#define FLEXCAN_IP_FEATURE_HAS_HR_TIMER    (STD_ON)
+
+/* @brief Has FlexCAN High Resolution Timer Source */
+#define FLEXCAN_IP_HR_TIMESTAMP_SOURCE    (FLEXCAN_HRTIMERSRC_RTC)
+```
+
+- `FLEXCAN_IP_FEATURE_HAS_TS_ENABLE`: default `STD_OFF`; set it to `STD_ON` to enable the FlexCAN timestamp feature. When disabled, the driver does not configure timestamp-related registers.
+- `FLEXCAN_IP_FEATURE_HAS_HR_TIMER`: default `STD_OFF`; set it to `STD_ON` to enable the 32-bit high-resolution timestamp. The hardware captures `HR_TIME_STAMP` only after this is enabled.
+- `FLEXCAN_IP_HR_TIMESTAMP_SOURCE`: default `FLEXCAN_HRTIMERSRC_UNUSED`; set it to `FLEXCAN_HRTIMERSRC_RTC` to use the RTC as the timestamp source (ACore and MCU share the same RTC hardware). `FLEXCAN_HRTIMERSRC_PHC` (Acore NIC phc0) is also available.
+</DocScope>
+<DocScope products="RDK S100">
+S100 uses the `McalCdd/Can` driver. The configuration file is `${mcu_sdk}/Config/McalCdd/gen_s100_sip_B_mcu1/Can/inc/Can_Lld_Ip_Cfg.h`. The configuration items to modify are as follows (the timestamp source of S100 is fixed to RTC by hardware, and there is no source selection macro):
+
+```c
+/* @brief Has FlexCAN Timestamp enabled */
+#define FLEXCAN_IP_FEATURE_HAS_TS_ENABLE    (STD_ON)
+/* @brief Has FlexCAN High Resolution Timer for Time stamp CAN Message */
+#define FLEXCAN_IP_FEATURE_HAS_HR_TIMER    (STD_ON)
+
+#if (FLEXCAN_IP_FEATURE_HAS_HR_TIMER == STD_ON)
+/* Fixed value of the RTC timestamp source */
+#define FLEXCAN_HRTIMERSRC_RTC_VALUE   (0U)
+/* Whether the timestamp source can be selected by software; S100 is fixed to RTC, keep the default */
+#define FLEXCAN_IP_HR_TIMESTAMP_SRC_SELECTABLE (STD_OFF)
+#endif /* (FLEXCAN_IP_FEATURE_HAS_HR_TIMER == STD_ON) */
+```
+
+- `FLEXCAN_IP_FEATURE_HAS_TS_ENABLE`: default `STD_OFF`; set it to `STD_ON` to enable the FlexCAN timestamp feature. When disabled, the driver does not configure timestamp-related registers.
+- `FLEXCAN_IP_FEATURE_HAS_HR_TIMER`: default `STD_OFF`; set it to `STD_ON` to enable the 32-bit high-resolution timestamp. The source configuration inside the above `#if` takes effect only after this is enabled.
+- `FLEXCAN_HRTIMERSRC_RTC_VALUE`: fixed value of the RTC timestamp source. Keep the default `0U`.
+- `FLEXCAN_IP_HR_TIMESTAMP_SRC_SELECTABLE`: the timestamp source is fixed to RTC by hardware and does not need to be selected by software. Keep the default `STD_OFF`.
+</DocScope>
+
+:::info Note
+The "default value" above refers to the initial value in the SDK release. To enable the hardware timestamp feature, you must change it as described in "set it to".
+:::
+
+The capture point is determined by the timestamp configuration structure. By default, it is captured at the start of frame (SOF). The configuration is located in `Can_Lld_Ip_PBcfg.c` of each product:
+
+<DocScope products="RDK S600">
+S600 configuration file: `${mcu_sdk}/Config/McalCdd/gen_s600_md_mcu1/Can/src/Can_Lld_Ip_PBcfg.c`
+</DocScope>
+<DocScope products="RDK S100">
+S100 configuration file: `${mcu_sdk}/Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_Lld_Ip_PBcfg.c`
+</DocScope>
+
+```c
+#if (FLEXCAN_IP_FEATURE_HAS_TS_ENABLE == STD_ON)
+        /* Free Running Counter Time Stamp config */
+        {
+                FLEXCAN_TIMESTAMPCAPTURE_START,
+                FLEXCAN_HRTIMERSRC_RTC
+        },
+#endif /* FLEXCAN_IP_FEATURE_HAS_TS_ENABLE */
+```
+
+This configuration item is conditionally compiled based on `FLEXCAN_IP_FEATURE_HAS_TS_ENABLE` in the `Can_Lld_Ip_PBcfg.c` of both products, and takes effect automatically after the feature macros above are enabled. `FLEXCAN_TIMESTAMPCAPTURE_START` means capturing at the start of frame (SOF); it can also be changed to `FLEXCAN_TIMESTAMPCAPTURE_END` (end of frame), etc.
+
+### Timestamp Format
+
+When the timestamp source is RTC, the hardware captures a 32-bit packed value formed by concatenating the RTC value at the start of frame:
+
+| Bit Field | Meaning |
+|-----------|---------|
+| `[31:16]` | Lower 16 bits of the RTC second counter |
+| `[15:0]`  | Tick count within a second, value range `0 ~ 32767` (RTC frequency is 32768 Hz) |
+
+- The `HR_TIME_STAMPn` register of the message buffer (MB) and the `TS_OFF` field of the enhanced receive FIFO element store the same value; only the storage location differs.
+- Only the lower 16 bits of the second are stored, wrapping around every 65536 s (about 18.2 hours). The driver uses the current RTC second to complete the full second value.
+- The driver uses `Can_TimeStampRecovery()` to convert the value to microseconds. It returns 0 when the captured value is not on the same basis as the current time (for example, wrong time source configuration or the counter is not running).
+
+### How the Upper Layer Obtains the Timestamp
+
+When the driver reports a received frame to CanIf, the timestamp has already been filled in the `Can_HwType` parameter of `CanIf_RxIndication()`. Applications can read it directly:
+
+- `Mailbox->TimeStamp`: unit is microseconds; `0` means the hardware timestamp is unavailable, and the application should fall back to the software time base.
+- This timestamp is converted from the MCU RTC "seconds + ticks within a second" and is not a Unix timestamp. To align it with Acore time, first synchronize the MCU RTC with the Acore NIC `phc0` time. For details, see [Time Synchronization Solution](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-time-synchronization-explanation).
+
+```c
+void CanIf_RxIndication(const Can_HwType *Mailbox, const PduInfoType *PduInfoPtr)
+{
+    uint64 ts_us = Mailbox->TimeStamp;   /* Hardware capture time in us; 0 means unavailable */
+
+    if (0U == ts_us)
+    {
+        /* Hardware timestamp unavailable; fall back to the software time base */
+        hb_Pack_GetTimeInUs(&ts_us);
+    }
+    ...
+}
 ```
 
 ## Application Sample{#Application_Sample}
@@ -1183,6 +1349,16 @@ The following errors can be treated as "already ready" during the initialization
 
 ### Common Troubleshooting
 
+#### Enabling Debug Logs
+
+Enabling CANHAL logs helps locate the exact failure point:
+
+```bash
+export CAN_HAL_DEBUG_LEVEL=4
+```
+
+#### Common Error Symptoms
+
 | Symptom | Possible Error Code | Troubleshooting Direction |
 |------|-----------|---------|
 | `canInit` fails | `-100` / `-101` / `-301` / `-302` / `-311` | Check whether the three JSON files under `config/` exist and are well formed; whether MCU1 has started; whether `/dev/ipcdrv` and `libhbipcfhal.so` are available |
@@ -1195,23 +1371,35 @@ The following errors can be treated as "already ready" during the initialization
 | Send fails | `-400` / `-401` | Check the pointers and lengths, and whether a single transmission exceeds 4096 bytes |
 | Sending/receiving before Init | `-204` / `-309` | Adjust the call order: `canInit` → send/receive → `canDeInit` |
 
-Enabling CANHAL logs helps locate the exact failure point:
+### MCU-side DEBUG application
 
-```bash
-export CAN_HAL_DEBUG_LEVEL=4
-```
+1. Enter the MCU1 console.
+2. Run `can_tran_debug`.
 
-### MCU-Side DEBUG Application
-1. Enter the MCU1 console
-2. Run command: `can_tran_debug`
-```
-can_tran_debug
-```
+   ```bash
+   can_tran_debug
+   ```
 
-3. Under `/sys/class/remoteproc/remoteproc_mcu1`, use `cat log` to view results
+3. Under `/sys/class/remoteproc/remoteproc_mcu1`, run `cat log` to view the result.
 
-   <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug log" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/s100_debug.jpg" alt="Debug log" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
+#### Typical error log analysis
+
+**Q**: The log prints `Exceed max delay!err_cnt: 67, acore time:1756707954010 ms, can mintime: 1756707948933 ms,can delay: 5077 ms, limit_ms: 28 ms`.
+
+**A**: The MCU stamps the time when it sends the data. When the Acore receives the CAN data, it calculates the elapsed time and uses the difference to measure the MCU-to-Acore latency. This error is reported when the difference exceeds the threshold. The most likely cause is that the system does not schedule the IPC receive thread in time. Try raising the priority of the IPC interrupt thread.
+
+**Q**: The log prints `put_data_tofifo()[1151]: [0][4] failed fifo in len 97 avail61 cnt 1`.
+
+**A**: This error means there is not enough memory to receive CAN packets. Check two places:
+
+- Whether `read` can run in time, without too many dependencies in between.
+- Whether Acore processing cannot keep up with the MCU. If so, increase the kfifo data area size.
+
+**Q**: The log prints `ipc-drv: ipc_shm_acquire_buf() [1209]: instance 4 noready`.
+
+**A**: This error usually means MCU1 has crashed or has not started.
 
 ### Application Programming Interface
 
