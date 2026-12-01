@@ -552,7 +552,11 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 }
 ```
 
-## Disable automatic retransmission
+</DocScope>
+
+<DocScope products="RDK S100" versions=">=4.1.0">
+
+## Disable automatic retransmission (S100)
 
 To disable automatic retransmission on the MCU, follow these steps:
 
@@ -575,6 +579,10 @@ To disable automatic retransmission on the MCU, follow these steps:
    {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
    ```
 
+</DocScope>
+
+<DocScope products="RDK S100">
+
 ## Soft reset
 
 To reset a CAN controller, run the following code:
@@ -589,6 +597,38 @@ To reset a CAN controller, run the following code:
 
     ...
 ```
+
+</DocScope>
+
+<DocScope products="RDK S600" versions=">=5.1.1">
+
+## Disable automatic retransmission (S600)
+
+To disable automatic retransmission on the MCU, follow these steps:
+
+1. Enable the `CAN_TX_ERR_ABORT_SUPPORT` macro in `Config/McalCdd/gen_s600_md_mcu1/Can/inc/Can_Cfg.h`.
+
+   ```c
+   /**
+   *   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
+   */
+   #define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
+   ```
+
+2. Enable the error interrupt for the corresponding instance in `Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`. S600 uses CAN1 to CAN10 by default; set the error interrupts for the instances in use to `ENABLE`.
+
+   ```c
+   {Os_IntChannel_Can1_ErrorIsr, Os_Isr_Can1_ErrorIsr, OS_IMASK_FOR_Can1_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can2_ErrorIsr, Os_Isr_Can2_ErrorIsr, OS_IMASK_FOR_Can2_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can3_ErrorIsr, Os_Isr_Can3_ErrorIsr, OS_IMASK_FOR_Can3_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can4_ErrorIsr, Os_Isr_Can4_ErrorIsr, OS_IMASK_FOR_Can4_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can5_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can6_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can7_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can8_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can9_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can10_ErrorIsr, Os_Isr_Can10_ErrorIsr, OS_IMASK_FOR_Can10_ErrorIsr/8, ENABLE},
+   ```
 
 </DocScope>
 

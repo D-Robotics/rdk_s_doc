@@ -551,7 +551,11 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 }
 ```
 
-## 禁止自动重传配置
+</DocScope>
+
+<DocScope products="RDK S100" versions=">=4.1.0">
+
+## 禁止自动重传配置（S100）
 
 启用 MCU 侧的禁止自动重传需执行以下步骤：
 
@@ -574,6 +578,10 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
    {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can_Icu2ExtIsr/8, ENABLE},
    ```
 
+</DocScope>
+
+<DocScope products="RDK S100">
+
 ## 软复位
 
 若需复位 CAN 控制器，可执行以下代码：
@@ -590,30 +598,36 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 ```
 </DocScope>
 
-<DocScope products="RDK S600">
-## 禁止自动重传配置
+<DocScope products="RDK S600" versions=">=5.1.1">
 
-启用MCU侧的禁止自动重传需执行以下步骤：
-1. `Config/McalCdd/gen_s600_md_mcu1/Can/inc/Can_Cfg.h`中启用`CAN_TX_ERR_ABORT_SUPPORT`宏
-```c
-/**
-*   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
-*/
-#define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
-```
-2. `Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`中使能对应实例的错误中断（S600 默认使用 CAN1~CAN10，需将使用到的实例对应错误中断修改为 `ENABLE`）
-```c
-{Os_IntChannel_Can1_ErrorIsr, Os_Isr_Can1_ErrorIsr, OS_IMASK_FOR_Can1_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can2_ErrorIsr, Os_Isr_Can2_ErrorIsr, OS_IMASK_FOR_Can2_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can3_ErrorIsr, Os_Isr_Can3_ErrorIsr, OS_IMASK_FOR_Can3_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can4_ErrorIsr, Os_Isr_Can4_ErrorIsr, OS_IMASK_FOR_Can4_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can5_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can6_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can7_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can8_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can9_ErrorIsr/8, ENABLE},
-{Os_IntChannel_Can10_ErrorIsr, Os_Isr_Can10_ErrorIsr, OS_IMASK_FOR_Can10_ErrorIsr/8, ENABLE},
-```
+## 禁止自动重传配置（S600）
+
+启用 MCU 侧的禁止自动重传需执行以下步骤：
+
+1. 在 `Config/McalCdd/gen_s600_md_mcu1/Can/inc/Can_Cfg.h` 中启用 `CAN_TX_ERR_ABORT_SUPPORT` 宏。
+
+   ```c
+   /**
+   *   @brief      Enable/Disable abort Tx frame on first CAN TX error (ACK/bit)
+   */
+   #define CAN_TX_ERR_ABORT_SUPPORT    (STD_ON)
+   ```
+
+2. 在 `Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c` 中使能对应实例的错误中断。S600 默认使用 CAN1~CAN10，需将使用到的实例对应错误中断修改为 `ENABLE`。
+
+   ```c
+   {Os_IntChannel_Can1_ErrorIsr, Os_Isr_Can1_ErrorIsr, OS_IMASK_FOR_Can1_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can2_ErrorIsr, Os_Isr_Can2_ErrorIsr, OS_IMASK_FOR_Can2_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can3_ErrorIsr, Os_Isr_Can3_ErrorIsr, OS_IMASK_FOR_Can3_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can4_ErrorIsr, Os_Isr_Can4_ErrorIsr, OS_IMASK_FOR_Can4_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can5_ErrorIsr, Os_Isr_Can5_ErrorIsr, OS_IMASK_FOR_Can5_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can6_ErrorIsr, Os_Isr_Can6_ErrorIsr, OS_IMASK_FOR_Can6_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can7_ErrorIsr, Os_Isr_Can7_ErrorIsr, OS_IMASK_FOR_Can7_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can8_ErrorIsr, Os_Isr_Can8_ErrorIsr, OS_IMASK_FOR_Can8_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can9_ErrorIsr, Os_Isr_Can9_ErrorIsr, OS_IMASK_FOR_Can9_ErrorIsr/8, ENABLE},
+   {Os_IntChannel_Can10_ErrorIsr, Os_Isr_Can10_ErrorIsr, OS_IMASK_FOR_Can10_ErrorIsr/8, ENABLE},
+   ```
+
 </DocScope>
 
 ## 多包合并配置
