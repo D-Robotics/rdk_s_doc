@@ -30,7 +30,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                   | 最新版本    | 上传日期   | 说明文档                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [系统镜像](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/)                | RDKS100-V4.1.0 | 2026-12-01 | 系统镜像。                                                           |
+| [系统镜像](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/RDKS100-V4.1.0/)                | RDKS100-V4.1.0 | 2026-12-01 | 系统镜像。                                                           |
 | [BSP 源码包](https://developer.d-robotics.cc/resource)                | RDKS100-V4.1.0 | 2026-12-01 | BSP 源码包。                                                           |
 | [MCU 源码包](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/RDKS100-V4.1.0/RDK_MCU_SDK/)                | RDKS100-V4.1.0 | 2026-12-01 | MCU 源码包。                                                           |
 
@@ -56,7 +56,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                   | 最新版本    | 上传日期   | 说明文档                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.2      | 2026-10-15 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
+| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
 | [MCU 交叉编译工具链](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU 交叉编译工具链。 |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | 图像浏览工具。 |
 | [CH340 串口驱动程序](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | 串口驱动程序。 |
@@ -75,7 +75,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                                            | 版本   | 上传日期   | 说明文档                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
-| [STEP 模型](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/RDK%20S100-PCBA%20and%20Heatsink_V1P1_20260508.STEP)    | V1.1.0 | 2026-12-01 | 产品 3D 模型，STEP 格式，便于进行机器人布局，外壳设计等。 |
+| [STEP 模型](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/RDK%20S100-PCBA%20and%20Heatsink_V1P1_20260508.STEP)    | V1.1 | 2026-05-08 | 产品 3D 模型，STEP 格式，便于进行机器人布局，外壳设计等。 |
 | [产品渲染图](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/drobotics_rdk_s100_renders.zip) | V1.0.0 | 2025-06-10 | 产品渲染图片，便于产品材料二次编辑。                      |
 | 产品实拍图                                                                                                      | V1.0.0 | 2025-06-10 | 产品实物图，便于进行产品材料二次编辑。                    |
 
@@ -180,6 +180,8 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 | 名称                                                                                                            | 版本   | 上传日期   | 说明文档                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
 | [RDK S100规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_zh_v1_2.pdf)    | V1.2 | 2026-02-10 | 产品规格、特色、尺寸及型号等详细信息。 |                |
+| [典型场景功耗（中文）](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818.xlsx) | V1.1 | 2026-08-18 | S100E/P SIP 典型场景功耗数据。 |
+| [Typical Scenario Power Consumption (EN)](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818-en.xlsx) | V1.1 | 2026-08-18 | S100E/P SIP 典型场景功耗数据（英文）。 |
 
 </div>
 

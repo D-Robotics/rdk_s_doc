@@ -30,7 +30,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 
 | Name                                                                                   | Latest Version    | Upload Date   | Documentation                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [System Image](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/)                | RDKS100-V4.1.0 | 2026-12-01 | System image.                                                           |
+| [System Image](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/RDKS100-V4.1.0/)                | RDKS100-V4.1.0 | 2026-12-01 | System image.                                                           |
 | [BSP Source Package](https://developer.d-robotics.cc/resource)                | RDKS100-V4.1.0 | 2026-12-01 | BSP source package.                                                           |
 | [MCU Source Package](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/RDKS100-V4.1.0/RDK_MCU_SDK/)                | RDKS100-V4.1.0 | 2026-12-01 | MCU source package.                                                           |
 
@@ -56,7 +56,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 
 | Name                                                                                   | Latest Version    | Upload Date   | Documentation                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.2      | 2026-10-15 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
+| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
 | [MCU Cross-compilation Toolchain](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU cross-compilation toolchain. |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | Image viewer tool. |
 | [CH340 Serial Driver](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | Serial port driver. |
@@ -75,7 +75,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 
 | Name                                                                                                            | Version   | Upload Date   | Documentation                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
-| [STEP Model](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/RDK%20S100-PCBA%20and%20Heatsink_V1P1_20260508.STEP)    | V1.1.0 | 2026-12-01 | Product 3D model, STEP format, suitable for robot layout, enclosure design, etc. |
+| [STEP Model](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/RDK%20S100-PCBA%20and%20Heatsink_V1P1_20260508.STEP)    | V1.1 | 2026-05-08 | Product 3D model, STEP format, suitable for robot layout, enclosure design, etc. |
 | [Product Renderings](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/drobotics_rdk_s100_renders.zip) | V1.0.0 | 2025-06-10 | Product rendering images, convenient for secondary editing of product materials.                      |
 | Product Photos                                                                                                      | V1.0.0 | 2025-06-10 | Product physical images, convenient for secondary editing of product materials.                    |
 
@@ -180,6 +180,8 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 | Name                                                                                                            | Version   | Upload Date   | Documentation                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
 | [RDK S100 Datasheet](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_en_v1_2.pdf)    | V1.2 | 2026-02-10 | Detailed product specifications, features, dimensions, models, etc. |                |
+| [Typical Scenario Power Consumption (ZH)](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818.xlsx) | V1.1 | 2026-08-18 | Typical scenario power consumption data for S100E/P SIP. |
+| [Typical Scenario Power Consumption (EN)](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818-en.xlsx) | V1.1 | 2026-08-18 | Typical scenario power consumption data for S100E/P SIP. |
 
 </div>
 
