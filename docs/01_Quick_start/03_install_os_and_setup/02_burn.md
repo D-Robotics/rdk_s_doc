@@ -312,7 +312,7 @@ RDK S600 当前在售版本为 V1P0，进入 DFU 模式方式如下：
 | 检查项 | 命令 | 成功判据 |
 | --- | --- | --- |
 | 系统版本已更新 | `cat /etc/version` | 输出的版本号非空，且与预期镜像版本一致 |
-| 板卡型号正确 | `rdkos_info` | `[Hardware Model]` 与手中板卡一致（RDK S100 或 RDK S600） |
+| 板卡型号正确 | `sudo rdkos_info` | `[Hardware Model]` 与手中板卡一致（RDK S100 或 RDK S600） |
 | 系统已启动到桌面 | 观察 HDMI 显示输出 | 上电后显示器输出 Ubuntu 系统桌面 |
 
 失败排查：`cat /etc/version` 的版本与预期不一致时，说明烧录的镜像不对，按 [烧录全镜像](#烧录全镜像) 重新烧录。

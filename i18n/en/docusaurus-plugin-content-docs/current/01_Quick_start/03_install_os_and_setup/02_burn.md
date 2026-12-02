@@ -315,7 +315,7 @@ After flashing completes and the device boots, log in to the development board a
 
 - ✅ Success criteria:
   - `cat /etc/version` outputs a version number (non-empty), and it matches the expected image version.
-  - The `[Hardware Model]` from `rdkos_info` matches the board in your hands (RDK S100/S600).
+  - The `[Hardware Model]` from `sudo rdkos_info` matches the board in your hands (RDK S100/S600).
 - ❌ Common failures:
   - The version from `cat /etc/version` does not match expectations → the flashed image is wrong; flash again following [Flash the full image](#flash-the-full-image).
   - No display output for a long time after power-on → see the boot failure troubleshooting in [Flash the full image](#flash-the-full-image).

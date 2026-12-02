@@ -32,8 +32,8 @@ Before logging in remotely over the network, the board must be connected to the 
 
 - Wired Ethernet:
   - The `eth1` interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
-  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig`.
-- Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` for `wlan0`.
+  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
+- Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` or `ip addr` for `wlan0`, or in the desktop **Settings** > **Wi-Fi** by clicking the gear icon next to the connected hotspot.
 
 </DocScope>
 
@@ -42,8 +42,8 @@ Before logging in remotely over the network, the board must be connected to the 
 - Wired Ethernet:
   - `eth2` and `eth3` are 10GbE ports using DHCP by default; their IPs are assigned by the router (same as `eth0`).
   - The `eth1` interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
-  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig`.
-- Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` for `wlan0`.
+  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
+- Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` or `ip addr` for `wlan0`, or in the desktop **Settings** > **Wi-Fi** by clicking the gear icon next to the connected hotspot.
 
 </DocScope>
 
@@ -224,7 +224,7 @@ Before logging in remotely, ensure that the PC and the board can communicate ove
 - Confirm that the subnet mask and gateway of the board and the PC are consistent.
 - Confirm that the PC's firewall is disabled.
 
-The board's outer wired Ethernet port (`eth1`) uses a static IP `192.168.127.10` by default. When the PC and the board are connected directly, simply configure the PC as a static IP on the same subnet as the board. Taking Windows 10 as an example, the steps to change the PC's static IP are:
+The board's wired management Ethernet port `eth1` (corresponding to port `U45` on RDK S100 and the upper Gigabit port of `U44` on RDK S600) uses a static IP `192.168.127.10` by default. When the PC and the board are connected directly, simply configure the PC as a static IP on the same subnet as the board. Taking Windows 10 as an example, the steps to change the PC's static IP are:
 
 - In Network Connections, find the Ethernet device and double-click to open it.
 - Find Internet Protocol Version 4 (TCP/IPv4) and double-click to open it.
@@ -314,7 +314,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S100">
 
-2. In the dialog that appears, fill in the host information for `RDKS100`, then click `Add`.
+2. In the dialog that appears, fill in the host information for RDK S100 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click `Add`.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s100_nomachine-1.png" alt="NoMachine enter host information" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -322,7 +322,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S600">
 
-2. In the dialog that appears, fill in the host information for `RDKS600`, then click `Add`.
+2. In the dialog that appears, fill in the host information for RDK S600 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click `Add`.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-1.png" alt="NoMachine enter host information" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 

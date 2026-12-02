@@ -43,7 +43,7 @@ Before you start flashing, make sure you have:
 
 - Do not plug or unplug any device other than USB, HDMI, and Ethernet cables while powered on.
 - Use a power adapter from a reputable brand; otherwise, abnormal power supply may cause unexpected system shutdowns.
-- Use the onboard POWER ON/OFF button to power the board on and off, and plug or unplug the DC connector only when the adapter is disconnected from power.
+- Use the onboard power switch (SW1 on RDK S100, SW3 on RDK S600) to power the board on and off, and plug or unplug the power connector only when the adapter is disconnected from power.
 
 ## Image download
 

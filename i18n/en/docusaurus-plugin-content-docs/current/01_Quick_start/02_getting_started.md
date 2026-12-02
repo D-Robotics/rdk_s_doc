@@ -20,7 +20,7 @@ Before you begin, prepare the following:
 
 - [ ] Development board kit (development board + power adapter).
 - [ ] Desktop edition: HDMI monitor, USB keyboard and mouse.
-- [ ] Server edition: TTL-USB serial cable (for serial login, see [Remote Login](03_install_os_and_setup/05_remote_login.md)).
+- [ ] Server edition: USB Type-C data cable (debug serial port) and a PC serial terminal tool (for serial login, see [Remote Login](03_install_os_and_setup/05_remote_login.md)).
 - [ ] Wired Ethernet cable (optional; recommended for remote login).
 - Completed: understanding the interface layout in [Introduction to the RDK S100 Hardware](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit) or [Introduction to the RDK S600 Hardware](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit).
 
@@ -55,7 +55,7 @@ RDK S600 power specifications:
 
 ## Boot Media
 
-The RDK ships with a pre-installed system image and can boot directly from the onboard storage; no additional SD card is required.
+The development board can boot directly from the onboard storage without an additional SD card (if the factory firmware is a test build, flash the latest stable image first following [OS Flashing](./03_install_os_and_setup/01_instruction.md)). The boot medium is selected by a DIP switch, which is set to the default boot position at the factory and usually requires no change.
 
 <DocScope products="RDK S100">
 

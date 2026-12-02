@@ -20,13 +20,13 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-认证配件及购买链接请参考 [RDK S100 认证配件清单](https://horizonrobotics.feishu.cn/wiki/V4PZw5vBEiUV4akdvgOcr77zncf)。
+认证配件及购买链接请参考 [RDK S100 认证配件清单](https://horizonrobotics.feishu.cn/wiki/PFpHw4NFSin1ULk2VOic437rnBb)。
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-认证配件及购买链接请参考 [RDK S600 认证配件清单](https://horizonrobotics.feishu.cn/wiki/V4PZw5vBEiUV4akdvgOcr77zncf)。
+认证配件及购买链接请参考 [RDK S600 认证配件清单](https://horizonrobotics.feishu.cn/wiki/NMBEwLysUiDHFYk547BcgA9QnIf)。
 
 </DocScope>
 
@@ -51,13 +51,13 @@ D-Robotics Developer Kits，简称 [D-Robotics RDK 套件](../RDK.md)，是基�
 2. **查看已安装的 D-Robotics 核心功能包版本**：
 
     ```bash
-    rdkos_info
+    sudo rdkos_info
     ```
 
     示例输出：
 
     ```text
-    root@ubuntu:~# rdkos_info
+    root@ubuntu:~# sudo rdkos_info
     ================ RDK System Information Collection ================
 
     [Hardware Model]:
@@ -122,31 +122,14 @@ RDK OS 4.x/5.x 为现行主线版本：RDK OS 4.x 面向 RDK S100，RDK OS 5.x �
 
 ### IMX219 等 MIPI 摄像头的连接与验证
 
-**解决**：IMX219 这类 MIPI 摄像头模组通常通过 24pin FPC（柔性扁平电缆）与开发板连接。
+**解决**：IMX219 这类 MIPI 摄像头模组通过 22-Pin FPC（柔性扁平电缆）接入 RDK S100 相机扩展板或 RDK S600 主板的 MIPI 相机接口（参见 [MIPI 摄像头使用](../03_Demos/01_peripheral/02_camera/01_mipi_camera.md)）。
 
-**连接注意**：FPC 排线的两端通常有蓝色或黑色加强筋，请确保**加强筋的一面朝上**（或朝向连接器卡扣的扳手面，具体取决于连接器类型）插入到开发板和摄像头模组的连接器中，并锁紧卡扣。
-
-IMX219 摄像头连接示意图：
-
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/hardware_and_system/mipi_connect.png" alt="IMX219 camera connected to RDK S100" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+**连接注意**：请在开发板完全断电状态下连接 FPC 排线，注意连接器第 1 脚方向与拨码开关电平设置，插入连接器后锁紧卡扣。
 
 **连接后验证**：
 
 1. **确保摄像头已正确连接且开发板已上电。**
-2. **运行 MIPI 摄像头示例程序（以 RDK S100 为例）**：
-
-    ```bash
-    cd /app/pydev_demo/mipi_camera_sample # 路径可能因系统版本而异
-    python3 01_mipi_camera_yolov5x.py
-    ```
-
-    如果一切正常，您应该能通过 HDMI 输出或其他指定方式看到摄像头捕捉的画面以及可能的 AI 算法处理结果。
-
-    示例算法渲染结果 HDMI 输出（检测到 `teddy bear`、`cup` 和 `vase`）：
-
-    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/hardware_and_system/image-20220511181747071.png" alt="MIPI camera AI rendering example" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-
-3. **通过 `i2cdetect` 命令检查 I2C 通信**：
+2. **通过 `i2cdetect` 命令检查 I2C 通信**：
 
     MIPI 摄像头通常通过 I2C 总线与主控芯片通信以进行配置。您可以使用 `i2cdetect` 命令来扫描连接到特定 I2C 总线上的设备。RDK S100 上 MIPI 摄像头常用的 I2C 总线可能是 `i2c-1` 或 `i2c-2`（具体请查阅硬件接口定义）。
 
@@ -365,13 +348,11 @@ N: See apt-secure(8) manpage for repository creation and user configuration deta
 **解决**：
 
 1. **确认 `adbd` 服务**：检查服务是否运行，或是否有启动脚本。
-2. **USB 接口模式**：RDK 板卡的 USB Type-C 口或特定的 Micro USB 口（通常标有 OTG 或 Device 功能）可能需要被配置为 USB Device 模式（而不是 Host 模式）才能被 PC 识别为 ADB 设备。这有时可以通过 `srpi-config` 工具或修改设备树/内核参数来配置。
+2. **USB 接口模式**：RDK S100（`J16`）与 RDK S600（`J4`）板载的 USB Type-C 接口默认工作在 USB Device 模式，可直接被 PC 识别为 ADB 设备。
 3. **PC 端准备**：在您的电脑上安装 ADB 工具包（通常作为 Android SDK Platform Tools 的一部分提供）。
-4. **连接**：使用 USB 线将 PC 与 RDK 板卡上配置为 Device 模式的 USB 口连接。
-5. **验证**：在 PC 的命令行/终端中执行 `adb devices`。如果一切配置正确，您应该能看到列出的 RDK 设备。
-6. **使用**：一旦连接成功，您就可以使用 `adb shell` 访问板卡终端，`adb push <本地文件> <板卡路径>` 上传文件，`adb pull <板卡文件> <本地路径>` 下载文件等。
-
-**注意**：具体的启用步骤可能因 RDK 型号和系统版本而异。请务必查阅对应板卡和系统版本的官方文档中关于 ADB 功能配置的详细说明。有时，官方提供的 `bootloader` 更新教程中也可能包含 ADB 的配置或使用前提。参考（来自原始文档，可能主要关于 bootloader 更新，但可间接涉及 ADB 环境）：[bootloader 镜像更新](https://developer.d-robotics.cc/forumDetail/88859074455714818)（建议查找更专注于 ADB 配置的官方文档或社区帖子）。
+4. **连接**：使用支持数据传输的 USB Type-C 数据线连接 PC 与开发板的 USB Type-C 接口。
+5. **验证**：在 PC 的命令行/终端中执行 `adb devices`。如果配置正确，可以看到列出的 RDK 设备。
+6. **使用**：连接成功后，可使用 `adb shell` 访问板卡终端，`adb push <本地文件> <板卡路径>` 上传文件，`adb pull <板卡文件> <本地路径>` 下载文件等。
 
 ### 执行 `apt upgrade` 时桌面环境黑屏
 
@@ -786,7 +767,7 @@ DefaultEnvironment="TZ=CST-08:00"
     sudo apt update && sudo apt upgrade
     ```
 
-    在提问时，请一并提供通过 `rdkos_info`、`apt list --installed | grep hobot` 等命令获取的当前系统和软件包版本信息。
+    在提问时，请一并提供通过 `sudo rdkos_info`、`apt list --installed | grep hobot` 等命令获取的当前系统和软件包版本信息。
 
 3. **仔细检查硬件连接**：确保所有硬件连接都牢固可靠，包括电源线、调试串口线、摄像头排线、网络线以及其他外设连接。接触不良是许多问题的根源。
 4. **提供完整的问题复现信息**：当您向社区或技术支持提问时，请尽可能提供以下信息：

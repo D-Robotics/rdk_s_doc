@@ -102,7 +102,7 @@ The relationship between the `Port` and `Position` of each GMSL interface is as 
 :::info Information
 
 1. When the 12V power current demand of the GMSL cameras exceeds 700mA, an external 12V adapter must be connected; within 700mA, power is supplied directly by the RDK S100.
-2. The Camera Expansion Board can provide a maximum current of 550mA@12V for each GMSL camera. Exceeding this current specification will not guarantee stable operation of the GMSL camera modules.
+2. The Camera Expansion Board can provide a maximum current of `550mA@12V` for each GMSL camera. Exceeding this current specification will not guarantee stable operation of the GMSL camera modules.
 3. The GMSL interface uses a mini Fakra 4-in-1 z code connector. Please use the cables recommended by D-Robotics to connect the cameras, to ensure stable transmission of GMSL high-speed signals.
 
 :::

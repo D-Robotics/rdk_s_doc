@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 本页介绍烧录完成后如何确认系统版本、板卡型号与 BPU、MCU、VDSP 各核心的工作状态。
 
-登录开发板后执行命令，确认系统版本、Ubuntu 基线、板卡型号与 Board Id、SoC 唯一 ID 及 BPU、MCU、VDSP 各核心的工作状态，可在进入后续开发前排除镜像烧错与硬件异常。确认无误后，可按 [入门配置](./04_configuration_wizard.md) 完成首次配置。
+登录开发板后（Desktop 桌面环境可按 `Ctrl + Alt + T` 或从左下角应用菜单打开 Terminal 终端，也可进入 **Settings** > **About** 查看基础系统信息；Server 环境可通过串口或 SSH 登录终端），执行命令确认系统版本、Ubuntu 基线、板卡型号与 Board Id、SoC 唯一 ID 及 BPU、MCU、VDSP 各核心的工作状态，可在进入后续开发前排除镜像烧错与硬件异常。确认无误后，可按 [入门配置](./04_configuration_wizard.md) 完成首次配置。
 
 ## 前置条件
 
@@ -231,7 +231,7 @@ VDSP 固件在业务需要时由上层应用加载，加载后 `state` 变为 `r
 | --- | --- | --- |
 | 系统版本已确认 | `cat /etc/version` | 输出版本号（非空），且与预期镜像版本一致 |
 | 发行版基线已确认 | `cat /etc/os-release` | 输出 `PRETTY_NAME="RDK OS"`，且 Ubuntu 基线与镜像预期一致 |
-| 板卡型号已确认 | `rdkos_info` | `[Hardware Model]` 与手中板卡一致（RDK S100 或 RDK S600） |
+| 板卡型号已确认 | `sudo rdkos_info` | `[Hardware Model]` 与手中板卡一致（RDK S100 或 RDK S600） |
 | SoC 唯一 ID 已确认 | `hrut_socuid` | 输出 32 位十六进制唯一 ID（非空） |
 | BPU 工作正常 | `dmesg -c` 后 `dmesg` 过滤 `bpu` | 内核日志输出 `BPU Test Case Pass` |
 | MCU 工作正常 | `cat /sys/class/remoteproc/remoteproc_mcu0/alive` | 输出 `alive` |

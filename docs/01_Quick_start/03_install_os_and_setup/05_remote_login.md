@@ -32,8 +32,8 @@ import DocScope from '@site/src/components/DocScope';
 
 - 有线以太网：
   - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为 `192.168.127.10`，掩码 `255.255.255.0`，网关 `192.168.127.1`
-  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 eth0 网络的 IP 地址
-- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 wlan0 网络的 IP 地址
+  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 或 `ip addr` 命令查看 eth0 网络的 IP 地址，或在桌面 **Settings** > **Network** 中单击已连接有线网络右侧的齿轮图标查看
+- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 或 `ip addr` 命令查看 wlan0 网络的 IP 地址，或在桌面 **Settings** > **Wi-Fi** 中单击已连接热点右侧的齿轮图标查看
 
 </DocScope>
 
@@ -42,8 +42,8 @@ import DocScope from '@site/src/components/DocScope';
 - 有线以太网：
   - 开发板 eth2、eth3 为 10GbE 万兆网口，默认采用 dhcp 模式，IP 地址一般由路由器分配（同 eth0）
   - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为 `192.168.127.10`，掩码 `255.255.255.0`，网关 `192.168.127.1`
-  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 eth0 网络的 IP 地址
-- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 wlan0 网络的 IP 地址
+  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 或 `ip addr` 命令查看 eth0 网络的 IP 地址，或在桌面 **Settings** > **Network** 中单击已连接有线网络右侧的齿轮图标查看
+- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 或 `ip addr` 命令查看 wlan0 网络的 IP 地址，或在桌面 **Settings** > **Wi-Fi** 中单击已连接热点右侧的齿轮图标查看
 
 </DocScope>
 
@@ -224,7 +224,7 @@ macOS 系统下使用 minicom 工具连接串口：
 - 确认开发板、电脑的子网掩码、网关配置是否一致
 - 确认电脑网络防火墙是否处于关闭状态
 
-开发板靠外的有线以太网口（eth1）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 Windows 10 系统为例：
+开发板的有线以太网管理口 `eth1`（RDK S100 对应 `U45` 网口，RDK S600 对应 `U44` 上层千兆网口）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 Windows 10 系统为例：
 
 1. 在 **网络连接** 中找到对应的 **以太网设备** 并双击打开。
 2. 找到 **Internet 协议版本 4** 选项并双击打开。
@@ -313,7 +313,7 @@ NoMachine 功能需要 S600 端的软件包支持，配置指南见 [NoMachine �
 
 <DocScope products="RDK S100">
 
-2. 在弹窗中填写 `RDKS100` 的主机信息，完成后单击 **Add**
+2. 在弹窗中填写 RDK S100 的主机信息（`Name` 填写自定义连接名称，`Host` 填写开发板的实际 IP 地址），完成后单击 **Add**
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s100_nomachine-1.png" alt="NoMachine 填写主机信息" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -321,7 +321,7 @@ NoMachine 功能需要 S600 端的软件包支持，配置指南见 [NoMachine �
 
 <DocScope products="RDK S600">
 
-2. 在弹窗中填写 `RDKS600` 的主机信息，完成后单击 **Add**
+2. 在弹窗中填写 RDK S600 的主机信息（`Name` 填写自定义连接名称，`Host` 填写开发板的实际 IP 地址），完成后单击 **Add**
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-1.png" alt="NoMachine 填写主机信息" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 

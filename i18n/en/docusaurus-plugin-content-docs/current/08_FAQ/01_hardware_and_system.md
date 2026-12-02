@@ -16,7 +16,13 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-For certified accessories and purchase links, see the [RDK S100 Certified Accessories List](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#accessory-list)
+For certified accessories and purchase links, see the [RDK S100 Certified Accessories List](https://horizonrobotics.feishu.cn/wiki/PFpHw4NFSin1ULk2VOic437rnBb).
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+For certified accessories and purchase links, see the [RDK S600 Certified Accessories List](https://horizonrobotics.feishu.cn/wiki/NMBEwLysUiDHFYk547BcgA9QnIf).
 
 </DocScope>
 
@@ -30,79 +36,35 @@ For certified accessories and purchase links, see the [RDK S100 Certified Access
     ```bash
     cat /etc/version
     ```
-    For example, current systems (RDK OS 4.x/5.x) output values such as `4.0.5` and `5.1.0`; legacy versions (RDK OS 1.x/2.x) may output `2.0.0` or `x3_ubuntu_v1.1.6`.
+    RDK OS 4.x/5.x outputs values such as `4.0.5` and `5.1.0`.
 
 2.  **Check installed D-Robotics core package versions:**
     ```bash
-    apt list --installed | grep hobot
-    ```
-    Or use the `rdkos_info` command (for newer system versions such as 2.1.0 and later):
-    ```bash
-    rdkos_info
-    ```
-    **Sample output (legacy RDK OS 2.x, e.g., 2.0.0):**
-    ```shell
-    root@ubuntu:~# apt list --installed | grep hobot
-    hobot-boot/unknown,now 2.0.0-20230530181103 arm64 [installed]
-    hobot-bpu-drivers/unknown,now 2.0.0-20230530181103 arm64 [installed]
-    # ... other hobot-* packages
-    root@ubuntu:~# cat /etc/version
-    2.0.0
-    ```
-    **Sample output (legacy RDK OS 1.x, e.g., 1.1.6):**
-    ```shell
-    root@ubuntu:~# apt list --installed | grep hobot
-    hobot-arm64-boot/unknown,now 1.1.6 arm64 [installed]
-    # ... other hobot-arm64-* packages
-    root@ubuntu:~# cat /etc/version
-    x3_ubuntu_v1.1.6
+    sudo rdkos_info
     ```
 
-### Q3: What is the relationship between RDK OS versions and hardware platforms?
-**A:**
-* **RDK OS 2.x/3.x (legacy releases, e.g., 2.0.0, 2.1.0, 3.0.x):**
-    * Built from the D-Robotics Linux open-source codebase.
-    * Typically supports RDK hardware for the corresponding chip; confirm compatibility for your system version and board model.
-* **RDK OS 1.x:**
-    * Built on a closed-source Linux system; a legacy release.
-    * Mainly supports early RDK hardware and is no longer the current mainline.
+### Q3: RDK OS 4.x/5.x system releases
+**A:** RDK OS 4.x/5.x are the current mainline releases: RDK OS 4.x targets RDK S100, and RDK OS 5.x targets RDK S600.
 
-**Important notes:**
-* **Version upgrade:** RDK OS 1.x **cannot** be upgraded directly to 2.x or newer via `apt`. To upgrade, you must re-flash a new system image and [install the operating system](../01_Quick_start/03_install_os_and_setup/02_burn.md) again.
-* **TROS compatibility:** Different major TROS releases (e.g., Foxy-based and Humble-based TROS) are usually tied to specific RDK OS major versions. For example, legacy RDK OS 2.x typically ships with TROS based on ROS 2 Foxy, while legacy RDK OS 3.x typically ships with TROS based on ROS 2 Humble.
+* **Version upgrade:** Upgrading by flashing a new system image is recommended; see [System Flashing](../01_Quick_start/03_install_os_and_setup/02_burn.md).
+* **TROS compatibility:** For the correspondence between TROS releases and RDK OS major versions, see the [Changelog](https://developer.d-robotics.cc/tros_doc/quick_start/changelog?v=4.0.5&p=RDK+S100) in the TROS manual.
 
 ### Q4: What precautions apply when connecting or disconnecting a camera?
 **A:** **Never connect or disconnect a camera while the board is powered on**, as this can easily damage the camera module or the board connector. Always disconnect all power from the board before connecting or removing a camera.
 
 ### Q5: The board fails to boot, shows no display after power-on, or reboots repeatedly. What are possible causes and how do I troubleshoot?
-**A:** These issues are usually related to power supply, boot media (SD card/eMMC), or hardware connections.
+**A:** These issues are usually related to power supply, onboard boot storage media (eMMC/UFS), or hardware connections.
 * **Insufficient or unstable power supply:**
     * **Symptoms:** The system reboots without clear error logs while U-Boot loads the kernel or early in kernel boot; abnormal status LEDs or a completely black HDMI display.
-
-        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/system/image-20230914173433676.png" alt="Example log: reboot during U-Boot kernel load due to insufficient power" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-        <br/>
-        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/system/image-20230914174123619.png" alt="Example log: reboot seconds after kernel start due to insufficient power" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-
     * **Troubleshooting and fixes:**
-        * Use a power adapter that meets board requirements (QC/PD 5V/3A or higher is recommended).
-        * **Do not** power the board from a PC USB port.
-        * Use a reliable USB Type-C power cable.
         * Refer to the accessory list in this documentation site and choose a power adapter that meets official recommendations.
 
-* **Boot media issues (Micro SD card/eMMC):**
-    * **Symptoms:** Serial logs show failure to mount the filesystem, missing partitions, or MMC/SD initialization errors/timeouts.
-
-        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/system/image-20221124194527634.png" alt="Example log: SD card image format error" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-        <br/>
-        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/system/image-20221124194636213.png" alt="Example log: SD card physical damage or poor contact (1)" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-        <br/>
-        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/system/image-20221124194721750.png" alt="Example log: SD card physical damage or poor contact (2)" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-        
+* **Boot media and image issues (eMMC/UFS):**
+    * **Symptoms:** Serial logs show failure to mount the filesystem, missing partitions, or storage initialization errors/timeouts.
     * **Troubleshooting and fixes:**
-        * Confirm the SD card image was flashed correctly and completely.
-        * Try re-flashing the system image.
-        * Replace with a new, reliable high-speed Micro SD card.
-        * Clean the SD card slot and contacts.
+        * Confirm the system image was flashed correctly and completely via XBurn.
+        * Try re-flashing the latest official system image; see [System Flashing](../01_Quick_start/03_install_os_and_setup/02_burn.md).
+        * Check whether the boot DIP switch on the development board is set to the default boot position (SW3 eMMC boot position on S100; SW8 UFS boot position on S600).
 
 * **Serial port accidentally enters U-Boot:**
     * **Symptoms:** Boot stops at the U-Boot command line (e.g., `hobot>`).
@@ -325,14 +287,11 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
 ### Q11: How do I enable and use ADB (Android Debug Bridge) on an RDK board?
 **A:** RDK Ubuntu images often include `adbd` (ADB daemon), but USB mode and configuration may need adjustment for ADB.
 1.  **Verify `adbd`:** Check whether the service is running or has a startup script.
-2.  **USB mode:** The Type-C or OTG/Device USB port may need USB Device mode (not Host) for PC ADB recognition. Configure via `srpi-config`, device tree, or kernel parameters.
+2.  **USB mode:** The onboard USB Type-C port on RDK S100 (`J16`) and RDK S600 (`J4`) operates in USB Device mode by default and can be recognized as an ADB device by a PC.
 3.  **PC setup:** Install ADB (Android SDK Platform Tools) on your computer.
-4.  **Connect:** Link the PC to the board USB port configured as Device mode.
-5.  **Verify:** Run `adb devices` on the PC. A correctly configured board should appear in the list.
+4.  **Connect:** Connect the PC to the USB Type-C port on the development board using a data-capable Type-C cable.
+5.  **Verify:** Run `adb devices` on the PC. A correctly configured board appears in the list.
 6.  **Usage:** Use `adb shell` for a terminal, `adb push <local-file> <board-path>` to upload, `adb pull <board-file> <local-path>` to download, and so on.
-
-**Note:** Steps vary by RDK model and OS version. See official ADB documentation for your board. Bootloader update guides may also mention ADB prerequisites.
-Reference (may focus on bootloader updates but relates to ADB): [Bootloader image update](https://developer.d-robotics.cc/forumDetail/88859074455714818) (see ADB-specific documentation when available).
 
 ### Q12: What are common ways to transfer files between the board and a PC?
 **A:** Common transfer methods include:
@@ -386,11 +345,6 @@ Choose based on file size, frequency, and network. For code and config sync duri
 ### Q13: The desktop goes black during `apt upgrade`. What should I do?
 **A:** Run updates from a serial or SSH text-only session (e.g., `sudo apt update && sudo apt upgrade`). Updating from a desktop terminal can interrupt the display or restart the X server when desktop packages upgrade, causing a black screen.
 
-### Q14: Why does the board boot from the SD card once, but not after I remove it?
-**A:** This depends on your RDK model and boot configuration:
-
-Confirm your board model and current boot medium settings.
-
 ### Q15: Can RDK OS Server be upgraded directly to Desktop?
 **A:** Server and Desktop differ significantly in preinstalled packages. Desktop includes a GUI (e.g., XFCE) and related components; Server omits them to save resources.
 * **In theory:** You could manually install Desktop packages (`xserver-xorg`, `xfce4`, `lightdm`, dependencies, etc.) on Server to add a GUI.
@@ -425,73 +379,18 @@ Common ways to obtain EDID:
 Provide the EDID data (binary file or hex text) to technical support.
 For EDID capture on D-Robotics RDK platforms, see: [How to provide EDID for unsupported monitors](https://developer.d-robotics.cc/forumDetail/235046352323895808)
 
-### Q18: The SD card is not detected or detection is unstable. What should I do?
-**A:** Troubleshoot SD detection issues as follows:
-1.  **SD card quality:**
-    * Poor, worn, or damaged cards are a common cause. Try a new, reliable Class 10 / U1 / U3 Micro SD card.
-2.  **Contact between card and slot:**
-    * Ensure the card is fully seated. Clean contacts with an eraser and check the slot for debris.
-3.  **SD card compatibility:**
-    * Newer OS versions improve compatibility, but a few cards may still fail.
-    * For compatibility issues, use the official recommended image and reliable media.
-        See: [SD card compatibility and miniboot update](https://developer.d-robotics.cc/forumDetail/88859074455714818)
-4.  **Image or flashing issues:**
-    * Verify the image is intact and flashing succeeded. Re-download and re-flash with balenaEtcher, Rufus, or similar tools.
-5.  **Power:**
-    * Unstable power can indirectly affect SD detection and I/O.
-6.  **Board hardware:**
-    * Rarely, the SD controller or slot may be faulty.
-
-Serial logs with "mmc0: error -110 whilst initialising SD card" or "Card did not respond to voltage select" usually indicate SD initialization failure.
-
 ### Q19: Boot stops at the `hobot>` U-Boot command line. What should I do?
 **A:** Stopping at `hobot>` means the board entered U-Boot (Universal Boot Loader) CLI instead of booting Linux. Possible causes:
 1.  **Serial interference:** Unexpected characters on the debug UART during early boot can interrupt auto-boot.
-2.  **Boot order:** U-Boot boot order (SD, eMMC, network, etc.) may be wrong or the preferred medium has no valid system.
+2.  **Boot configuration or storage issue:** The preferred onboard boot medium has no complete, valid system image, or the boot DIP switch is set to an incorrect position.
 3.  **Boot script:** Errors or interruption in the U-Boot boot script.
 4.  **Key press:** Some boards enter U-Boot when a specific key is pressed at boot.
 
 **Solutions:**
 * **Quick try:** At `hobot>`, type `boot` and press Enter to run the default boot command.
 * **Check serial:** Ensure a stable debug connection; try power cycling without the serial cable attached.
-* **Check boot media:** Verify SD or eMMC has a valid, bootable system image.
+* **Check boot media and DIP switches:** Verify the boot DIP switch is in the correct position and the onboard storage contains a valid, bootable system image.
 * **Reset U-Boot environment (caution):** If env vars were corrupted, restore defaults per U-Boot docs (e.g., `env default -a; saveenv; reset`). **This clears custom variables.**
-
-### Q20: What are common causes of image flashing failures?
-**A:** Failures when flashing with balenaEtcher, Rufus, or similar tools may be due to:
-1.  **Image file issues:**
-    * **Not fully extracted:** Flash the extracted `.img` file, not the `.zip`, `.gz`, or `.xz` archive.
-    * **Incomplete download:** Re-download and verify MD5/SHA256 if provided.
-2.  **SD card issues:**
-    * **Damaged or poor-quality card:** Try a new, reliable SD card.
-    * **Write protection:** Ensure the physical write-protect switch is off.
-    * **Insufficient capacity:** Card must be larger than the extracted image.
-3.  **Card reader issues:**
-    * Faulty or incompatible reader; try another reader.
-    * High-speed cards may fail in old or poor readers.
-4.  **Tool or host PC issues:**
-    * **Tool version:** Update or try another flashing tool.
-    * **USB port/driver:** Try another USB port; verify drivers.
-    * **Permissions:** On Windows, run the tool as administrator.
-    * **Security software:** Temporarily disable AV/firewall that may block disk writes.
-    * **Windows format prompt:** Windows may ask to format unrecognized Linux partitions. **Choose No or dismiss the dialog** — formatting interrupts flashing.
-5.  **Cross-check:**
-If possible, flash on another PC with the same card/reader, or try different card/reader combinations on the same PC.
-
-### Q21: What kernel log messages indicate a faulty or poorly seated Micro SD card?
-**A:** Poor contact, damage, or incompatibility may produce MMC-related errors in serial logs or `dmesg`:
-```bash
-mmc0: card never left busy state
-mmc0: error -110 whilst initialising SD card
-mmc_rescan_try_freq: send_status error -110
-Card did not respond to voltage select! : -110
-mmc0: unrecognised CSD structure version x
-mmc0: error -22 whilst initialising SD card
-eMMC or SD Card not detected on mmchost 0  (mmchost X may refer to different MMC controllers)
-MMC Device X not found
-no mmc device at slot X
-```
-Such logs usually mean reseating the card, replacing it, or inspecting the slot.
 
 ### Q22: The board runs hot under heavy load. What should I do?
 **A:** High temperature affects stability and can damage hardware. Mitigation steps:
@@ -651,8 +550,8 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
     ```bash
     sudo apt update && sudo apt upgrade
     ```
-    When asking for help, include output from `rdkos_info`, `apt list --installed | grep hobot`, and similar commands.
-3.  **Check hardware connections:** Power, SD card, serial, camera FPC, network, and peripherals — loose connections cause many failures.
+    When asking for help, include output from `sudo rdkos_info`, `apt list --installed | grep hobot`, and similar commands.
+3.  **Check hardware connections:** Power, serial, camera FPC, network, and peripherals — loose connections cause many failures.
 4.  **Provide complete reproduction details:** When posting to the community or support, include:
     * **Clear description:** What happened, what you expected, and what you observed.
     * **Hardware and OS version:** e.g., RDK S100, RDK OS 4.x.
@@ -714,25 +613,13 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
 * **Match library versions** on the host Sysroot to the target board to avoid link or runtime mismatches.
 * **Sysroot configuration is critical** for both Linux and ROS builds.
 
-### Q29: How do I connect an IMX219 (or similar) MIPI camera to RDK S100? How do I verify it?
-**A:** IMX219-class MIPI camera modules connect via a 24-pin FPC (flexible flat cable).
-**Connection note:** FPC cables often have a blue or black stiffener. Insert with the **stiffener facing up** (or toward the connector latch per your connector type) on both board and module, and lock the latch.
-
-IMX219 camera connection diagram:
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/hardware_and_system/mipi_connect-en.png" alt="IMX219 camera connected to RDK S100" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+### Q29: How do I connect an IMX219 (or similar) MIPI camera? How do I verify it?
+**A:** IMX219-class MIPI camera modules connect to the MIPI camera interface on the RDK S100 Camera Expansion Board or the RDK S600 main board via a 22-pin FPC (flexible flat cable) (see [MIPI Camera Usage](../03_Demos/01_peripheral/02_camera/01_mipi_camera.md)).
+**Connection note:** Connect the FPC cable with the development board completely powered off, pay attention to pin 1 orientation and the logic level DIP switch setting, and lock the connector latch after insertion.
 
 **Verification after connection:**
 1.  **Ensure the camera is connected and the board is powered.**
-2.  **Run the MIPI camera sample (RDK S100 example):**
-    ```bash
-    cd /app/pydev_demo/mipi_camera_sample # Path may vary by OS version
-    python3 01_mipi_camera_yolov5x.py
-    ```
-    If successful, you should see live camera output and optional AI overlays via HDMI or another configured output.
-    Example HDMI output with detections (`teddy bear`, `cup`, `vase`):
-    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/hardware_and_system/image-20220511181747071.png" alt="MIPI camera AI rendering example" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-
-3.  **Check I2C with `i2cdetect`:**
+2.  **Check I2C with `i2cdetect`:**
 
     MIPI cameras are configured over I2C. Scan the bus with `i2cdetect`. On RDK S100, MIPI cameras often use `i2c-1` or `i2c-2` (see board documentation for details):
     ```bash

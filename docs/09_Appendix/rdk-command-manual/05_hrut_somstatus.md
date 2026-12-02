@@ -15,8 +15,14 @@ import DocScope from '@site/src/components/DocScope';
 ## 语法说明
 
 ```text
-sudo hrut_somstatus
+sudo hrut_somstatus [-n <count>] [-d <seconds>] [-h]
 ```
+
+## 选项说明
+
+- `-n <count>`：指定连续采样并打印状态的次数（正整数；不指定时默认持续刷新，按 `Ctrl+C` 退出）。
+- `-d <seconds>`：指定每次采样打印之间的间隔秒数（默认间隔为 1 秒）。
+- `-h`：显示命令参数帮助信息。
 
 ## 常用命令
 

@@ -10,7 +10,7 @@ description: "First step after flashing: confirm the system version and board mo
 import DocScope from '@site/src/components/DocScope';
 ```
 
-After flashing completes and you log in to the development board, **first confirm the system version and board model** to ensure that the flashed image is the expected one and it is running on the expected hardware. After confirmation, check the working status of the BPU, MCU, and VDSP cores to ensure the whole board's hardware is ready.
+After flashing completes and you log in to the development board (in the Desktop environment, press `Ctrl + Alt + T` or open **Terminal** from the application menu, or go to **Settings** > **About** to view basic system information; in the Server environment, log in via serial port or SSH), **first confirm the system version and board model** to ensure that the flashed image is the expected one and it is running on the expected hardware. After confirmation, check the working status of the BPU, MCU, and VDSP cores to ensure the whole board's hardware is ready.
 
 ## Prerequisites
 
@@ -213,7 +213,7 @@ The VDSP firmware is loaded by upper-layer applications when needed by the workl
 ## Success criteria
 
 - `cat /etc/version` outputs a version number (non-empty).
-- The `[Hardware Model]` from `rdkos_info` matches the board in your hands (S100/S600).
+- The `[Hardware Model]` from `sudo rdkos_info` matches the board in your hands (S100/S600).
 - The BPU self-test outputs `BPU Test Case Pass` in the kernel log.
 - The MCU's `alive` node returns `alive`.
 

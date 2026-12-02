@@ -107,7 +107,7 @@ The GMSL interfaces use mini Fakra 4-in-1 z code connectors. Use the cables reco
 :::info Tip
 
 1. When the 12V power demand of a GMSL camera is within 700mA, no external 12V adapter is needed; the 12V power is supplied by the RDK S600. If the current demand exceeds 700mA, an external 12V adapter must be connected to ensure stable power supply to the GMSL camera module.
-2. The Camera Expansion Board can supply up to 550mA@12V of current per GMSL camera channel. If this current specification is exceeded, stable operation of the GMSL camera module cannot be guaranteed.
+2. The Camera Expansion Board can supply up to `550mA@12V` of current per GMSL camera channel. If this current specification is exceeded, stable operation of the GMSL camera module cannot be guaranteed.
 
 :::
 

@@ -12,9 +12,15 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Syntax
 
+```text
+sudo hrut_somstatus [-n <count>] [-d <seconds>] [-h]
 ```
-sudo hrut_somstatus
-```
+
+## Options
+
+- `-n <count>`: Specify the number of consecutive status samples to print (positive integer; if omitted, refreshes continuously until `Ctrl+C` is pressed).
+- `-d <seconds>`: Specify the interval in seconds between samples (default: 1 second).
+- `-h`: Display help information.
 
 ## Common Usage
 
