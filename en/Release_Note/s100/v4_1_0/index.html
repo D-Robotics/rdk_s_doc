@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-Release_Note/s100/v4_1_0" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.8.1">
+<title data-rh="true">RDKS100_V4.1.0_Release_Note | RDK S100/S600 User Manual</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://developer.d-robotics.cc/rdk_s_doc/en/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://developer.d-robotics.cc/rdk_s_doc/en/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://developer.d-robotics.cc/rdk_s_doc/en/Release_Note/s100/v4_1_0"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" property="og:locale:alternate" content="zh_Hans"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="RDKS100_V4.1.0_Release_Note | RDK S100/S600 User Manual"><meta data-rh="true" name="description" content="1. About This Release"><meta data-rh="true" property="og:description" content="1. About This Release"><link data-rh="true" rel="icon" href="/rdk_s_doc/en/img/logo.png"><link data-rh="true" rel="canonical" href="https://developer.d-robotics.cc/rdk_s_doc/en/Release_Note/s100/v4_1_0"><link data-rh="true" rel="alternate" href="https://developer.d-robotics.cc/rdk_s_doc/Release_Note/s100/v4_1_0" hreflang="zh-Hans"><link data-rh="true" rel="alternate" href="https://developer.d-robotics.cc/rdk_s_doc/en/Release_Note/s100/v4_1_0" hreflang="en"><link data-rh="true" rel="alternate" href="https://developer.d-robotics.cc/rdk_s_doc/Release_Note/s100/v4_1_0" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://1VU781LYTV-dsn.algolia.net" crossorigin="anonymous"><link rel="search" type="application/opensearchdescription+xml" title="RDK S100/S600 User Manual" href="/rdk_s_doc/en/opensearch.xml">
+
+
+
+<script>window.__COPY_PAGE_BUTTON_OPTIONS__={customStyles:{},enabledActions:["copy","view","claude"],generateMarkdownRoutes:!1,placement:"auto",mcpServer:null,id:"default"}</script>
+
+
+
+<meta name="algolia-site-verification" content="7D2FA77E12885A7C">
+<script defer="defer" src="https://cloud.umami.is/script.js" data-website-id="b0c771b8-947e-4fa4-8880-606ecab89c36"></script>
+<script src="https://hm.baidu.com/hm.js?24dd63cad43b63889ea6bede5fd1ab9e" async></script>
+<script src="/rdk_s_doc/en/js/umami-events.js" defer="defer"></script><link rel="stylesheet" href="/rdk_s_doc/en/assets/css/styles.e574e8d5.css">
+<script src="/rdk_s_doc/en/assets/js/runtime~main.b241f7ed.js" defer="defer"></script>
+<script src="/rdk_s_doc/en/assets/js/main.ac2994e1.js" defer="defer"></script>
+</head>
+<body class="navigation-with-keyboard">
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t="light";var e=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",e||t),document.documentElement.setAttribute("data-theme-choice",e||t)}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a href="https://d-robotics.github.io/rdk_doc_center/en/" target="_blank" rel="noopener noreferrer" class="navbar__brand"><div class="navbar__logo"><img src="/rdk_s_doc/en/img/logo.png" alt="D-Robotics logo"></div><b class="navbar__title text--truncate">Resource Center</b></a><div class="navbar__item doc-scope-selectors-nav-item"><div class="doc-scope-selectors"><div class="doc-scope-menu"><span class="doc-scope-menu__label" id=":Rnb56h:-label">Product</span><div class="doc-scope-menu__control"><button type="button" class="doc-scope-menu__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls=":Rnb56h:-list" aria-labelledby=":Rnb56h:-label"><span class="doc-scope-menu__value" data-doc-scope-selector="product">RDK S600</span><span class="doc-scope-menu__caret" aria-hidden="true"></span></button></div></div><div class="doc-scope-menu"><span class="doc-scope-menu__label" id=":R17b56h:-label">Version</span><div class="doc-scope-menu__control"><button type="button" class="doc-scope-menu__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls=":R17b56h:-list" aria-labelledby=":R17b56h:-label"><span class="doc-scope-menu__value" data-doc-scope-selector="version">5.1.1</span><span class="doc-scope-menu__caret" aria-hidden="true"></span></button></div></div></div></div><a href="https://developer.d-robotics.cc/en" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link navbar-community-link">Community<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/D-Robotics" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link navbar-github-link">GitHub<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link navbar-locale-switch"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="iconLanguage_nlXk"><path fill="currentColor" d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"></path></svg>EN</a><ul class="dropdown__menu"><li><a href="/rdk_s_doc/Release_Note/s100/v4_1_0" target="_self" rel="noopener noreferrer" class="dropdown__link" lang="zh-Hans">CN</a></li><li><a href="/rdk_s_doc/en/Release_Note/s100/v4_1_0" target="_self" rel="noopener noreferrer" class="dropdown__link dropdown__link--active" lang="en">EN</a></li></ul></div><div class="toggle_vylO colorModeToggle_x44X"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><button type="button" class="DocSearch DocSearch-Button" aria-label="Search (Command+K)"><span class="DocSearch-Button-Container"><svg width="20" height="20" class="DocSearch-Search-Icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="DocSearch-Button-Placeholder">Search</span></span><span class="DocSearch-Button-Keys"></span></button></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_bSxm"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_cWv0"><aside class="theme-doc-sidebar-container docSidebarContainer_RSuS"><div class="sidebarViewport_pYEE"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/rdk_s_doc/en/RDK">D-Robotics RDK Kit</a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Quick_start">1 Quick Start</a><button aria-label="Expand sidebar category &#x27;1 Quick Start&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/System_configuration">2 System Configuration</a><button aria-label="Expand sidebar category &#x27;2 System Configuration&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Basic_Application">3 Basic Application Development</a><button aria-label="Expand sidebar category &#x27;3 Basic Application Development&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Basic_Development">4 Algorithm Application Development</a><button aria-label="Expand sidebar category &#x27;4 Algorithm Application Development&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/rdk_s_doc/en/Robot_development">5 TogetheROS.Bot</a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Advanced_development">6 Advanced Development</a><button aria-label="Expand sidebar category &#x27;6 Advanced Development&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/FAQ">7 FAQ</a><button aria-label="Expand sidebar category &#x27;7 FAQ&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Appendix">8 Appendix</a><button aria-label="Expand sidebar category &#x27;8 Appendix&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="menu__link menu__link--sublist" href="/rdk_s_doc/en/Release_Note/s600_ReleaseNote">9 RDK S600 Version Release</a><button aria-label="Expand sidebar category &#x27;9 RDK S600 Version Release&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></nav></div></div></aside><main class="docMainContainer_hjYf"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>RDKS100_V4.1.0_Release_Note</h1></header>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="1-about-this-release">1. About This Release<a href="#1-about-this-release" class="hash-link" aria-label="Direct link to 1. About This Release" title="Direct link to 1. About This Release">​</a></h2>
+<p>The D-Robotics RDK S100 V4.1.0 release (internal release) includes Linux 6.1.158-rt58, an Ubuntu root file system generated based on multistrap, a Bootloader based on UBoot, D-Robotics drivers, some necessary firmware, toolchains, and other deliverables.</p>
+<table><thead><tr><th>Description</th><th>Supported Versions</th></tr></thead><tbody><tr><td>Host machine versions supported for compilation</td><td>Ubuntu22.04 (x64)</td></tr><tr><td>Host machine versions supported for flashing</td><td>Ubuntu18.04 (x64), Ubuntu20.04 (x64), Ubuntu22.04 (x64),</td></tr><tr><td>Supported Bootloader version</td><td>UBoot 2022.04</td></tr><tr><td>Supported board root file system</td><td>Ubuntu 22.04 (Jammy)</td></tr><tr><td>Supported board Linux kernel version</td><td>6.1.158-rt58</td></tr><tr><td>Supported ARM architecture</td><td>aarch64</td></tr><tr><td>Cross-compilation toolchain</td><td>arm-gnu-toolchain-11.3.rel1<br><a href="https://developer.arm.com/-/media/files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz?rev=8d05006a68d24d929d602804ec9abfb4&amp;revision=8d05006a-68d2-4d92-9d60-2804ec9abfb4&amp;hash=6FA08C9E09B688DDA26E8F7A60407532" target="_blank" rel="noopener noreferrer">https://developer.arm.com/-/media/files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz?rev=8d05006a68d24d929d602804ec9abfb4&amp;revision=8d05006a-68d2-4d92-9d60-2804ec9abfb4&amp;hash=6FA08C9E09B688DDA26E8F7A60407532</a><br>arm-gnu-toolchain-13.2.rel1<br><a href="https://developer.arm.com/-/media/files/downloads/gnu/13.2.rel1/binrel/arm-gnu-toolchain-13.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz?rev=22c39fc25e5541818967b4ff5a09ef3e&amp;revision=22c39fc2-5e554181-8967-b4ff5a09ef3e&amp;hash=635AD14D80443B785AE05849735087F6" target="_blank" rel="noopener noreferrer">https://developer.arm.com/-/media/files/downloads/gnu/13.2.rel1/binrel/arm-gnu-toolchain-13.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz?rev=22c39fc25e5541818967b4ff5a09ef3e&amp;revision=22c39fc2-5e554181-8967-b4ff5a09ef3e&amp;hash=635AD14D80443B785AE05849735087F6</a></td></tr></tbody></table>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="11-update-notes">1.1 Update Notes<a href="#11-update-notes" class="hash-link" aria-label="Direct link to 1.1 Update Notes" title="Direct link to 1.1 Update Notes">​</a></h3>
+<p>For the fixes and optimizations in this release, it is recommended to flash miniboot_flash.img and emmc_disk.simg in full.</p>
+<ul>
+<li>Board network management is switched from Netplan to NetworkManager. After the upgrade, configure fixed IP and other network settings through nmcli or the desktop network settings.</li>
+<li>The board hostname is changed from ubuntu to drobot.</li>
+<li>NVMe SSD boot support is added. If you need to boot from NVMe, flash the corresponding NVMe image.</li>
+<li>The miniboot upgrade method is unified to full-partition direct write (direct flash).</li>
+</ul>
+<ol>
+<li>
+<p>Board-side execution:</p>
+<ul>
+<li>For &lt;=4.0.4, it is recommended to back up and re-flash. If an upgrade is required, first run: apt remove hobot-io-samples hobot-dnn, then run apt update; apt upgrade</li>
+</ul>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">sudo apt update</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">sudo apt upgrade</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="12-board-login">1.2 Board Login<a href="#12-board-login" class="hash-link" aria-label="Direct link to 1.2 Board Login" title="Direct link to 1.2 Board Login">​</a></h3>
+<p>Default account: sunrise</p>
+<p>Default password: sunrise</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="2-main-feature-updates-and-changes-in-this-release">2. Main Feature Updates and Changes in This Release<a href="#2-main-feature-updates-and-changes-in-this-release" class="hash-link" aria-label="Direct link to 2. Main Feature Updates and Changes in This Release" title="Direct link to 2. Main Feature Updates and Changes in This Release">​</a></h2>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="21-uboot">2.1 Uboot<a href="#21-uboot" class="hash-link" aria-label="Direct link to 2.1 Uboot" title="Direct link to 2.1 Uboot">​</a></h3>
+<ul>
+<li>Added NVMe SSD boot support (image build, fastboot flashing, and boot link);</li>
+<li>Added UFS image compilation and boot support;</li>
+<li>eMMC DDR training parameters are automatically adapted, compatible with multiple eMMC models such as CXMT 8GB and Kioxia 128GB;</li>
+<li>Added automatic upgrade via USB storage device (USB drive upgrade);</li>
+<li>Fixed the abnormal read of partition data with offsets greater than 4GiB by fastboot fetch;</li>
+<li>Fixed the mismatch between the eth0 PHY address and hardware, and enabled auto-negotiation on eth1 (supporting network debugging under uboot);</li>
+<li>SBL supports GCC compilation;</li>
+<li>secure tools are compatible with fastecdsa 1.x/2.x/3.x versions;</li>
+<li>The miniboot upgrade method is unified to full-partition direct write (direct flash);</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="22-kernel">2.2 Kernel<a href="#22-kernel" class="hash-link" aria-label="Direct link to 2.2 Kernel" title="Direct link to 2.2 Kernel">​</a></h3>
+<ul>
+<li>Added IMU support: BMI088 and ICM42688 drivers and interrupt streaming capture;</li>
+<li>Added TPT2955x GPIO interrupt support and fault rescue polling;</li>
+<li>FlexCAN adds One-Shot (single transmission) mode to support the ACore high-performance CAN path;</li>
+<li>Added Ethernet WOL wake-up support (RTL8211F);</li>
+<li>Added VLAN isolation support;</li>
+<li>Added driver support for Intel Realsense D405G and Orbbec Gemini 305G, with D457 adapted to esync mode;</li>
+<li>Optimized the adaptation of LT9611UXD/UXC HDMI converter chips and added PHY debugging capabilities;</li>
+<li>The PCIe driver is changed to builtin, supporting suspend and resume;</li>
+<li>The system clock automatically synchronizes with the battery-backed RTC (rtc1) at startup, supporting RTC rechargeable and non-rechargeable battery modes;</li>
+<li>SPI adds a DMA CRC check switch to optimize SPI throughput (reducing the impact of chip select delay);</li>
+<li>Supports I2C polling transmission in the noirq phase, ensuring device communication during suspend and resume.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="23-acore-peripherals">2.3 ACore Peripherals<a href="#23-acore-peripherals" class="hash-link" aria-label="Direct link to 2.3 ACore Peripherals" title="Direct link to 2.3 ACore Peripherals">​</a></h3>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="231-camera">2.3.1 Camera<a href="#231-camera" class="hash-link" aria-label="Direct link to 2.3.1 Camera" title="Direct link to 2.3.1 Camera">​</a></h4>
+<ul>
+<li>Added sys_timestamps system timestamps across the full link (VIO/VPF/sample output);</li>
+<li>Added sensor and GMSL module support: SC233HGS+NS6012/NS6603 serializers, ISX031 (Sunny/O-Film), mini212, Intel D405G, Orbbec Gemini 305G, domestic metic serdes (M65Q68);</li>
+<li>Added dtb overlays for D405G and Orbbec Gemini 305G;</li>
+<li>Added serdes diagnostic function and samples (link information collection), supporting the multi-deserial API for 12-channel serdes modules;</li>
+<li>camsys v4l2 adds lpwm channel selection and ktime timestamps;</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="232-audio">2.3.2 Audio<a href="#232-audio" class="hash-link" aria-label="Direct link to 2.3.2 Audio" title="Direct link to 2.3.2 Audio">​</a></h4>
+<ul>
+<li>srpi-config adds a driver loading option for the RDK Audio Kit;</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="233-ethernet--ethercat">2.3.3 Ethernet / EtherCAT<a href="#233-ethernet--ethercat" class="hash-link" aria-label="Direct link to 2.3.3 Ethernet / EtherCAT" title="Direct link to 2.3.3 Ethernet / EtherCAT">​</a></h4>
+<ul>
+<li>Board network management is switched from Netplan to NetworkManager;</li>
+<li>EtherCAT adds a hobot native driver (EC_HOBOT), improving real-time performance and supporting standard driver module name mapping.</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="234-can">2.3.4 CAN<a href="#234-can" class="hash-link" aria-label="Direct link to 2.3.4 CAN" title="Direct link to 2.3.4 CAN">​</a></h4>
+<ul>
+<li>Added capabilities such as error frame reporting, configurable automatic retransmission, busoff self-recovery, controller soft reset, remote frame transmission and reception, and json configuration path specification;</li>
+<li>Added an ACore high-performance CAN fast path (libhbcanhal dynamic library);</li>
+<li>Provides a method to reset the CAN controller.</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="235-others">2.3.5 Others<a href="#235-others" class="hash-link" aria-label="Direct link to 2.3.5 Others" title="Direct link to 2.3.5 Others">​</a></h4>
+<ul>
+<li>srpi-config adds IMU device selection and UART2/I2C5 mutually exclusive switching;</li>
+<li>The board hostname is changed from ubuntu to drobot;</li>
+<li>Added a GPIO read/write demonstration example gpio_rw_demo.py;</li>
+<li>Provides RTC interrupt pin configuration patch and instructions.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="24-mcu">2.4 MCU<a href="#24-mcu" class="hash-link" aria-label="Direct link to 2.4 MCU" title="Direct link to 2.4 MCU">​</a></h3>
+<ul>
+<li>Added EC function support on the MCU side;</li>
+<li>Standardized MCU0/1 Shell functions;</li>
+<li>Added R52+ EL1 Undefined exception handling.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="25-bpu">2.5 BPU<a href="#25-bpu" class="hash-link" aria-label="Direct link to 2.5 BPU" title="Direct link to 2.5 BPU">​</a></h3>
+<ul>
+<li>The UCP toolchain is updated to 3.16.3;</li>
+<li>bpu-python supports building Python 3.8~3.13 wheel packages.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="26-sample">2.6 Sample<a href="#26-sample" class="hash-link" aria-label="Direct link to 2.6 Sample" title="Direct link to 2.6 Sample">​</a></h3>
+<ul>
+<li>Added IMU samples (BMI088/ICM42688);</li>
+<li>Added GPU and BPU zero-copy samples;</li>
+<li>Added serdes diagnostic samples;</li>
+<li>Added PCIe cascade RC/EP communication examples;</li>
+<li>Sample output supports sys_timestamps.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="27-ota">2.7 OTA<a href="#27-ota" class="hash-link" aria-label="Direct link to 2.7 OTA" title="Direct link to 2.7 OTA">​</a></h3>
+<ul>
+<li>Added miniboot OTA upgrade package build support;</li>
+<li>The miniboot upgrade method is unified to full-partition direct write (direct flash).</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="28-vdsp">2.8 vdsp<a href="#28-vdsp" class="hash-link" aria-label="Direct link to 2.8 vdsp" title="Direct link to 2.8 vdsp">​</a></h3>
+<ul>
+<li>The vdsp firmware is released based on the UCP toolchain version.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="29-security">2.9 Security<a href="#29-security" class="hash-link" aria-label="Direct link to 2.9 Security" title="Direct link to 2.9 Security">​</a></h3>
+<ul>
+<li>Fixed the leakage risk of the secure boot private key being packaged into keyimage.img.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="210-ubuntu">2.10 Ubuntu<a href="#210-ubuntu" class="hash-link" aria-label="Direct link to 2.10 Ubuntu" title="Direct link to 2.10 Ubuntu">​</a></h3>
+<ul>
+<li>klogd/syslogd autostart is disabled, replaced by ubuntu rsyslog, and kernel logs are written by rsyslog to /var/log/kern.log</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="3-key-issue-fixes-in-this-release">3. Key Issue Fixes in This Release<a href="#3-key-issue-fixes-in-this-release" class="hash-link" aria-label="Direct link to 3. Key Issue Fixes in This Release" title="Direct link to 3. Key Issue Fixes in This Release">​</a></h2>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="31-acore-peripherals">3.1 ACore Peripherals<a href="#31-acore-peripherals" class="hash-link" aria-label="Direct link to 3.1 ACore Peripherals" title="Direct link to 3.1 ACore Peripherals">​</a></h3>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="311-camera">3.1.1 Camera<a href="#311-camera" class="hash-link" aria-label="Direct link to 3.1.1 Camera" title="Direct link to 3.1.1 Camera">​</a></h4>
+<ul>
+<li>Fixed system hangs caused by repeated loading and unloading of the HBN/V4L2 drivers (96712/9295), supporting switching between the two driver sets;</li>
+<li>Fixed V4L2 compliance errors and try_fmt format selection issues;</li>
+<li>Fixed the max96712 deserializer dvp exception;</li>
+<li>Fixed ovx3c frame drops, trigger and FS delay issues;</li>
+<li>Fixed YUV IPI hangs and 30fps no-output in the scenario where one RX port connects to multiple GMSL channels (multi-VC);</li>
+<li>Fixed the V4L2 bayer mbus mapping error;</li>
+<li>Fixed abnormal timestamp intervals between adjacent frames in IMX219 v4l2 mode;</li>
+<li>Fixed H264 encoding screen corruption in YUYV format;</li>
+<li>Fixed occasional iommu errors when repeatedly creating and destroying high-resolution VPU encoders;</li>
+<li>Fixed sample issues such as crashes when downloading RAW/PYM from the sunrise_camera web page and core dumped when clicking PYM for SC132GS;</li>
+<li>Fixed occasional frame freezing when connecting a D435i USB camera;</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="312-display">3.1.2 Display<a href="#312-display" class="hash-link" aria-label="Direct link to 3.1.2 Display" title="Direct link to 3.1.2 Display">​</a></h4>
+<ul>
+<li>Fixed resolution loss (such as 1080P) after restarting the desktop service (EDID recovery);</li>
+<li>Fixed abnormal desktop background color on a 7-inch 1024x600 screen;</li>
+<li>Fixed the issue where the RDK S100 desktop system (GDM3) defaults to fallback to X11 when no HDMI cable is connected;</li>
+<li>Fixed IRQ soft lockup during LT9611UXD suspend/resume, HPD interrupt exception, and IRQ error during R-core RTC wakeup;</li>
+<li>Fixed display and layer priority issues after GPU suspend/resume.</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="313-audio">3.1.3 Audio<a href="#313-audio" class="hash-link" aria-label="Direct link to 3.1.3 Audio" title="Direct link to 3.1.3 Audio">​</a></h4>
+<ul>
+<li>Fixed abnormal recording and playback at 44.1K sample rate (DMA alignment);</li>
+<li>Fixed periodic noise during mmap playback;</li>
+<li>Fixed the inability to find the Bluetooth device for recording when connecting to a Bluetooth speaker with a microphone;</li>
+<li>Fixed the inability to select the board-side Bluetooth for mobile phone Bluetooth audio transmission;</li>
+<li>Fixed the inability to open MP3 files with the Videos application on the Ubuntu desktop (forcing the use of Mesa EGL).</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="314-ethernet--ethercat--can--network">3.1.4 Ethernet / EtherCAT / CAN / Network<a href="#314-ethernet--ethercat--can--network" class="hash-link" aria-label="Direct link to 3.1.4 Ethernet / EtherCAT / CAN / Network" title="Direct link to 3.1.4 Ethernet / EtherCAT / CAN / Network">​</a></h4>
+<ul>
+<li>Fixed occasional eth1 PHY initialization failures;</li>
+<li>Fixed PTP E2E timing abnormality;</li>
+<li>Fixed the issue of mutual ping between different VLANs;</li>
+<li>Fixed USB virtual Ethernet iperf packet loss and PCIe switch NIC initialization packet loss;</li>
+<li>Fixed the -303 timeout of the CAN networking example canRecvMsgFrame (IPCF timeout retry);</li>
+<li>Fixed issues such as bus topology errors after restarting the EtherCAT service, large receive intervals for multiple slaves, and abnormal hot-start printing, and optimized communication time fluctuations.</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="315-usb--pcie--storage">3.1.5 USB / PCIe / Storage<a href="#315-usb--pcie--storage" class="hash-link" aria-label="Direct link to 3.1.5 USB / PCIe / Storage" title="Direct link to 3.1.5 USB / PCIe / Storage">​</a></h4>
+<ul>
+<li>Fixed the inability to recognize 4TB SSDs;</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="316-power--low-power--rtc">3.1.6 Power / Low Power / RTC<a href="#316-power--low-power--rtc" class="hash-link" aria-label="Direct link to 3.1.6 Power / Low Power / RTC" title="Direct link to 3.1.6 Power / Low Power / RTC">​</a></h4>
+<ul>
+<li>Fixed the SLEEP button being unable to automatically wake up from deep sleep;</li>
+<li>Fixed abnormal RTC time (1970) after suspend/resume;</li>
+<li>Fixed A-core restart caused by repeatedly switching the R-core on and off;</li>
+<li>Fixed i2c read/write failure (-108) during suspend/resume when the PCIe driver is not unloaded;</li>
+<li>Fixed no waveform output on lpwm after setting trigger_source;</li>
+<li>Fixed the inability to enable the Acore WatchDog function;</li>
+<li>Fixed the Acore restart problem when executing the hb_powerctl_reboot interface.</li>
+</ul>
+<h4 class="anchor anchorWithStickyNavbar_LWe7" id="317-system--tools--desktop">3.1.7 System / Tools / Desktop<a href="#317-system--tools--desktop" class="hash-link" aria-label="Direct link to 3.1.7 System / Tools / Desktop" title="Direct link to 3.1.7 System / Tools / Desktop">​</a></h4>
+<ul>
+<li>Fixed IO saturation caused by high-frequency log flushing (limiting a single log file to 1G), and removed some garbage log output;</li>
+<li>Fixed the failure of perf/perflock_test tools;</li>
+<li>Fixed the upgrade failure of uniformly packaged .zst/tar full upgrade packages (byte/md5 verification);</li>
+<li>Fixed the lack of pstore logs after a panic and incorrect kernel printing in /log/kernel;</li>
+<li>Fixed some board info values being null when viewed from the command line;</li>
+<li>Fixed the restart triggered by re-backup after a Ctrl+C interruption during backup partition image creation;</li>
+<li>Fixed image flashing errors after modifying suspend/resume pins;</li>
+<li>Fixed the PS5 controller Bluetooth automatically disconnecting on the second connection and periodic Bluetooth disconnection and reconnection;</li>
+<li>Fixed the option handling error of the stress_test.sh script in 01_cpu_bpu_ddr;</li>
+<li>Improved ACore samples and documentation (added Bluetooth/USB/Ethernet driver debugging guides, CAN user manual, GPIO information tool, etc.).</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="32-mcu--r-core">3.2 MCU / R-core<a href="#32-mcu--r-core" class="hash-link" aria-label="Direct link to 3.2 MCU / R-core" title="Direct link to 3.2 MCU / R-core">​</a></h3>
+<ul>
+<li>Fixed WDT failing to trigger watchdog feeding;</li>
+<li>Fixed I2C9 slave mode reception failure and infinite loop when comparing different data types;</li>
+<li>Fixed the A-core not receiving data sent from the R-core network port to the A-core eth1;</li>
+<li>Fixed excessive MCU1 compilation warnings;</li>
+<li>Fixed the inability to recognize an EtherCAT device (AX58100) connected to the MCU expansion board network port;</li>
+<li>Fixed issues such as unavailable MCU1 SPI test commands, LIN test cases not matching the documentation, and pwmtest command execution failure.</li>
+</ul>
+<h3 class="anchor anchorWithStickyNavbar_LWe7" id="33-vdsp">3.3 VDSP<a href="#33-vdsp" class="hash-link" aria-label="Direct link to 3.3 VDSP" title="Direct link to 3.3 VDSP">​</a></h3>
+<ul>
+<li>Fixed repeated message sending failures in ipchal communication (fifo full).</li>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col"></div><div class="col lastUpdated_JAkA"><span class="theme-last-updated">Last updated<!-- --> on <b><time datetime="2026-12-02T03:06:26.000Z" itemprop="dateModified">Dec 2, 2026</time></b></span></div></div></footer></article><nav class="pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/rdk_s_doc/en/Release_Note/s100_ReleaseNote"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">10.1 RDK S100 Version Release</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/rdk_s_doc/en/Release_Note/s100/v4_0_5_260507"><div class="pagination-nav__sublabel">Next </div><div class="pagination-nav__label">RDKS100_LNX_SDK_V4.0.5_20260507</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#1-about-this-release" class="table-of-contents__link toc-highlight">1. About This Release</a><ul><li><a href="#11-update-notes" class="table-of-contents__link toc-highlight">1.1 Update Notes</a></li><li><a href="#12-board-login" class="table-of-contents__link toc-highlight">1.2 Board Login</a></li></ul></li><li><a href="#2-main-feature-updates-and-changes-in-this-release" class="table-of-contents__link toc-highlight">2. Main Feature Updates and Changes in This Release</a><ul><li><a href="#21-uboot" class="table-of-contents__link toc-highlight">2.1 Uboot</a></li><li><a href="#22-kernel" class="table-of-contents__link toc-highlight">2.2 Kernel</a></li><li><a href="#23-acore-peripherals" class="table-of-contents__link toc-highlight">2.3 ACore Peripherals</a><ul><li><a href="#231-camera" class="table-of-contents__link toc-highlight">2.3.1 Camera</a></li><li><a href="#232-audio" class="table-of-contents__link toc-highlight">2.3.2 Audio</a></li><li><a href="#233-ethernet--ethercat" class="table-of-contents__link toc-highlight">2.3.3 Ethernet / EtherCAT</a></li><li><a href="#234-can" class="table-of-contents__link toc-highlight">2.3.4 CAN</a></li><li><a href="#235-others" class="table-of-contents__link toc-highlight">2.3.5 Others</a></li></ul></li><li><a href="#24-mcu" class="table-of-contents__link toc-highlight">2.4 MCU</a></li><li><a href="#25-bpu" class="table-of-contents__link toc-highlight">2.5 BPU</a></li><li><a href="#26-sample" class="table-of-contents__link toc-highlight">2.6 Sample</a></li><li><a href="#27-ota" class="table-of-contents__link toc-highlight">2.7 OTA</a></li><li><a href="#28-vdsp" class="table-of-contents__link toc-highlight">2.8 vdsp</a></li><li><a href="#29-security" class="table-of-contents__link toc-highlight">2.9 Security</a></li><li><a href="#210-ubuntu" class="table-of-contents__link toc-highlight">2.10 Ubuntu</a></li></ul></li><li><a href="#3-key-issue-fixes-in-this-release" class="table-of-contents__link toc-highlight">3. Key Issue Fixes in This Release</a><ul><li><a href="#31-acore-peripherals" class="table-of-contents__link toc-highlight">3.1 ACore Peripherals</a><ul><li><a href="#311-camera" class="table-of-contents__link toc-highlight">3.1.1 Camera</a></li><li><a href="#312-display" class="table-of-contents__link toc-highlight">3.1.2 Display</a></li><li><a href="#313-audio" class="table-of-contents__link toc-highlight">3.1.3 Audio</a></li><li><a href="#314-ethernet--ethercat--can--network" class="table-of-contents__link toc-highlight">3.1.4 Ethernet / EtherCAT / CAN / Network</a></li><li><a href="#315-usb--pcie--storage" class="table-of-contents__link toc-highlight">3.1.5 USB / PCIe / Storage</a></li><li><a href="#316-power--low-power--rtc" class="table-of-contents__link toc-highlight">3.1.6 Power / Low Power / RTC</a></li><li><a href="#317-system--tools--desktop" class="table-of-contents__link toc-highlight">3.1.7 System / Tools / Desktop</a></li></ul></li><li><a href="#32-mcu--r-core" class="table-of-contents__link toc-highlight">3.2 MCU / R-core</a></li><li><a href="#33-vdsp" class="table-of-contents__link toc-highlight">3.3 VDSP</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Related links</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.guyuehome.com/" target="_blank" rel="noopener noreferrer" class="footer__link-item">GuyueHome<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Contact us</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/D-Robotics" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://www.youtube.com/@D-Robotics" target="_blank" rel="noopener noreferrer" class="footer__link-item">YouTube<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2024-2026 D-Robotics.</div></div></div></footer></div>
+<script>!function(){function r(r,t){if(t)for(var e=document.querySelectorAll('[data-doc-scope-selector="'+r+'"]'),n=0;n<e.length;n+=1){var o=e[n];if(o.textContent!==t){var c=o.firstChild;c&&3===c.nodeType&&!c.nextSibling?c.data=t:o.textContent=t}}}try{var t=function(){const r="doc_scope_version",t="doc_scope_product",e=["zh-Hans","en"];function n(r){var t=Object.keys(r||{});return t.length>0?t[0]:""}function o(r,t){var e=r&&t?r[t]:null;return e&&e.length>0?e[0]:""}function c(r,t){var e=n(r);return{version:e,product:o(r,e)}}function i(e){return{version:r+"__"+e,product:t+"__"+e}}function a(r){return String(r).trim().toLocaleLowerCase("en-US").replace(/\s+/g," ")}function l(r,t){if(null==r||""===String(r).trim())return null;for(var e=a(r),n=Object.keys(t||{}),o=0;o<n.length;o+=1)if(a(n[o])===e)return n[o];return null}function u(r,t,e,n){var o=e?e[t]:null;if(!o||0===o.length)return"";if(null==r||""===String(r).trim())return o[0];var c=l(r,n);if(c)for(var i=0;i<o.length;i+=1)if(o[i]===c)return c;for(var u=0;u<o.length;u+=1)if(a(o[u])===a(r))return o[u];return o[0]}return function(o,a,d){var s=d.v2p,v=o?"?"===o.charAt(0)?o.slice(1):o:"",f=new URLSearchParams(v),g=f.get("v"),p=f.get("p");if(g){var h=function(r,t,e){return r&&e&&e[r]?r:c(e).version||n(e)}(g,0,s);return{version:h,product:u(p,h,s,d.p2v)}}if(null!=p&&""!==String(p).trim()){var S=l(p,d.p2v);if(S){var m=d.p2v[S];if(m&&m.length>0)return{version:m[0],product:u(S,m[0],s,d.p2v)}}}var _=function(n,o){var c=o.v2p,a=null,l=null;try{var d=i(n);if(a=o.readStorage(d.version),l=o.readStorage(d.product),a||"zh-Hans"!==n||(a=o.readStorage(r),l=o.readStorage(t)),!a)for(var s=0;s<e.length;s+=1){var v=e[s];if(v!==n){var f=i(v),g=o.readStorage(f.version);if(g){a=g,l=o.readStorage(f.product);break}}}}catch(r){return null}return a&&c&&c[a]?{version:a,product:u(l,a,c,o.p2v)}:null}(a,d);return _||c(s)}(String(window.location.search||""),"en",{v2p:{"5.1.1":["RDK S600"],"5.1.0":["RDK S600"],"4.1.0":["RDK S100"],"4.0.5":["RDK S100"]},p2v:{"RDK S600":["5.1.1","5.1.0"],"RDK S100":["4.1.0","4.0.5"]},readStorage:function(r){try{return window.localStorage.getItem(r)}catch(r){return null}}})}();r("product",t.product),r("version",t.version);var e=document.querySelectorAll(".doc-scope[data-scope-products]");if(e.length){for(var n=0;n<e.length;n+=1){var o=String(e[n].getAttribute("data-scope-products")||"").split(",");e[n].classList.toggle("doc-scope--hidden",-1===o.indexOf(t.product))}!function(){for(var r=document.querySelectorAll(".theme-doc-toc-desktop a.table-of-contents__link[href^='#'], .theme-doc-toc-mobile a.table-of-contents__link[href^='#']"),t=0;t<r.length;t+=1){var e=r[t].closest("li");if(e){var n=String(r[t].getAttribute("href")||"").slice(1),o=n;try{o=decodeURIComponent(n)}catch(r){}var c=document.getElementById(o);if(c){var i=c.closest(".doc-scope--hidden")||c.closest("[role='tabpanel'][hidden]");e.classList.toggle("doc-scope-toc-hidden",!!i)}}}}()}}catch(r){}}()</script></body>
+</html>
