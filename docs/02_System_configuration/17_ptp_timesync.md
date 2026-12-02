@@ -116,6 +116,14 @@ sudo srpi-config nonint do_timesync phc2sys eth1 eth0 CLOCK_REALTIME # eth1 PHC 
 ### 配置文件
 
 菜单写入 /etc/default/hobot-timesync，可以手工编辑，改完需重启服务生效
+
+| 键 | 含义 | 默认 |
+|---|---|---|
+| TIMESYNC_PORT_ethX | 每个网口一行，值为 角色-协议 或 off。出现在这里的网口才会被服务管理 | eth0=master-gptp |
+| TIMESYNC_PHC2SYS_SOURCE | phc2sys 的源口；none 表示不运行 phc2sys | none |
+| TIMESYNC_PHC2SYS_TARGETS | 空格分隔的目标列表：其他已启用网口和/或 CLOCK_REALTIME。源口为 none 时忽略 | 空 |
+| TIMESYNC_UTC_OFFSET | 源口不是 slave 口时，往 CLOCK_REALTIME 同步要减去的秒数，37 表示 PHC 为 TAI 时标。源口为 slave 时按主时钟的 currentUtcOffset 换算，不用这个值 | 37 |
+
 - 升级 hobot-configs 会保留该文件里的用户配置，包在安装前后做了备份和恢复。
 
 ```bash
