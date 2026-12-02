@@ -2,7 +2,7 @@ name: CI Check
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'release-*']
 
 # 同一 PR 连推多次时取消旧任务，只保留最新一次
 concurrency:
