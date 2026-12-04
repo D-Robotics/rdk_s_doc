@@ -305,7 +305,7 @@ sysctl kernel.sched_rt_runtime_us kernel.watchdog_cpumask
 systemctl is-active irq-isolate
 ```
 
-延迟测量用 `cyclictest`：每个隔离核一个独立进程，FIFO 99，周期 1 ms，主线程绑定 CPU0，各核相位错开，`--latency=0` 禁止 CPU 进入深度睡眠。加压用 `hackbench` 循环加 `stress`，工作目录放在内存盘或 NVMe，不要写 UFS。
+延迟测量用 `cyclictest`：每个隔离核一个独立进程，FIFO 99，周期 1 ms，主线程绑定 CPU0，各核相位错开，`--latency=0` 禁止 CPU 进入深度睡眠。加压用 `hackbench` 循环加 `stress`：`hackbench` 制造进程创建、管道读写与调度压力，`stress` 制造 cpu/io/mem 压力；工作目录放在内存盘或 NVMe，不要写 UFS。
 
 <DocScope products="RDK S600">
 
@@ -339,6 +339,8 @@ wait
 while true; do hackbench -s 512 -l 100 -g 10 -f 20 -P; done &
 cd /dev/shm && stress -q -c 4 -i 4 -d 4 --hdd-bytes 20M -m 4 --vm-bytes 10M &
 ```
+
+该组合下非隔离核的实测利用率：S600 的 CPU0～13 为 88%～94%（平均 91%），S100 的 CPU0～3 为 98%～99%（平均 98.7%），隔离核始终保持 0%。
 
 结果的判定指标是直方图的 `# Max Latencies`（单次最大延迟），不是平均值；平均值通常在 2～4 µs，对最坏情况没有参考意义。
 
