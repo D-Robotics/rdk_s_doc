@@ -12,7 +12,7 @@ RDK S100/S600 默认启用实时内核（PREEMPT_RT）。实时内核是一种�
 
 **前置条件**：已烧录 RDK OS 并可登录板端；已通过 apt 安装 `rt-tests` 测试工具。
 
-**与其他模块关系**：本页提供实时内核的性能测试方法；内核调试手段见 [Linux 调试功能介绍](/Advanced_development/system_software/kernel_debug)，内核开发环境见 [内核头文件](/Advanced_development/system_software/kernel_headers)。
+**与其他模块关系**：本页提供实时内核的性能测试方法；隔离核的完整配置见 [隔离核实时性配置](/Advanced_development/system_software/realtime_isolation)；内核调试手段见 [Linux 调试功能介绍](/Advanced_development/system_software/kernel_debug)，内核开发环境见 [内核头文件](/Advanced_development/system_software/kernel_headers)。
 
 ## 环境支持
 
