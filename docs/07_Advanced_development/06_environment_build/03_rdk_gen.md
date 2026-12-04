@@ -229,8 +229,16 @@ hobot-camera/
 ├── LICENSE
 ├── README.md
 ├── VERSION
-├── debian
-│   ├── DEBIAN
+├── debian                  # 源码包布局，没有 DEBIAN 目录
+│   ├── changelog           # 版本与变更记录，dpkg-source 据此生成源码包名
+│   ├── control             # 源码包与二进制包的元数据
+│   ├── copyright
+│   ├── rules               # 构建规则，debian/rules 为打包入口
+│   ├── source/format       # 源码包格式，当前为 3.0 (native)
+│   ├── hobot-camera.preinst   # 维护脚本，命名为 debian/<包名>.<脚本名>
+│   ├── hobot-camera.postinst
+│   ├── hobot-camera.prerm
+│   ├── hobot-camera.postrm
 │   ├── etc
 │   └── usr
 ├── drivers             # 需要编译的源码目录
@@ -238,6 +246,7 @@ hobot-camera/
 │   ├── deserial        # 源码子目录
 │   ├── inc
 │   └── sensor
+├── install.sh          # 把编译产物装进打包暂存目录，mk_debs.sh 与 debian/rules 共用
 ├── lib -> ../hobot-multimedia/debian/usr/hobot/lib # 方便编译的源码软连接
 ├── sensor_calibration       # Sensor tuning库，下列库仅为示例，以实际情况为准
 │   └── lib_imx219_linear.so
@@ -248,6 +257,8 @@ hobot-camera/
     ├── res
     └── scripts
 ```
+
+`hobot-camera` 与 `hobot-spdev` 采用上面的源码包布局，其余包仍是 `debian/DEBIAN` 布局。这类包的 `debian` 下没有 `DEBIAN` 目录，元数据写在 `control`、`changelog`、`copyright`、`rules`、`source/format` 中，维护脚本命名为 `debian/<包名>.<脚本名>`。`mk_debs.sh` 构建这类包时不再把 `debian/*` 拷进打包根目录，而是调用包根的 `install.sh` 把产物装进暂存目录，再把维护脚本放回 `DEBIAN/`，同时由 `dpkg-source` 额外生成 `.dsc` 与 `.tar.xz`。板端下载这些源码包重编的方法见 [软件包管理 apt](../../02_System_configuration/03_system_update/02_apt_usage.md)。
 ### 构建流程说明
 详细流程请参考 `mk_debs.sh` 脚本实现，以下是一个简略的流程图：
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_rdk_gen/mk_debs_flowchart.png" alt="mk_debs 流程图" style={{ width: '75%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />

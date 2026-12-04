@@ -102,6 +102,66 @@ ii  hobot-ethercat       5.1.0       arm64   Ethercat IgH Package
 
 这些是 BPU 运行时、相机、音频等系统级包，**勿随意卸载**，否则影响板端能力。
 
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+## 源码包下载与重编译
+
+5.3.0 起，D-Robotics 源为 `hobot-camera` 和 `hobot-spdev` 提供源码包（`.dsc` 与 `.tar.xz`），可在板端下载源码、重新编译并打包成 deb。其余 `hobot-*` 包暂不提供源码包，用下面命令可以确认某个包是否提供：
+
+```bash
+apt-cache showsrc <包名>
+```
+
+镜像预置的 `sunrise.list` 已带 `deb-src` 行，地址与二进制源相同，可用下面命令确认：
+
+```bash
+grep deb-src /etc/apt/sources.list.d/sunrise.list
+```
+
+以 `hobot-spdev` 为例：
+
+```bash
+# 1. 下载并解包源码，在当前目录生成 hobot-spdev-<版本>/
+apt-get source hobot-spdev
+
+# 2. 安装编译依赖：镜像已带 gcc、cmake 与所需库，只缺打包工具 debhelper
+sudo apt-get install -y debhelper
+
+# 3. 进入源码目录，编译并打包（只打二进制包，不做签名）
+cd hobot-spdev-<版本>
+dpkg-buildpackage -b -us -uc
+
+# 4. 安装新包
+sudo dpkg -i ../hobot-spdev_<版本>_arm64.deb
+```
+
+解包目录名由 `debian/changelog` 的版本决定，以 `apt-get source` 的输出为准。
+
+系统若不是预装桌面镜像，可能还缺其它 `Build-Depends`，用 `sudo apt-get build-dep hobot-spdev` 一次补齐。
+
+编译只针对包内源码：`hobot-spdev` 会编译自带的 `nanovg` 静态库，以及 `libhbspdev`、`libsrcampy`、`libspcdev` 三个库，包内不含预编译的库。其余依赖动态链接系统已安装的版本，包括 `hobot-multimedia` 的 `libcam` 与 `libvpf`、`hobot-dnn`、ffmpeg 的 `libav*`、`EGL` 与 `GLES`、`python3.12`，编译时不会连带重新编译这些库。
+
+自行编译并安装的包只作用于本机，不影响官方源提供的版本。
+
+`hobot-camera` 流程相同，替换包名即可。S100 6 核板端编译并打包 `hobot-spdev` 约需 1 分钟，S600 的耗时依核数与负载而定。
+
+### 验证
+
+```bash
+# 包已安装
+dpkg -l hobot-spdev
+
+# Python 接口可导入（postinst 会把 hobot_vio wheel 装进 Python 环境）
+python3 -c "import hobot_vio; print(hobot_vio.__file__)"
+
+# 动态库依赖无缺失
+ldd /usr/lib/libhbspdev.so | grep -c "not found"
+```
+
+板端自建包的 `Depends` 由 `dpkg-shlibdeps` 按板端实际动态库生成，条目可能多于官方包，两者可以替换安装，版本号以 `dpkg -l` 显示为准。
+
+</DocScope>
+
 ## 磁盘占用
 
 `apt` 安装的包占用 rootfs 空间。查看与清理：

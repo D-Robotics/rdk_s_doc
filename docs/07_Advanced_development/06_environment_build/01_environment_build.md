@@ -151,6 +151,8 @@ sudo ./pack_image.sh -l
 | 内核 deb 包 | `out/product/deb_packages/linux-image-*.deb` |
 | 定制 deb 包 | `out/product/deb_packages/` |
 
+> `hobot-camera` 与 `hobot-spdev` 除 `.deb` 外，还会在 `out/product/deb_packages/` 下生成 `.dsc` 与 `.tar.xz` 源码包。板端可用 `apt-get source` 下载后重编，见 [软件包管理 apt](../../02_System_configuration/03_system_update/02_apt_usage.md)。
+
 > 板级配置通过 `build_params/` 下的 `*.conf` 文件选择。各脚本默认读取
 > `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`（S100）或
 > `ubuntu-24.04_desktop_rdk-s600_beta.conf`（S600），也可用 `-c` 参数指定。
