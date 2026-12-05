@@ -17,7 +17,7 @@ import DocScope from '@site/src/components/DocScope';
 - **定位**：说明 MCU 侧 CAN 控制器资源与限制、CAN2IPC/CANHAL 透传机制、CAN Filter 与波特率的配置方法，以及 Acore sample 与 MCU 调试命令的使用方式。
 - **适用读者**：需要在 MCU1/Acore 上使用 CAN/CAN FD 收发数据，或需要调整过滤器、波特率与合包参数的开发者。
 - **前置条件**：已完成 MCU 固件编译与加载、MCU1 正常运行（参见 [MCU 快速入门指南](./01_basic_information.md#mcu1-启动关闭流程)）；了解 CAN/CAN FD 基本概念与 Can 驱动。
-- **与其他模块关系**：CAN 数据由 MCU 域控制器收发，经 CAN2IPC 通过 IPC 转发给 Acore 的 CANHAL；IPC 通道与用法参见 [MCU IPC 使用指南](./08_mcu_ipc.md)；透传超时检测依赖时间同步，参见 [时间同步文档](/Advanced_development/system_software/driver_timesync)；MCU 侧日志参见 [Log 使用指南](/Advanced_development/system_software/log_introduction)。
+- **与其他模块关系**：CAN 数据由 MCU 域控制器收发，经 CAN2IPC 通过 IPC 转发给 Acore 的 CANHAL；IPC 通道与用法参见 [MCU IPC 使用指南](./08_mcu_ipc.md)；透传超时检测依赖时间同步，参见 [时间同步文档](/Advanced_development/solutions/technical_solutions/time_synchronization/hardware)；MCU 侧日志参见 [Log 使用指南](/Advanced_development/system_software/log_introduction)。
 
 
 ## 硬件支持
