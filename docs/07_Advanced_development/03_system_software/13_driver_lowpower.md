@@ -367,6 +367,12 @@ exit 0
 - 切换休眠模式：`echo light > /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode`，再用 `cat .../current_suspend_mode` 确认。
 - 休眠前需关闭上层服务，否则可能导致无法正常休眠唤醒（可借助 `system-sleep` 回调在 pre/post 阶段启停服务）。
 
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+- 测量 light sleep 期间的板级电压和电流：见 [INA228 电流/电压监测](15_ina228_monitor.md)。
+
+</DocScope>
+
 ## 常见问题
 
 ### 休眠后无法唤醒
