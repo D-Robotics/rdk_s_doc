@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/Advanced_development/multimedia_development_v4l2",
-    "description": "多媒体开发指南（V4L2接口）"
+    "description": "基于标准 V4L2 框架的多媒体开发：驱动切换、场景配置、取帧与集成"
   }
 }

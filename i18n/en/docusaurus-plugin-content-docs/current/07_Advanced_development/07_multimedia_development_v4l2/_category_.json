@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/Advanced_development/multimedia_development_v4l2",
-    "description": "Multimedia Development Guide (V4L2 Interface)"
+    "description": "Multimedia development on the standard V4L2 framework: driver switching, scene configuration, capture and integration"
   }
 }
