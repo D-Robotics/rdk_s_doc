@@ -31,7 +31,40 @@ BSP 源码包下载地址参见： [系统镜像](../../RDK.md#系统镜像)（�
 ## 概述
 本章节主要针对需要对 RDK 构建系统进行定制化修改的介绍，rdk_gen 的使用说明，请参考 rdk_gen 仓库的 README.md。
 
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+以下命令都基于已选定的编译版本。首次构建前先在源码根目录执行 `./lunch.sh` 选择配置；未选择时 `build_params/current.conf` 不存在，脚本会直接报错。
+
+</DocScope>
+
 基本的使用说明：
+
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+```bash
+# 首次构建或切换平台/镜像类型时，先选择编译版本
+./lunch.sh
+
+# 在线镜像构建，从 D-Robotics 及第三方 APT 源下载依赖的 deb 包
+sudo ./pack_image.sh
+
+# 离线镜像构建，只安装out/product/deb_packages下的deb包，使用此选项时请确保out/product/deb_packages内的deb符合预期，同时out/product/rootfs_packages下已有预编译根文件系统包
+sudo ./pack_image.sh -l
+
+# 仅搭建deb包编译环境，不打包镜像
+sudo ./pack_image.sh -p
+
+# 构建所有deb包
+./mk_debs.sh
+
+# 构建特定deb包，以hobot-configs为例
+./mk_debs.sh hobot-configs
+```
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
+
 ```bash
 # 在线镜像构建，从 D-Robotics 及第三方 APT 源下载依赖的 deb 包
 sudo ./pack_image.sh
@@ -49,11 +82,13 @@ sudo ./pack_image.sh -p
 ./mk_debs.sh hobot-configs
 ```
 
+</DocScope>
+
 ## 环境支持
 
 - 构建模式：在线构建（`pack_image.sh`）、离线构建（`pack_image.sh -l`）、仅搭建 deb 编译环境（`pack_image.sh -p`）。
 - 存储介质：eMMC / UFS / NVMe（NVMe 启动需 RDK S100 V0P6 及以上、RDK S600 V1P0 及以上）。
-- 产品支持：RDK S100、RDK S600（分别对应不同的 conf 文件，修改方法见下文）。相关使用说明以 rdk_gen 仓库 README.md 为准。
+- 产品支持：RDK S100、RDK S600（同一套源码，由 `build_params/` 下的 conf 区分平台，修改方法见下文）。相关使用说明以 rdk_gen 仓库 README.md 为准。
 
 ## 根文件系统预编译包构建说明
 根文件系统由 multistrap+chroot 构建生成。
@@ -285,12 +320,26 @@ hobot-camera/
 ### 在线镜像构建
 #### 流程说明
 当 `pack_image.sh` 不添加-l 选项进行调度时，会进入在线镜像构建流程。流程介绍如下：
-1. 从 `pack_image.sh` 的 `DEFAULT_CONFIG` 字段获取当前的默认编译配置文件，例如 S100 为 `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`，S600 为 `build_params/ubuntu-24.04_desktop_rdk-s600_beta.conf`；
-     - 该配置文件可以通过-c 选项指定
+
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+1. 读取编译配置：`pack_image.sh` 的 `DEFAULT_CONFIG` 固定为 `build_params/current.conf` 软链接，它指向 `./lunch.sh` 选中的 conf；执行构建前必须先完成选择，未选择时软链接不存在，脚本会直接报错。也可用 `-c` 指定配置文件并同步更新软链接；
 2. 从编译配置文件内获取 `RDK_DPKG_DEB_PKG_LIST` 字段；
 3. chroot 到 `out/deploy/rootfs` 目录下：
    1. 根据 `RDK_DPKG_DEB_PKG_LIST` 字段从现有板端 apt 源内尝试下载所有 deb 包；
    2. 安装所有 deb 包；
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
+
+1. 从 `pack_image.sh` 的 `DEFAULT_CONFIG` 字段获取编译配置文件，S100 为 `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`，S600 为 `build_params/ubuntu-24.04_desktop_rdk-s600_beta.conf`；该字段可以通过 `-c` 选项指定；
+2. 从编译配置文件内获取 `RDK_DPKG_DEB_PKG_LIST` 字段；
+3. chroot 到 `out/deploy/rootfs` 目录下：
+   1. 根据 `RDK_DPKG_DEB_PKG_LIST` 字段从现有板端 apt 源内尝试下载所有 deb 包；
+   2. 安装所有 deb 包；
+
+</DocScope>
 
 #### 添加额外 deb 包的方法
 1. 找到需要安装的包名；
@@ -593,7 +642,23 @@ export RDK_DISK_MEDIUM="ufs"
 export RDK_DISK_MEDIUM="nvme"
 ```
 
-<DocScope products="RDK S100">
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+2. 把 conf 文件放到 `build_params/` 下，然后二选一：
+   - 执行 `./lunch.sh <conf 文件名>`，把 `build_params/current.conf` 指向该文件，后续所有构建脚本自动使用它；
+   - 不切换软链接，在单条命令上用 `-c` 指定配置文件。
+
+```bash
+./lunch.sh my-s600.conf
+sudo ./pack_image.sh -c build_params/my-s600.conf -l
+./mk_kernel.sh -c build_params/my-s600.conf
+```
+
+修改 conf 后按常规流程编译（`mk_debs.sh`、`mk_kernel.sh`、`pack_image.sh -l`）即可，不再需要改动构建脚本。
+
+</DocScope>
+
+<DocScope products="RDK S100" versions="< 5.3.0">
 
 2. 修改 S100 编译系统中 5 处引用到 conf 文件的地方，以 release 版本为例，
 - `download_deb_packages.sh`：
@@ -631,7 +696,7 @@ sudo ./pack_image.sh -l  #编译时使用本地的deb包，一定要加 -l 才�
 
 </DocScope>
 
-<DocScope products="RDK S600">
+<DocScope products="RDK S600" versions="< 5.3.0">
 
 2. 修改 S600 编译系统中 5 处引用到 conf 文件的地方（其中 `download_samplefs.sh`、`mk_kernel.sh`、`pack_image.sh` 默认使用 beta 配置，`download_deb_packages.sh` 使用 release 配置，`mk_uboot.sh` 按 `HR_TARGET_MODE` 在 release/beta 间选择）：
 - `download_deb_packages.sh`：

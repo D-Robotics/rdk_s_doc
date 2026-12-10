@@ -51,21 +51,38 @@ pip3 install -r requirements.txt
 
 交叉编译工具链必须解压安装到 `/opt` 目录，`mk_kernel.sh` 内硬编码的
 `CROSS_COMPILE` 即指向该路径。以下命令在宿主机上执行，解压到 `/opt` 需要 `sudo`。
-RDK S100 与 RDK S600 使用的工具链版本不同，请按所用平台执行对应命令。
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
 
-**RDK S100**
+RDK S100 与 RDK S600 共用一套源码，统一使用 gcc 13.2 工具链：
+
+```bash
+curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
+```
+
+</DocScope>
+
+<DocScope products="RDK S100" versions="< 5.3.0">
+
+RDK S100 使用 gcc 11.3 工具链：
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
-**RDK S600**
+</DocScope>
+
+<DocScope products="RDK S600" versions="< 5.3.0">
+
+RDK S600 使用 gcc 13.2 工具链：
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
+
+</DocScope>
 
 ## 交叉编译开发环境
 
@@ -112,7 +129,31 @@ BSP 源码包下载地址参见 [系统镜像](../../RDK.md#系统镜像)（需�
 BSP 源码目录结构见 [BSP 源码目录结构](./02_bsp_source_layout.md)。
 
 进入源码根目录（`rdk-gen`）后，构建系统镜像的主入口是 `pack_image.sh`，
-它会自动下载 samplefs 与 deb 包、定制 rootfs 并打包镜像：
+它会自动下载 samplefs 与 deb 包、定制 rootfs 并打包镜像。
+
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+构建前必须先选择编译版本：`./lunch.sh` 把 `build_params/current.conf` 指向选中的配置；未选择时构建脚本会直接报错。
+
+```bash
+cd rdk-gen
+
+# 先选择编译版本：SoC、镜像类型、release 或 beta
+./lunch.sh
+
+# 一键构建完整系统镜像（需 sudo，自动下载 samplefs 与 deb 包）
+sudo ./pack_image.sh
+
+# 仅搭建 deb 编译环境（下载并安装依赖包，不打包最终镜像）
+sudo ./pack_image.sh -p
+
+# 离线构建（使用本地 out/product/deb_packages 下已有的 deb 包）
+sudo ./pack_image.sh -l
+```
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
 
 ```bash
 cd rdk-gen
@@ -126,6 +167,8 @@ sudo ./pack_image.sh -p
 # 离线构建（使用本地 out/product/deb_packages 下已有的 deb 包）
 sudo ./pack_image.sh -l
 ```
+
+</DocScope>
 
 编译产物为可烧录的系统镜像，位于 `out/product/img_packages/`，
 烧录方法见 [系统烧录](../../01_Quick_start/03_install_os_and_setup/01_instruction.md)。
@@ -153,9 +196,23 @@ sudo ./pack_image.sh -l
 
 > `hobot-camera` 与 `hobot-spdev` 除 `.deb` 外，还会在 `out/product/deb_packages/` 下生成 `.dsc` 与 `.tar.xz` 源码包。板端可用 `apt-get source` 下载后重编，见 [软件包管理 apt](../../02_System_configuration/03_system_update/02_apt_usage.md)。
 
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+> 板级配置通过 `build_params/current.conf` 软链接选择，该软链接指向 `build_params/` 下的某个
+> `*.conf`。编译镜像、内核或 deb 包前必须先选择版本：在源码根目录执行 `./lunch.sh`（不带参数是
+> 交互菜单，也可以直接给参数组合，例如 `./lunch.sh <SoC>_<镜像类型>_<模式>`）。所有构建脚本
+> 读取该软链接；未选择时软链接不存在，脚本会直接报错。也可以在单条命令上用 `-c` 指定配置文件并
+> 同步更新软链接。
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
+
 > 板级配置通过 `build_params/` 下的 `*.conf` 文件选择。各脚本默认读取
 > `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`（S100）或
 > `ubuntu-24.04_desktop_rdk-s600_beta.conf`（S600），也可用 `-c` 参数指定。
+
+</DocScope>
 
 > 容器化编译（避免宿主机环境污染）见 [Docker 编译](./04_docker_build.md) 和
 > [Podman 编译](./05_podman_build.md)。
