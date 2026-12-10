@@ -276,8 +276,8 @@ During image construction, deb packages are incorporated into the root filesyste
 ### Online Image Build
 #### Process Description
 When `pack_image.sh` is invoked without the `-l` option, the online image build process is used. The process is as follows:
-1. Retrieve the current default build configuration file from the `DEFAULT_CONFIG` field in `pack_image.sh`. For example, S100 uses `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`, and S600 uses `build_params/ubuntu-24.04_desktop_rdk-s600_release.conf`.
-     - This configuration file can be specified using the `-c` option.
+1. Read the build configuration file. From 5.3.0, the `DEFAULT_CONFIG` field in `pack_image.sh` is fixed to the `build_params/current.conf` symlink, which points to the conf selected by `./lunch.sh`; before 5.3.0 the field is hardcoded per platform (S100: `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`, S600: `build_params/ubuntu-24.04_desktop_rdk-s600_release.conf`).
+     - This configuration file can be specified using the `-c` option, which also repoints the current.conf symlink.
 2. Retrieve the `RDK_DPKG_DEB_PKG_LIST` field from the build configuration file.
 3. chroot into the `out/deploy/rootfs` directory:
    1. Attempt to download all deb packages from the existing board APT sources based on the `RDK_DPKG_DEB_PKG_LIST` field.
@@ -584,7 +584,23 @@ export RDK_DISK_MEDIUM="ufs"
 export RDK_DISK_MEDIUM="nvme"
 ```
 
-<DocScope products="RDK S100">
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+2. Put the conf file under `build_params/`, then choose one of the following:
+   - Run `./lunch.sh <conf file name>` to repoint `build_params/current.conf`; all subsequent build scripts use it automatically.
+   - Keep the symlink untouched and pass the conf file per command with `-c`.
+
+```bash
+./lunch.sh my-s600.conf
+sudo ./pack_image.sh -c build_params/my-s600.conf -l
+./mk_kernel.sh -c build_params/my-s600.conf
+```
+
+After the conf is in place, build as usual (`mk_debs.sh`, `mk_kernel.sh`, `pack_image.sh -l`); no build script needs editing.
+
+</DocScope>
+
+<DocScope products="RDK S100" versions="< 5.3.0">
 
 2. Modify the five locations in the S100 build system that reference the conf file. Using the release version as an example:
 - `download_deb_packages.sh`:
@@ -622,7 +638,7 @@ sudo ./pack_image.sh -l  # Use local deb packages during the build; the -l flag 
 
 </DocScope>
 
-<DocScope products="RDK S600">
+<DocScope products="RDK S600" versions="< 5.3.0">
 
 2. Modify the five locations in the S600 build system that reference the conf file. Using the release version as an example:
 - `download_deb_packages.sh`:
