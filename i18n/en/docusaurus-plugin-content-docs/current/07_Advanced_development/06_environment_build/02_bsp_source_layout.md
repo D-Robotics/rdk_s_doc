@@ -6,16 +6,6 @@ description: "RDK S100/S600 BSP source directory structure and key script descri
 
 # BSP Source Directory Structure
 
-```mdx-code-block
-import DocScope from '@site/src/components/DocScope';
-```
-
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
-
-Starting from 5.3.0, RDK S100 and RDK S600 are merged into a single source tree: the directories under `source/` are platform-independent, and platform differences are selected by the build configuration under `build_params/` and by runtime configuration inside each component.
-
-</DocScope>
-
 This section describes the top-level directory structure and key build scripts of the RDK BSP source code, helping developers quickly locate the components they need to modify.
 
 ## Top-Level Directories
@@ -30,7 +20,6 @@ rdk-gen/
 ├── pack_image.sh           # Main entry for building the system image
 ├── download_deb_packages.sh # Downloads prebuilt deb packages
 ├── download_samplefs.sh    # Downloads the samplefs
-├── lunch.sh                # Selects the build variant and repoints build_params/current.conf (5.3.0 and later)
 ├── hobot_customize_rootfs.sh # rootfs customization (create users, enable/disable startup items, etc.)
 ├── config/
 │   └── hobot_config.sh     # Placeholder script, no-op by default
@@ -55,7 +44,7 @@ rdk-gen/
 │   ├── hobot-wifi/          # Wi-Fi driver
 │   └── hobot-ethercat/      # EtherCAT
 ├── ota_tools/               # OTA tools
-├── build_params/            # Build configuration; current.conf symlinks to the selected *.conf
+├── build_params/            # Build parameters
 └── LICENSE
 ```
 
@@ -63,7 +52,6 @@ rdk-gen/
 
 | Script | Purpose |
 | --- | --- |
-| `lunch.sh` | Selects the build variant and points `build_params/current.conf` to the chosen conf (5.3.0 and later) |
 | `pack_image.sh` | Main entry for building the system image (downloads samplefs/deb, customizes rootfs, packages the image) |
 | `mk_debs.sh` | Builds all RDK-customized deb packages under `source/` |
 | `mk_kernel.sh` | Builds the Linux kernel |

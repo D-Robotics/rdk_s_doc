@@ -51,38 +51,21 @@ pip3 install -r requirements.txt
 
 交叉编译工具链必须解压安装到 `/opt` 目录，`mk_kernel.sh` 内硬编码的
 `CROSS_COMPILE` 即指向该路径。以下命令在宿主机上执行，解压到 `/opt` 需要 `sudo`。
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+RDK S100 与 RDK S600 使用的工具链版本不同，请按所用平台执行对应命令。
 
-5.3.0 起 RDK S100 与 RDK S600 共用一套源码，统一使用 gcc 13.2 工具链：
-
-```bash
-curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
-sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
-```
-
-</DocScope>
-
-<DocScope products="RDK S100" versions="< 5.3.0">
-
-5.3.0 之前的 RDK S100 使用 gcc 11.3 工具链：
+**RDK S100**
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
-</DocScope>
-
-<DocScope products="RDK S600" versions="< 5.3.0">
-
-RDK S600 使用 gcc 13.2 工具链：
+**RDK S600**
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
-
-</DocScope>
 
 ## 交叉编译开发环境
 
@@ -170,22 +153,9 @@ sudo ./pack_image.sh -l
 
 > `hobot-camera` 与 `hobot-spdev` 除 `.deb` 外，还会在 `out/product/deb_packages/` 下生成 `.dsc` 与 `.tar.xz` 源码包。板端可用 `apt-get source` 下载后重编，见 [软件包管理 apt](../../02_System_configuration/03_system_update/02_apt_usage.md)。
 
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
-
-> 板级配置通过 `build_params/current.conf` 软链接选择，该软链接指向 `build_params/` 下的某个
-> `*.conf`。首次使用先在源码根目录执行 `./lunch.sh` 选择配置：不带参数是交互菜单，也可以直接给
-> 平台与镜像类型组合，例如 `./lunch.sh s600_desktop_beta`。所有构建脚本读取该软链接，
-> 也可以在某条命令上用 `-c` 指定配置文件并同步更新软链接。
-
-</DocScope>
-
-<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
-
 > 板级配置通过 `build_params/` 下的 `*.conf` 文件选择。各脚本默认读取
 > `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf`（S100）或
 > `ubuntu-24.04_desktop_rdk-s600_beta.conf`（S600），也可用 `-c` 参数指定。
-
-</DocScope>
 
 > 容器化编译（避免宿主机环境污染）见 [Docker 编译](./04_docker_build.md) 和
 > [Podman 编译](./05_podman_build.md)。

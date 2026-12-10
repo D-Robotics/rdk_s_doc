@@ -48,40 +48,21 @@ pip3 install -r requirements.txt
 
 ### Installing the Cross-Compilation Toolchain
 
-The cross-compilation toolchain must be extracted and installed into the `/opt` directory; the `CROSS_COMPILE` hardcoded in `mk_kernel.sh` points to this path.
+The cross-compilation toolchain must be extracted and installed into the `/opt` directory; the `CROSS_COMPILE` hardcoded in `mk_kernel.sh` points to this path. Toolchain versions for different platforms:
 
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+| Platform | Toolchain |
+| --- | --- |
+| RDK S100 | `arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu` |
+| RDK S600 | `arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu` |
 
-Starting from 5.3.0, RDK S100 and RDK S600 share a single source tree and use the same gcc 13.2 toolchain:
-
-```bash
-curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
-sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
-```
-
-</DocScope>
-
-<DocScope products="RDK S100" versions="< 5.3.0">
-
-RDK S100 before 5.3.0 uses the gcc 11.3 toolchain:
+Take RDK S100 as an example to download and install:
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
-</DocScope>
-
-<DocScope products="RDK S600" versions="< 5.3.0">
-
-RDK S600 uses the gcc 13.2 toolchain:
-
-```bash
-curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
-sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
-```
-
-</DocScope>
+For RDK S600, replace `11.3.rel1` with `13.2.Rel1` in the commands above.
 
 ## Cross-Compilation Development Environment
 
@@ -165,17 +146,7 @@ Build output description:
 | Kernel deb package | `out/product/deb_packages/linux-image-*.deb` |
 | Customized deb packages | `out/product/deb_packages/` |
 
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
-
-> Board-level configuration is selected through the `build_params/current.conf` symlink, which points to one of the `*.conf` files under `build_params/`. On a fresh checkout run `./lunch.sh` in the source root to pick a configuration (interactive menu, or e.g. `./lunch.sh s600_desktop_beta`); all build scripts then read the symlink. A single command can also override it with `-c`.
-
-</DocScope>
-
-<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
-
 > Board-level configuration is selected through the `*.conf` files under `build_params/`. The scripts read `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf` (S100) or `ubuntu-24.04_desktop_rdk-s600_beta.conf` (S600) by default; a different one can be specified with the `-c` parameter.
-
-</DocScope>
 
 > Containerized builds (to avoid polluting the host environment) are described in [Docker Build](./04_docker_build.md) and [Podman Build](./05_podman_build.md).
 

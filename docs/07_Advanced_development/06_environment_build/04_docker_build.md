@@ -6,10 +6,6 @@ description: "使用 Docker 容器编译 RDK BSP"
 
 # 使用 Docker 编译
 
-```mdx-code-block
-import DocScope from '@site/src/components/DocScope';
-```
-
 使用 Docker 容器编译 RDK BSP，无需在宿主机上安装交叉编译工具链和编译依赖，可获得可复现的编译环境。
 
 在 Ubuntu 容器内搭建 BSP 编译环境并执行 `pack_image.sh` 打包系统镜像，适用于多台机器复用同一套编译环境、或避免宿主机被编译依赖污染的场景。编译产物直接生成在宿主机源码目录中，环境可复用、可随时重建。
@@ -138,54 +134,30 @@ apt-get install -y build-essential make cmake libpcre3 libpcre3-dev bc bison \
 
 ### 步骤 6：容器内安装交叉编译工具链
 
-工具链必须解压安装到 `/opt` 目录，`mk_kernel.sh` 内硬编码的 `CROSS_COMPILE` 即指向该路径。以下命令在容器内执行，容器内为 root 用户，无需 `sudo`。
+工具链必须解压安装到 `/opt` 目录，`mk_kernel.sh` 内硬编码的 `CROSS_COMPILE` 即指向该路径。以下命令在容器内执行，容器内为 root 用户，无需 `sudo`。RDK S100 与 RDK S600 使用的工具链版本不同，请按所用平台执行对应命令。
 
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
-
-5.3.0 起 RDK S100 与 RDK S600 共用一套源码，统一使用 gcc 13.2 工具链：
-
-```bash
-curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
-tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
-```
-
-验证安装，能打印出工具链中的 `aarch64-none-linux-gnu-gcc` 路径即表示安装成功：
-
-```bash
-ls /opt/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc
-```
-
-</DocScope>
-
-<DocScope products="RDK S100" versions="< 5.3.0">
-
-5.3.0 之前的 RDK S100 使用 gcc 11.3 工具链：
+**RDK S100**
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 tar -xvf arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
-```bash
-ls /opt/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc
-```
-
-</DocScope>
-
-<DocScope products="RDK S600" versions="< 5.3.0">
-
-RDK S600 使用 gcc 13.2 工具链：
+**RDK S600**
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
+验证安装，能打印出对应平台工具链中的 `aarch64-none-linux-gnu-gcc` 路径即表示安装成功：
+
 ```bash
+# RDK S100
+ls /opt/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc
+# RDK S600
 ls /opt/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc
 ```
-
-</DocScope>
 
 预期输出：打印该文件路径，无 `No such file or directory` 报错。
 
@@ -210,12 +182,6 @@ cd /workspace
 # 指定板级配置文件
 ./pack_image.sh -c build_params/ubuntu-22.04_desktop_rdk-s100_release.conf
 ```
-
-<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
-
-5.3.0 起也可以先执行 `./lunch.sh s600_desktop_beta` 选择配置，再运行上面的构建命令；内核与 deb 包构建读取同一个 `build_params/current.conf` 软链接。
-
-</DocScope>
 
 预期结果：命令执行结束，输出中无 `[ERROR]`，且 `out/product/img_packages/` 下生成 `*.img` 系统镜像。
 
