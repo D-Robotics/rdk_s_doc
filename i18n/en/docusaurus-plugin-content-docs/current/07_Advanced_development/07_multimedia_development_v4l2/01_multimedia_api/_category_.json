@@ -1,0 +1,9 @@
+{
+  "label": "Multimedia API Reference",
+  "position": 1,
+  "link": {
+    "type": "generated-index",
+    "slug": "/Advanced_development/multimedia_development_v4l2/multimedia_api",
+    "description": "V4L2 multimedia API reference: mode switching, scenes and nodes, capture, buffers, GDC and troubleshooting"
+  }
+}

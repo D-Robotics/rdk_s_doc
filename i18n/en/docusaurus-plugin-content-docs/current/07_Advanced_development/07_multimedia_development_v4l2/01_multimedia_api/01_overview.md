@@ -14,23 +14,28 @@ V4L2 is the standard Linux interface for camera subsystems. The system runs in H
 
 ### Document composition
 
-- Chapter 1 : interface positioning, environment check and quick start
-- Chapter 2 : switching from HBN mode to V4L2 mode
-- Chapter 3 : selecting a scene and locating device nodes
-- Chapter 4 : format setup and capture with v4l2-ctl, gstreamer, OpenCV and C
-- Chapter 5 : buffer management and zero-copy (dmabuf, hbmem, userptr)
-- Chapter 6 : GDC distortion correction — pipeline setup and parameter download
-- Chapter 7 : troubleshooting, localized by driver, node, link and data layers
-- Chapter 8 : sample code
+This guide consists of two parts:
+
+**Multimedia API Reference** (this part) covers the principles and usage of the V4L2 interface:
+
+- Overview: interface positioning, environment check and quick start (this page)
+- Switching to V4L2 mode from HBN mode
+- Selecting a scene and locating device nodes
+- Capture and integration: format setup and capture with v4l2-ctl, gstreamer, OpenCV and C
+- Buffer management and zero-copy (dmabuf, hbmem, userptr)
+- GDC distortion correction: pipeline setup and parameter download
+- Troubleshooting, localized by driver, node, link and data layers
+
+**Multimedia Application Development** covers the sample code: the sample code introduction, per-sample user guides, and hardware codec verification.
 
 ### Reading path
 
-1. Read this chapter, complete the environment check and capture the first frame through the quick start
-2. After switching modes per chapter 2, choose a built-in scene or write a `scene_table` per chapter 3
-3. Pick a capture path in chapter 4 for application integration; read chapter 5 when sharing buffers with encoders or GPUs
-4. Read chapter 6 when distortion correction is needed
-5. Localize problems with the layered method of chapter 7
-6. Refer to the complete implementations in the chapter 8 samples
+1. Read this page, complete the environment check and capture the first frame through the quick start
+2. After switching modes per "Switching to V4L2 Mode", choose a built-in scene or write a `scene_table` per "Selecting a Scene and Locating Nodes"
+3. Pick a capture path in "Capture and Integration" for application integration; read "Buffer Management and Zero-Copy" when sharing buffers with encoders or GPUs
+4. Read "Using GDC Distortion Correction" when distortion correction is needed
+5. Localize problems with the layered method of "Troubleshooting"
+6. Refer to the complete implementations in the Multimedia Application Development samples
 
 ## System summary
 
@@ -50,7 +55,7 @@ The V4L2 interface covers camera input and image processing:
 
 For hardware block diagrams and module specifications see the [multimedia system overview](/Advanced_development/multimedia_development/multimedia_api); for sensor driver development see the [V4L2 camera bring-up overview](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/v4l2).
 
-Not available through this camera V4L2 device: STITCH and display output. Codec is provided by the VPU through a separate V4L2 M2M device, independent of the camera pipeline; its verification is covered in chapter 8. These functions coexist with V4L2 mode.
+Not available through this camera V4L2 device: STITCH and display output. Codec is provided by the VPU through a separate V4L2 M2M device, independent of the camera pipeline; its verification is covered in "Hardware Codec Verification" under Multimedia Application Development. These functions coexist with V4L2 mode.
 
 ## Environment check
 

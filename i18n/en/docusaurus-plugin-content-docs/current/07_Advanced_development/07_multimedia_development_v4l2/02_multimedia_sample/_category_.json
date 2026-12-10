@@ -1,0 +1,9 @@
+{
+  "label": "Multimedia Application Development",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "slug": "/Advanced_development/multimedia_development_v4l2/multimedia_sample",
+    "description": "V4L2 multimedia application development: sample code introduction and per-sample user guides"
+  }
+}
