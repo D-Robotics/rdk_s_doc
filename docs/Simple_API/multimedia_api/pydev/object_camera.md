@@ -20,6 +20,13 @@ Camera 对象用于完成 MIPI Camera 的图像采集和处理功能，包含了
 | `set_img` | 向 vps 模块输入图像，并触发图像处理操作 | [set_img](#set_img) |
 | `close_cam` | 关闭使能的 MIPI camera 摄像头 | [close_cam](#close_cam) |
 
+多路相机接口为模块级函数（非 Camera 对象方法），一次可打开多路相机：
+
+| 函数名 | 说明 | 所属章节 |
+| ------ | ---- | -------- |
+| `libsrcampy.open_cameras` | 批量打开多路相机，返回 Camera 对象列表 | [open_cameras](#open_cameras) |
+| `libsrcampy.close_cameras` | 批量关闭多路相机 | [close_cameras](#close_cameras) |
+
 ## open_cam
 
 【功能描述】  
@@ -401,6 +408,98 @@ cam.close_cam()
 【兼容性】
 
 支持 RDK S100、RDK S600。
+
+## 多路相机接口
+
+`libsrcampy` 模块级函数，可一次打开多路相机（MIPI 直连与 GMSL 解串器混合），并逐路取流。
+
+### open_cameras
+
+**【函数原型】**
+
+`cams = libsrcampy.open_cameras(descs)`
+
+**【功能描述】**
+
+批量打开多路相机，每路使用独立配置，返回由 `Camera` 对象组成的列表，列表元素可直接调用 `get_img` 等方法。
+
+**【参数】**
+
+`descs`：字典列表，每个字典描述一路相机，支持字段如下：
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `video_index` | int | mipi host 编号；-1 表示自动探测 |
+| `sensor_name` | str | 摄像头型号，如 `imx219-30fps`；省略则自动探测 |
+| `des_link` | int | 解串器 link 端口 0~3，GMSL 摄像头必填 |
+| `width` / `height` | int | 输出分辨率，省略使用传感器默认值 |
+
+**【返回类型】**
+
+成功返回 `Camera` 对象列表（长度等于实际打开的路数）；失败返回负数。
+
+**【注意事项】**
+
+- 返回值为**列表**而非路数，可用 `len(cams)` 获取打开路数
+- 打开后需调用 `close_cameras` 释放；未调用时对象被回收会自动关闭
+- 同一 mipi host 不允许被两路重复打开
+
+**【兼容性】**
+
+支持 RDK S100、RDK S600。
+
+### close_cameras
+
+**【函数原型】**
+
+`ret = libsrcampy.close_cameras(cams)`
+
+**【功能描述】**
+
+批量关闭由 `open_cameras` 打开的相机，释放全部资源。
+
+**【参数】**
+
+`cams`：`open_cameras` 返回的 Camera 对象列表，也支持只传其中一部分实现单路关闭。
+
+**【返回类型】**
+
+成功返回 0。
+
+**【注意事项】**
+
+接口幂等，可重复调用。
+
+**【兼容性】**
+
+支持 RDK S100、RDK S600。
+
+### 多路相机示例
+
+六路混合相机（2 路 MIPI 摄像头 + 4 路 GMSL 摄像头）打开、逐路取流并关闭：
+
+```python
+from hobot_vio import libsrcampy as l
+
+# S600：imx219 在 RX4/RX5，GMSL 在 RX0；S100：imx219 在 RX0/RX1，GMSL 在 RX4
+descs = [
+    {"video_index": 4, "sensor_name": "imx219-30fps"},
+    {"video_index": 5, "sensor_name": "imx219-30fps"},
+    {"video_index": 0, "sensor_name": "ar0820std-1080p30", "des_link": 0},
+    {"video_index": 0, "sensor_name": "ar0820std-1080p30", "des_link": 1},
+    {"video_index": 0, "sensor_name": "ar0820std-1080p30", "des_link": 2},
+    {"video_index": 0, "sensor_name": "ar0820std-1080p30", "des_link": 3},
+]
+
+cams = l.open_cameras(descs=descs)      # 返回 6 个 Camera 对象
+print("opened:", len(cams))
+
+for i, cam in enumerate(cams):
+    img = cam.get_img()                  # 每路取一帧（NV12）
+    print(f"cam[{i}]: {len(img)} bytes")
+
+l.close_cameras(cams=cams)               # 一次关闭全部
+```
 
 ## host 编号选择
 camera 对应的 host 编号如下图所示
