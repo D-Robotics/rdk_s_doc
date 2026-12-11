@@ -223,7 +223,7 @@ RDK OS 4.x/5.x 为现行主线版本：RDK OS 4.x 面向 RDK S100，RDK OS 5.x �
 - 锁文件被占用
 - 网络连接问题
 
-#### 1. 软件源域名变更或 GPG 密钥问题
+#### 软件源域名变更或 GPG 密钥问题
 
 **典型报错信息**：
 
@@ -270,7 +270,7 @@ RDK OS 4.x/5.x 为现行主线版本：RDK OS 4.x 面向 RDK S100，RDK OS 5.x �
    sudo apt update
    ```
 
-#### 2. APT 锁文件被占用
+#### APT 锁文件被占用
 
 * **报错示例**：
 
@@ -301,7 +301,7 @@ RDK OS 4.x/5.x 为现行主线版本：RDK OS 4.x 面向 RDK S100，RDK OS 5.x �
 
     4. 再次尝试 `sudo apt update`。
 
-#### 3. ROS2 GPG 密钥问题
+#### ROS2 GPG 密钥问题
 
 **典型报错信息**：
 

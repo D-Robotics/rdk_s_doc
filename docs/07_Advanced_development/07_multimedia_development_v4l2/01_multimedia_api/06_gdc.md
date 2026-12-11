@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 # 使用 GDC 畸变校正
 ## 概述
 
-GDC 的使用分两部分：把 GDC 放进链路（在线校正或 M2M 离线处理），以及对 GDC 所在节点下发校正参数。校正参数由一份 config bin 和输入输出几何信息组成，通过 `VIDIOC_S_EXT_CTRLS` 下发。GDC 模块的原理与规格见[GDC 概述](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_overview)。
+GDC 的使用分两部分：把 GDC 放进链路（在线校正或 M2M 离线处理），以及对 GDC 所在节点下发校正参数。校正参数由一份 config bin 和输入输出几何信息组成，通过 `VIDIOC_S_EXT_CTRLS` 下发。GDC 模块的原理与规格见 [GDC 概述](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_overview)。
 
 ## 两种用法
 
@@ -50,11 +50,11 @@ modprobe vid_v4l2 scene=13
 
 </DocScope>
 
-实体存在性以[平台硬件资源](./03_scene_and_nodes.md#平台硬件资源)与 `media-ctl -p` 输出为准。
+实体存在性以 [平台硬件资源](./03_scene_and_nodes.md#平台硬件资源) 与 `media-ctl -p` 输出为准。
 
 ## 准备 config bin
 
-校正参数由 GDC 工具按镜头标定结果生成，内容与输入分辨率一一对应。工具的使用见[GDC 工具](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_tool)，生成物为一份 `.bin` 文件。
+校正参数由 GDC 工具按镜头标定结果生成，内容与输入分辨率一一对应。工具的使用见 [GDC 工具](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_tool)，生成物为一份 `.bin` 文件。
 
 bin 与分辨率的对应关系在建链后必须核对：`config bin 的生成分辨率` 要与 GDC 输入图像的宽高一致，分辨率不匹配时校正结果错误。
 

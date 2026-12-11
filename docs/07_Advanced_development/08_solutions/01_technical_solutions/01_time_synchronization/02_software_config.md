@@ -8,7 +8,7 @@ description: "RDK S100/S600 时间同步的软件配置：PTP 时间同步入口
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 1.2 软件配置示例
+# 软件配置示例
 
 ## PTP 时间同步
 
@@ -30,7 +30,7 @@ ptp4l、phc2sys 的命令与 srpi-config 的配置方法见 [PTP / gPTP 时间�
 
 | 场景 | 时间源 | 接入位置 | 时间流向 | MCU 侧改动 |
 |---|---|---|---|---|
-| 方案一：时间源接入 Acore | gPTP master（或雷达作为 master） | 网线接 Acore 网卡 | gPTP master 的时间依次同步到网卡 PHC、系统时间和 MCU RTC | 默认配置即可。MCU 固件未含时间同步服务时[修改配置](#quick_start_scheme1) |
+| 方案一：时间源接入 Acore | gPTP master（或雷达作为 master） | 网线接 Acore 网卡 | gPTP master 的时间依次同步到网卡 PHC、系统时间和 MCU RTC | 默认配置即可。MCU 固件未含时间同步服务时 [修改配置](#quick_start_scheme1) |
 | 方案二：GPS 接入 MCU | GPS 模块 | UART 与 PPS 接 MCU | GPS 时间同步到 MCU RTC，可选再同步到 Acore PHC | [时间源改为 GPS，修改 PPS 触发源并使能 PPS 中断](#quick_start_scheme2) |
 | 方案三：GPS 接入 Acore | GPS 模块 | UART 与 PPS 接 Acore | GPS 时间同步到网卡 PHC 与系统时间，可选再同步到 MCU RTC | [修改 PPS 触发源并使能 PPS 中断](#quick_start_scheme3) |
 | 方案四：S100/S600 作为 PTP master | 网卡 PHC | 网线接雷达 | 网卡 PHC 的时间同步到雷达 | 无 |

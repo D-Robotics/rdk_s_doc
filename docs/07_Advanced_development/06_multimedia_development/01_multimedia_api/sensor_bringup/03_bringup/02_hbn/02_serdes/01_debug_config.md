@@ -8,13 +8,13 @@ description: "Sensor/Deserial/ 配置设计：extra_mode、config_index、调试
 
 ## 模组分类
 
-按照单 link 接入Sensor的个数分类：
+按照单 link 接入 Sensor 的个数分类：
 1. 单目模组：一个 sensor 对应一个加串器
 2. 双目模组：两个 sensor 共用同一个加串器
-#### 单目
+### 单目
 一个 sensor 模组中只有一个 sensor，以瞰瞰的单目模组举例
 ![单目示意图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/single_module.png)
-#### 双目
+### 双目
 一个 sensor 模组中有两个 sensor，以瞰瞰的双目模组举例
 ![双目示意图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/stereo_module.png)
 ## 配置
@@ -177,7 +177,7 @@ typedef enum CONFIG_INDEX_B {
 :::note
 上述配置在代码中定义：`inc/develop/camera_mod_sensor_data.h`、`inc/develop/camera_mod_sensor_cfbit.h`
 
-关于 EMBEDDED_MODE / EMBEDDED_DATA 用于控制 EMB的两种模式，详细见 [EMB DATA接收解析](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/features/emb_data)。
+关于 EMBEDDED_MODE / EMBEDDED_DATA 用于控制 EMB 的两种模式，详细见 [EMB DATA 接收解析](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/features/emb_data)。
 
 | EMBEDDED_MODE | EMBEDDED_DATA | 说明                                  |
 | ------------- | ------------- | ------------------------------------- |
@@ -307,7 +307,7 @@ VC 的分配情况:
 | PortC  | ar0820std | 1  |
 
 ##### **场景四**：一路单目+一路双目
-两路 serial camera 连接到 max96712 的 PortA 和 PortC， 其中PortA 是单目，PortC是双目
+两路 serial camera 连接到 max96712 的 PortA 和 PortC， 其中 PortA 是单目，PortC 是双目
 
 注意一个双目占用两个 vc
 
@@ -315,7 +315,7 @@ VC 的分配情况:
 | Port 口 | 模组      | extra_mode | config_index |
 | ------ | --------- | ---------- | ------------ |
 | PortA  | ar0820std | 5          | 512          |
-| PortC  | og05d1sstd 双目| 0和1       | 512          |
+| PortC  | og05d1sstd 双目| 0 和 1       | 512          |
 
 ```c
 static deserial_config_t deserial_config = {
@@ -334,15 +334,15 @@ VC 的分配情况:
 | PortC  | og05d1sstd 双目 | 1 和 2  |
 
 ##### **场景五**：两路双目
-两路 serial camera 连接到 max96712 的 PortA 和 PortB， 其中PortA 是双目，PortB是双目
+两路 serial camera 连接到 max96712 的 PortA 和 PortB， 其中 PortA 是双目，PortB 是双目
 
 注意一个双目占用两个 vc
 
 
 | Port 口 | 模组      | extra_mode | config_index |
 | ------ | --------- | ---------- | ------------ |
-| PortA  | og05d1sstd 双目| 0和1       | 512          |
-| PortB  | og05d1sstd 双目| 0和1       | 512          |
+| PortA  | og05d1sstd 双目| 0 和 1       | 512          |
+| PortB  | og05d1sstd 双目| 0 和 1       | 512          |
 
 ```c
 static deserial_config_t deserial_config = {
@@ -382,28 +382,6 @@ lpwm_chn_attr_t 是 每个 lpwm chn 的配置参数
 | `duty_time` | `uint32_t` | 脉冲宽度 | — | — | — |
 | `threshold` | `uint32_t` | 缓慢同步的相位误差门限（微秒），取值 0-65535。`0` 表示关闭缓慢同步；非 0 时按 `adjust_step` 逐步把触发相位拉向同步源，**并要求 `offset` 小于 `period`** | 0 | 0 | `0`~`65535`，单位 µs；`0` 关闭缓慢同步 |
 | `adjust_step` | `uint32_t` | 缓慢同步每次调整的步进量，取值 0-15。仅在 `threshold` 非 0 时起作用 | 0 | 0 | `0`~`15` |
-
-### lpwm 配置
-#### lpwm_attr_t
-| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
-| --- | --- | --- | --- | --- | --- |
-| `lpwm_chn_attr` | `lpwm_chn_attr_t[LPWM_CHN_NUM]` | 逐通道配置 | — | — | — |
-
-这里表示使用哪个 lpwm chn,板端 LPWM 的输出通道,根据原理图确认链接到对应的 解串器的 MFP 管脚，下面 gpio_mfp 用于配置 库板端 LPWM 触发信号物理接到 MAX96712 的哪根 MFP 引脚上
-lpwm_chn_attr_t 是 每个lpwm chn 的配置参数
-
-
-#### lpwm_chn_attr_t
-| 字段 | 类型 | 描述 | 典型值 | 默认值 | 范围 |
-| --- | --- | --- | --- | --- | --- |
-| `enable` | `uint32_t` | 该通道使能 | 0 | 0 | `0` / `1` |
-| `trigger_source` | `uint32_t` | 触发源选择 | 0 | 0 | `0` / `1` |
-| `trigger_mode` | `uint32_t` | 触发模式 | 0 | 0 | `0` / `1` |
-| `period` | `uint32_t` | 周期 | — | — | — |
-| `offset` | `uint32_t` | 相位偏移 | — | — | — |
-| `duty_time` | `uint32_t` | 脉冲宽度 | — | — | — |
-| `threshold` | `uint32_t` | 缓慢同步的相位误差门限（微秒），取值 0~65535。`0` 表示关闭缓慢同步；非 0 时按 `adjust_step` 逐步把触发相位拉向同步源，**并要求 `offset` 小于 `period`** | 0 | 0 | `0`~`65535`，单位 µs；`0` 关闭缓慢同步 |
-| `adjust_step` | `uint32_t` | 缓慢同步每次调整的步进量，取值 0~15。仅在 `threshold` 非 0 时起作用 | 0 | 0 | `0`~`15` |
 
 ### poc 配置
 
@@ -475,8 +453,8 @@ poc_map 本身不是 MAX20087 的寄存器，是相机驱动侧定义的一个 1
     - sensor 初始化：用户编写的驱动程序中实现
 
 ### 双目模组
-两个sensor 都调用`hbn_deserial_attach_to_vin` 函数后，才会触发如下流程:
+两个 sensor 都调用 `hbn_deserial_attach_to_vin` 函数后，才会触发如下流程:
 1. 解串器初始化：框架自动调用
 2. 加串器初始化：框架自动调用
-3. sensor 驱动的初始化： 框架自动调用（依次调用两个sensor的初始化）
+3. sensor 驱动的初始化： 框架自动调用（依次调用两个 sensor 的初始化）
     - sensor 初始化：用户编写的驱动程序中实现

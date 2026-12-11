@@ -68,7 +68,7 @@ cd /app/multimedia_v4l2/sample_v4l2_stitch_drm
 
 ### 运行效果
 
-双路 og05d1s（2592 x 1944 @ 30fps），2 x 1 网格显示 12 秒并转储一帧画布：
+双路 og05d1s（2592 x 1944 @ 30 fps），2 x 1 网格显示 12 秒并转储一帧画布：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_stitch_drm# ./v4l2_stitch_drm --dev /dev/video0 --dev /dev/video2 --cols 2 --rows 1 --seconds 12 --dump /tmp/stitch.nv12 --dump-after 60
@@ -96,7 +96,7 @@ DRM display deinit ok
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `no discrete NV12 framesize` | 场景表带 GDC 实体时采集节点不再枚举离散 NV12 帧尺寸 | 换回不带 GDC 的场景表（见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)） |
+| `no discrete NV12 framesize` | 场景表带 GDC 实体时采集节点不再枚举离散 NV12 帧尺寸 | 换回不带 GDC 的场景表（见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)） |
 | 拼接无输出 | 某路采集无帧 | 单路验证各节点（如 `v4l2_capture -d /dev/videoN --frames 30`）后再组合运行 |
 | 画布上某格黑块 | 对应路起流慢或缓冲未就绪 | 等待数秒；持续黑块则检查该路链路 |
 | DRM 初始化失败 | 桌面占用 DRM master | `systemctl isolate multi-user.target` 后重试 |

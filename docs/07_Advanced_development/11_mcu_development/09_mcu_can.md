@@ -393,7 +393,7 @@ CAN 的标称位时（Nominal bit timing）可以分为四个段：
 
 ### 配置仲裁段 1M 数据段 5M 实例说明
 
-#### 1. 基础参数确认
+#### 基础参数确认
 
 - CAN 时钟频率（CAN_CLK）: 40 MHz
 - 目标波特率（Bit Rate）: 5 Mbps
@@ -401,7 +401,7 @@ CAN 的标称位时（Nominal bit timing）可以分为四个段：
 - 单 Bit 时间内的 TQ 总数: TQ = CAN_CLK/(Bit Rate×Prescaler)=40MHz/5Mbps×1=8TQ
 - 时间量子：Tq time = 1 / (40M / prescaler) = 1/40M = 25ns
 
-#### 2. 时间量子（TQ）分配
+#### 时间量子（TQ）分配
 
 Sync_Seg（固定段）: 1 TQ（同步段不可修改）
 
@@ -409,7 +409,7 @@ Sync_Seg（固定段）: 1 TQ（同步段不可修改）
 
 此处取 Prop_Seg=1，Phase_Seg1=4，Phase_Seg2=2，则采样点= (Sync_Seg+Prop_Seg+Phase_Seg1)/Total TQ x 100% = (1+4+1)/8 x 100%= 75%
 
-#### 3. 延迟补偿偏移量（Transceiver Delay Compensation Offset）
+#### 延迟补偿偏移量（Transceiver Delay Compensation Offset）
 
 Offset=(Prop_Seg+Phase_Seg1+1)×Prescaler = (1+4+1)×1=6TQ
 
@@ -419,7 +419,7 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 
 因此，配置 SJW = 2 TQ。
 
-#### 4. 最终配置参数
+#### 最终配置参数
 
 根据上述的方式同理可以计算到 1M 情况下的参数，由于部分寄存器获取到的值会自动加一，所以实际写入的值要减一，具体可看下表
 
@@ -446,7 +446,7 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 | Prescaler     | 2              | 1                |
 | SJW           | 2 TQ           | 1                |
 
-#### 5. 8M 的配置相对于 5M 较为特殊，使用 60%的采样
+#### 8M 的配置相对于 5M 较为特殊，使用 60%的采样
 
 | 参数名          | 值（TQ 或时间） | 需写入寄存器的值 |
 |-----------------|----------------|------------------|
@@ -458,7 +458,7 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 | SJW             | 1 TQ           | 0                |
 | 延迟补偿偏移量  | 3 TQ           | 3                |
 
-#### 6. 将结果更新到配置文件中
+#### 将结果更新到配置文件中
 
 配置文件路径:
 <DocScope products="RDK S100">
