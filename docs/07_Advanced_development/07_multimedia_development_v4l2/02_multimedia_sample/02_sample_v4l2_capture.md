@@ -69,7 +69,7 @@ cd /app/multimedia_v4l2/sample_v4l2_capture
 
 ### 运行效果
 
-驱动分配（mmap）模式，og05d1s 双目模组（2592 x 1944 @ 30fps）：
+驱动分配（mmap）模式，og05d1s 双目模组（2592 x 1944 @ 30 fps）：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_capture# ./v4l2_capture -d /dev/video0 --save /tmp/out.nv12 --save-skip 30 --frames 90
@@ -99,12 +99,12 @@ frame 1: idx=0 share_id=169 phys=0x460000000 size=7558272
 summary: 90 frames, 30.00 fps
 ```
 
-`mode=DMABUF(hbmem)` 且每个缓冲带有 `share_id`，即进入 hbmem 共享路径。两种方式的差异见[缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)。
+`mode=DMABUF(hbmem)` 且每个缓冲带有 `share_id`，即进入 hbmem 共享路径。两种方式的差异见 [缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)。
 
 ## 常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
-| 打开节点失败 | 相机栈未拉起或节点被占用 | 按[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)确认链路就绪，用 `fuser -v /dev/video*` 排查占用 |
+| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
+| 打开节点失败 | 相机栈未拉起或节点被占用 | 按 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) 确认链路就绪，用 `fuser -v /dev/video*` 排查占用 |
 | 保存图像偏色、过曝 | 保存帧落在曝光收敛前 | 增大 `--save-skip`，默认 30 帧一般足够 |

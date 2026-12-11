@@ -54,7 +54,7 @@ sh /app/multimedia_v4l2/sample_gstreamer/gst_verify.sh /dev/video0 30 /tmp/gst_v
 
 ## 运行效果
 
-ffmpeg 硬件路径（`v4l2m2m` 模式，og05d1s 相机 2592 x 1944 @ 30fps）：
+ffmpeg 硬件路径（`v4l2m2m` 模式，og05d1s 相机 2592 x 1944 @ 30 fps）：
 
 ```shell
 root@ubuntu:~# sh /app/multimedia_v4l2/sample_ffmpeg/ffmpeg_verify.sh /dev/video2 60 /tmp/ffmpeg_verify

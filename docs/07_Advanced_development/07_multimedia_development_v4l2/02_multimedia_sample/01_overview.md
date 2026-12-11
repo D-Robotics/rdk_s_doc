@@ -47,16 +47,16 @@ make
 
 `sample_ffmpeg` 与 `sample_gstreamer` 为 shell 脚本，无需编译，直接 `sh` 运行。
 
-运行示例前确认 V4L2 相机链路已就绪（驱动加载、场景表与 `isp_service` 的准备见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)）；DRM 显示类示例还需先释放被桌面占用的 DRM master。
+运行示例前确认 V4L2 相机链路已就绪（驱动加载、场景表与 `isp_service` 的准备见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)）；DRM 显示类示例还需先释放被桌面占用的 DRM master。
 
-多数示例支持 `--hbmem` 参数切换缓冲分配方式：默认为驱动分配（mmap）模式，`--hbmem` 改用 hbmem 分配并经 dmabuf 导入，两种方式的差异见[缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)。
+多数示例支持 `--hbmem` 参数切换缓冲分配方式：默认为驱动分配（mmap）模式，`--hbmem` 改用 hbmem 分配并经 dmabuf 导入，两种方式的差异见 [缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)。
 
 ## 常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 编译失败 | 板端缺少头文件或库版本不匹配 | 确认镜像为 5.3.0；`make clean` 后重试 |
-| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
+| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
 | 硬编解码脚本走软件路径 | 无 `wave5-enc` 节点 | 按硬编解码验证确认设备树模式与节点 |
 | 拼接示例无输出 | 某路采集无帧 | 单路验证各节点后再组合运行 |
 | 相机节点编号与文档示例不一致 | 节点编号随系统内视频设备变化（如 v4l2m2m 模式下 wave5 占用前两个编号） | 以 `cat /sys/class/video4linux/videoN/name` 确认节点身份 |
