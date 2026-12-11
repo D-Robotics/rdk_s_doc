@@ -20,6 +20,9 @@ description: "VIO（视频输入）API 接口说明"
 | sp_release_vio_module | **销毁 VIO 对象** |
 | sp_open_camera | **打开摄像头** |
 | sp_open_camera_v2 | **指定分辨率打开摄像头** |
+| sp_open_cameras | **批量打开多路相机** |
+| sp_close_cameras | **批量关闭多路相机** |
+| sp_camera_get_info | **回读相机实际参数** |
 | sp_open_vps | **打开 VPS** |
 | sp_vio_close | **关闭摄像头或 VPS** |
 | sp_vio_get_frame | **获取视频图像帧** |
@@ -167,6 +170,92 @@ description: "VIO（视频输入）API 接口说明"
 
 支持 RDK S100、RDK S600。
 
+## sp_open_cameras
+
+**【函数原型】**
+
+`int32_t sp_open_cameras(void **objs, int32_t cam_num, sp_cam_desc_t *descs)`
+
+**【功能描述】**
+
+批量打开多路相机，一次初始化 `cam_num` 路。支持 MIPI 直连摄像头与 GMSL 解串器后接摄像头的混合场景，每路使用独立的 sennor 配置，互不影响。
+
+**【参数】**
+
+- `objs`：输出参数，相机对象指针数组（长度 `cam_num`），打开失败的路对应位置为 `NULL`
+- `cam_num`：需要打开的路数，取值范围 1~12
+- `descs`：每路相机描述数组，见 `sp_cam_desc_t`；传入 `NULL` 表示全自动探测打开
+
+**【返回类型】**
+
+成功返回实际打开的路数（0~`cam_num`）；失败返回负数，已打开的路会按逆序关闭回滚。
+
+**【注意事项】**
+
+- `descs` 中每一项的 `struct_size` 必须填写 `sizeof(sp_cam_desc_t)`
+- MIPI 直连摄像头：填 `video_index`（host 编号）与 `sensor_name`（可省略）
+- GMSL 摄像头：`video_index` 填解串器接入的 mipi host，`sensor_name` 填摄像头型号，`des_link` 填解串器 link 端口（0~3）
+- `des_idx` 为保留字段，解串器编号由 `video_index` 推导，无需填写
+- 同一 mipi host 不允许被两路重复打开
+
+**【兼容性】**
+
+支持 RDK S100、RDK S600。
+
+## sp_close_cameras
+
+**【函数原型】**
+
+`int32_t sp_close_cameras(void **objs, int32_t cam_num)`
+
+**【功能描述】**
+
+批量关闭由 `sp_open_cameras` 打开的多路相机，释放全部资源。
+
+**【参数】**
+
+- `objs`：相机对象指针数组
+- `cam_num`：需要关闭的路数
+
+**【返回类型】**
+
+成功返回 0。
+
+**【注意事项】**
+
+接口幂等，可重复调用；关闭后 `objs` 中各元素被置为 `NULL`。
+
+**【兼容性】**
+
+支持 RDK S100、RDK S600。
+
+## sp_camera_get_info
+
+**【函数原型】**
+
+`int32_t sp_camera_get_info(void *obj, sp_cam_info_t *info)`
+
+**【功能描述】**
+
+回读相机实际使用的参数，包括 mipi host 编号、分辨率、帧率、后端类型、解串器信息与 sensor 名称。
+
+**【参数】**
+
+- `obj`：相机对象指针
+- `info`：输出参数，回读信息结构体，见 `sp_cam_info_t`；`struct_size` 必须填写 `sizeof(sp_cam_info_t)`
+
+**【返回类型】**
+
+成功返回 0，失败返回 -1。
+
+**【注意事项】**
+
+对 `sp_open_camera`、`sp_open_camera_v2` 打开的单路相机同样有效。
+
+**【兼容性】**
+
+支持 RDK S100、RDK S600。
+
 ## sp_open_vps  
 
 **【函数原型】**  
@@ -206,6 +295,8 @@ description: "VIO（视频输入）API 接口说明"
 **【注意事项】**
 
 调用前须先初始化 `VIO` 对象，VPS 的源数据通常来自已打开的摄像头；`proc_mode` 支持 `SP_VPS_SCALE`（仅缩放）、`SP_VPS_SCALE_CROP`（裁剪并缩放）；未启用裁剪时裁剪参数传入 `NULL`，`rotate` 暂不支持旋转须传入 `NULL`。
+
+该接口会重新初始化对象的 PYM 管线，**不可用于 `sp_open_cameras` 打开的多路相机对象**（会破坏已打开的多路管线）。
 
 **【兼容性】**
 
@@ -292,6 +383,8 @@ description: "VIO（视频输入）API 接口说明"
 **【注意事项】**
 
 调用前须先打开摄像头；`frame_buffer` 须预先分配内存（大小可按 `(高 * 宽 * 图像深度) / 8` 计算）；`width`/`height` 传 `NULL`。
+
+仅 `RAW` 输出的摄像头支持该接口（如 MIPI 直连的 IMX219）。输出 YUV 的摄像头（如 GMSL 的 AR0820）没有 RAW 数据，调用返回 -1。
 
 **【兼容性】**
 
@@ -384,6 +477,36 @@ typedef struct {
 } sp_sensors_parameters;
 ```
 
+
+多路相机接口使用的描述结构体与信息结构体：
+
+```c
+typedef struct {
+    uint32_t    struct_size;   // 必填 = sizeof(sp_cam_desc_t)
+    int32_t     video_index;   // mipi host 编号，-1 表示自动探测
+    int32_t     chn_num;       // PYM 输出通道数，0 表示默认
+    int32_t    *width;         // 输出宽度，NULL 表示传感器默认分辨率
+    int32_t    *height;        // 输出高度，NULL 表示传感器默认分辨率
+    int32_t     des_idx;       // 保留字段（解串器编号由 video_index 推导）
+    int32_t     des_link;      // 解串器 link 端口，0~3
+    const char *sensor_name;   // 摄像头型号，NULL 表示自动探测
+} sp_cam_desc_t;
+```
+
+```c
+typedef struct {
+    uint32_t struct_size;      // 必填 = sizeof(sp_cam_info_t)
+    int32_t  video_index;      // 实际占用的 mipi host 编号
+    int32_t  width;            // 采集分辨率宽度（sensor 输出，非 PYM 缩放后）
+    int32_t  height;           // 采集分辨率高度（同上）
+    int32_t  fps;              // 实际帧率
+    int32_t  backend;          // 0 表示 HBN 后端，1 表示 V4L2 后端
+    int32_t  des_idx;          // 实际解串器编号
+    int32_t  des_link;         // 实际解串器 link 端口
+    char     sensor_name[32];  // 实际使用的 sensor 名称
+} sp_cam_info_t;
+```
+
 ## 快速示例
 
 采集一帧图像的典型调用顺序（完整可编译示例见 [采集示例](/Demos/multimedia_demo/cdev/vio_capture)）：
@@ -398,6 +521,40 @@ sp_vio_get_frame(vio, buf, width, height, /*timeout*/2000);  // 3. 取一帧（N
 sp_vio_close(vio);                           // 4. 关闭摄像头/VPS
 sp_release_vio_module(vio);                  // 5. 销毁 VIO 对象
 free(buf);
+```
+
+
+多路混合相机（MIPI 摄像头 + GMSL 摄像头）的典型调用顺序：
+
+```c
+void *cams[6] = {0};
+sp_cam_desc_t descs[6];
+int width = 1920, height = 1080;
+
+memset(descs, 0, sizeof(descs));
+for (int i = 0; i < 6; i++) {
+    descs[i].struct_size = sizeof(sp_cam_desc_t);
+    descs[i].width  = &width;
+    descs[i].height = &height;
+    if (i < 2) {                        // 2 路 MIPI 直连摄像头
+        descs[i].video_index = 4 + i;   // S600：RX4/RX5（S100 为 0/1）
+        descs[i].sensor_name = "imx219-30fps";
+    } else {                            // 4 路 GMSL 摄像头，共用一颗解串器
+        descs[i].video_index = 0;       // 解串器接入的 mipi host（S600 RX0，S100 RX4）
+        descs[i].sensor_name = "ar0820std-1080p30";
+        descs[i].des_link    = i - 2;   // link 0~3
+    }
+}
+
+int n = sp_open_cameras(cams, 6, descs);  // 返回 6 表示六路全部打开成功
+
+sp_cam_info_t info;
+memset(&info, 0, sizeof(info));
+info.struct_size = sizeof(sp_cam_info_t);
+sp_camera_get_info(cams[0], &info);       // 回读第 0 路实际参数
+
+/* 使用 cams[i] 取流，示例见 sp_vio_get_yuv */
+sp_close_cameras(cams, 6);                // 一次关闭全部
 ```
 
 ## 常见问题
