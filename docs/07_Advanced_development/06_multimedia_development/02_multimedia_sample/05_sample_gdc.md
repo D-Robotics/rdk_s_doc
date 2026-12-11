@@ -2,8 +2,9 @@
 sidebar_position: 5
 title: "sample_gdc 使用说明"
 description: "sample_gdc 板端示例使用说明"
-sidebar_products: RDK S100
 ---
+
+import DocScope from '@site/src/components/DocScope';
 
 # sample_gdc 使用说明
 
@@ -40,7 +41,13 @@ sample_gdc 目录下是用于演示如何使用 GDC 的示例程序，主要功�
 
 ### 开发和使用流程
 
+<DocScope products="RDK S100">
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/S100-gdc.jpg" alt="S100 GDC 数据流图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+
+<DocScope products="RDK S600">
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/03_S600_multimedia_application/sample_gdc/S600-gdc.jpg" alt="S600 GDC 数据流图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
 
 在 PC 上使用 `generate_custom_config.py` 程序生成 GDC 的矫正标定配置参数。
 

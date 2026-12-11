@@ -16,7 +16,7 @@ import DocScope from '@site/src/components/DocScope';
 ### sample_pipeline 架构说明
 `sample_pipeline` 包含多个示例，每个示例均以子目录形式存在 `app/multimedia_samples/sample_pipeline` 下，每个子目录描述如下
 
-<DocScope products="RDK S100" versions="< 5.3.0">
+<DocScope versions="< 5.3.0">
 
 | 目录      | 描述 |
 | ----------- | ----------- |
@@ -29,7 +29,7 @@ import DocScope from '@site/src/components/DocScope';
 
 </DocScope>
 
-<DocScope products="RDK S100" versions=">= 5.3.0">
+<DocScope versions=">= 5.3.0">
 
 | 目录      | 描述 |
 | ----------- | ----------- |
@@ -38,7 +38,6 @@ import DocScope from '@site/src/components/DocScope';
 | [single_pipe_vin_isp_ynr_pym_gdc_vpu](#single_pipe_vin_isp_ynr_pym_gdc_vpu)  | 单路 sensor pipeline 串联 GDC 变换示例并编码示例  |
 | [multi_pipe_vin_isp_ynr_pym_gdc_vpu](#multi_pipe_vin_isp_ynr_pym_gdc_vpu)  | 多路 sensor pipeline 串联并编码示例  |
 | [single_pipe_vin_isp_ynr_pym_display](#single_pipe_vin_isp_ynr_pym_display)  | 单路 sensor pipeline 串联并显示示例  |
-| [multi_pipe_vin_isp_ynr_pym_stitch_display](#multi_pipe_vin_isp_ynr_pym_stitch_display)  | 多路 sensor pipeline 拼接显示示例  |
 | [uvc_capture_sample](#uvc_capture_sample)  |  uvc camera capture 示例  |
 | [single_3dgpu_bpu](#single_3dgpu_bpu)  | GPU 与 BPU 串联的内存零拷贝示例  |
 
@@ -729,7 +728,7 @@ pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
 
-<DocScope products="RDK S100" versions=">= 5.3.0">
+<DocScope versions=">= 5.3.0">
 
 ## single_pipe_vin_isp_ynr_pym_display
 
@@ -848,113 +847,6 @@ index: 0  sensor_name: ...
 Display output resolution (native): 1920x1080
 PYM display candidates (6, sensor 1920x1080, target/output 1920x1080): chn0:1920x1080 chn1:960x540 chn2:480x270 ...
 Using DRM zero-copy backend: display pym chn0 1920x1080, output 1920x1080 (plane upscale + letterbox)
-```
-
-## multi_pipe_vin_isp_ynr_pym_stitch_display
-
-### 功能概述
-
-同时接入多路 Camera，把多路画面拼成一幅画面显示到屏幕。每路 Camera 独立经过 VIN、ISP、YNR、PYM 处理。
-
-示例支持三种显示方式：
-
-- `wall`：多路画面按网格拼成一幅，整屏显示
-- `full`：只显示其中一路，整屏显示
-- `none`：不显示，只运行链路并取帧，用于确认 Camera 和链路是否正常
-
-`wall` 的排布按接入路数自动计算：2 路为 2×1，3 到 4 路为 2×2，5 到 6 路为 3×2，依此类推。每格保持画面原始比例，不拉伸，剩余区域填背景色，并自动选择能放进格子的最大一级 PYM 输出。
-
-示例最多接受 12 组 `-c` 配置。实际能同时运行的路数由板端硬件决定，超出限制时在建流或启动阶段报错。
-
-### 代码位置及目录结构
-
-- 代码位置 `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_stitch_display`
-- 目录结构
-
-```text
-multi_pipe_vin_isp_ynr_pym_stitch_display
-├── Makefile
-└── multi_pipe_vin_isp_ynr_pym_stitch_display.c
-```
-
-### 编译
-
-- 进入 multi_pipe_vin_isp_ynr_pym_stitch_display 目录，执行 `make` 编译
-- 公共显示代码 `drm_display.c`、`vp_display.c` 的对象文件会一并编译到本示例目录
-- 输出成果物是 multi_pipe_vin_isp_ynr_pym_stitch_display 源码目录下的 `multi_pipe_vin_isp_ynr_pym_stitch_display`
-
-### 运行
-
-#### 程序运行方法
-
-执行 `./multi_pipe_vin_isp_ynr_pym_stitch_display -h` 可以查看帮助信息和当前可用的 Camera 列表
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -h
-Usage: multi_pipe_vin_isp_ynr_pym_stitch_display [OPTIONS]
-Options:
-  -c <cfg>  one pipeline config: "sensor=<idx> [link=<0-3>] [mipi=<rx>] [channel=<chn>]"; repeat -c up to 12 times for N pipes
-            sensor  -- sensor index (required; -h lists sensors)
-            link    -- GMSL sensor link port 0-3 (required for GMSL sensors)
-            mipi    -- GMSL sensor MIPI RX index (default 4)
-            channel -- PYM output channel to grab (default 0 = SRC)
-  -d <m>    display mode: wall (N pipes stitched into one grid by the HB_STITCH vnode) | full (pipe -p full-screen, zero-copy straight to drm) | none (default: headless frame drain)
-  -p <idx>  full-mode pipe to show (default 0)
-  -W <w> -H <h>  display output size (default 1920x1080); wall cells and full layer fit are derived from it
-  -b <b>    display backend: drm (default) or wl
-  -v        verbose mode
-  -h        show this help and the sensor list
-index: 0  sensor_name: ...
-```
-
-注意： Camera 列表与镜像版本有关，请以板端实际输出为准。
-
-#### 程序参数选项说明
-
-- `-c`: 配置一路 Camera，可重复指定，最多 12 组
-  - `sensor`：Camera 索引，必填
-  - `link`：GMSL Camera 接入的 Link Port，0:A 1:B 2:C 3:D；GMSL Camera 必填
-  - `mipi`：GMSL Camera 接入的 MIPI RX；不指定时使用 Camera 配置中的值
-  - `channel`：取帧使用的 PYM 通道，默认 0（原尺寸）
-- `-d`: 指定显示方式，`wall`、`full`、`none`，默认 `none`
-- `-p`: `full` 方式下显示的通道，默认 0；超出范围时回到 0
-- `-W` / `-H`: 指定输出分辨率，默认 1920x1080
-- `-b`: 指定显示方式，`drm` 为全屏直显（默认），`wl` 为桌面窗口
-- `-v`: 打印详细日志
-- `-h`: 显示帮助信息和 Camera 列表
-
-:::caution 注意
-1. GMSL Camera 必须指定 Link Port，且与实际接线一致。
-2. `-c` 中不指定 `mipi` 时，使用 Camera 配置中的 MIPI RX。
-3. `wall` 方式下每一路都必须有能放进格子的 PYM 通道，否则程序退出并提示是哪一路不满足。
-4. 不指定 `-d` 时不显示画面，需要显示时指定 `-d wall` 或 `-d full`。
-:::
-
-#### 运行效果
-
-两路 Camera 拼接显示：
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d wall
-```
-
-```text
-Display open: mode=wall out=1920x1080 grid=2x1
-  pipe 0 -> pym chn1 layer 960x540
-  pipe 1 -> pym chn1 layer 960x540
-stitch vnode up: 2 pipes, wall 1920x1080, grid 2x1
-```
-
-只显示第二路：
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d full -p 1
-```
-
-不显示画面，只验证 Camera 与链路：
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d none
 ```
 
 </DocScope>
@@ -1174,7 +1066,20 @@ BPU model is hard-coded to: /opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12
 
 注意：
 1. 输入图片必须为 NV12 格式，且宽和高都必须为偶数
-2. BPU 模型路径硬编码为 `/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm`，运行前请确认板卡上已存在该模型文件
+2. BPU 模型路径硬编码为 `/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm`（S600 上为 `/opt/hobot/model/s600/basic/` 下同名文件），运行前请确认板卡上已存在该模型文件
+
+<DocScope products="RDK S600">
+
+:::caution S600 已知问题
+当前 S600 镜像上该示例无法完成推理，原因有二：
+
+1. 示例 Makefile 的 `%.o:%.c` 规则未把 `CFLAGS` 传入编译命令，`-DSOC_NAME_S600` 不生效，模型路径被编译为 S100 路径（`/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm`），加载报 `file not exists`。
+2. 手动带宏编译后模型路径正确，但 S600 的 `mobilenetv2_224x224_nv12.hbm` 要求输入 stride 按 64 对齐，示例按 224 紧排分配输入张量，推理报 `stride should be align to 64, but get 224`（-100001）。
+
+OpenCL 缩放部分在 S600 上工作正常；等待示例修复后即可端到端运行。S100 上本示例可端到端运行。
+:::
+
+</DocScope>
 
 #### 运行效果
 
@@ -1244,3 +1149,19 @@ BPU model is hard-coded to: /opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12
 **原因**：上游 vnode 未出流（sensor 未点亮）或 vflow 绑定错误。
 
 **解决**：检查 sensor 出流日志；核对 `hbn_vflow_bind_vnode` 的通道号与配置一致。
+
+### single_pipe_vin_isp_ynr_pym_gdc 报 `hbn_vnode_getframe gdc_node_handle failed`
+
+**现象**：显示初始化成功，但 GDC 节点取不到帧，无周期 YUV 转储。
+
+**原因**：`-f` 传入的 GDC mesh bin 与 pipeline 的输入不匹配。`vp_sensors/gdc_bin/` 下的预生成 bin 按 sensor 型号命名（imx219、ar0820std、ovx3cstd、sc1336_gmsl），未覆盖的相机须先用 [sample_gdc 的 generate_bin](./05_sample_gdc.md) 生成对应分辨率的 bin（如 1920x1080 的自定义配置）。
+
+**解决**：使用与相机分辨率匹配的 mesh bin；预生成 bin 未覆盖时用 `2-generate_bin` 现场生成后再传给 `-f`。
+
+### 显示类 pipeline 初始化失败（桌面环境）
+
+**现象**：`single_pipe_vin_isp_ynr_pym_display` 等显示示例报 DRM 初始化失败，或自动选择无头模式。
+
+**原因**：桌面会话持有 DRM master，或 HDMI 显示器未连接。
+
+**解决**：全屏直显方式先运行示例目录下的 `toggle_desktop.sh`（或 `systemctl isolate multi-user.target`）释放 DRM master，跑完恢复；无显示器时示例转入无头模式继续跑链路，输出周期 YUV 转储用于验证。

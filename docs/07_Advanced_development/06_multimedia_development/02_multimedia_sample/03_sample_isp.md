@@ -4,6 +4,8 @@ title: "sample_isp 使用说明"
 description: "sample_isp 使用说明 板端示例使用说明"
 ---
 
+import DocScope from '@site/src/components/DocScope';
+
 # sample_isp 使用说明
 
 ## 功能概述
@@ -25,6 +27,7 @@ flowchart LR
 | 目录      | 描述 |
 | ----------- | ----------- |
 | [get_isp_data](#get_isp_data)  | 单路 sensor 获取 YUV 视频帧示例  |
+| [get_multi_isp_data](#get_multi_isp_data)  | 多路 sensor 同时获取 YUV 视频帧示例  |
 | [isp_feedback](#isp_feedback)  | ISP 回灌视频帧示例  |
 
 ## get_isp_data
@@ -76,7 +79,7 @@ Options:
   -m <mipi_rx>           Specify the mipi_rx for connecting serdes/HSMT sensors
   -h                     Show this help message
 index: 0  sensor_name: imx219-30fps        config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_30fps_2lane.c
+index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_10fps_2lane.c
 index: 2  sensor_name: ar0820std-30fps     config_file:linear_3840x2160_30fps_1lane.c
 index: 3  sensor_name: ar0820std-1080p30   config_file:linear_1920x1080_yuv_30fps_1lane.c
 index: 4  sensor_name: ovx3cstd-30fps      config_file:linear_1920x1280_yuv_30fps_1lane.c
@@ -91,7 +94,21 @@ index: 12 sensor_name: sc233hgs_hsmt_vc0   config_file:linear_1920x1200_raw10_30
 index: 13 sensor_name: sc233hgs_hsmt_vc1   config_file:linear_1920x1200_raw10_30fps_4lane_vc1.c
 index: 14 sensor_name: sc233hgs_hsmt_vc2   config_file:linear_1920x1200_raw10_30fps_4lane_vc2.c
 index: 15 sensor_name: sc233hgs_hsmt_vc3   config_file:linear_1920x1200_raw10_30fps_4lane_vc3.c
+index: 16 sensor_name: sc233hgsstd-30fps   config_file:linear_1920x1080_raw12_30fps_4lane.c
+index: 17 sensor_name: isx031std-30fps     config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 18 sensor_name: isx031std-30fps-iemb config_file:linear_1920x1536_yuv422_30fps_4lane_iemb.c
+index: 19 sensor_name: ovx8bstd-30fps      config_file:linear_3840x2160_raw12_30fps_4lane.c
+index: 20 sensor_name: ovx8bstd-30fps-eemb config_file:linear_3840x2160_raw12_30fps_4lane_eemb.c
+index: 21 sensor_name: ovx8bstd-30fps-eemb config_file:linear_3840x2160_raw12_30fps_4lane_iemb.c
+index: 22 sensor_name: ar0145std-45fps-eemb config_file:ar0145std_linear_2560x800_yuv_45fps_4lane_eemb.c
+index: 23 sensor_name: ar0145std-45fps-iemb config_file:ar0145std_linear_2560x800_45fps_4lane_iemb.c
+index: 24 sensor_name: pk9210kstd-30fps    config_file:linear_1920x1080_raw12_30fps_1lane_left.c
+index: 25 sensor_name: pk9210kstd-30fps    config_file:linear_1920x1080_raw12_30fps_1lane_right.c
+index: 26 sensor_name: og05d1sstd-30fps    config_file:linear_2592x1944_raw12_30fps_left.c
+index: 27 sensor_name: og05d1sstd-30fps    config_file:linear_2592x1944_raw12_30fps_right.c
 ```
+
+Camera 列表随镜像版本变化，请以板端 `-h` 实际输出为准。
 
 **命令参数说明**：
 
@@ -105,17 +122,32 @@ index: 15 sensor_name: sc233hgs_hsmt_vc3   config_file:linear_1920x1200_raw10_30
 
 以 imx219 sensor 为例，执行 `./get_isp_data -s 0` 。
 
+以连接到 mipi host 2、link port 1 的 ovx3cstd Serdes sensor 为例，则执行 `./get_isp_data -s 4 -m 2 -l 1`。
+
+:::caution 注意
+- 非 Serdes sensor 无需设置 link 和 mipi
+- link 设定的值是根据 serdes sensor 连接到解串器上的端口而定的，请确保 serdes sensor 接到设定的端口。
+- mipi 设定的值是根据 serdes sensor 连接到解串器上的端口所对应的 mipi host 而定的，可参考《[硬件使用指南](./01_overview.md#硬件使用指南)》
+- mipi host 的可用编号与硬件设计相关，以开发板实际为准
+:::
+
+<DocScope products="RDK S100">
+
+以 sc233hgsstd 相机（GMSL 模组，接在 mipi_rx 4 的 link 1）为例，执行 `./get_isp_data -s 16 -l 1 -m 4`。
+
 ```shell
-root@ubuntu:/app/multimedia_samples/sample_isp/get_isp_data# ./get_isp_data -s 0
-Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
-mipi mclk is not configed.
-Searching camera sensor on device: /proc/device-tree/soc/vcon@0 i2c bus: 1 mipi rx phy: 0
-mipi rx used phy: 00000000
-INFO: Found sensor_name:imx219-30fps on mipi rx csi 0, i2c addr 0x10, config_file:linear_1920x1080_raw10_30fps_1lane.c
+root@ubuntu:/app/multimedia_samples/sample_isp/get_isp_data# ./get_isp_data -s 16 -l 1 -m 4
+Using index:16  sensor_name:sc233hgsstd-30fps  config_file:linear_1920x1080_raw12_30fps_4lane.c
+Deserial[4] link info:
+	[link_port:0] sc1336_gmsl:0@256
+	[link_port:1] sc233hgsstd:0@512
+	[link_port:2] sc1336_gmsl:0@256
+	[link_port:3] sc1336_gmsl:0@256
 
 INFO: ISP channel info:
-        input info: [mipi_rx: 0] [is_online: 0]
-        isp channel info: [hw_id: 0] [slot_id: 4]
+    input info: [mipi_rx: 4] [is_online: 0]
+    isp channel info: [hw_id: 0] [slot_id: 5]
+deserial_config:,29,max96712, des_handle:82738
 
 ***************  Command Lists  ***************
  g      -- get single frame
@@ -124,11 +156,46 @@ INFO: ISP channel info:
  h      -- print help message
 
 Command: g
-handle 100197 isp dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 27, timestamp: 20832399744000
+handle 100197 isp dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 3, timestamp: 716391435775, sys_timestamp: 1796965552717303500
 
 Command: q
 quit
 ```
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+以 sc233hgsstd 相机（GMSL 模组，接在 mipi host 0 的 link 1）为例，执行 `./get_isp_data -s 16 -m 0 -l 1`。
+
+```shell
+root@ubuntu:/app/multimedia_samples/sample_isp/get_isp_data# ./get_isp_data -s 16 -m 0 -l 1
+Using index:16  sensor_name:sc233hgsstd-30fps  config_file:linear_1920x1080_raw12_30fps_4lane.c
+Deserial[0] link info:
+	[link_port:0] sc1336_gmsl:0@256
+	[link_port:1] sc233hgsstd:0@512
+	[link_port:2] sc1336_gmsl:0@256
+	[link_port:3] sc1336_gmsl:0@256
+
+INFO: ISP channel info:
+    input info: [mipi_rx: 0] [is_online: 0]
+    isp channel info: [hw_id: 0] [slot_id: 5]
+deserial_config:,29,max96712, des_handle:82738
+
+***************  Command Lists  ***************
+ g      -- get single frame
+ l      -- get a set frames
+ q      -- quit
+ h      -- print help message
+
+Command: g
+handle 100197 isp dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 1, timestamp: 10923415435400, sys_timestamp: 1796969190189199176
+
+Command: q
+quit
+```
+
+</DocScope>
 
 
 - g： 获取一帧图像，支持输入多个 g 来连续获取图像，例如输入 gggg ​
@@ -156,7 +223,106 @@ Command: q
 quit
 ```
 
-执行程序后会获取到如 `handle_100197_isp_chn0_1920x1080_stride_1920_frameid_27_ts_20832399744000.yuv` 命名格式的 YUV 图像。
+执行程序后会获取到如 `handle_100197_isp_chn0_1920x1080_stride_1920_frameid_3_ts_716391435775.yuv` 命名格式的 YUV 图像。
+
+## get_multi_isp_data
+
+### 功能概述
+
+`get_multi_isp_data` 示例同时创建多路（最多 6 路）ISP 管道获取 YUV 视频帧：每路独立指定 Camera 索引、Link Port 与 MIPI RX，共享一次解串器初始化，适合多相机系统的链路验证。
+
+:::note 双目模组须整体接入
+双目模组（如 og05d1sstd，索引 26/27 为左右目）共用一个 GMSL link，两颗 sensor 必须都配置管道才能挂载成功；只配其中一目会报 `The module includes 2 sensors, but only 1 is running` 并退出。
+:::
+
+### 代码位置及目录结构
+
+`get_multi_isp_data` 相关源码路径为 `/app/multimedia_samples/sample_isp/get_multi_isp_data`，代码结构如下：
+
+```shell
+── get_multi_isp_data
+   ├── get_multi_isp_data.c   # 程序的主要源代码文件
+   └── Makefile               # 用于编译程序的 Makefile 文件
+```
+
+### 编译
+
+在源码路径下执行 `make` 命令即可完成编译：
+
+```shell
+cd /app/multimedia_samples/sample_isp/get_multi_isp_data
+make
+```
+
+### 运行
+
+#### 程序运行方法
+
+执行 `./get_multi_isp_data -h` 可以获得帮助信息和支持的 Camera 列表。
+
+```shell
+root@ubuntu:/app/multimedia_samples/sample_isp/get_multi_isp_data# ./get_multi_isp_data -h
+Usage: get_multi_isp_data [Options]
+Options:
+-c, --config="sensor=id link=port mipi=mipi_rx online=0|1"
+		Configure parameters for each isp pipeline, can be repeated up to 6 times.
+		sensor   --  Sensor index,can have multiple parameters, reference sensor list.
+		link     --  Sensor link port number, serdes sensor must be configured according to the hardware connection, can be set to [0-3] 0:A 1:B 2:C 3:D.
+		           For HSMT sensors this is auto-derived from the config's vc_index.
+		mipi     --  Specify the mipi_rx for connecting serdes/HSMT sensors
+		online   --  Connection method from VIN to ISP, 1: online 0: offline(default).
+		           Online is only supported on mipi_rx 0-3; a stereo module on one link only supports offline.
+-h, --help	Show help message
+```
+
+**命令参数说明**：
+
+- `-c`: 配置一路 ISP 管道，可重复指定最多 6 组
+  - `sensor`：Camera 索引
+  - `link`：GMSL Camera 的 Link Port，0:A 1:B 2:C 3:D，须与实际接线一致
+  - `mipi`：GMSL Camera 接入的 MIPI RX
+  - `online`：VIN 到 ISP 的连接方式，1: online 0: offline（默认）；online 仅 mipi_rx 0-3 支持，同一 link 上的双目模组仅支持 offline
+- `-h`: 显示帮助信息
+
+#### 运行效果
+
+三路 Camera（og05d1sstd 双目左/右目 + sc233hgsstd）同时取帧，`mipi` 取值按相机所接的 mipi host（S100 为 4，S600 为 0）：
+
+```shell
+root@ubuntu:/app/multimedia_samples/sample_isp/get_multi_isp_data# ./get_multi_isp_data -c "sensor=26 link=0 mipi=4 online=0" -c "sensor=27 link=0 mipi=4 online=0" -c "sensor=16 link=1 mipi=4 online=0"
+Using index:26  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_left.c
+Using index:27  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_right.c
+Using index:16  sensor_name:sc233hgsstd-30fps  config_file:linear_1920x1080_raw12_30fps_4lane.c
+Pipeline index 0:
+	Sensor index: 26
+	Sensor name: og05d1sstd-30fps
+	Active mipi host: 4
+	Online: 0
+...（省略 Pipeline index 1/2 的同类信息）
+Deserial[4] link info:
+	[link_port:0] og05d1sstd:0@512+og05d1sstd:1@512
+	[link_port:1] sc233hgsstd:0@512
+	[link_port:2] no sensor
+	[link_port:3] no sensor
+deserial_config:29_max96712, des_handle:213810
+Created deserial for mipi_rx=4, des_fd=213810
+
+ g	-- get single frame
+ l	-- get a set frames
+ q	-- quit
+ h	-- print help message
+
+Pipeline 1: handle 231269 isp dump yuv 2592x1944(stride:2592), buffer size: 5038848 + 2519424 frame id: 1, timestamp: 755118513925, sys_timestamp: 1796965591444381650
+Pipeline 2: handle 362341 isp dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 1, timestamp: 755107787750, sys_timestamp: 1796965591433655850
+```
+
+- `Deserial[4] link info` 给出该解串器 4 个 link 上的 Camera 识别结果，双目模组显示为 `og05d1sstd:0@512+og05d1sstd:1@512`。
+- 输入 `g` 后逐路打印取到的帧（`Pipeline N: handle ... dump yuv WxH ...`），每路在当前目录保存一份 YUV 图像。
+
+### get_multi_isp_data 常见问题
+
+- `The module includes 2 sensors, but only 1 is running`：双目模组只配置了一目，把左右目（如索引 26 与 27）都配上即可。
+- `create_and_run_vflow failed`：检查各路 `link`/`mipi` 是否与实际接线一致、路数是否超过硬件能力。
 
 ## isp_feedback
 

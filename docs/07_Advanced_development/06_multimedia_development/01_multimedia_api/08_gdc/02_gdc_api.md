@@ -45,13 +45,7 @@ description: "RDK S100/S600 GDC vnode 接口、属性结构体与返回值"
 
 GDC 部分示例代码可参考：
 
-:::doc_scope{products="RDK S100"}
 - [sample_gdc 使用说明](../../02_multimedia_sample/05_sample_gdc.md)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_gdc 使用说明](../../02_multimedia_sample_s600/05_sample_gdc.md)
-:::
 
 ## API 参考
 
@@ -432,10 +426,4 @@ hbn_free_gdc_cfg((uint32_t *)cfg_buf);   /* 释放 bin buf */
 
 板端 GDC 相关示例：`sample_gdc/2-generate_bin`（生成 bin）、`3-gdc_static_valid`（静态矫正验证）、`4-gdc_stress_test`（压测）、`5-gdc_equisolid`（等距投影）、`6-gdc_transformation`（几何变换）。详见：
 
-:::doc_scope{products="RDK S100"}
 - [sample_gdc 使用说明](../../02_multimedia_sample/05_sample_gdc.md)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_gdc 使用说明](../../02_multimedia_sample_s600/05_sample_gdc.md)
-:::

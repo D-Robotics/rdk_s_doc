@@ -67,7 +67,6 @@ const MAP = {
 	"07_Advanced_development/06_multimedia_development": [5, "5.5 多媒体开发指南"],
 	"07_Advanced_development/06_multimedia_development/01_multimedia_api": [1, "5.5.1 多媒体 API 参考"],
 	"07_Advanced_development/06_multimedia_development/02_multimedia_sample": [2, "5.5.2 多媒体 sample"],
-	"07_Advanced_development/06_multimedia_development/02_multimedia_sample_s600": [3, "S600 sample"],
 	"07_Advanced_development/11_mcu_development": [6, "5.6 MCU 开发指南"],
 	"07_Advanced_development/11_mcu_development/12_mcu_port": [13, "5.6.13 PORT 模块"],
 	"07_Advanced_development/10_algorithm_toolchain": [7, "5.7 算法工具链开发指南"],

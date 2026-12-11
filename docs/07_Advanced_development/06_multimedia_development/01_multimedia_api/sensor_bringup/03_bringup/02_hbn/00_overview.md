@@ -222,13 +222,7 @@ dts 配置正确，并且硬件 sensor 正确连接后，手动输入命令供�
 - **源码路径**：`source/hobot-spdev/src/vp_sensors`
 - **部署**：将编译得到的 get_vin_data、get_isp_data 等拷贝到设备执行测试。编译方法见对应平台示例概览：
 
-:::doc_scope{products="RDK S100"}
 - [示例概览](/Advanced_development/multimedia_development/multimedia_sample/overview)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [示例概览](/Advanced_development/multimedia_development/multimedia_sample_s600/overview)
-:::
 
 ### vp_sensor_config_t 配置项
 
@@ -240,22 +234,10 @@ vp_sensor_config_t 参数配置 主要包含：mipi 配置、camera sensor 配�
 
 - **get_vin_data**：查看 raw 图质量与帧率，确认无严重偏色、与实物颜色一致。用法见对应平台 sample_vin：
 
-:::doc_scope{products="RDK S100"}
 - [sample_vin 使用说明](/Advanced_development/multimedia_development/multimedia_sample/sample_vin)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_vin 使用说明](/Advanced_development/multimedia_development/multimedia_sample_s600/sample_vin)
-:::
 - **get_isp_data**：查看 YUV 图像，确认无严重偏色、无反色；精细效果由 ISP 调试。用法见对应平台 sample_isp：
 
-:::doc_scope{products="RDK S100"}
 - [sample_isp 使用说明](/Advanced_development/multimedia_development/multimedia_sample/sample_isp)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_isp 使用说明](/Advanced_development/multimedia_development/multimedia_sample_s600/sample_isp)
-:::
 
 ---
 

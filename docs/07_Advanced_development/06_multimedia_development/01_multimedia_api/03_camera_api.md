@@ -73,13 +73,7 @@ description: "RDK S100/S600 Camera 采集入口 API（hbn_camera_* / hbn_deseria
 
 Camera 接入示例代码可参考 sample_vin：
 
-:::doc_scope{products="RDK S100"}
 - [sample_vin 使用说明](../02_multimedia_sample/02_sample_vin.md)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_vin 使用说明](../02_multimedia_sample_s600/02_sample_vin.md)
-:::
 
 ## 框架
 

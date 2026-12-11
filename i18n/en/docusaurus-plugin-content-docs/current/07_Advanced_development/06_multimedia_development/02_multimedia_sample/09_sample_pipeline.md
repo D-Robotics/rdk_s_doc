@@ -25,7 +25,7 @@ flowchart LR
 ### sample_pipeline Architecture Description
 `sample_pipeline` contains multiple examples, each stored as a subdirectory under `app/multimedia_samples/sample_pipeline`. Each subdirectory is described below:
 
-<DocScope products="RDK S100" versions="< 5.3.0">
+<DocScope versions="< 5.3.0">
 
 | Directory      | Description |
 | ----------- | ----------- |
@@ -38,7 +38,7 @@ flowchart LR
 
 </DocScope>
 
-<DocScope products="RDK S100" versions=">= 5.3.0">
+<DocScope versions=">= 5.3.0">
 
 | Directory      | Description |
 | ----------- | ----------- |
@@ -47,7 +47,6 @@ flowchart LR
 | [single_pipe_vin_isp_ynr_pym_gdc_vpu](#single_pipe_vin_isp_ynr_pym_gdc_vpu)  | Example of a single-channel sensor pipeline chained with GDC transformation and encoding  |
 | [multi_pipe_vin_isp_ynr_pym_gdc_vpu](#multi_pipe_vin_isp_ynr_pym_gdc_vpu)  | Example of a multi-channel sensor pipeline chained with encoding  |
 | [single_pipe_vin_isp_ynr_pym_display](#single_pipe_vin_isp_ynr_pym_display)  | Example of a single-channel sensor pipeline chained with display  |
-| [multi_pipe_vin_isp_ynr_pym_stitch_display](#multi_pipe_vin_isp_ynr_pym_stitch_display)  | Example of multi-channel sensor pipelines stitched into one display  |
 | [uvc_capture_sample](#uvc_capture_sample)  | UVC camera capture example  |
 | [single_3dgpu_bpu](#single_3dgpu_bpu)  | Example of zero-copy memory chaining between GPU and BPU  |
 
@@ -682,7 +681,7 @@ pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
 
-<DocScope products="RDK S100" versions=">= 5.3.0">
+<DocScope versions=">= 5.3.0">
 
 ## single_pipe_vin_isp_ynr_pym_display
 
@@ -801,113 +800,6 @@ The startup log prints the output resolution, the available PYM channels, and th
 Display output resolution (native): 1920x1080
 PYM display candidates (6, sensor 1920x1080, target/output 1920x1080): chn0:1920x1080 chn1:960x540 chn2:480x270 ...
 Using DRM zero-copy backend: display pym chn0 1920x1080, output 1920x1080 (plane upscale + letterbox)
-```
-
-## multi_pipe_vin_isp_ynr_pym_stitch_display
-
-### Function Overview
-
-Connects multiple cameras at the same time and combines their images into one image on screen. Each camera passes through VIN, ISP, YNR, and PYM independently.
-
-Three display methods are available:
-
-- `wall`: combines the images into a grid and shows it full screen
-- `full`: shows one selected camera full screen
-- `none`: no display; only runs the pipelines and receives frames, to confirm that the cameras and links work
-
-The `wall` layout is calculated from the number of cameras: 2 cameras use 2×1, 3 to 4 cameras use 2×2, 5 to 6 cameras use 3×2, and so on. Each cell keeps the original aspect ratio without stretching, fills the remaining area with the background color, and uses the largest PYM output that fits the cell.
-
-The example accepts up to 12 `-c` configurations. The number of cameras that can run at the same time depends on the board hardware; exceeding the limit fails during pipeline creation or startup.
-
-### Code Location and Directory Structure
-
-- Code location: `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_stitch_display`
-- Directory structure
-
-```
-multi_pipe_vin_isp_ynr_pym_stitch_display
-├── Makefile
-└── multi_pipe_vin_isp_ynr_pym_stitch_display.c
-```
-
-### Compilation
-
-- Enter the multi_pipe_vin_isp_ynr_pym_stitch_display directory and run `make`.
-- The common display sources `drm_display.c` and `vp_display.c` are compiled into this example directory as well.
-- The output artifact is `multi_pipe_vin_isp_ynr_pym_stitch_display` in its source directory.
-
-### Execution
-
-#### How to Run the Program
-
-Run `./multi_pipe_vin_isp_ynr_pym_stitch_display -h` to view the help information and the available camera list.
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -h
-Usage: multi_pipe_vin_isp_ynr_pym_stitch_display [OPTIONS]
-Options:
-  -c <cfg>  one pipeline config: "sensor=<idx> [link=<0-3>] [mipi=<rx>] [channel=<chn>]"; repeat -c up to 12 times for N pipes
-            sensor  -- sensor index (required; -h lists sensors)
-            link    -- GMSL sensor link port 0-3 (required for GMSL sensors)
-            mipi    -- GMSL sensor MIPI RX index (default 4)
-            channel -- PYM output channel to grab (default 0 = SRC)
-  -d <m>    display mode: wall (N pipes stitched into one grid by the HB_STITCH vnode) | full (pipe -p full-screen, zero-copy straight to drm) | none (default: headless frame drain)
-  -p <idx>  full-mode pipe to show (default 0)
-  -W <w> -H <h>  display output size (default 1920x1080); wall cells and full layer fit are derived from it
-  -b <b>    display backend: drm (default) or wl
-  -v        verbose mode
-  -h        show this help and the sensor list
-index: 0  sensor_name: ...
-```
-
-Note: the camera list depends on the image version. Refer to the actual output on the board.
-
-#### Program Option Descriptions
-
-- `-c`: Configures one camera. Repeatable up to 12 times.
-  - `sensor`: Camera index. Required.
-  - `link`: Link Port of the GMSL camera, 0:A 1:B 2:C 3:D. Required for GMSL cameras.
-  - `mipi`: MIPI RX of the GMSL camera. Uses the value in the camera configuration when omitted.
-  - `channel`: PYM channel used for frame capture. Defaults to 0 (original size).
-- `-d`: Display method: `wall`, `full`, or `none`. Defaults to `none`.
-- `-p`: Camera to display in `full` method. Defaults to 0; falls back to 0 when out of range.
-- `-W` / `-H`: Output resolution. Defaults to 1920x1080.
-- `-b`: Display method: `drm` for full-screen display (default), `wl` for a desktop window.
-- `-v`: Verbose logging.
-- `-h`: Shows the help information and the camera list.
-
-:::caution Note
-1. GMSL cameras must specify a Link Port that matches the actual wiring.
-2. When `mipi` is not given in `-c`, the MIPI RX in the camera configuration is used.
-3. In the `wall` method every camera must have a PYM channel that fits its cell; otherwise the program exits and reports which camera does not fit.
-4. Without `-d`, no image is displayed. Specify `-d wall` or `-d full` to display.
-:::
-
-#### Runtime Output
-
-Two cameras combined into one image:
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d wall
-```
-
-```
-Display open: mode=wall out=1920x1080 grid=2x1
-  pipe 0 -> pym chn1 layer 960x540
-  pipe 1 -> pym chn1 layer 960x540
-stitch vnode up: 2 pipes, wall 1920x1080, grid 2x1
-```
-
-Show only the second camera:
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d full -p 1
-```
-
-Run without display to confirm that the cameras and links work:
-
-```sh
-# ./multi_pipe_vin_isp_ynr_pym_stitch_display -c "sensor=0" -c "sensor=4 link=0" -d none
 ```
 
 </DocScope>
@@ -1079,7 +971,20 @@ BPU model is hard-coded to: /opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12
 
 Note:
 1. The input image must be in NV12 format, and both its width and height must be even numbers.
-2. The BPU model path is hard-coded to `/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm`. Make sure this model file exists on the board before running.
+2. The BPU model path is hard-coded to `/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm` (on S600 it is the file with the same name under `/opt/hobot/model/s600/basic/`). Make sure this model file exists on the board before running.
+
+<DocScope products="RDK S600">
+
+:::caution S600 Known Issues
+On the current S600 image, this example cannot complete inference, for two reasons:
+
+1. The `%.o:%.c` rule in the example Makefile does not pass `CFLAGS` to the compile command, so `-DSOC_NAME_S600` does not take effect. The model path is compiled to the S100 path (`/opt/hobot/model/s100/basic/mobilenetv2_224x224_nv12.hbm`), and loading it reports `file not exists`.
+2. After compiling manually with the macro defined, the model path is correct, but the S600 `mobilenetv2_224x224_nv12.hbm` requires the input stride to be aligned to 64 bytes, while the example allocates the input tensor tightly packed at 224, so inference reports `stride should be align to 64, but get 224` (-100001).
+
+The OpenCL resize part works correctly on S600; the example will run end to end once it is fixed. On S100 this example runs end to end.
+:::
+
+</DocScope>
 
 #### Runtime Output
 
@@ -1149,6 +1054,22 @@ The sample log is as follows:
 **Cause**: The upstream vnode is not outputting frames (the sensor is not lit up) or the vflow binding is incorrect.
 
 **Solution**: Check the sensor output log; verify that the channel number of `hbn_vflow_bind_vnode` is consistent with the configuration.
+
+### single_pipe_vin_isp_ynr_pym_gdc Reports `hbn_vnode_getframe gdc_node_handle failed`
+
+**Symptom**: Display initialization succeeds, but the GDC node receives no frames and no periodic YUV dumps are generated.
+
+**Cause**: The GDC mesh bin passed via `-f` does not match the pipeline input. The pre-generated bins under `vp_sensors/gdc_bin/` are named by sensor model (imx219, ar0820std, ovx3cstd, sc1336_gmsl); for cameras not covered, first generate a bin for the corresponding resolution (e.g., a custom 1920x1080 configuration) with [generate_bin in sample_gdc](./05_sample_gdc.md).
+
+**Solution**: Use a mesh bin matching the camera resolution. If the pre-generated bins do not cover the camera, generate one on site with `2-generate_bin` and then pass it to `-f`.
+
+### Display Pipeline Initialization Failure (Desktop Environment)
+
+**Symptom**: Display examples such as `single_pipe_vin_isp_ynr_pym_display` report DRM initialization failure, or automatically switch to headless mode.
+
+**Cause**: The desktop session holds the DRM master, or no HDMI monitor is connected.
+
+**Solution**: For full-screen display, run `toggle_desktop.sh` in the example directory first (or run `systemctl isolate multi-user.target`) to release the DRM master, and restore the desktop after the run. Without a monitor, the example continues running the pipeline in headless mode and outputs periodic YUV dumps for verification.
 
 ## Related Documentation
 

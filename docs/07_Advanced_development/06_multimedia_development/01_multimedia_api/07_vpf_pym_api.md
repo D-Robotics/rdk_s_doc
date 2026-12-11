@@ -132,19 +132,8 @@ PYM 的图层分三类，数据自上而下逐级缩小：
 
 板上完整样例的编译方法、运行命令、参数说明与运行效果，见示例专题文档：
 
-<DocScope products="RDK S100">
-
 - [sample_pym 使用说明](../02_multimedia_sample/04_sample_pym.md) —— PYM offline 回灌模式
 - [sample_pipeline 使用说明](../02_multimedia_sample/09_sample_pipeline.md) —— VIN → ISP → PYM / 编码的完整通路
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-- [sample_pym 使用说明](../02_multimedia_sample_s600/04_sample_pym.md) —— PYM offline 回灌模式
-- [sample_pipeline 使用说明](../02_multimedia_sample_s600/09_sample_pipeline.md) —— VIN → ISP → PYM / 编码的完整通路
-
-</DocScope>
 
 ### 最小示例
 

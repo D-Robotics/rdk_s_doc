@@ -52,22 +52,40 @@ Usage: get_vin_data [OPTIONS]
 Options:
 	-s <sensor_index>      Specify sensor index
 	-l <link_port>         Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D
+	                       For HSMT sensors this is auto-derived from the config's vc_index.
+	-m <mipi_rx>           Specify the mipi_rx for connecting serdes/HSMT sensors
 	-h                     Show this help message
-index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
-index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
-index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 0  sensor_name: imx219-30fps        config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_10fps_2lane.c
+index: 2  sensor_name: ar0820std-30fps     config_file:linear_3840x2160_30fps_1lane.c
+index: 3  sensor_name: ar0820std-1080p30   config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps      config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy               config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps       config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps       config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps   config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps config_file:linear_1920x1536_60fps_1lane.c
+... (omitted; the full list follows the on-board -h output and is consistent with sample_isp, see [sample_isp User Guide](./03_sample_isp.md))
 ```
 
 **Command Parameter Descriptions:**
 
 - `s <sensor_index>`: This option specifies the sensor index to be used. The user must provide a valid index value.
 - `l <link_port>`: This option specifies the port used to connect SerDes (Serializer/Deserializer) sensors. It is mandatory for SerDes sensors.
+- `m <mipi_rx>`: This option specifies the mipi host used to connect the SerDes sensor.
 - `h`: Displays help information.
 
 #### Execution Results
 
 Taking the imx219 sensor as an example, execute `./get_vin_data -s 0`.
+
+Taking the ovx3cstd SerDes sensor connected to mipi host 2, link port 1 as an example, execute `./get_vin_data -s 4 -m 2 -l 1`.
+
+:::caution Note
+- Non-SerDes sensors do not need to set link and mipi
+- The value set for `link` is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The value set for `mipi` is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware Usage Guide](./01_overview.md#hardware-usage-guide)
+:::
 
 ```shell
 root@ubuntu:/app/multimedia_samples/sample_vin/get_vin_data# ./get_vin_data -s 0
@@ -144,31 +162,45 @@ Running the command `./get_multi_vin_data -h` displays help information and the 
 root@ubuntu:/app/multimedia_samples/sample_vin/get_multi_vin_data# ./get_multi_vin_data -h
 Usage: get_multi_vin_data [Options]
 Options:
--c, --config="sensor=id"
+-c, --config="sensor=id link=port mipi=mipi_rx"
 	Configure parameters for each video pipeline, can be repeated up to 6 times.
 	sensor   --  Sensor index,can have multiple parameters, reference sensor list.
 	link     --  Sensor link port number, serdes sensor must be configured according to the hardware connection, can be set to [0-3] 0:A 1:B 2:C 3:D.
+	           For HSMT sensors this is auto-derived from the config's vc_index.
+	mipi     --  Specify the mipi_rx for connecting serdes/HSMT sensors
 -h, --help      Show help message
 Support sensor list:
-index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
-index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
-index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
-index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 0  sensor_name: imx219-30fps        config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_10fps_2lane.c
+index: 2  sensor_name: ar0820std-30fps     config_file:linear_3840x2160_30fps_1lane.c
+index: 3  sensor_name: ar0820std-1080p30   config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps      config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy               config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps       config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps       config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps   config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps config_file:linear_1920x1536_60fps_1lane.c
+... (omitted; the full list follows the on-board -h output and is consistent with sample_isp, see [sample_isp User Guide](./03_sample_isp.md))
 ```
 
 **Command Parameter Descriptions:**
 
-- `c <sensor>`: This option specifies the sensor index to be used. The user must provide a valid index value.
-- `link`: A sub-parameter of the `-c` config string; specifies the port used to connect SerDes sensors (0:A 1:B 2:C 3:D). It is mandatory for SerDes sensors.
+- `-c, --config="sensor=id link=port mipi=mipi_rx"`: Configures each video pipeline; can be repeated up to 6 times.
+  - `sensor`: Specifies the sensor index.
+  - `link`: Specifies the port used to connect SerDes sensors (0:A 1:B 2:C 3:D). It is mandatory for SerDes sensors.
+  - `mipi`: Specifies the mipi host used to connect the SerDes sensor.
 - `h`: Displays help information.
 
 #### Execution Results
 
 Taking the imx219 sensor and the ar0820std 4K sensor as examples, execute `./get_multi_vin_data -c "sensor=0" -c "sensor=2 link=1"`.
 
+Taking the imx219 sensor and the ovx3cstd SerDes sensor connected to mipi host 2, link port 1 as examples, execute `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"`.
+
 :::caution Note
-The value set for `link` is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- Non-SerDes sensors do not need to set link and mipi
+- The value set for `link` is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The value set for `mipi` is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware Usage Guide](./01_overview.md#hardware-usage-guide)
 :::
 
 ```shell

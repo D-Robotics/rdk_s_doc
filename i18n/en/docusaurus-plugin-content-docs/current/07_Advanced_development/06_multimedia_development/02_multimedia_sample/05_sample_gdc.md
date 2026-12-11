@@ -4,6 +4,8 @@ title: "sample_gdc User Guide"
 description: "sample_gdc User Guide - board-side sample usage instructions"
 ---
 
+import DocScope from '@site/src/components/DocScope';
+
 # sample_gdc User Guide
 
 ## Function Overview
@@ -39,7 +41,13 @@ This example demonstrates how to prepare input images in advance using a custom 
 
 ### Development and Usage Workflow
 
+<DocScope products="RDK S100">
 <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/S100-gdc.jpg" alt="S100 GDC Data Flow Diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+
+<DocScope products="RDK S600">
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/03_S600_multimedia_application/sample_gdc/S600-gdc.jpg" alt="S600 GDC Data Flow Diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
 
 Use the `generate_custom_config.py` script on a PC to generate the correction calibration configuration parameters for GDC.
 

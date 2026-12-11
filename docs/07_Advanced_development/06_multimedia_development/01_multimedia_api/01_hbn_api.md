@@ -78,7 +78,7 @@ vnode 之间通过输入通道和输出通道进行连接 :
 - 输出通道按照两种情况进行划分：连接方式和输出的数据内容，比如 VIN 节点
   - 连接方式不同：通道 0 和通道 1 输出的都是 camera 帧，不同的是与下一个 vnode 的连接方式
   - 输出的数据内容不同：通道 0、通道 3、通道 4 的连接方式都是 offline, 不同的是数据内容
-- 连接方式，支持 online 模式和 offline 模式，详细见 [ 系统概述 ](./00_system_overview.md#数据交互)
+- 连接方式，支持 online 模式和 offline 模式，详细见 [ 系统概述 ](01_system_overview.md#数据交互)
 
 - 只有 `VIN 到 ISP/PYM` 和 `ISP 到 YNR/PYM` 支持 online 通道，其他模块之间只支持 offline 通道
 

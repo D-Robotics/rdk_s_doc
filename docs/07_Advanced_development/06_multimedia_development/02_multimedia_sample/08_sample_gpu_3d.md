@@ -82,23 +82,23 @@ sample_bezier/
 #### 运行
 #### 程序运行方法
 程序执行前需要做如下准备工作：
-1. RDK S100 通过 HDMI 接口接上显示器
-2. RDK S100 接上鼠标和键盘，通过显示器界面登录到 Ubuntu 系统中
+1. 开发板通过 HDMI 接口接上显示器
+2. 开发板接上鼠标和键盘，通过显示器界面登录到 Ubuntu 系统中
 
 执行程序：
 1. 进入目录：`cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier`
 2. 执行程序：`./bezier`
 
-注意：执行程序的用户与图像界面登录的用户不一致时需要执行如下命令: (用户可以通过 `ssh` 或 串口 登录的系统中执行程序)
-1. 以 `sunrise` 用户为例, `id -u sunrise` 命令查看 sunrise 用户的用户 ID 为 1000
-2. 通过 `export` 命令导出 环境变量 `WAYLAND_DISPLAY`， 注意命令中的 1000 就是步骤 1 查询得到的用户 ID
+注意：程序按执行用户的 UID 拼接 Wayland socket 路径（`/run/user/<uid>/wayland-0`）。执行程序的用户与图形界面登录的用户不一致时，须切换到图形会话用户运行（以桌面用户 `sunrise` 为例），否则报 `Wayland socket not found`：
 
 ```shell
-root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# id -u sunrise
-1000
-
-root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# export WAYLAND_DISPLAY=/run/user/1000/wayland-0
+root@ubuntu:~# cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier
+root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# su sunrise -c "cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier && ./bezier"
+Using default socket path: /run/user/1000/wayland-0
+Saved bezier.bmp
 ```
+
+若当前目录对图形用户不可写（保存 `bezier.bmp` 报 `Permission denied`），把程序复制到 `/tmp` 等可写目录再运行。
 
 #### 程序参数选项说明
 无参数选项

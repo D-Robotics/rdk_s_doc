@@ -169,19 +169,8 @@ EMB 数据的提取方式由 `vin_emb_attr_t.embeded_dependence` 决定，对应
 ### 快速示例
 板上完整样例的编译方法、运行命令、参数说明与运行效果，见示例专题文档：
 
-<DocScope products="RDK S100">
-
 - [sample_vin 使用说明](../02_multimedia_sample/02_sample_vin.md) —— 单路 / 多路取流
 - [sample_pipeline 使用说明](../02_multimedia_sample/09_sample_pipeline.md) —— VIN → ISP → YNR → PYM → GDC / 编码的完整通路
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-- [sample_vin 使用说明](../02_multimedia_sample_s600/02_sample_vin.md) —— 单路 / 多路取流
-- [sample_pipeline 使用说明](../02_multimedia_sample_s600/09_sample_pipeline.md) —— VIN → ISP → YNR → PYM → GDC / 编码的完整通路
-
-</DocScope>
 
 ```c
 #include <stdio.h>

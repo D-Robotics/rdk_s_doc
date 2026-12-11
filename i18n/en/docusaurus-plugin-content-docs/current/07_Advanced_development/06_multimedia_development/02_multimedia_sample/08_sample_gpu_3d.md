@@ -105,23 +105,23 @@ sample_bezier/
 #### How to Run the Program
 
 The following preparations are required before running the program:
-1. Connect a monitor to the RDK S100 via the HDMI interface
-2. Connect a mouse and keyboard to the RDK S100, and log in to the Ubuntu system through the monitor interface
+1. Connect a monitor to the development board via the HDMI interface
+2. Connect a mouse and keyboard to the development board, and log in to the Ubuntu system through the monitor interface
 
 Run the program:
 1. Enter the directory: `cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier`
 2. Run the program: `./bezier`
 
-Note: if the user running the program is different from the user logged into the graphical interface, run the following commands (the program can be run in a system logged in via `ssh` or the serial port):
-1. Taking the `sunrise` user as an example, use the `id -u sunrise` command to check that the user ID of the sunrise user is 1000
-2. Export the environment variable `WAYLAND_DISPLAY` with the `export` command. Note that `1000` in the command is the user ID obtained in step 1
+Note: the program builds the Wayland socket path from the UID of the executing user (`/run/user/<uid>/wayland-0`). When the user running the program is different from the user logged into the graphical interface, you must switch to the graphical session user to run it (taking the desktop user `sunrise` as an example); otherwise the program reports `Wayland socket not found`:
 
 ```shell
-root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# id -u sunrise
-1000
-
-root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# export WAYLAND_DISPLAY=/run/user/1000/wayland-0
+root@ubuntu:~# cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier
+root@ubuntu:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# su sunrise -c "cd /app/multimedia_samples/sample_gpu_3d/gles/sample_bezier && ./bezier"
+Using default socket path: /run/user/1000/wayland-0
+Saved bezier.bmp
 ```
+
+If the current directory is not writable for the graphical user (saving `bezier.bmp` reports `Permission denied`), copy the program to a writable directory such as `/tmp` and run it there.
 
 #### Program Parameter Options
 

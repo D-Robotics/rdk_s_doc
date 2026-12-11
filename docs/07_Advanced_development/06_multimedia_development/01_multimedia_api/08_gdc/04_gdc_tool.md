@@ -50,13 +50,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
 导出文件的使用方法见 sample_gdc 使用说明：
 
-:::doc_scope{products="RDK S100"}
 - [sample_gdc 使用说明](../../02_multimedia_sample/05_sample_gdc.md)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_gdc 使用说明](../../02_multimedia_sample_s600/05_sample_gdc.md)
-:::
 
 :::caution 注意
 步骤 7 和步骤 8 中导出的 bin 文件和 json 文件二选一即可。

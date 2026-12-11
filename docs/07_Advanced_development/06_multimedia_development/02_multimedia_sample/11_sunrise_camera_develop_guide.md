@@ -265,7 +265,7 @@ typedef struct vpp_ops {
 
 ####  模块代码结构
 
-代码路径： Platform/S100
+代码路径： `Platform/S100`（S600 上为 `Platform/S600`，目录结构一致；S100 目录较 S600 多出 `resize.*` 与 `stream_push_ctrl.*` 四个源码文件）
 
 ```bash
 .
@@ -340,7 +340,7 @@ typedef struct vpp_ops {
 
 | **项目**              | **源码文件**                                      | **说明**                                                                                     |
 | --------------------- | ------------------------------------------------- | ------------------------------------------------------------                         |
-| 准备算法模型          | 放到 Platform/s100/model_zoom 目录下（*.hbm） | 在本目录添加可以在开发板上运行的定点算法模型 (系统自带的模型文件存储在：`/opt/hobot/model/s100/basic/`)                                  |
+| 准备算法模型          | 放到 `Platform/<SoC>/model_zoom` 目录下（*.hbm，`<SoC>` 为 s100 或 s600） | 在本目录添加可以在开发板上运行的定点算法模型 (系统自带的模型文件存储在：`/opt/hobot/model/<SoC>/basic/`)                                  |
 | 添加模型配置          | bpu_wrap.c                                        | 在 bpu_models 中添加新模型的名称、指定算法模型文件，推理和后处理函数接口                                                 |
 | 推理线程处理函数      | bpu_wrap.c                                        | 在处理函数中准备输出 tensor，调用 **hbDNNInferV2** 推理，得到结果后，把结果放入 output 队列。示例：**inference_yolov5s**      |
 | 后处理线程函数        | bpu_wrap.c                                        | 从 output 队列中取出算法结果，调用后处理方法进行处理，得到 json 格式的结果字符串。如果设置了回调函数，则调用回调。示例：**post_process_yolov5s** |
@@ -590,7 +590,7 @@ handleMessage(event) {
 
 **原因**：模型文件未放对目录、`bpu_models` 配置未添加、推理/后处理函数未实现。
 
-**解决**：按「添加一个新模型流程」核对四步：模型文件放 `Platform/s100/model_zoom`（*.hbm）、`bpu_wrap.c` 的 `bpu_models` 添加配置、实现推理线程处理函数、实现对应后处理代码。
+**解决**：按「添加一个新模型流程」核对四步：模型文件放 `Platform/<SoC>/model_zoom` 目录（*.hbm，`<SoC>` 为 s100 或 s600）、`bpu_wrap.c` 的 `bpu_models` 添加配置、实现推理线程处理函数、实现对应后处理代码。
 
 ### 模块启动顺序错误
 

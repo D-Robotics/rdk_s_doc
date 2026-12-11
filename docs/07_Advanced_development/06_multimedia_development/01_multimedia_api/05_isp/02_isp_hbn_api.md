@@ -12,13 +12,7 @@ description: "RDK S100/S600 ISP 开发用到的 HBN 框架接口（hbn_vnode_* /
 
 你可以参考 sample_isp 示例的代码，快速开发一个控制 ISP 的应用；但仍然建议完整阅读本文档——它详细讲解了本模块使用这些接口的技巧和属性解读，对进阶开发会有很大帮助：
 
-:::doc_scope{products="RDK S100"}
 - [sample_isp 使用说明](/Advanced_development/multimedia_development/multimedia_sample/sample_isp)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_isp 使用说明](/Advanced_development/multimedia_development/multimedia_sample_s600/sample_isp)
-:::
 
 ## API 列表
 

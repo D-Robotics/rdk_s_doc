@@ -248,7 +248,7 @@ The initialization and startup flows of other submodules can also refer to this 
 
 #### Module Code Structure
 
-Code path: Platform/S100
+Code path: `Platform/S100` (on S600 it is `Platform/S600`, with an identical directory structure; the S100 directory has four more source files than S600: `resize.*` and `stream_push_ctrl.*`)
 
 ```bash
 .
@@ -323,7 +323,7 @@ Currently, sunrise_camera only supports running a small number of algorithm mode
 
 | **Item**                         | **Source File**                                   | **Description**                                                                                                                                     |
 | -------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prepare the algorithm model      | Place it in the Platform/s100/model_zoom directory (*.hbm) | Add a fixed-point algorithm model that can run on the development board in this directory (the model files shipped with the system are stored in: `/opt/hobot/model/s100/basic/`) |
+| Prepare the algorithm model      | Place it in the `Platform/<SoC>/model_zoom` directory (*.hbm, where `<SoC>` is s100 or s600) | Add a fixed-point algorithm model that can run on the development board in this directory (the model files shipped with the system are stored in: `/opt/hobot/model/<SoC>/basic/`) |
 | Add the model configuration      | bpu_wrap.c                                        | In bpu_models, add the name of the new model, and specify the algorithm model file, as well as the inference and post-processing function interfaces |
 | Inference thread handler function | bpu_wrap.c                                       | In the handler function, prepare the output tensors, call **hbDNNInfer** for inference, and put the result into the output queue after getting it. Example: **inference_yolov5s** |
 | Post-processing thread function  | bpu_wrap.c                                        | Take the algorithm result out of the output queue, call the post-processing method to process it, and get the result string in json format. If a callback function is set, call the callback. Example: **post_process_yolov5s** |
@@ -573,7 +573,7 @@ handleMessage(event) {
 
 **Cause**: The model file is not placed in the correct directory, the `bpu_models` configuration is not added, or the inference/post-processing functions are not implemented.
 
-**Solution**: Check the four steps according to "Adding a New Model": place the model file in `Platform/s100/model_zoom` (*.hbm), add the configuration to `bpu_models` in `bpu_wrap.c`, implement the inference thread handler function, and implement the corresponding post-processing code.
+**Solution**: Check the four steps according to "Adding a New Model": place the model file in `Platform/<SoC>/model_zoom` (*.hbm), add the configuration to `bpu_models` in `bpu_wrap.c`, implement the inference thread handler function, and implement the corresponding post-processing code.
 
 ### Module Startup Order Error
 

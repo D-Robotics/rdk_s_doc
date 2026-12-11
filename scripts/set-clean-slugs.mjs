@@ -51,7 +51,6 @@ const SLUGS = {
 	"07_Advanced_development/06_multimedia_development": "/Advanced_development/multimedia_development",
 	"07_Advanced_development/06_multimedia_development/01_multimedia_api": "/Advanced_development/multimedia_development/multimedia_api",
 	"07_Advanced_development/06_multimedia_development/02_multimedia_sample": "/Advanced_development/multimedia_development/multimedia_sample",
-	"07_Advanced_development/06_multimedia_development/02_multimedia_sample_s600": "/Advanced_development/multimedia_development/multimedia_sample_s600",
 	"07_Advanced_development/11_mcu_development": "/Advanced_development/mcu_development",
 	"07_Advanced_development/11_mcu_development/12_mcu_port": "/Advanced_development/mcu_development/mcu_port",
 	"07_Advanced_development/10_algorithm_toolchain": "/Advanced_development/algorithm_toolchain",

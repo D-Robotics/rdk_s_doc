@@ -3,6 +3,9 @@ sidebar_position: 1
 title: "Example Code Introduction"
 description: "Example Code Introduction - On-board sample usage instructions"
 ---
+
+import DocScope from '@site/src/components/DocScope';
+
 # Example Code Introduction
 
 This chapter mainly introduces example code for the multimedia modules on the computing platform, primarily covering usage examples of multimedia hardware acceleration modules. It includes single-module functional examples, multi-module cascaded examples, and application solution examples. Users can leverage these examples to quickly perform functional evaluations, and referring to the implementation code will help them get started rapidly and develop applications tailored to their specific needs.
@@ -21,24 +24,55 @@ The source code directory structure is organized and named according to function
 
 ```
 .
-├── chip_base_test    # Driver functional unit tests; please refer to [BSP Development Guide - Driver Functional Unit Tests] for usage instructions
-├── Makefile.in       # Makefile parameter configuration, including cross-compilation toolchain, header file and library references, etc.
-├── README.md
-├── sample_codec      # Example code for video/image codec modules, including encoding and decoding for H264/H265/JPEG/MJPEG
-├── sample_gdc        # Example code demonstrating various transformation modes supported by the GDC module
-├── sample_isp        # Example code for the ISP module, including ISP initialization and retrieving ISP-processed data
-├── sample_pipeline   # Example code cascading multiple functional modules, e.g., VIN->ISP->PYM->GDC->CODEC encoding data pipeline functional test
-├── sample_vin        # Initialize Camera Sensor and acquire images from the VIN module
-├── sample_pym        # Initialize the PYM module and use PYM to downscale images
-├── sample_gpu_3d     # Examples demonstrating 3D GPU usage via both OpenCL and OpenGLES APIs
-├── sunrise_camera    # Integrated application solution example leveraging most modules, supporting smart cameras and intelligent analysis boxes; video streams and algorithm results can be viewed via a web browser
-├── utils             # Common utility functions and structures
-└── vp_sensors        # Camera Sensor configuration code, used by other modules requiring Camera Sensor functionality
+├── Makefile.in           # Makefile parameter configuration, including cross-compilation toolchain, header file and library references, etc.
+├── sample_camera_diag    # Camera diagnostics example: event callback registration and fault injection
+├── sample_codec          # Example code for video/image codec modules, including encoding and decoding for H264/H265/JPEG/MJPEG
+├── sample_gdc            # Example code demonstrating various transformation modes supported by the GDC module
+├── sample_gpu_3d         # Examples demonstrating 3D GPU usage via both OpenCL and OpenGLES APIs
+├── sample_hbmem          # hbmem buffer management examples: allocation, sharing, queues and inter-process transfer; see [hbmem Sample Guide] for usage
+├── sample_ide            # spdev display link verification example (Wayland/DRM dual paths)
+├── sample_imu            # IMU data reading example; see [Peripherals Development Guide - IMU] for usage
+├── sample_isp            # Example code for the ISP module, including ISP initialization and retrieving ISP-processed data
+├── sample_pipeline       # Example code cascading multiple functional modules, e.g., VIN->ISP->PYM->GDC->CODEC encoding data pipeline functional test
+├── sample_pym            # Initialize the PYM module and use PYM to downscale images
+├── sample_vin            # Initialize Camera Sensor and acquire images from the VIN module
+├── solution              # Application solution code, not covered in this chapter
+├── sunrise_camera        # Integrated application solution example leveraging most modules, supporting smart cameras and intelligent analysis boxes; video streams and algorithm results can be viewed via a web browser
+├── utils                 # Common utility functions and structures
+└── vp_sensors            # Camera Sensor configuration code, used by other modules requiring Camera Sensor functionality
 ```
 
 Note: The `vp_sensors` directory contains supported `Camera Sensor` drivers and configuration files, and is not a standalone example program. For instructions on adding new `Camera Sensors`, please refer to `vp_sensors/README.md`.
 
 ## Example Usage Guide
+
+### Hardware Usage Guide
+
+GMSL cameras connect to the MIPI interface through a deserializer. When running the examples, the values of parameters such as `-l`/`-m` depend on the deserializer port and the MIPI host that the camera is actually connected to. The hardware numbering of the two platforms is as follows.
+
+<DocScope products="RDK S100">
+
+#### Camera expansion board with a single SerDes
+
+![Single-Serdes camera expansion board](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/s100_camera_extren_board_mipi_link_label.png)
+
+#### Camera expansion board with three SerDes
+
+![Three-Serdes camera expansion board](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/s100_camera_extren_board_mipi_link_label_3serdes.png)
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+The MIPI host numbers are shown in the figure
+<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/03_S600_multimedia_application/s600_mipi_host_1.png" alt="Hardware Usage Guide diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+The deserializer link numbers corresponding to MIPI host 2 are shown in the figure
+<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/03_S600_multimedia_application/mipi2.png" alt="Hardware Usage Guide diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+</DocScope>
+
+### Software Usage Guide
 
 All example programs and their dependent resource files are installed by default in the `/app/multimedia_samples` directory on the development board. Users can directly log in to the board and run these examples. For instance, to use the `sample_pym` example, follow these commands:
 

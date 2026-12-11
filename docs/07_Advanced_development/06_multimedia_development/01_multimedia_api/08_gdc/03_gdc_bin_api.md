@@ -25,13 +25,7 @@ description: "RDK S100/S600 GDC bin 文件生成接口与数据结构"
 
 GDC 部分示例代码可参考：
 
-:::doc_scope{products="RDK S100"}
 - [sample_gdc 使用说明](../../02_multimedia_sample/05_sample_gdc.md)
-:::
-
-:::doc_scope{products="RDK S600"}
-- [sample_gdc 使用说明](../../02_multimedia_sample_s600/05_sample_gdc.md)
-:::
 
 ## API 参考
 

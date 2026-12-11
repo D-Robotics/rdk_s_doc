@@ -305,19 +305,8 @@ The 12 steps of the diagram above, in the order the application calls them:
 ### Quick Example
 For how to build and run the complete board samples, their command-line arguments and expected output, see the sample documents:
 
-<DocScope products="RDK S100">
-
 - [sample_vin](../02_multimedia_sample/02_sample_vin.md) — single and multiple stream capture
 - [sample_pipeline](../02_multimedia_sample/09_sample_pipeline.md) — a full VIN → ISP → YNR → PYM → GDC / codec path
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-- [sample_vin](../02_multimedia_sample_s600/02_sample_vin.md) — single and multiple stream capture
-- [sample_pipeline](../02_multimedia_sample_s600/09_sample_pipeline.md) — a full VIN → ISP → YNR → PYM → GDC / codec path
-
-</DocScope>
 
 ```c
 #include <stdio.h>

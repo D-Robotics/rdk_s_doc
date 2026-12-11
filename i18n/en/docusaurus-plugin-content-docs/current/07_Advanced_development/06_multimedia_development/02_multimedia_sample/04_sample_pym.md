@@ -87,6 +87,7 @@ pym config:
 
 Note:
 1. The width output by the PYM module is aligned to 16 bytes. When viewing images, note that the `width` and `wstride` parameters may differ.
+2. At startup the program checks whether standard input is a terminal: when stdin is not a terminal (e.g., `ssh` without `-t`, or piped input), the program only prints the help message and exits. When running remotely, use `ssh -t` to allocate a pseudo-terminal, or run the program on the serial or local console.
 
 ## FAQ
 

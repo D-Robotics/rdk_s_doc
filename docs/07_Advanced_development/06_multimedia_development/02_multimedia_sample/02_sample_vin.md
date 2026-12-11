@@ -71,26 +71,40 @@ Usage: get_vin_data [OPTIONS]
 Options:
   -s <sensor_index>      Specify sensor index
   -l <link_port>         Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D
+                         For HSMT sensors this is auto-derived from the config's vc_index.
+  -m <mipi_rx>           Specify the mipi_rx for connecting serdes/HSMT sensors
   -h                     Show this help message
-index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
-index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
-index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
-index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
-index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
-index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 0  sensor_name: imx219-30fps        config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_10fps_2lane.c
+index: 2  sensor_name: ar0820std-30fps     config_file:linear_3840x2160_30fps_1lane.c
+index: 3  sensor_name: ar0820std-1080p30   config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps      config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy               config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps       config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps       config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps   config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps config_file:linear_1920x1536_60fps_1lane.c
+...（省略，完整列表以板端 -h 输出为准，与 sample_isp 一致，见 [sample_isp 使用说明](./03_sample_isp.md)）
 ```
 
 **命令参数说明**：
 
 - `s <sensor_index>`: 该选项用于指定要使用的传感器索引。用户需要提供一个有效的索引值。
 - `l <link_port>`: 该选项用于指定 Serdes Sensor 的连接的端口 , Serdes sensor 必须指定。
+- `m <mipi_rx>`: 该选项用于指定 Serdes Sensor 连接的 mipi host。
 - `h`: 显示帮助信息。
 
 #### 运行效果
 
 以 imx219 sensor 为例，执行 `./get_vin_data -s 0` 。
+
+以连接到 mipi host 2、link port 1 的 ovx3cstd Serdes sensor 为例，则执行 `./get_vin_data -s 4 -m 2 -l 1`。
+
+:::caution 注意
+- 非 Serdes sensor 无需设置 link 和 mipi
+- link 设定的值是根据 serdes sensor 连接到解串器上的端口而定的，请确保 serdes sensor 接到设定的端口。
+- mipi 设定的值是根据 serdes sensor 连接到解串器上的端口所对应的 mipi host 而定的，可参考《[硬件使用指南](./01_overview.md#硬件使用指南)》
+:::
 
 ```shell
 root@ubuntu:/app/multimedia_samples/sample_vin/get_vin_data# ./get_vin_data -s 0
@@ -188,36 +202,45 @@ make
 root@ubuntu:/app/multimedia_samples/sample_vin/get_multi_vin_data# ./get_multi_vin_data -h
 Usage: get_multi_vin_data [Options]
 Options:
--c, --config="sensor=id"
+-c, --config="sensor=id link=port mipi=mipi_rx"
                 Configure parameters for each video pipeline, can be repeated up to 6 times.
                 sensor   --  Sensor index,can have multiple parameters, reference sensor list.
                 link     --  Sensor link port number, serdes sensor must be configured according to the hardware connection, can be set to [0-3] 0:A 1:B 2:C 3:D.
+                           For HSMT sensors this is auto-derived from the config's vc_index.
+                mipi     --  Specify the mipi_rx for connecting serdes/HSMT sensors
 -h, --help      Show help message
 Support sensor list:
-index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
-index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
-index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
-index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
-index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
-index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
-index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 0  sensor_name: imx219-30fps        config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 1  sensor_name: sc1336_gmsl-30fps   config_file:linear_1280x720_raw10_10fps_2lane.c
+index: 2  sensor_name: ar0820std-30fps     config_file:linear_3840x2160_30fps_1lane.c
+index: 3  sensor_name: ar0820std-1080p30   config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps      config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy               config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps       config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps       config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps   config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps config_file:linear_1920x1536_60fps_1lane.c
+...（省略，完整列表以板端 -h 输出为准，与 sample_isp 一致，见 [sample_isp 使用说明](./03_sample_isp.md)）
 ```
 
 **命令参数说明**：
 
-- `-c, --config="sensor=id"`: 配置每路 video pipeline，可重复至 6 次，`sensor` 指定传感器索引。
-- `link`: `-c` 配置串的子参数，用于指定 Serdes Sensor 的连接端口（0:A 1:B 2:C 3:D），Serdes sensor 必须指定。
+- `-c, --config="sensor=id link=port mipi=mipi_rx"`: 配置每路 video pipeline，可重复至 6 次。
+  - `sensor`: 指定传感器索引。
+  - `link`: 指定 Serdes Sensor 的连接端口（0:A 1:B 2:C 3:D），Serdes sensor 必须指定。
+  - `mipi`: 指定 Serdes Sensor 连接的 mipi host。
 - `h`: 显示帮助信息。
 
 #### 运行效果
 
 以 imx219 sensor 和 ar0820std 4K sensor 为例，执行 `./get_multi_vin_data -c "sensor=0" -c "sensor=2 link=1"` 。
 
+以 imx219 sensor 和连接到 mipi host 2、link port 1 的 ovx3cstd Serdes sensor 为例，执行 `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"` 。
+
 :::caution 注意
-- 非 Serdes sensor 无需设置 link 和 mipi 
+- 非 Serdes sensor 无需设置 link 和 mipi
 - link 设定的值是根据 serdes sensor 连接到解串器上的端口而定的，请确保 serdes sensor 接到设定的端口。
-- mipi 设定的值是根据 serdes sensor 连接到解串器上的端口所对应的 mipi host 而定的，可参考《[硬件使用指南](./01_overview.md#示例使用指南)》
+- mipi 设定的值是根据 serdes sensor 连接到解串器上的端口所对应的 mipi host 而定的，可参考《[硬件使用指南](./01_overview.md#硬件使用指南)》
 :::
 
 ```shell
