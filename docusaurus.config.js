@@ -302,6 +302,15 @@ const config = {
         indexName: "rdk_s_doc",
         contextualSearch: true,
         searchPagePath: "search",
+        // 本站无结果时给一条「在全部手册中搜索」，落到资料中心（联邦索引覆盖 18 个站）。
+        // 用户在 A 站搜 B 站的内容（板卡/模组/配件跨站引用）占 miss 的一成，这里兜住。
+        getMissingResultsUrl: ({ query }) => {
+          const isEn =
+            typeof window !== "undefined" &&
+            /\/en(\/|$)/.test(window.location.pathname);
+          const base = isEn ? "/rdk_doc_center/en/" : "/rdk_doc_center/";
+          return `${base}?q=${encodeURIComponent(query || "")}`;
+        },
       },
     }),
   themes: ["@docusaurus/theme-mermaid"],
