@@ -670,6 +670,32 @@ LPWM 工作原理：LPWM 受 PPS 触发源 trigger，其作为 Trigger Bus 的 T
 
 7. adjust_step [0, 15]：每次的调整时间 adjust_time = 2^adjust_step，高阶功能，一般可忽略。
 
+##### LPWM 配置计算说明
+
+LPWM 的 trigger 源为 PPS，常用周期为 1s，在收到 trigger 信号后，首先进行一个 offset 的时间偏移，接着会输出连续方波，方波的周期以及有效电平的时间由配置所得，当下一个 trigger 信号到来，会重复偏移以及出波。
+
+offset 设置依赖于 sensor fps，如果 fps 不能被 1s 整除，则需要设置 offset，反之 offset 设置为 0。
+
+常见场景如接入 30 fps sensor，period 应设置为 1s/fps = 33333us。sensor 在跑完 30 帧经过 999,990us，与下次 PPS trigger 会有 10us 的间隙，因此 offset 应设为 10us（至少 10us，至多 period - duty_time us，为了稳妥，建议在计算出的 offset 基础上再加 1），否则 lpwm 会在 1s 内发出 31 个方波。
+
+由于硬件或者外设差异，PPS 落在了高电平区域，若关闭缓慢同步功能或者缓慢同步成功后需要走完高电平区域才能进入下一个 trigger 周期，即重新计算 offset，此时可能存在 trigger 周期内 LPWM 波形未达到预期数量，导致曝光同步下 sensor 帧率不符合预期，可将 offset 适当增加保证 PPS 每次一定落在低电平区域，输出预期的波形。
+
+```text
+Period = 1000000 / fps
+Offset = 1000000 - Period * fps + 1
+```
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+###### 推荐使用配置
+
+| 使用场景 | trigger_source | trigger_mode | duty_time | offset | period |
+|---------|----------------|--------------|-----------|--------|--------|
+| 全 30 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333 |
+| 全 25 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 40000 |
+| 12.5/25 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 80000/40000 |
+| 30/10 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333/100000 |
+
 #### RTC
 
 PPS 沿到达时，RTC 在硬件上锁存自己的快照，供 timesync_sample 计算与 PHC 的偏差。MCU 侧的 TimeKeeper 按同一个沿修正 RTC，修正粒度为一个 RTC 节拍（约 30.5 µs）。配置方法见 [MCU 侧 TimeKeeper 配置](./02_software_config.md#mcu_timekeeper)。
