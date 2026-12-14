@@ -16,6 +16,28 @@
     "没有找到任何文档", "No documents were found", // 全页 · easyops
   ];
 
+  // 空结果要稳定这么久才判 miss：DocSearch 在结果返回前先渲染 NoResults，
+  // 国内实测 Algolia 中位 0.93s、最慢 2.1s，原先 300ms 判一次会把「还没回来」记成「没搜到」。
+  var MISS_SETTLE_MS = 2500;
+
+  var CJK_RE = /[一-鿿]/;
+  var ALNUM_RE = /^[a-zA-Z0-9]+$/;
+
+  // 不是一次完成的查询：空词、输入法拼音中间态（shao'lu / xiang'j）、
+  // 纯字母数字且短于 3 字符（s / vi）。中文两个字就是完整词（相机 / 烧录），不按长度砍。
+  function isNoiseQuery(query) {
+    var q = String(query || "").trim();
+    if (!q) return true;
+    if (/['‘’]/.test(q)) return true;
+    if (!CJK_RE.test(q) && q.length < 3 && ALNUM_RE.test(q)) return true;
+    return false;
+  }
+
+  // 输入法组字期间输入框里是拼音，不是用户要搜的词，不上报。
+  var composing = false;
+  document.addEventListener("compositionstart", function () { composing = true; }, true);
+  document.addEventListener("compositionend", function () { composing = false; }, true);
+
   function track(name, data) {
     if (typeof window.umami !== "undefined" && typeof window.umami.track === "function") {
       window.umami.track(name, data);
@@ -75,8 +97,10 @@
       if (!el || !el.matches || !el.matches(inputSelector)) return;
       clearTimeout(timer);
       timer = setTimeout(function () {
+        // 停顿时仍在组字（拼音没上屏）不上报；上屏后 compositionend 会触发新的 input
+        if (composing) return;
         var q = (el.value || "").trim();
-        if (!q) return;
+        if (isNoiseQuery(q)) return;
         var data = { query: q };
         if (scope) data.scope = scope;
         track("search", data);
@@ -113,8 +137,8 @@
   // 3) search-miss：空结果，两种 UI 各自独立去重、用 surface 区分（modal / page）。
   function bindSearchMiss() {
     if (typeof MutationObserver === "undefined") return;
-    var lastModalQuery = null;
-    var lastPageQuery = null;
+    var last = { modal: null, page: null };
+    var pending = { modal: { q: "", at: 0 }, page: { q: "", at: 0 } };
     var timer = null;
 
     // 在 root 子树内找「文本恰好等于 texts 之一」的元素。类名是 CSS module 哈希、不可依赖，
@@ -156,33 +180,38 @@
       return textIn(document, PAGE_MISS_TEXTS);
     }
 
-    function flush() {
-      // 弹层空结果
-      if (modalMiss()) {
-        var mq = modalQuery();
-        if (mq && mq !== lastModalQuery) {
-          lastModalQuery = mq;
-          track("search-miss", { query: mq, surface: "modal" });
-        }
-      } else {
-        lastModalQuery = null;
+    // 返回 true 表示「还需再等一会儿才能判定」
+    function consider(surface, isMiss, query) {
+      var p = pending[surface];
+      if (!isMiss || !query || isNoiseQuery(query)) {
+        p.q = "";
+        last[surface] = null; // 空结果屏消失（有结果或关闭弹层），同词再次落空要重新计数
+        return false;
       }
+      if (p.q !== query) {
+        p.q = query; // 第一次看到「这个词 + 空结果」，先等结果回来
+        p.at = Date.now();
+        return true;
+      }
+      if (Date.now() - p.at < MISS_SETTLE_MS) return true;
+      if (last[surface] === query) return false;
+      last[surface] = query;
+      track("search-miss", { query: query, surface: surface });
+      return false;
+    }
 
-      // 全页空结果
-      if (pageMissText()) {
-        var pq = pageQuery();
-        if (pq && pq !== lastPageQuery) {
-          lastPageQuery = pq;
-          track("search-miss", { query: pq, surface: "page" });
-        }
-      } else {
-        lastPageQuery = null;
+    function flush() {
+      var modalWaiting = consider("modal", modalMiss(), modalQuery());
+      var pageWaiting = consider("page", !!pageMissText(), pageQuery());
+      if (modalWaiting || pageWaiting) {
+        clearTimeout(timer);
+        timer = setTimeout(flush, MISS_SETTLE_MS + 50);
       }
     }
 
     var observer = new MutationObserver(function () {
       clearTimeout(timer);
-      timer = setTimeout(flush, 300);
+      timer = setTimeout(flush, 150);
     });
     // documentElement 在 <head> 阶段即已存在；document.body 在 async 脚本早跑时可能为 null，observe(null) 会抛错导致 observer 永不建立。
     observer.observe(document.documentElement, { childList: true, subtree: true });
