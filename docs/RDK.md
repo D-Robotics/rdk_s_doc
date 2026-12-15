@@ -76,9 +76,9 @@ RDK OS 开箱即有：
 
 | 类别 | 说明 |
 | --- | --- |
-| 原理图 / 接口标注图 / 机械尺寸图 | 见 [硬件介绍](/01_hardware_introduction) 各 kit 与扩展板文档 |
-| STEP 3D 模型 / 产品渲染图 | 见 [硬件介绍](/01_hardware_introduction) 硬件资料节 |
-| 认证配件清单（AVL） | 见 [硬件介绍](/01_hardware_introduction) 配件清单节 |
+| 原理图 / 接口标注图 / 机械尺寸图 | 待硬件团队提供（待补） |
+| STEP 3D 模型 / 产品渲染图 | 待硬件团队提供（待补） |
+| 认证配件清单（AVL） | [RDK S100 AVL](https://horizonrobotics.feishu.cn/wiki/PFpHw4NFSin1ULk2VOic437rnBb) · [RDK S600 AVL](https://horizonrobotics.feishu.cn/wiki/NMBEwLysUiDHFYk547BcgA9QnIf) |
 
 ### 商业版资料 {#commercial-edition-materials}
 

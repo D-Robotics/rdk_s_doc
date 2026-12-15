@@ -6,6 +6,7 @@ description: "调试串口 USB Type-C 接线、串口工具配置与串口登录
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 # 调试串口
@@ -44,7 +45,16 @@ import DocScope from '@site/src/components/DocScope';
 
 ### 连接 PC
 
-用 USB Type-C 数据线连接板卡调试口与 PC。首次使用需安装 CH340 驱动（搜索 `CH340串口驱动` 下载安装），PC 会识别出 Main 域与 MCU 域两个串口，其中 **Main 域即 Linux 调试串口**。
+用 USB Type-C 数据线连接板卡调试口与 PC。首次使用需安装 CH340 驱动（搜索 `CH340串口驱动` 下载安装），PC 会识别出 Main 域与 MCU 域两个 CH340 串口。
+
+- **Main 域串口**：Linux 调试串口，输出 Linux 启动日志；系统启动后回车出现登录提示，可用于登录与调试系统。
+- **MCU 域串口**：默认只输出 MCU 日志，**没有 Shell**；需要 Shell 时需烧录带 Shell 版本的 MCU 固件。典型用途是查看 MCU 日志、调试 MCU 固件。
+- **如何区分**：两个串口的 COM 号先后顺序不固定，无法仅凭 COM 号判断；Windows 下在设备管理器中查看两个 CH340 串口，逐个打开看输出：出现 Linux 启动日志或登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。Linux 下用 `ls /dev/ttyUSB*` 查看。
+- **波特率**：Main 域与 MCU 域均为 921600（8N1、无流控）。
+
+<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**图片占位**：Windows 设备管理器中显示的两个 CH340 串口（待补）
 
 ## PC 串口工具
 

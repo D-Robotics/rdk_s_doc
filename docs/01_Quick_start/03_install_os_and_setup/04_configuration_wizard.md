@@ -14,6 +14,7 @@ description: "入门配置：账户、Wi-Fi、SSH、中文环境、RDK Studio、
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import DocScope from '@site/src/components/DocScope';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 ## 前置条件
@@ -38,7 +39,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-在 Ubuntu 22.04 桌面中，单击左下角图标进入 Settings。
+在 Ubuntu 桌面中，单击左下角图标进入 Settings。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/S100-WIFI-1.png" alt="S100 Wi-Fi 连接示意图 1" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -54,7 +55,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S600">
 
-在 Ubuntu 24.04 桌面中，单击左下角图标进入 Settings。
+在 Ubuntu 桌面中，单击左下角图标进入 Settings。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/S600-WIFI-1.png" alt="S600 Wi-Fi 连接示意图 1" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -104,7 +105,7 @@ Device 'wlan0' successfully activated with 'd7468833-4195-45aa-aa33-3d43da86e1a7
 
 <DocScope products="RDK S100">
 
-在 Ubuntu 22.04 桌面中开启或关闭 SSH 服务：
+在 Ubuntu 桌面中开启或关闭 SSH 服务：
 
 1. 单击左下角图标，选择 **RDK Configuration** 进入系统设置。
 
@@ -134,7 +135,7 @@ Device 'wlan0' successfully activated with 'd7468833-4195-45aa-aa33-3d43da86e1a7
 
 <DocScope products="RDK S600">
 
-在 Ubuntu 24.04 桌面中开启或关闭 SSH 服务：
+在 Ubuntu 桌面中开启或关闭 SSH 服务：
 
 1. 单击左下角图标，选择 **RDK Configuration** 进入系统设置。
 
@@ -304,7 +305,19 @@ NoMachine 未提供 apt 源，需从官网获取 `.deb` 安装包。
 
 在官网选择 ARM64 版本安装包，单击 **Download**。
 
+<DocScope products="RDK S100">
+
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine 下载示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**图片占位**：RDK S600 的 NoMachine 下载示意图（待补）
+
+</DocScope>
 
 **安装**
 

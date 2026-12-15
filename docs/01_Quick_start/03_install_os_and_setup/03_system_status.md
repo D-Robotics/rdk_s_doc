@@ -31,7 +31,7 @@ cat /etc/version
 
 <DocScope products="RDK S600">
 
-预期输出（RDK S600，RDK OS 5.1.0）：
+预期输出（RDK S600）：
 
 ```text
 5.1.0
@@ -41,7 +41,7 @@ cat /etc/version
 
 <DocScope products="RDK S100">
 
-预期输出：所烧录镜像的版本号。当前 S100 最新镜像版本为 `4.0.5`。
+预期输出：所烧录镜像的版本号。下面是示例输出，实际以板端为准。
 
 </DocScope>
 
@@ -72,13 +72,13 @@ PRIVACY_POLICY_URL="https://developer.d-robotics.cc/privacypolicy"
 LOGO="rdk-os-logo"
 ```
 
-从输出可确认 RDK S600 的基线：Ubuntu 24.04（noble）；版本号 `5.1.0`（与 `cat /etc/version` 一致）。主机名可用 `cat /etc/hostname` 查看，S600 为 `drobot`。
+从输出可确认 RDK S600 的基线：Ubuntu；版本号与 `cat /etc/version` 一致。主机名可用 `cat /etc/hostname` 查看，S600 为 `drobot`。
 
 </DocScope>
 
 <DocScope products="RDK S100">
 
-预期输出：RDK S100 基线为 Ubuntu 22.04，版本号、主机名等字段以板端实际输出为准。
+预期输出：RDK S100 基线为 Ubuntu，版本号、主机名等字段以板端实际输出为准。
 
 </DocScope>
 
@@ -113,7 +113,7 @@ sudo rdkos_info
 
 </DocScope>
 
-从中可确认：板卡是 RDK S100 还是 RDK S600、载板版本（如 `MCB V1p0`）、Board Id。后续还会输出 CPU/BPU 温度、频率等运行状态，可用于排障。
+从中可确认：板卡型号、载板版本（如 `MCB V1p0`）、Board Id。后续还会输出 CPU/BPU 温度、频率等运行状态，可用于排障。
 
 如只需 Board Id，单独执行：
 
@@ -231,7 +231,7 @@ VDSP 固件在业务需要时由上层应用加载，加载后 `state` 变为 `r
 | --- | --- | --- |
 | 系统版本已确认 | `cat /etc/version` | 输出版本号（非空），且与预期镜像版本一致 |
 | 发行版基线已确认 | `cat /etc/os-release` | 输出 `PRETTY_NAME="RDK OS"`，且 Ubuntu 基线与镜像预期一致 |
-| 板卡型号已确认 | `sudo rdkos_info` | `[Hardware Model]` 与手中板卡一致（RDK S100 或 RDK S600） |
+| 板卡型号已确认 | `sudo rdkos_info` | `[Hardware Model]` 与手中板卡一致 |
 | SoC 唯一 ID 已确认 | `hrut_socuid` | 输出 32 位十六进制唯一 ID（非空） |
 | BPU 工作正常 | `dmesg -c` 后 `dmesg` 过滤 `bpu` | 内核日志输出 `BPU Test Case Pass` |
 | MCU 工作正常 | `cat /sys/class/remoteproc/remoteproc_mcu0/alive` | 输出 `alive` |

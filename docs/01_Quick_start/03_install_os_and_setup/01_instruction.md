@@ -8,6 +8,7 @@ description: "RDK S100/S600 烧录前准备：镜像下载、工具、数据线�
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 本页介绍烧录系统前的准备工作：获取系统镜像、安装 XBurn 烧录工具、连接数据线并检查硬件与环境。
@@ -18,15 +19,25 @@ import DocScope from '@site/src/components/DocScope';
 
 开始烧录前，请确认已准备：
 
-- [ ] 一台 PC，推荐 Windows 10 及以上或 Ubuntu 22.04；用于运行 XBurn 烧录工具。
+- [ ] 一台 PC，推荐 Windows 10 及以上或 Ubuntu；用于运行 XBurn 烧录工具。
 - [ ] 带屏蔽层、支持数据传输的 Type-C 数据线，非纯充电线。
 - [ ] 开发板配套电源适配器；推荐使用正规品牌、规格与板卡匹配的适配器。
 - [ ] 已获取对应平台的系统镜像（见 [步骤 1](#步骤-1获取系统镜像)）。
 - [ ] 已完成基础外设连接，见 [开始使用 RDK](../02_getting_started.md)。
-- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit) 或 [RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)。
+<DocScope products="RDK S100">
+
+- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)。
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)。
+
+</DocScope>
 
 :::warning 警告
-烧录会抹除板端系统，请先确认板内数据已备份。为避免断电导致烧录中断或损坏 eMMC，烧录全程请勿断开开发板电源。
+烧录会抹除板端系统，请先确认板内数据已备份。为避免断电导致烧录中断或损坏板载存储，烧录全程请勿断开开发板电源。
 :::
 
 ## 操作步骤
@@ -35,11 +46,11 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-RDK S100 提供 Ubuntu 22.04 桌面版系统镜像，自带图形桌面环境。
+RDK S100 提供 Ubuntu 桌面版系统镜像，自带图形桌面环境。
 
 1. 前往 [镜像下载页](https://archive.d-robotics.cc/downloads/os_images/rdk_s100/)，选择 RDK S100 最新版本的镜像 > **RDK LNX SDK** > **firmwares** > **product.zip**。
 
-2. 解压后得到 **product** 文件夹，确保其内有 **img_packages** 文件夹和 **xmodem_tools** 文件夹。
+2. 解压后得到 **product** 文件夹，确保其内有 **img_packages** 文件夹和 **xmodem_tools** 文件夹。**解压路径不要包含中文和空格**。
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/acore-product.png" alt="product folder contents after unzipping (RDK S100)" style={{ width: '100%' }} />
 
@@ -47,11 +58,11 @@ RDK S100 提供 Ubuntu 22.04 桌面版系统镜像，自带图形桌面环境。
 
 <DocScope products="RDK S600">
 
-RDK S600 提供 Ubuntu 24.04 桌面版系统镜像，自带图形桌面环境。
+RDK S600 提供 Ubuntu 桌面版系统镜像，自带图形桌面环境。
 
 1. 前往 [镜像下载页](https://archive.d-robotics.cc/downloads/os_images/rdk_s600/)，选择 RDK S600 最新版本的镜像 > **RDK LNX SDK** > **firmwares** > **product.zip**。
 
-2. 解压后得到 **product** 文件夹，确保其内有 **img_packages** 文件夹和 **xmodem_tools** 文件夹。
+2. 解压后得到 **product** 文件夹，确保其内有 **img_packages** 文件夹和 **xmodem_tools** 文件夹。**解压路径不要包含中文和空格**。
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/product-folder.png" alt="product folder contents after unzipping (RDK S600)" style={{ width: '100%' }} />
 
@@ -93,21 +104,33 @@ product/
 
 <DocScope products="RDK S100">
 
-通过 Type-C 数据线连接 PC 的 USB 口与 RDK S100 的 Type-C 口。
+通过 Type-C 数据线连接 PC 的 USB 口与 RDK S100 的 Type-C 口（**J16**）；将电源适配器接到板卡 DC Jack（**J1**）。
 
 **开发板 Type-C 接口位置**
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s100-typec-port.png" alt="RDK S100 Type-C port location" style={{ width: '80%', maxWidth: '720px', display: 'block', margin: '0 auto' }} />
 
+**开发板电源接口位置**
+
+<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**图片占位**：RDK S100 电源接口（J1）实物图（待补）
+
 </DocScope>
 
 <DocScope products="RDK S600">
 
-通过 Type-C 数据线连接 PC 的 USB 口与 RDK S600 的 Type-C 口。
+通过 Type-C 数据线连接 PC 的 USB 口与 RDK S600 的 Type-C 口（**J4**）；将电源适配器接到板卡 4-pin 电源接口（**J1**）。
 
 **开发板 Type-C 接口位置**
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-typec-port.png" alt="RDK S600 Type-C port location" style={{ width: '80%', maxWidth: '720px', display: 'block', margin: '0 auto' }} />
+
+**开发板电源接口位置**
+
+<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**图片占位**：RDK S600 电源接口（J1）实物图（待补）
 
 </DocScope>
 
@@ -115,7 +138,7 @@ product/
 
 - 禁止带电时拔插除 USB、HDMI 和网线之外的任何设备。
 - 选用正规品牌的电源适配器，否则会出现供电异常，导致系统异常断电。
-- 建议使用板载电源开关（RDK S100 为 SW1，RDK S600 为 SW3）实现主板上下电，并在适配器断电状态下对电源插头进行插拔。
+- 建议使用板载 **Power 开关** 实现主板上下电，并在适配器断电状态下对电源插头进行插拔。
 
 预期结果：PC 可识别到开发板对应的 USB 设备，XBurn 启动后能识别到开发板。
 

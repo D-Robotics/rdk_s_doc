@@ -8,6 +8,7 @@ description: "通过 SSH/串口/NoMachine 远程登录开发板的方法与默�
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 远程登录是烧录系统后从 PC 访问开发板的基本方式。开发板日常开发通常不外接显示器与键鼠，需通过串口或 SSH 远程操作。完成登录后，可在 PC 端获得板端 shell，执行命令、部署与调试程序。
@@ -71,9 +72,13 @@ import DocScope from '@site/src/components/DocScope';
 
 #### 驱动安装
 
-在 Windows 上使用串口功能时，需要先安装 CH340 驱动，驱动程序可从资源中心的 [工具子栏目](https://developer.d-robotics.cc/resource) 获取。完成驱动安装后，在设备管理器中可以查看到类似如下图所示的 COM 设备（具体以实际为准）：
+在 Windows 上使用串口功能时，需要先安装 CH340 驱动，驱动程序可从资源中心的 [工具子栏目](https://developer.d-robotics.cc/resource) 获取。完成驱动安装后，在设备管理器中可以查看到类似如下图所示的 COM 设备（具体以实际为准）。PC 会识别出 Main 域与 MCU 域两个串口（CH340），**COM 号先后顺序不固定**，无法仅凭 COM 号区分；需逐个打开看输出：出现 Linux 启动日志或登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。串口登录使用 Main 域串口，两个串口波特率均为 921600。MCU 域串口默认只输出日志、没有 Shell，需要 Shell 时需烧录带 Shell 版本的 MCU 固件。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/COM.jpg" alt="设备管理器中的 COM 设备" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+
+<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**图片占位**：Windows 设备管理器中显示 Main 域与 MCU 域两个 COM 口的截图（待补）
 
 #### 连接使用
 
@@ -224,7 +229,17 @@ macOS 系统下使用 minicom 工具连接串口：
 - 确认开发板、电脑的子网掩码、网关配置是否一致
 - 确认电脑网络防火墙是否处于关闭状态
 
-开发板的有线以太网管理口 `eth1`（RDK S100 对应 `U45` 网口，RDK S600 对应 `U44` 上层千兆网口）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 Windows 10 系统为例：
+<DocScope products="RDK S100">
+
+开发板的有线以太网管理口 `eth1`（对应 `U45` 网口）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 Windows 10 系统为例：
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+开发板的有线以太网管理口 `eth1`（对应 `U44` 上层千兆网口）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 Windows 10 系统为例：
+
+</DocScope>
 
 1. 在 **网络连接** 中找到对应的 **以太网设备** 并双击打开。
 2. 找到 **Internet 协议版本 4** 选项并双击打开。
@@ -299,7 +314,9 @@ NoMachine 功能需要 S600 端的软件包支持，配置指南见 [NoMachine �
 
 1. 打开 NoMachine 客户端，单击 **Add** 增加主机配置
 
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-0.png" alt="NoMachine 新建主机配置" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+   <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+   **图片占位**：RDK S100 的 NoMachine 新建主机配置截图（待补）
 
 </DocScope>
 

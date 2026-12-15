@@ -10,7 +10,7 @@ import DocScope from '@site/src/components/DocScope';
 
 # 开始使用 RDK
 
-本节介绍 RDK S100 与 RDK S600 开发者套件的基础外设连接与首次上电流程，涵盖电源、启动介质、键盘与鼠标、显示器、音频、网络及 USB 接口。完成后开发板可进入 Ubuntu 桌面（Desktop 版）或串口控制台（Server 版），并具备接入网络与远程登录的条件。
+本节介绍开发者套件的基础外设连接与首次上电流程，涵盖电源、启动介质、键盘与鼠标、显示器、音频、网络及 USB 接口。完成后开发板可进入 Ubuntu 桌面（Desktop 版）或串口控制台（Server 版），并具备接入网络与远程登录的条件。
 
 > 相机扩展板、MCU 接口扩展板等配件的安装见 [扩展板介绍](/01_Quick_start/01_hardware_introduction/03_expansion_board) 各板卡文档。网络深度配置见 [网络配置](../02_System_configuration/01_network_config.md)。烧录系统见 [系统烧录](./03_install_os_and_setup/01_instruction.md)。
 
@@ -22,8 +22,18 @@ import DocScope from '@site/src/components/DocScope';
 
 开始前请准备：
 
-- [ ] 开发板与配套电源适配器（建议使用随附适配器：RDK S100 为 90W，RDK S600 额定输出 24V、最高 8A）
-- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit) 或 [RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+- [ ] 开发板与配套电源适配器（建议使用随附适配器）
+<DocScope products="RDK S100">
+
+- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+
+</DocScope>
 - [ ] Desktop 版：HDMI 显示器、HDMI 线、USB 键盘与鼠标（建议使用长度 1 米以内的 HDMI 线）
 - [ ] Server 版：USB Type-C 数据线（调试串口）与 PC 端串口工具（串口登录见 [远程登录](03_install_os_and_setup/05_remote_login.md)）
 - [ ] 有线网线（可选，推荐接入以便远程登录）
@@ -32,7 +42,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ### 电源
 
-RDK S100 与 RDK S600 均使用外接 DC 电源适配器供电，不支持通过 USB 口供电。请按下面的顺序完成连接，避免外设倒灌影响板卡启动。
+开发板使用外接 DC 电源适配器供电，不支持通过 USB 口供电。请按下面的顺序完成连接，避免外设倒灌影响板卡启动。
 
 1. 将配套电源适配器接到板卡的电源输入接口，并确认插头插紧。
 2. 此时保持电源开关为 OFF，板卡尚未上电。
@@ -51,7 +61,7 @@ RDK S100 使用 DC 圆口（J1）供电：
 - 电源输入：DC 12-20V，最大 150W；典型场景可用 `12V@5.5A`（70W）
 - 随附适配器：90W 电源适配器
 - 电源接口：内径 2.5mm、外径 6mm 的 DC 圆口
-- 电源开关：SW1，拨至 ▽ 为 `ON`（上电），拨至 ↑ 为 `OFF`（断电）
+- 电源开关：SW1，向下（↓）为 `ON`（上电），向上（↑）为 `OFF`（断电）
 
 </DocScope>
 
@@ -66,7 +76,17 @@ RDK S600 使用 4-pin 连接器（J1）供电：
 
 </DocScope>
 
-**预期结果**：把开关拨到 ON 后，电源指示灯常亮。RDK S100 为绿色 POWER 灯，RDK S600 为 D60 Power 灯。
+<DocScope products="RDK S100">
+
+**预期结果**：把开关拨到 ON 后，电源指示灯常亮。RDK S100 为绿色 POWER 灯。
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+**预期结果**：把开关拨到 ON 后，电源指示灯常亮。RDK S600 为 D60 Power 灯。
+
+</DocScope>
 
 **失败排查**：指示灯不亮时，依次检查电源开关是否拨到位、适配器插头是否插紧、供电插座是否正常。同时确认使用的是随附适配器，而不是 USB 线。
 
@@ -87,7 +107,7 @@ RDK S100 从板载 **eMMC** 启动，启动盘由 SW3 拨码选择。SW3 中 D13
 
 <DocScope products="RDK S600">
 
-RDK S600 从板载 **UFS** 启动，启动盘由 SW8 BOOT 拨码选择。拨码位设置为 1 代表 ON，设置为 0 代表 OFF。
+RDK S600 从板载 **UFS** 启动，启动盘由 BOOT 拨码（SW8）选择。拨码位设置为 1 代表 ON，设置为 0 代表 OFF。
 
 | D12 | D13 | 启动介质 |
 | --- | --- | --- |
@@ -99,7 +119,17 @@ RDK S600 从板载 **UFS** 启动，启动盘由 SW8 BOOT 拨码选择。拨码�
 
 </DocScope>
 
-**预期结果**：上电后系统从板载存储引导，系统运行指示灯闪烁表示运行正常。RDK S100 为橙色 SYSTEM 灯，RDK S600 为 D59 System 灯。
+<DocScope products="RDK S100">
+
+**预期结果**：上电后系统从板载存储引导，系统运行指示灯闪烁表示运行正常。RDK S100 为橙色 SYSTEM 灯。
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+**预期结果**：上电后系统从板载存储引导，系统运行指示灯闪烁表示运行正常。RDK S600 为 D59 System 灯。
+
+</DocScope>
 
 **失败排查**：若串口停在 U-Boot 提示符或系统反复重启，先确认拨码是否在默认启动位，再检查电源是否满足规格。
 
@@ -238,13 +268,13 @@ USB 接口按用途分为两类，接线前请先确认用途，避免插错接�
 
 <DocScope products="RDK S100">
 
-RDK S100 的 USB Type-C 接口为 J16，内置 2 颗 CH340 芯片，分别对应 Main 域与 MCU 域的调试串口。
+RDK S100 的 USB Type-C 接口为 J16，内置 2 颗 CH340 芯片，分别对应 Main 域与 MCU 域的调试串口。PC 上识别出的两个 CH340 串口，COM 号先后顺序不固定，无法仅凭 COM 号判断，需在设备管理器中查看并逐个打开确认：输出 Linux 启动日志和登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。MCU 域串口默认只输出日志、没有 Shell；需要 Shell 时需烧录带 Shell 版本的 MCU 固件。两个串口波特率均为 921600。
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-RDK S600 的 USB Type-C 接口为 J4（闪连），内置 2 颗 CH340 芯片，分别对应 Main 域与 MCU 域的调试串口。
+RDK S600 的 USB Type-C 接口为 J4（闪连），内置 2 颗 CH340 芯片，分别对应 Main 域与 MCU 域的调试串口。PC 上识别出的两个 CH340 串口，COM 号先后顺序不固定，无法仅凭 COM 号判断，需在设备管理器中查看并逐个打开确认：输出 Linux 启动日志和登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。MCU 域串口默认只输出日志、没有 Shell；需要 Shell 时需烧录带 Shell 版本的 MCU 固件。两个串口波特率均为 921600。
 
 </DocScope>
 
@@ -270,15 +300,33 @@ RDK S600 的 USB Type-C 接口为 J4（闪连），内置 2 颗 CH340 芯片，�
 
 ## 验证结果
 
+<DocScope products="RDK S100">
+
 | 检查项 | 命令或观察点 | 成功判据 |
 | --- | --- | --- |
-| 供电正常 | 观察电源指示灯 | 常亮（RDK S100：POWER 绿灯；RDK S600：D60 Power 灯） |
-| 系统运行 | 观察系统运行指示灯 | 闪烁（RDK S100：SYSTEM 橙灯；RDK S600：D59 System 灯） |
+| 供电正常 | 观察电源指示灯 | 常亮（POWER 绿灯） |
+| 系统运行 | 观察系统运行指示灯 | 闪烁（SYSTEM 橙灯） |
 | 显示器识别 | `cat /sys/class/drm/card0-HDMI-A-1/status` | 输出 `connected` |
 | 桌面或控制台 | 观察显示器输出 | Desktop 版显示 Ubuntu 桌面；Server 版串口出现登录提示 |
 | 有线网络 | `ip addr show eth1` | `inet` 行显示 `192.168.127.10/24` |
 | 键鼠可用 | 桌面移动光标并输入字符 | 光标可移动，字符可输入 |
 | 音频（可选） | `aplay -l` | 接好音频设备后列出 `hw:0,0` 等设备 |
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+| 检查项 | 命令或观察点 | 成功判据 |
+| --- | --- | --- |
+| 供电正常 | 观察电源指示灯 | 常亮（D60 Power 灯） |
+| 系统运行 | 观察系统运行指示灯 | 闪烁（D59 System 灯） |
+| 显示器识别 | `cat /sys/class/drm/card0-HDMI-A-1/status` | 输出 `connected` |
+| 桌面或控制台 | 观察显示器输出 | Desktop 版显示 Ubuntu 桌面；Server 版串口出现登录提示 |
+| 有线网络 | `ip addr show eth1` | `inet` 行显示 `192.168.127.10/24` |
+| 键鼠可用 | 桌面移动光标并输入字符 | 光标可移动，字符可输入 |
+| 音频（可选） | `aplay -l` | 接好音频设备后列出 `hw:0,0` 等设备 |
+
+</DocScope>
 
 ## 常见问题
 
