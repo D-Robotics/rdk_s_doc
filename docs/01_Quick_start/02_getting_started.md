@@ -208,9 +208,13 @@ RDK S600 提供 PCM+I2C 接口（J19，14-Pin），用于接入音频子板，�
 aplay -l
 ```
 
+<DocScope products="RDK S600">
+
 :::info 说明
-RDK S600 本板未接音频输出设备（无音频 codec/声卡），`aplay -l` 提示 `no soundcards found` 属正常现象。
+本板未接音频输出设备（无音频 codec/声卡），`aplay -l` 提示 `no soundcards found` 属正常现象。
 :::
+
+</DocScope>
 
 **失败排查**：无声时先用 `amixer set Master unmute` 取消静音并调高音量，再确认已选对输出设备；HDMI 音频需选择 HDMI sink。
 

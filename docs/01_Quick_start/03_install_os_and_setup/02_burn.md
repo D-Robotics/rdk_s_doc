@@ -186,7 +186,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
    <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-   **图片占位**：RDK S100 的 XBurn 烧录进度截图（待补）
+   > **图片占位**：RDK S100 的 XBurn 烧录进度截图（待补）
 
    </DocScope>
 
@@ -229,7 +229,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
    <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-   **图片占位**：RDK S600 启动进入 Ubuntu 桌面的截图（待补）
+   > **图片占位**：RDK S600 启动进入 Ubuntu 桌面的截图（待补）
 
    </DocScope>
 
@@ -312,7 +312,18 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 :::warning 警告
 - 数据备份，耗时较长，请耐心等待。
-- 备份镜像再用于烧录时，将文件名中的 `_backup` 去掉，改成与烧录指定区域相同的文件名（如 `emmc_disk_backup.img` → `emmc_disk.simg`；RDK S600 的 `ufs_disk_backup.img` → `ufs_disk.simg`）。
+
+<DocScope products="RDK S100">
+
+- 备份镜像再用于烧录时，将文件名中的 `_backup` 去掉，改成与烧录指定区域相同的文件名（如 `emmc_disk_backup.img` → `emmc_disk.simg`）。
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+- 备份镜像再用于烧录时，将文件名中的 `_backup` 去掉，改成与烧录指定区域相同的文件名（如 `ufs_disk_backup.img` → `ufs_disk.simg`）。
+
+</DocScope>
 :::
 
 ### 烧录指定分区镜像
@@ -361,7 +372,13 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **原因**：拨码位置与 DFU 模式的要求不一致。
 
-**解决**：按 [步骤 2](#步骤-2进入-dfufastboot-模式) 重新核对拨码位置与上电顺序；RDK S100 的 DOWNLOAD 指示灯仍不亮时，按下 K1 复位系统后重试。
+**解决**：按 [步骤 2](#步骤-2进入-dfufastboot-模式) 重新核对拨码位置与上电顺序。
+
+<DocScope products="RDK S100">
+
+DOWNLOAD 指示灯仍不亮时，按下 K1 复位系统后重试。
+
+</DocScope>
 
 ### `cat /etc/version` 版本与预期不一致
 
@@ -375,8 +392,12 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **解决**：将文件名中的 `_backup` 去掉，改成与烧录指定区域相同的文件名（如 `emmc_disk_backup.img` → `emmc_disk.simg`）。
 
-### RDK S600 烧录 NVMe 后无法启动
+<DocScope products="RDK S600">
+
+### 烧录 NVMe 后无法启动
 
 **原因**：BOOT 拨码位置与目标存储介质不一致，或使用了面向 UFS 的镜像。
 
 **解决**：按 [烧录全镜像](#烧录全镜像) 的启动盘选择设置 BOOT 拨码并保持位置不变，并使用按 `RDK_DISK_MEDIUM="nvme"` 编译的 NVMe 镜像。
+
+</DocScope>

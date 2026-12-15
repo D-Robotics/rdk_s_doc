@@ -114,7 +114,7 @@ product/
 
 <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-**图片占位**：RDK S100 电源接口（J1）实物图（待补）
+> **图片占位**：RDK S100 电源接口（J1）实物图（待补）
 
 </DocScope>
 
@@ -130,7 +130,7 @@ product/
 
 <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-**图片占位**：RDK S600 电源接口（J1）实物图（待补）
+> **图片占位**：RDK S600 电源接口（J1）实物图（待补）
 
 </DocScope>
 

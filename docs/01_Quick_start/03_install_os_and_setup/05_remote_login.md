@@ -78,7 +78,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-**图片占位**：Windows 设备管理器中显示 Main 域与 MCU 域两个 COM 口的截图（待补）
+> **图片占位**：Windows 设备管理器中显示 Main 域与 MCU 域两个 COM 口的截图（待补）
 
 #### 连接使用
 
@@ -316,7 +316,7 @@ NoMachine 功能需要 S600 端的软件包支持，配置指南见 [NoMachine �
 
    <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-   **图片占位**：RDK S100 的 NoMachine 新建主机配置截图（待补）
+   > **图片占位**：RDK S100 的 NoMachine 新建主机配置截图（待补）
 
 </DocScope>
 

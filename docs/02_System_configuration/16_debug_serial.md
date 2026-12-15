@@ -54,7 +54,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
-**图片占位**：Windows 设备管理器中显示的两个 CH340 串口（待补）
+> **图片占位**：Windows 设备管理器中显示的两个 CH340 串口（待补）
 
 ## PC 串口工具
 
