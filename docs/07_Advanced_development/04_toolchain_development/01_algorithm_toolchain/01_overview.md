@@ -39,13 +39,13 @@ wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/oe-pack
 
 **下载地址：**
 
-方法1. 登录地瓜 Registry 服务器在线拉取镜像
+方法 1. 登录 D-Robotics Registry 服务器在线拉取镜像
 
 ```bash
 docker login -u "ccr\$deliver-ronly" registry.d-robotics.cc -p 'VLaeatrjF9yGf6I44trT74zKhUpZSVlr'
 docker pull registry.d-robotics.cc/deliver/ai_toolchain_ubuntu_22_s100_s600_cpu:v3.7.0
 ```
-方法2. 下载离线tar包
+方法 2. 下载离线 tar 包
 
 ```bash
 wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/ai_toolchain_ubuntu_22_s100_s600_cpu_v3.7.0.tar
@@ -55,12 +55,12 @@ wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/ai_tool
 
 **下载地址：**
 
-方法1. 登录地瓜 Registry 服务器在线拉取镜像
+方法 1. 登录 D-Robotics Registry 服务器在线拉取镜像
 ```bash
 docker login -u "ccr\$deliver-ronly" registry.d-robotics.cc -p 'VLaeatrjF9yGf6I44trT74zKhUpZSVlr'
 docker pull registry.d-robotics.cc/deliver/ai_toolchain_ubuntu_22_s100_s600_gpu:v3.7.0
 ```
-方法2. 下载离线 tar 包
+方法 2. 下载离线 tar 包
 ```bash
 wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/ai_toolchain_ubuntu_22_s100_s600_gpu_v3.7.0.tar
 ```
