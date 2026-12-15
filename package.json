@@ -22,7 +22,9 @@
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "algolia:index": "node scripts/algolia-index.mjs",
+    "test": "node scripts/test-doc-scope-filter-parity.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "^3.7.0",
@@ -41,7 +43,10 @@
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "remark-directive": "^4.0.0",
-    "unist-util-visit": "^5.1.0"
+    "unist-util-visit": "^5.1.0",
+    "@d-robotics/docusaurus-plugin-guaji": "https://static.d-robotics.cc/npm-plugin/d-robotics-docusaurus-plugin-guaji-0.1.1.tgz",
+    "@docusaurus/plugin-client-redirects": "^3.8.1",
+    "cheerio": "^1.1.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.7.0",
