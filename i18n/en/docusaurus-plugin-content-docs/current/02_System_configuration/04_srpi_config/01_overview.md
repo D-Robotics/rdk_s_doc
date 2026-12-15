@@ -10,7 +10,7 @@ description: "srpi-config system configuration tool: System/Interface/Performanc
 
 `srpi-config` is a system configuration tool. To open the configuration tool, type the following command in the command line:
 
-```
+```bash
 sudo srpi-config
 ```
 
@@ -56,7 +56,7 @@ The System Options menu allows configuration changes to Wi-Fi network, user pass
 
   If you are using a desktop system, you can set the default browser. Without configuration, `firefox` is used by default. Users can install the `chromium` browser with the command `sudo apt install chromium`.
 
-- **Update Miniboot**
+- **Update miniboot**
 
   If you need to upgrade Miniboot-related partitions, you can do it in this option. For the upgrade principle and the partitions involved in the upgrade, refer to: [miniboot Upgrade](../../07_Advanced_development/03_system_software/07_ota_miniboot.md).
 

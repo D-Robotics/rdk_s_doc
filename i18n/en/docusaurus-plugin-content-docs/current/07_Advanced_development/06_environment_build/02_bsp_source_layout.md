@@ -12,7 +12,7 @@ This section describes the top-level directory structure and key build scripts o
 
 The BSP source root is `rdk-gen` (the source directory after download and extraction), which packages the image, builds the samplefs, and compiles:
 
-```
+```text
 rdk-gen/
 ├── mk_debs.sh              # Builds all deb packages
 ├── mk_kernel.sh            # Builds the kernel

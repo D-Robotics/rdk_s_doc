@@ -182,7 +182,7 @@ When no built-in scene fits, describe the links with `scene_table`.
 
 ### Syntax
 
-```
+```text
 scene_table="{src_name,src_pad,sink_name,sink_pad,1}{...}{...}"
 ```
 

@@ -63,7 +63,7 @@ flowchart TB
 
 ## Directory layout
 
-```
+```text
 McalCdd/EtherCAT/
 ├── SConscript                  # Top-level build script
 ├── README.md                   # Original notes
@@ -175,7 +175,7 @@ Main members:
 
 EtherCAT slaves follow this state machine (ESM):
 
-```
+```text
   INIT (0x01)
      │
      ▼  I→P
@@ -548,7 +548,7 @@ Error type enum:
 
 ### Overall flow
 
-```
+```text
 EtherCAT_Sample_Start(cycle_time_us)
        │
        ├─ xTaskCreate("ECAT_RT", ecatthread, ...)      ← Highest priority
@@ -706,7 +706,7 @@ Both samples register commands with `SHELL_EXPORT_CMD`:
 
 ### `Ec_Sample_Test`
 
-```
+```text
 Ec_Sample_Test [ifname] [cyc_time_us]
 ```
 
@@ -714,14 +714,14 @@ Runs the EtherCAT sample (`ifname` is deprecated; `cyc_time_us == 0` selects the
 
 Examples:
 
-```
+```text
 Ec_Sample_Test "" 2000    # 2 ms cycle
 Ec_Sample_Test "" 0       # Default 1 ms cycle
 ```
 
 ### `Ec_SlaveInfo`
 
-```
+```text
 Ec_SlaveInfo [-sdo] [-map]
 ```
 
@@ -732,7 +732,7 @@ Scans and prints slave information. Options:
 
 ### `Ec_SlaveOP`
 
-```
+```text
 Ec_SlaveOP <upload|download> <slave> <index> <subindex> [value]
 ```
 
@@ -980,7 +980,7 @@ This section covers the **three** Shell-registered commands under `samples/Ether
 
 **Syntax:**
 
-```
+```text
 Ec_SlaveInfo -sdo
 Ec_SlaveInfo -map
 Ec_SlaveInfo -sdo -map
@@ -1000,25 +1000,25 @@ Ec_SlaveInfo -sdo -map
 
 1. Basic info + PDO mapping only (faster, about 2–5 s):
 
-   ```
+   ```text
    Ec_SlaveInfo -map
    ```
 
 2. Object dictionary only (slower, about 10–60 s depending on slave):
 
-   ```
+   ```text
    Ec_SlaveInfo -sdo
    ```
 
 3. Full (`-map` + `-sdo`):
 
-   ```
+   ```text
    Ec_SlaveInfo -sdo -map
    ```
 
 **Expected log excerpt** (`-map` example):
 
-```
+```text
 D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 [0115.275739 0]INFO: intmbxpool mbxp: mutex:
 [0115.276190 0]INFO: ec_config_init
@@ -1072,7 +1072,7 @@ D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 
 **Usage error** (no arguments):
 
-```
+```text
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveInfo <-sdo> <-map>
@@ -1091,7 +1091,7 @@ Usage:
 
 **Syntax:**
 
-```
+```text
 Ec_SlaveOP upload <slave> <index> <subindex>
 ```
 
@@ -1106,13 +1106,13 @@ Ec_SlaveOP upload <slave> <index> <subindex>
 
 **Example:** Read led8 value on the first slave (`0x7010:08`):
 
-```
+```text
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
 **Expected log:**
 
-```
+```text
 D-Robotics:/$ Ec_SlaveOP upload 0 0x7010 8
 
 D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
@@ -1156,7 +1156,7 @@ D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
 
 **Usage error** (bad args):
 
-```
+```text
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveCtl <download/upload> <slave> <index> <subindex> <value>
@@ -1177,7 +1177,7 @@ Usage:
 
 **Syntax:**
 
-```
+```text
 Ec_SlaveOP download <slave> <index> <subindex> <value>
 ```
 
@@ -1193,19 +1193,19 @@ Ec_SlaveOP download <slave> <index> <subindex> <value>
 
 **Example 1:** Set output control for slave 1 (`0x7010:08`) to `1`:
 
-```
+```text
 Ec_SlaveOP download 0 0x7010 8 1
 ```
 
 **Verify:**
 
-```
+```text
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
 **Expected log (write path):**
 
-```
+```text
 D-Robotics:/$ Ec_SlaveOP download 0 0x7010 8 1
 
 D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
@@ -1263,7 +1263,7 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 
 **Expected log (read-back):**
 
-```
+```text
 [0338.976953 0]INFO:     Inputs  startbit 216031242
 [0338.977023 0]INFO:  =Slave 1, MBXSTATUS MAPPING
 [0338.978932 0]INFO: IOmapSize 9
@@ -1300,7 +1300,7 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 
 **Syntax:**
 
-```
+```text
 Ec_Sample_Test <ifname> <cyc_time_us>
 ```
 
@@ -1311,7 +1311,7 @@ Ec_Sample_Test <ifname> <cyc_time_us>
 
 **Steps — default 1 ms:**
 
-```
+```text
 Ec_Sample_Test "" 0
 ```
 
@@ -1325,7 +1325,7 @@ Ec_Sample_Test "" 0
 
 **Full-flow log example:**
 
-```
+```text
 D-Robotics:/$ Ec_Sample_Test
 [065.290630 0]INFO: SOEM (Simple Open EtherCAT Master) ec_sample
 [065.290708 0]INFO: Starting EtherCAT sample with cycle time: 1000000 us

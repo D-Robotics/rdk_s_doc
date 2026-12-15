@@ -34,7 +34,7 @@ systemd is the **init system** of modern Ubuntu — the first user-space process
 
 At boot, systemd brings up units stage by stage along a **target chain**. A target is a group of units started together, corresponding to one boot stage:
 
-```
+```text
 sysinit.target → basic.target → multi-user.target → graphical.target
 ```
 

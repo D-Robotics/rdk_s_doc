@@ -21,7 +21,7 @@ The example source code is pre-installed in the `/app/cdev_demo/vps/` directory 
 
 On-board path: `/app/cdev_demo/vps/`
 
-```
+```text
 vps/
 ├── Makefile
 ├── vps.c

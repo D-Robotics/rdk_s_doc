@@ -43,7 +43,7 @@ pip install -r /app/pydev_demo/requirements.txt
 
 On-board path: `/app/pydev_demo/`
 
-```
+```text
 pydev_demo/
 ├── mipi_camera_sample/           # MIPI camera capture/scale/crop/streaming
 │   ├── 02_mipi_camera_dump.py    #   capture and save YUV

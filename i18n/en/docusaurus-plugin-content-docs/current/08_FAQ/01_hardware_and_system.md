@@ -105,7 +105,7 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    ```
 
    Correct configuration should look like:
-   ```
+   ```text
    deb [signed-by=/usr/share/keyrings/sunrise.gpg] http://archive.d-robotics.cc/ubuntu-rdk-s100 jammy main #RDK S100
    ```
 
@@ -138,7 +138,7 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
 
 #### 2. APT lock file held
 * **Example error:**
-    ```
+    ```text
     E: Could not get lock /var/lib/apt/lists/lock. It is held by process XXXX (apt-get)
     N: Be aware that removing the lock file is not a solution and may break your system.
     E: Unable to lock directory /var/lib/apt/lists/
@@ -492,7 +492,7 @@ Possible approaches and notes:
         free -h
         ```
     * **Enable at boot:** Add a line to `/etc/fstab`:
-        ```
+        ```text
         /swapfile none swap sw 0 0
         ```
     * **Disable swap (if needed):**
@@ -628,7 +628,7 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
     ```
     **Expected output example:**
     * **IMX219 (address usually 0x10):**
-    ```
+    ```text
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
     10: 10 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --  (0x10 is IMX219 address)

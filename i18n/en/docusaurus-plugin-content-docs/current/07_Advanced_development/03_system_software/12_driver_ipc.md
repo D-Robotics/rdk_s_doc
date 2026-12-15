@@ -181,7 +181,7 @@ ipc_instance6: ipc_instance6 {
 - The underlying Mailbox interrupt allocation cannot be modified.
 - The number of channels, buffer bufs count, and size must be consistent between Acore and MCU. The local and remote addresses for data and control segments must be opposite.
 - The first address of the instance's control segment stores the instance initialization status, which can be used to determine if the instance is initialized. Acore completes initialization when the kernel starts by default.
-- If users need to allocate data segments and address segments themselves, they need to modify the Acore device tree file, Uboot device tree file, and MCU configuration file.
+- If users need to allocate data segments and address segments themselves, they need to modify the Acore device tree file, U-Boot device tree file, and MCU configuration file.
 - In the same channel, sending (push) and receiving (pop) use independent ring buffers and interrupt mechanisms, so send and receive operations are independent and do not affect each other.
 </DocScope>
 <DocScope products="RDK S600">
@@ -218,7 +218,7 @@ ipc_instance3: ipc_instance3 {
 - The underlying Mailbox interrupt allocation cannot be modified.
 - The number of channels, buffer bufs count, and size must be consistent between Acore and MCU. The local and remote addresses for data and control segments must be opposite.
 - The first address of the instance's control segment stores the instance initialization status, which can be used to determine if the instance is initialized. Acore completes initialization when the kernel starts by default.
-- If users need to allocate data segments and address segments themselves, they need to modify the Acore device tree file, Uboot device tree file, and MCU configuration file.
+- If users need to allocate data segments and address segments themselves, they need to modify the Acore device tree file, U-Boot device tree file, and MCU configuration file.
 </DocScope>
 
 ## User-Space IPC Application and Configuration File Usage
@@ -496,7 +496,7 @@ This sample implements reading the voltage of an ADC channel.
 2. Compile: `make`
 3. Run: `./ipcbox_runcmd`
 4. If the output `Extracted adc data:{"adc_ch":1,"adc_result":628,"adc_mv":276}` appears, the test passes, where it indicates the ADC corresponding pin, and adc_mv indicates the read voltage value.
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_runcmd# ./ipcbox_runcmd
 [INFO][hb_ipcf_hal.cpp:282] [channel] cpu2mcu_ins7ch0 [ins] 7 [id] 0 init success.
 [INFO][hb_ipcf_hal.cpp:333] [channel] cpu2mcu_ins7ch0 [ins] 7 [id] 0 config success.
@@ -504,19 +504,19 @@ Extracted adc data:{"adc_ch":1,"adc_result":628,"adc_mv":276}
 [INFO][hb_ipcf_hal.cpp:553] [channel] cpu2mcu_ins7ch0 [ins] 7 [id] 0 deinit success.
 ```
 
-#### Uart Transparent Transmission
+#### UART Transparent Transmission
 
 **Test Prerequisites**
 Before testing, short the TX and RX of the `Uart` to be used. The default Uarts used by S100 and S600 are as follows:
 
-| Platform | Uart id |
+| Platform | UART id |
 |----------|---------|
 | S100     | Uart5   |
 | S600     | Uart11  |
 
-To modify the Uart used, edit the `mcu/Config/McalCdd/gen_xxx/Uart/inc/Uart_Board.h` file on the MCU side. For example, for S600, define `UART_IPCBOX_HW_CHANNEL` as the corresponding Uart hardware:
+To modify the UART used, edit the `mcu/Config/McalCdd/gen_xxx/Uart/inc/Uart_Board.h` file on the MCU side. For example, for S600, define `UART_IPCBOX_HW_CHANNEL` as the corresponding UART hardware:
 
-```
+```text
 #define UART_IPCBOX_HW_CHANNEL (UART11_HW_CHANNEL)
 ```
 
@@ -543,7 +543,7 @@ The test sample implements transparent transmission of `Uart`. The operation ste
 2. Compile: `make`
 3. Run: `./ipcbox_uart`
 4. If the output `tx_data and rx_data are identical.` appears, the test passes. Reference log:
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_uart# ./ipcbox_uart
 [INFO][hb_ipcf_hal.cpp:282] [channel] cpu2mcu_ins7ch1 [ins] 7 [id] 1 init success.
 [INFO][hb_ipcf_hal.cpp:333] [channel] cpu2mcu_ins7ch1 [ins] 7 [id] 1 config success.
@@ -571,7 +571,7 @@ Before testing, short the MOSI and MISO of the `SPI` to be used. The default SPI
 
 To modify the SPI used, edit the `mcu/Config/McalCdd/gen_xxxx/Spi/inc/Spi_Board.h` file on the MCU side. For example, for S600, define `SPI_IPCBOXUSEBUS` as the corresponding SPI hardware:
 
-```
+```text
 #define SPI_IPCBOXUSEBUS (SPI_BUS6)
 ```
 
@@ -593,7 +593,7 @@ The test sample implements a loopback test for SPI. Using SPI3 as an example for
 2. Compile: `make`
 3. Run: `./ipcbox_spi`
 4. If the output `SPI write successful, 128 bytes` appears, the test passes. Reference log:
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_spi# ./ipcbox_spi -b 3
 [INFO][hb_ipcf_hal.cpp:282] [channel] cpu2mcu_ins7ch2 [ins] 7 [id] 2 init success.
 [INFO][hb_ipcf_hal.cpp:333] [channel] cpu2mcu_ins7ch2 [ins] 7 [id] 2 config success.
@@ -648,7 +648,7 @@ Also, check the `IpcBox_InstanceMap` configuration in `mcu/Service/HouseKeeping/
 </DocScope>
 2. Compile: `make`
 3. Run: `./ipcbox_i2c` to see the following reference commands:
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_i2c# ./ipcbox_i2c
 Usage: ./ipcbox_i2c detect [i2c_channel]
 ./ipcbox_i2c get [i2c_channel] [slave_addr] [reg_addr]
@@ -659,7 +659,7 @@ Examples:
 ./ipcbox_i2c get 0 0x50 0x01
 ```
 4. Enter `./ipcbox_i2c detect 6` to detect devices on `I2C6`:
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_i2c# ./ipcbox_i2c detect 6
 Parsed arguments: operation=detect, channel=6
 [INFO][hb_ipcf_hal.cpp:282] [channel] cpu2mcu_ins7ch3 [ins] 7 [id] 3 init success.
@@ -676,7 +676,7 @@ Parsed arguments: operation=detect, channel=6
 [INFO][hb_ipcf_hal.cpp:553] [channel] cpu2mcu_ins7ch3 [ins] 7 [id] 3 deinit success.
 ```
 5. Read from `I2C6`, with slave address `0x13` and register address `0x2`:
-```
+```text
 root@ubuntu:/app/ipcbox_sample/ipcbox_i2c# ./ipcbox_i2c get 6 0x13 0x2
 Parsed arguments: operation=get, channel=6, slave_addr=0x13, reg_addr=0x2
 [INFO][hb_ipcf_hal.cpp:282] [channel] cpu2mcu_ins7ch3 [ins] 7 [id] 3 init success.
@@ -694,16 +694,16 @@ The read/write operations in the test cases are for slaves with 8-bit addresses.
 ### Python Application
 
 **Test Prerequisites**
-Since the Python application calls Uart in IpcBox, similar to the C++ use case, short the TX and RX of the `Uart` to be used before testing. The default Uarts used by S100 and S600 are as follows:
+Since the Python application calls UART in IpcBox, similar to the C++ use case, short the TX and RX of the `Uart` to be used before testing. The default Uarts used by S100 and S600 are as follows:
 
-| Platform | Uart id |
+| Platform | UART id |
 |----------|---------|
 | S100     | Uart5   |
 | S600     | Uart11  |
 
-To modify the Uart used, edit the `mcu/Config/McalCdd/gen_xxx/Uart/inc/Uart_Board.h` file on the MCU side. For example, for S600, define `UART_TEST_HW_CHANNEL` as the corresponding Uart hardware:
+To modify the UART used, edit the `mcu/Config/McalCdd/gen_xxx/Uart/inc/Uart_Board.h` file on the MCU side. For example, for S600, define `UART_TEST_HW_CHANNEL` as the corresponding UART hardware:
 
-```
+```text
 #define UART_IPCBOX_HW_CHANNEL (UART11_HW_CHANNEL)
 ```
 
@@ -720,7 +720,7 @@ S600 provides Python library files for using IPC, which work by calling C++ inte
 </DocScope>
 
 1. Importing the package:
-```
+```python
 import pyhbipchal as pyipc
 import pyhbipchal_utils as ipc_utils
 from ipcbox_packet import ipcbox_packet
@@ -1005,7 +1005,7 @@ struct ipc_statistic_t {
 };
 ```
 #### Node Usage
-```
+```text
 //Method 1: Directly operate the sys node
 //After channel initialization and before data transmission/reception, enable
 echo 0 > /sys/kernel/debug/ipcdrv-ins-5/statistic
@@ -1139,7 +1139,7 @@ wdump: 0
 Per channel, prints received data.
 
 #### Node Path
-```
+```text
 //ins-X represents insid, e.g., ins-5 if insid is 5
 /sys/kernel/debug/ipcdrv-ins-5/rdump
 ```

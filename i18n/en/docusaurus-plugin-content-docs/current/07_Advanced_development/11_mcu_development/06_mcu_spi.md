@@ -53,7 +53,7 @@ The S600 MCU domain SPI factory default parameters are based on `Spi_PBcfg.c`, w
 
 ## Software Architecture
 
-The SPI driver uses a layered design: the application layer calls the driver through the Spi API, the driver then calls the low-level LLD to operate hardware registers directly, and the configuration is provided by PBCfg and board-level configuration.
+The SPI driver uses a layered design: the application layer calls the driver through the SPI API, the driver then calls the low-level LLD to operate hardware registers directly, and the configuration is provided by PBCfg and board-level configuration.
 
 ```mermaid
 flowchart LR
@@ -515,11 +515,11 @@ erDiagram
     }
 ```
 
-Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardware instance, which determines which SPI interface is used for communication. Since the RDKS100 platform provides a total of 8 SPI controllers, with the MAIN domain containing 2 (SPI0, SPI1) and the MCU domain containing 6 (SPI2 to SPI7), the SPI in the MCU domain actually starts numbering from SPI2. The table below shows the mapping between SPI sequence configurations (Spi SeqCfg) and the corresponding hardware resources (Spi BusId, HWUnit, Instance) in ✅ **green** font.
+Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardware instance, which determines which SPI interface is used for communication. Since the RDK S100 platform provides a total of 8 SPI controllers, with the MAIN domain containing 2 (SPI0, SPI1) and the MCU domain containing 6 (SPI2 to SPI7), the SPI in the MCU domain actually starts numbering from SPI2. The table below shows the mapping between SPI sequence configurations (SPI SeqCfg) and the corresponding hardware resources (SPI BusId, HWUnit, Instance) in ✅ **green** font.
 
 <DocScope products="RDK S100">
 
-| **SPI SeqCfg** | ✅ **Spi BusId** | ✅ **HWUnit** | ✅ **Instance** | **Spi Baudrate** | **Spi Cs** | **Frame size**|
+| **SPI SeqCfg** | ✅ **SPI BusId** | ✅ **HWUnit** | ✅ **Instance** | **SPI Baudrate** | **SPI Cs** | **Frame size**|
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | SpiSequence_0 | ✅ SPI2 | ✅ CSIB0 | ✅ 0 | 2000000 | CS0 | 16 bit |
 | SpiSequence_1 | ✅ SPI3 | ✅ CSIB1 | ✅ 1 | 2000000 | CS0 | 16 bit |
@@ -539,7 +539,7 @@ Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardwar
 </DocScope>
 <DocScope products="RDK S600">
 
-| **SPI SeqCfg** | ✅ **Spi BusId** | ✅ **HWUnit** | ✅ **Instance** | **Spi Baudrate** | **Spi Cs** | **Frame size**|
+| **SPI SeqCfg** | ✅ **SPI BusId** | ✅ **HWUnit** | ✅ **Instance** | **SPI Baudrate** | **SPI Cs** | **Frame size**|
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | SpiSequence_0 | ✅ SPI6 | ✅ CSIB2 | ✅ 2 | 2000000 | CS0 | 16 bit |
 | SpiSequence_1 | ✅ SPI6 | ✅ CSIB2 | ✅ 2 | 2000000 | CS1 | 16 bit |
@@ -792,7 +792,7 @@ Return value:None
 
 - **Transmit/receive self-test**: Before running the `SpiTest_Mul_cs` / `spi_test` loopback test, short the MISO and MOSI of the corresponding channel and compare whether the sent and received data are consistent (the log showing `check data success` indicates success).
 - **Configuration check**: The application-layer configuration should be consistent with the low-level `Spi_PBcfg.c` configuration; otherwise transfer errors may occur.
-- **Register check**: Use the sequence configuration table to verify that the Spi BusId, HWUnit, Instance, baud rate, and chip select match the target configuration.
+- **Register check**: Use the sequence configuration table to verify that the SPI BusId, HWUnit, Instance, baud rate, and chip select match the target configuration.
 
 ## FAQ
 

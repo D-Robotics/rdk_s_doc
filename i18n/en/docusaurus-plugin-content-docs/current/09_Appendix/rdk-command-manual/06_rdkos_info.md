@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Syntax
 
-```
+```bash
 sudo rdkos_info [options]
 ```
 
@@ -30,7 +30,7 @@ All options are optional. If run without any options, `rdkos_info` defaults to t
 
 Default usage:
 
-```
+```bash
 sudo rdkos_info
 ```
 
@@ -38,7 +38,7 @@ sudo rdkos_info
 
 Partial output is shown below (RDK S100 example):
 
-```
+```text
 sunrise@ubuntu:/root$ sudo rdkos_info
 ================ RDK System Information Collection ================
 
@@ -115,7 +115,7 @@ sunrise@ubuntu:/root$ sudo rdkos_info
 
 Partial output is shown below (RDK S600 example):
 
-```
+```text
 sunrise@ubuntu:~$ sudo rdkos_info
 ================ RDK System Information Collection ================
 

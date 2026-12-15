@@ -8,7 +8,7 @@ sidebar_position: 1
 
 ## Syntax
 
-```
+```bash
 devmem ADDRESS [WIDTH [VALUE]]
   
   Read/write from physical address

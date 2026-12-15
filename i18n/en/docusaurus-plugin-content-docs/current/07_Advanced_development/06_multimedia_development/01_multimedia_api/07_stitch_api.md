@@ -92,7 +92,7 @@ STITCH has no function API of its own; everything is done through the generic HB
 
 The figure below is the placement result of one real stitching run; every struct field described afterwards can be mapped onto it:
 
-![ROI placement and blending across multiple inputs](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/stitch/fig2-roi-layout.svg)
+![ROI placement and blending across multiple inputs](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/stitch/fig2-roi-layout.svg)
 
 ### stitch_base_attr
 
@@ -333,7 +333,7 @@ When hardware processing fails, the kernel log prints a line `hw process faild, 
 
 Typical log sequence (when a hardware error occurs):
 
-```
+```text
 [E|STITCH|hobot_stitch_ops.c]: [sth_handle_interrupt][C0] hw process faild, reg status = 0x2
 [W|STITCH|hobot_stitch_ops.c]: [sth_process_done][C0] drop frame, drop_flag = 2
 [E|STITCH|hobot_stitch_ops.c]: [sth_handle_interrupt][C0] reset done, reg status = 0x80

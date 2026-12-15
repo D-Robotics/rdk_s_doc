@@ -151,7 +151,7 @@ In Linux, the RTC device driver is a standard character device driver. The Linux
 
 The Linux RTC driver framework is shown in the following figure:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_s100_ysn8130_frame.png" alt="Linux RTC Driver Framework diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_s100_ysn8130_frame.png" alt="Linux RTC Driver Framework diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 Each layer is described below.
 
