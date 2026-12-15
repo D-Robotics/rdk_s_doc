@@ -74,7 +74,7 @@ systemctl isolate graphical.target    # 恢复桌面
 
 ### 运行效果
 
-双路 og05d1s（2592 x 1944 @ 30fps）显示 12 秒：
+双路 og05d1s（2592 x 1944 @ 30 fps）显示 12 秒：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_drm# ./v4l2_drm --dev /dev/video0 --dev /dev/video2 --seconds 12
@@ -102,7 +102,7 @@ DRM display deinit ok
 - 相机分辨率大于显示输出且显示层不支持缩放时，自动居中裁剪 1:1 显示（本例 2592 x 1944 显示为中心 960 x 1024 裁剪区域）。
 - `P0:` / `P1:` 为每路实测帧率；结束时 `presented 659 frames, 0 failures` 表示提交零失败。
 - 首行可能出现的 `present_planes drmModeAtomicCommit: Numerical result out of range` 是启动探测阶段的单次原子提交探测日志，不影响后续显示。
-- `--hbmem` 模式下每路显示 `mode=DMABUF(hbmem)` 并携带 `share_id`，需要 `mops=dma`（见[缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)）。
+- `--hbmem` 模式下每路显示 `mode=DMABUF(hbmem)` 并携带 `share_id`，需要 `mops=dma`（见 [缓冲区管理与零拷贝](../01_multimedia_api/05_buffer.md)）。
 
 ## 常见问题
 
@@ -110,5 +110,5 @@ DRM display deinit ok
 | --- | --- | --- |
 | DRM 初始化失败 | 桌面环境占用 DRM master | 先 `systemctl isolate multi-user.target` 释放，跑完恢复 |
 | 画面只显示图像中心区域 | 显示层不支持缩小，超大分辨率自动居中裁剪 | 属预期行为；需要全画幅时可先经 GDC 缩放（见 [sample_v4l2_gdc_bpu_drm](./07_sample_v4l2_gdc_bpu_drm.md)） |
-| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
+| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
 | 显示黑屏 | HDMI 未连接或模式协商失败 | 检查 `cat /sys/class/drm/card0-HDMI-A-1/status` 应为 `connected` |

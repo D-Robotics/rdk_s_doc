@@ -4,142 +4,142 @@ title: "EMB DATA接收解析"
 description: "EMB DATA（MIPI CSI-2 Embedded Data，0x12）与图像内嵌 EMB 的硬件支持、接入与解析方案，及 hb_cam_get_data / hb_cam_parse_embed_data 用法"
 ---
 
-# EMB DATA接收解析
+# EMB DATA 接收解析
 
 ## 简述
 
-对于部分sensor，除视频流数据输出外，一般还支持EMB DATA数据输出功能，可将当前帧的AE/AWB及诊断相关信息发送给SoC处理。
+对于部分 sensor，除视频流数据输出外，一般还支持 EMB DATA 数据输出功能，可将当前帧的 AE/AWB 及诊断相关信息发送给 SoC 处理。
 
-此处EMB DATA的概念实际是引用的MIPI CSI协议中的Embedded Data数据格式：0x12。
+此处 EMB DATA 的概念实际是引用的 MIPI CSI 协议中的 Embedded Data 数据格式：0x12。
 
 ![MIPI CSI-2 通用 8-bit 长包数据类型表，0x12 为 Embedded Data](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_mipi_dt_table.png)
 
-其本义为MIPI协议中嵌入在数据行头部或尾部的N(>=0)行的0x12类型的数据，如下：
+其本义为 MIPI 协议中嵌入在数据行头部或尾部的 N(>=0)行的 0x12 类型的数据，如下：
 
 ![帧首与帧尾带 Embedded Data 的帧结构（MIPI CSI-2 规范 Figure 58）](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_frame_structure.png)
 
-除上述本义的EMB DATA外，还引申出图像数据内嵌的EMB DATA数据，差异是该几行数据所用的数据格式不是0x12，而是使用与图像数据同样的格式(如：RAW12-0x2C,YUV422-0x1E)，该类数据可以被当做图像数据接入(分辨率会多几行)再解析使用。
+除上述本义的 EMB DATA 外，还引申出图像数据内嵌的 EMB DATA 数据，差异是该几行数据所用的数据格式不是 0x12，而是使用与图像数据同样的格式(如：RAW12-0x2C,YUV422-0x1E)，该类数据可以被当做图像数据接入(分辨率会多几行)再解析使用。
 
-为描述方便并做区分，以下将原生EMB DATA(与图像格式分开，为0x12)称为 **EEMB** (Extra Embedded data)，将内嵌EMB DATA(与图像数据格式相同)称为 **IEMB** (Internal Embedded data)。
+为描述方便并做区分，以下将原生 EMB DATA(与图像格式分开，为 0x12)称为 **EEMB** (Extra Embedded data)，将内嵌 EMB DATA(与图像数据格式相同)称为 **IEMB** (Internal Embedded data)。
 
-要接入EMB DATA数据的场景，对于该原生0x12类型的EEMB，CIM可支持直接接入，对于图像嵌入的IEMB，则需一定的裁剪配置。
+要接入 EMB DATA 数据的场景，对于该原生 0x12 类型的 EEMB，CIM 可支持直接接入，对于图像嵌入的 IEMB，则需一定的裁剪配置。
 
 ## 硬件支持
 
-### 接入EEMB
+### 接入 EEMB
 
-与图像数据同类型的IEMB，需按图像数据接入，**不适用此类情况**，以下仅列出0x12类型 EEMB 接入。
+与图像数据同类型的 IEMB，需按图像数据接入，**不适用此类情况**，以下仅列出 0x12 类型 EEMB 接入。
 
-CIM模块支持IEMB数据接入，同时对于真正意义的EEMB(0x12类型)也可支持。
+CIM 模块支持 IEMB 数据接入，同时对于真正意义的 EEMB(0x12 类型)也可支持。
 
-其中每路RAW使用1个通道，每路YUV使用2个通道(Y+UV)。
+其中每路 RAW 使用 1 个通道，每路 YUV 使用 2 个通道(Y+UV)。
 
-#### MIPI内IPI的EMB支持
+#### MIPI 内 IPI 的 EMB 支持
 
-对于MIPI RX模块而言，其本身是支持IPI内嵌DATA与EMB DATA的，其内有一个专门的pin ipi_embedded用于指示当前传输的数据是否有EEMB(0x12)类似数据，如下：
+对于 MIPI RX 模块而言，其本身是支持 IPI 内嵌 DATA 与 EMB DATA 的，其内有一个专门的 pin ipi_embedded 用于指示当前传输的数据是否有 EEMB(0x12)类似数据，如下：
 
 ![IPI 接口输出 embedded data 时的信号时序与 ipi_embedded 引脚](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_ipi_embedded_timing.png)
 
-对于RX的IPI配置，其通过datatype寄存器的bit8使能，如下：
+对于 RX 的 IPI 配置，其通过 datatype 寄存器的 bit8 使能，如下：
 
 ![IPI_DATA_TYPE 寄存器定义，bit8 embedded_data 使能位](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_ipi_data_type_reg.png)
 
-对于MIPI RX而言，在使能上述配置(datatype.bit8=1)之后，才会解析0x12数据类型，并将其从指定的IPI通道输出给后级CIM模块内接入。
+对于 MIPI RX 而言，在使能上述配置(datatype.bit8=1)之后，才会解析 0x12 数据类型，并将其从指定的 IPI 通道输出给后级 CIM 模块内接入。
 
-对于不同的数据类型，其后级CIM模块内的接收处理有所不同，在接收EEMB时也有所差异。
+对于不同的数据类型，其后级 CIM 模块内的接收处理有所不同，在接收 EEMB 时也有所差异。
 
 #### RAW+EMB
 
-RAW数据只使用1个通道，CIM中有一个独立的EMB通道可用来收取EMB数据，因此对于RAW+EMB，CIM可同时收取。
+RAW 数据只使用 1 个通道，CIM 中有一个独立的 EMB 通道可用来收取 EMB 数据，因此对于 RAW+EMB，CIM 可同时收取。
 
 - 限制：
-  - EMB格式仅支持0x12。
+  - EMB 格式仅支持 0x12。
 
 #### YUV+EMB
 
-YUV与EMB同时接入时，情况与上述RAW+EMB基本相同，EMB使用独立通道。
+YUV 与 EMB 同时接入时，情况与上述 RAW+EMB 基本相同，EMB 使用独立通道。
 
 - 限制：
-  - 同上RAW+EMB。
+  - 同上 RAW+EMB。
 
-### 接入IEMB
+### 接入 IEMB
 
-对于与图像数据同类型的IEMB数据，当图像数据接入(分辨率多几行)，理论上只要图像数据能无损保存到DDR内，之后应该就可以进行拆解并解析使用。
+对于与图像数据同类型的 IEMB 数据，当图像数据接入(分辨率多几行)，理论上只要图像数据能无损保存到 DDR 内，之后应该就可以进行拆解并解析使用。
 
-CIM模块本身具有ROI裁剪模块，可以指定行首或行尾数据裁剪输出，作为EMB数据接入使用。
+CIM 模块本身具有 ROI 裁剪模块，可以指定行首或行尾数据裁剪输出，作为 EMB 数据接入使用。
 
 ## 软件方案
 
 ### 接入方案
 
-对于EMB DATA接入，按其数据类型划分，有以下：
+对于 EMB DATA 接入，按其数据类型划分，有以下：
 
-| 类型 | 场景 | 数据格式 | EMB格式 | EMB位置 | 接入情况 | 备注 |
+| 类型 | 场景 | 数据格式 | EMB 格式 | EMB 位置 | 接入情况 | 备注 |
 |---|---|---|---|---|---|---|
-| RAW | EEMB: RAW+EMB | 0x2C: RAW12 | 0x12: EMB | 行首/行尾 n行 | CIM支持 | 目前支持: hb_cam_get_data(HB_CAM_EMB_DATA) |
-|  | IEMB: RAW&EMB | 0x2C: RAW12 | 0x2C: RAW12 | 行首/行尾 n行 | CIM 支持(RAW中提取) | 目前已支持CIM中提取EMB: 在RAW数据中 |
-| YUV | EEMB: YUV+EMB | 0x1E: YUV422 | 0x12: EMB | 行首/行尾 n行 | CIM支持 | 目前支持 hb_cam_get_data(HB_CAM_EMB_DATA) |
-|  | IEMB: YUV&EMB | 0x1E: YUV422 | 0x1E: YUV422 | 行首/行尾 n行 | CIM/PYM支持(YUV中提取) **只有EMB在奇数行会保留UV** | 目前已支持CIM中提取EMB: 在YUV数据中 |
+| RAW | EEMB: RAW+EMB | 0x2C: RAW12 | 0x12: EMB | 行首/行尾 n 行 | CIM 支持 | 目前支持: hb_cam_get_data(HB_CAM_EMB_DATA) |
+|  | IEMB: RAW&EMB | 0x2C: RAW12 | 0x2C: RAW12 | 行首/行尾 n 行 | CIM 支持(RAW 中提取) | 目前已支持 CIM 中提取 EMB: 在 RAW 数据中 |
+| YUV | EEMB: YUV+EMB | 0x1E: YUV422 | 0x12: EMB | 行首/行尾 n 行 | CIM 支持 | 目前支持 hb_cam_get_data(HB_CAM_EMB_DATA) |
+|  | IEMB: YUV&EMB | 0x1E: YUV422 | 0x1E: YUV422 | 行首/行尾 n 行 | CIM/PYM 支持(YUV 中提取) **只有 EMB 在奇数行会保留 UV** | 目前已支持 CIM 中提取 EMB: 在 YUV 数据中 |
 
-#### EEMB接入
+#### EEMB 接入
 
-对于原生0x12数据类型的EEMB接入，其直接通过配置MIPI RX使能embedded_data，之后需从CIM中获取EMB数据使用。
+对于原生 0x12 数据类型的 EEMB 接入，其直接通过配置 MIPI RX 使能 embedded_data，之后需从 CIM 中获取 EMB 数据使用。
 
-对于RAW+EMB，有如下：
+对于 RAW+EMB，有如下：
 
 ![EEMB 接入的 RAW+EMB 数据通路：Sensor、MIPI、CIM 到 DDR](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_eemb_raw_pipeline.png)
 
-对于YUV+EMB，有如下：
+对于 YUV+EMB，有如下：
 
 ![EEMB 接入的 YUV+EMB 数据通路：Sensor、MIPI、CIMDMA 到 DDR](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_eemb_yuv_pipeline.jpg)
 
-其中EEMB(0x12)部分的数据通路接入如下：最终通过ioctl方式从CIM获取EMB数据帧使用。
+其中 EEMB(0x12)部分的数据通路接入如下：最终通过 ioctl 方式从 CIM 获取 EMB 数据帧使用。
 
 ![EEMB 数据流：RX、CIM、DDR、parse、EMB mrg 与 IOC 接口](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_eemb_parse_flow.png)
 
 :::note
 
-对于EEMB方式，可通过RX接入CIM的EMB通道实现，可通过各RX接入使用。
+对于 EEMB 方式，可通过 RX 接入 CIM 的 EMB 通道实现，可通过各 RX 接入使用。
 
 :::
 
-#### IEMB接入
+#### IEMB 接入
 
-对于嵌入数据内的IEMB数据，其通路有如下：
+对于嵌入数据内的 IEMB 数据，其通路有如下：
 
 ![IEMB 接入的图像内嵌 EMB 数据通路：Sensor、MIPI、CIM 到 DDR](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_iemb_pipeline.jpg)
 
-此处接入时当作有效数据接入，因此需要下DDR的模块驱动(此处为CIM)进行数据拆解，将指定行的数据单独拷贝出来作为EMB数据使用，之后管理buffer向上提供使用接口。
+此处接入时当作有效数据接入，因此需要下 DDR 的模块驱动(此处为 CIM)进行数据拆解，将指定行的数据单独拷贝出来作为 EMB 数据使用，之后管理 buffer 向上提供使用接口。
 
 ![IEMB 数据流：CIM 从 DATA 中截取指定行组成 EMB，经 parse 与 IOC 提供](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_iemb_parse_flow.png)
 
-##### EMB数据DT: 0x2C
+##### EMB 数据 DT: 0x2C
 
-对于RAW类型的DATA，内嵌EMB信息，其RAW数据可直接通过CIM下到DDR后获取，因此理论上可完成截取并组成EMB数据，供统一接口使用。
+对于 RAW 类型的 DATA，内嵌 EMB 信息，其 RAW 数据可直接通过 CIM 下到 DDR 后获取，因此理论上可完成截取并组成 EMB 数据，供统一接口使用。
 
 但目前未有实际项目需求，暂未实现。
 
-##### IEMB数据DT: 0x1E
+##### IEMB 数据 DT: 0x1E
 
-此IEMB数据类型为0x1E，被当做图像数据接入。
+此 IEMB 数据类型为 0x1E，被当做图像数据接入。
 
-通过 **RX** 接入，只能进 **CIM** 处理，对于YUV数据，CIM内的处理有如下：
+通过 **RX** 接入，只能进 **CIM** 处理，对于 YUV 数据，CIM 内的处理有如下：
 
 ![CIM DMA_CH_PACK 将 YUV422 隔行取 UV 打包为 YUV420 的示意](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/emb_data_cim_yuv420_pack.png)
 
-- 环视YUV422进RX/CIM，到DDR已成YUV420SP，**原始UV丢失**。
-- IEMB发送按UYVU排布，部分信息存储在UV内，**信息可能会丢失**。
-- CIM的YUV422->YUV420SP，其实现为隔行取UV：
-- 0 - 2 - 4 - … 行的UV使用 -> **上述首行IEMB的UV信息会保留**。
-- 1 - 3 - 5 - … 行的UV丢弃。
+- 环视 YUV422 进 RX/CIM，到 DDR 已成 YUV420SP，**原始 UV 丢失**。
+- IEMB 发送按 UYVU 排布，部分信息存储在 UV 内，**信息可能会丢失**。
+- CIM 的 YUV422->YUV420SP，其实现为隔行取 UV：
+- 0 - 2 - 4 - … 行的 UV 使用 -> **上述首行 IEMB 的 UV 信息会保留**。
+- 1 - 3 - 5 - … 行的 UV 丢弃。
 
-因此对于位于首行的YUV内嵌IEMB，可支持CIM解析接入使用。
+因此对于位于首行的 YUV 内嵌 IEMB，可支持 CIM 解析接入使用。
 
 ### 解析方案
 
-由于EMB数据的排布与格式都为sensor定制，因此需在sensor库中增加一个API，用于实现对EMB的解析。
+由于 EMB 数据的排布与格式都为 sensor 定制，因此需在 sensor 库中增加一个 API，用于实现对 EMB 的解析。
 
-该API及EMB数据结构的定义如下：位于 `source/hobot-multimedia-dev/usr/hobot/include/hb_camera_data_info.h`。
+该 API 及 EMB 数据结构的定义如下：位于 `source/hobot-multimedia-dev/usr/hobot/include/hb_camera_data_info.h`。
 
 ```c
 
@@ -194,7 +194,7 @@ typedef struct embed_data_info_s {
 } embed_data_info_t;
 ```
 
-sensor库中真正解析 EMB 数据的回调函数
+sensor 库中真正解析 EMB 数据的回调函数
 `source/hobot-camera/drivers/inc/develop/camera_mod_sensor.h`
 
 ```c
@@ -206,22 +206,22 @@ typedef struct {
 
 :::note
 
-此处不同的sensor的EMB信息结构有所不同，因此每个sensor要解析EMB信息结构，都需要进行自定义实现，其主要功能：
+此处不同的 sensor 的 EMB 信息结构有所不同，因此每个 sensor 要解析 EMB 信息结构，都需要进行自定义实现，其主要功能：
 
-- 解码EMB源数据，按sensor手册排布，解出sensor的相关信息：帧计数、曝光、温度等。
-- 将sensor的自定义信息转换为通用的embed_data_info_t结构，输出给用户使用。
+- 解码 EMB 源数据，按 sensor 手册排布，解出 sensor 的相关信息：帧计数、曝光、温度等。
+- 将 sensor 的自定义信息转换为通用的 embed_data_info_t 结构，输出给用户使用。
 
 :::
 
 ### 使用方式
 
-此处EMB数据的接收与解析其实是2个部分：
+此处 EMB 数据的接收与解析其实是 2 个部分：
 
-接收部分：从sensor(经SerDes后)输出到MIPI，最终通过CIM将其下到DDR，通过 `hbn_vnode_getframe` 接口获取EMB帧。
+接收部分：从 sensor(经 SerDes 后)输出到 MIPI，最终通过 CIM 将其下到 DDR，通过 `hbn_vnode_getframe` 接口获取 EMB 帧。
 
-解析部分：从CIM的buff管理中获取EMB类型的源数据，调用sensor自定义解析函数，通过 `hbn_camera_parse_emb` 接口获取结构化数据
+解析部分：从 CIM 的 buff 管理中获取 EMB 类型的源数据，调用 sensor 自定义解析函数，通过 `hbn_camera_parse_emb` 接口获取结构化数据
 
-#### API说明
+#### API 说明
 
 头文件：`source/hobot-multimedia-dev/usr/hobot/include/hb_camera_interface.h`
 

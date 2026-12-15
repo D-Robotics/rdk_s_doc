@@ -8,7 +8,7 @@ description: "sample_timesync_imu_lidar 使用说明：Alubi LPMS-IG2 IMU（CAN 
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 3.2 MCU（imu）和 Acore（lidar）时间同步方案
+# MCU（imu）和 Acore（lidar）时间同步方案
 
 sample_timesync_imu_lidar 验证 Alubi LPMS-IG2 惯性测量单元 IMU（Inertial Measurement Unit）与 RoboSense Helios32 激光雷达两路数据的时间戳是否处于同一时间基准，并且长期稳定。读完本页可以完成 IMU 参数配置、三个程序的编译与运行，并按输出判断两路数据是否对齐。
 
@@ -60,7 +60,7 @@ RDK S100 为已验证平台。本页全部接线、命令与实测数据均来�
 
 <DocScope products="RDK S600">
 
-本页内容基于 RDK S100 实测。本样例未适配 RDK S600，CAN（Controller Area Network，控制器局域网）接口编号与 IPC映射、雷达网口与 /dev/ptpN 的对应关系以实际硬件为准。验证前不要按本页参数在 RDK S600 上运行。
+本页内容基于 RDK S100 实测。本样例未适配 RDK S600，CAN（Controller Area Network，控制器局域网）接口编号与 IPC 映射、雷达网口与 /dev/ptpN 的对应关系以实际硬件为准。验证前不要按本页参数在 RDK S600 上运行。
 
 </DocScope>
 

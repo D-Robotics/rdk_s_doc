@@ -8,7 +8,7 @@ description: "传感器时间同步原理：Camera 的工作模式（卷帘/全�
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 2 时间同步原理（传感器）
+# 时间同步原理（传感器）
 
 ## Camera
 
@@ -40,8 +40,8 @@ sensor 收到外部触发信号后先曝光（Integration），曝光结束经 M
 
 下面以 ISX031 为例计算同步曝光模式下的曝光中心时刻。
 
-1. ISX031 是Rolling Shutter sensor，当前使用的是同步曝光模式。
-    - Rolling shutter sensor特点： 逐行曝光，逐行readout，积分和读出交织，每行曝光时刻不同
+1. ISX031 是 Rolling Shutter sensor，当前使用的是同步曝光模式。
+    - Rolling shutter sensor 特点： 逐行曝光，逐行 readout，积分和读出交织，每行曝光时刻不同
 2. ISX031 是片内带 ISP（Image Signal Processor，图像信号处理器）的 YUV sensor。示波器实测的三个延迟如下。
 
 延迟的测算方法见下图。以板端发出 LPWM 的时刻 trig_tv 为起点，依次经过 LPWM 链路延迟、sensor 内部固定延迟、曝光、片内 ISP 读出和 MIPI 链路延迟，到达板端 MIPI 收到 FS 的时刻 tv。tv 减 trig_tv 即为实测的总延迟。
@@ -50,14 +50,14 @@ sensor 收到外部触发信号后先曝光（Integration），曝光结束经 M
 
 | 测量点 | 实测 | 条件 |
 |---|---|---|
-| 板端发出 LPWM 到 cim 收到 fs短包 | 23835us(tv - trig_tv)  | - |
+| 板端发出 LPWM 到 cim 收到 fs 短包 | 23835us(tv - trig_tv)  | - |
 | 板端发出 LPWM 到 sensor 收到 FSYNC | 15 µs | 示波器，是德 DSO-X 4054A |
 | sensor 收到 FSYNC 到 readout start | 23800 µs | 遮光帽遮黑，曝光上限 20 ms |
-| EMB 曝光时长 | 20000 µs | 通过获取iemb数据读取的 |
+| EMB 曝光时长 | 20000 µs | 通过获取 iemb 数据读取的 |
 | readout start 到板端 MIPI 收到 FS | 18.6 µs | 示波器 |
 | 片内 ISP 流水线 | 3.8 ms（23800 − 20000） | 厂商说明 |
 
-23800 与 20000 之差 3.8 ms 是像素读出后片内 ISP 的流水线耗时，外部不可测，不进曝光时刻公式。曝光中心按下面的公式计算，曝光时长每帧从 EMB 嵌入数据解析（isx031std-30fps-iemb 配置），随环境亮度变化。
+23800 与 20000 之差 3.8 ms 是像素读出后片内 ISP 的流水线耗时，外部不可测，不进曝光时刻公式。曝光中心按下面的公式计算，曝光时长每帧从 EMB 嵌入数据解析（isx031std-30 fps-iemb 配置），随环境亮度变化。
 
 ```text
 曝光中心 = trig_tv + trig_delay_us + ((active_lines − 1) × trow_us + 曝光时长) / 2

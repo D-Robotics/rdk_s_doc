@@ -21,7 +21,7 @@ hobot-timesync 服务为每个网口运行一个 ptp4l 实例，支持 gPTP 与 
 系统时钟、RTC 与 NTP 的基本用法见 [时钟与 RTC 同步](/System_configuration/rtc_ntp)。
 
 :::note 版本可用性
-srpi-config 的 Time Sync 由 hobot-configs 包的 hobot-timesync 服务提供，需要 hobot-configs、hobot-io 5.3.0 及以上（见 [srpi-config 工具配置](./04_srpi_config/01_overview.md)）。S100 4.0.5 没有该菜单，用本文的[手工运行 ptp4l / phc2sys](#manual_ptp4l)。
+srpi-config 的 Time Sync 由 hobot-configs 包的 hobot-timesync 服务提供，需要 hobot-configs、hobot-io 5.3.0 及以上（见 [srpi-config 工具配置](./04_srpi_config/01_overview.md)）。S100 4.0.5 没有该菜单，用本文的 [手工运行 ptp4l / phc2sys](#manual_ptp4l)。
 <DocScope products="RDK S600">
 
 S600 5.3.0 以上已包含该服务。

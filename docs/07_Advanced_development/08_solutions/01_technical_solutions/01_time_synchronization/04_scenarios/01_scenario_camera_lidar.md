@@ -8,7 +8,7 @@ description: "sample_timesync_camera_lidar 使用说明：ISX031STD 相机 LPWM 
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 3.1 Acore（lidar 和 camera）时间同步方案
+# Acore（lidar 和 camera）时间同步方案
 
 sample_timesync_camera_lidar 验证 ISX031STD 相机、Mid-360 激光雷达点云与雷达内置 IMU 三路数据的时间戳是否处于同一时间基准，给出量化的对齐偏差和自动判定结论。读完本页可以完成样例的前置条件配置、编译与运行，并按输出判断三路数据是否对齐。
 
@@ -20,7 +20,7 @@ sample_timesync_camera_lidar 验证 ISX031STD 相机、Mid-360 激光雷达点�
 ## 功能概述
 
 1. 雷达两路数据的包头 PTP 时间戳（time_type 为 1）来自雷达锁定的板端网卡硬件时钟 PHC（PTP Hardware Clock）。
-2. 相机帧的触发时刻 trig_tv 由 CIM（相机输入模块）在 LPWM触发边沿硬件锁存。trig_tv 所在的时间轴随平台不同，两个平台的同步链路分列如下。
+2. 相机帧的触发时刻 trig_tv 由 CIM（相机输入模块）在 LPWM 触发边沿硬件锁存。trig_tv 所在的时间轴随平台不同，两个平台的同步链路分列如下。
 
 <DocScope products="RDK S100">
 
@@ -198,7 +198,7 @@ RDK S100 另需以下三项。相机时间戳走 RTC 轴，依赖 MCU 固件与 
 |---|---|---|
 | MCU 固件开启 TimeSync 服务 | 刷入 firmware/S100/ 下的固件，见 [MCU 固件](#mcu-firmware) | `cat /sys/class/remoteproc/remoteproc_mcu1/mcu_version` 查看构建时间。timesync_sample 日志无 `ipc send data failed` |
 | PHC0 与 RTC 已同步 | `timesync_sample -p 0 -P 4 -r` 持续运行，见 [timesync_sample](#timesync-sample) | MCU 日志出现 `Get Time From Acore success` |
-| sensor 配置 | isx031std-30fps-iemb，LPWM trigger_source 8，30 fps，见 [sensor 配置](#sensor-config) | 相机起流后有帧 |
+| sensor 配置 | isx031std-30 fps-iemb，LPWM trigger_source 8，30 fps，见 [sensor 配置](#sensor-config) | 相机起流后有帧 |
 
 </DocScope>
 
@@ -209,8 +209,8 @@ RDK S600 另需以下四项。相机时间戳走 PTP 轴，不需要刷 MCU 固�
 | 条件 | 操作 | 检查 |
 |---|---|---|
 | hobot-timesync 服务已配置 phc2sys | 用 srpi-config 把 eth0 设为 master-gptp，phc2sys 源选 eth0，目标勾选 eth1 与 CLOCK_REALTIME，见 [phc2sys 行](/System_configuration/ptp_timesync#phc2sys-行) | `systemctl status hobot-timesync` 输出中的 phc2sys 行为源 eth0、目标 eth1 与 CLOCK_REALTIME，见 [状态查看](/System_configuration/ptp_timesync#状态查看) |
-| hobot_cim 驱动含 trig_tv 换算修复 | 使用 RDK OS V5.1.0 镜像，已实测满足要求（自带驱动含修复）；更早版本按[常见问题](#sync-verify-faq)处理 | 起流后 dmesg 无 `diff time abnormal` |
-| libisx031std.so 支持 iemb 配置 | 使用 RDK OS V5.1.0 镜像，已实测满足要求（自带库已支持）；更早版本按[常见问题](#sync-verify-faq)处理 | `hbn_camera_create` 不报 -65546 |
+| hobot_cim 驱动含 trig_tv 换算修复 | 使用 RDK OS V5.1.0 镜像，已实测满足要求（自带驱动含修复）；更早版本按 [常见问题](#sync-verify-faq) 处理 | 起流后 dmesg 无 `diff time abnormal` |
+| libisx031std.so 支持 iemb 配置 | 使用 RDK OS V5.1.0 镜像，已实测满足要求（自带库已支持）；更早版本按 [常见问题](#sync-verify-faq) 处理 | `hbn_camera_create` 不报 -65546 |
 | 使用 sync_cfg_s600.json 运行 | globaltime 为 1、ts_if 为 eth1、mipi_rx 为 3、lpwm_offset_us 为 11，见 [配置说明](#sync-verify-config) | run_s600.sh 的 `Set global time source` 步骤打印 `ts_if: eth1 (xgmac0 -> phcindex 3)` 与 `globaltime source: 1` |
 
 </DocScope>
@@ -349,11 +349,11 @@ RDK S600 上 timesync_sample 由 run_s600.sh 启动，只负责打开 gmac 秒�
 
 #### sensor 配置 {#sensor-config}
 
-相机样例依赖 hobot-spdev 里的 isx031std-30fps-iemb 配置，两个平台通用的项如下。
+相机样例依赖 hobot-spdev 里的 isx031std-30 fps-iemb 配置，两个平台通用的项如下。
 
 | 项 | 值 | 说明 |
 |---|---|---|
-| 配置文件 | `hobot-spdev/src/vp_sensors/isx031std/linear_1920x1536_yuv422_30fps_4lane_iemb.c` | sensor_name 为 isx031std-30fps-iemb，按名称匹配 hobot-spdev 的配置列表，对应 sync_cfg 的 runtime.sensor_name |
+| 配置文件 | `hobot-spdev/src/vp_sensors/isx031std/linear_1920x1536_yuv422_30fps_4lane_iemb.c` | sensor_name 为 isx031std-30 fps-iemb，按名称匹配 hobot-spdev 的配置列表，对应 sync_cfg 的 runtime.sensor_name |
 | 输出格式 | 1920×1536 YUV422，30 fps，4 lane | 片内带 ISP 的 YUV sensor |
 | config_index | 576 | bit9 触发同步模式（B_TRIG_SHUTTER_SYNC）加 bit6 使能 F-EBD 嵌入数据行输出（B_EMBEDDED_DATA） |
 | LPWM | trigger_source 8、trigger_mode 1、period 33334 µs、duty_time 100 µs | 由 Acore 网卡 PPS 触发，每帧一次 |
@@ -642,7 +642,7 @@ RDK S100 使用 sync_cfg_s100.json：
 | sensor.trow_us | 19.04 | 相邻两行曝光开始的时间间隔 |
 | runtime.duration_s | 60 | 采集时长，run_s100.sh 参数或 `-d` 可覆盖 |
 | runtime.pcl_port / imu_port | 56301 / 56401 | 点云 / IMU 的 UDP 端口 |
-| runtime.sensor_name | isx031std-30fps-iemb | vp sensor 配置名，按 sensor_name 匹配 hobot-spdev 的配置列表，不依赖列表顺序。找不到时打印可用列表并退出 |
+| runtime.sensor_name | isx031std-30 fps-iemb | vp sensor 配置名，按 sensor_name 匹配 hobot-spdev 的配置列表，不依赖列表顺序。找不到时打印可用列表并退出 |
 | runtime.link_port | 0 | GMSL link 编号 |
 | runtime.mipi_rx | 4 | 相机所在 GMSL 解串器口，isx031std 在 RDK S100 为 4。不是本平台合法口时起流前报错退出 |
 | runtime.lpwm_offset_us | 0 | 大于 0 时覆盖 sensor 配置里 LPWM 的 offset，为 0 时用 sensor 配置原值 |
@@ -665,7 +665,7 @@ RDK S600 使用 sync_cfg_s600.json：
 | sensor.trow_us | 19.04 | 相邻两行曝光开始的时间间隔 |
 | runtime.duration_s | 60 | 采集时长，run_s600.sh 参数或 `-d` 可覆盖 |
 | runtime.pcl_port / imu_port | 56301 / 56401 | 点云 / IMU 的 UDP 端口 |
-| runtime.sensor_name | isx031std-30fps-iemb | vp sensor 配置名，按 sensor_name 匹配 hobot-spdev 的配置列表，不依赖列表顺序。找不到时打印可用列表并退出 |
+| runtime.sensor_name | isx031std-30 fps-iemb | vp sensor 配置名，按 sensor_name 匹配 hobot-spdev 的配置列表，不依赖列表顺序。找不到时打印可用列表并退出 |
 | runtime.link_port | 0 | GMSL link 编号 |
 | runtime.mipi_rx | 3 | 相机所在 GMSL 解串器口，RDK S600 的 GMSL 口为 0～3，按相机实际所接的口改。不是本平台合法口时起流前报错退出 |
 | runtime.lpwm_offset_us | 11 | 覆盖 sensor 配置里 LPWM 的 offset。RDK S600 的 fixed mode 秒脉冲上升沿即整秒，取 11 让 PPS 落在 LPWM 波形的低电平区 |
@@ -686,7 +686,7 @@ eth0 上已有另一个 ptp4l（例如 hobot-timesync 服务）在运行，或�
 
 ### camera 无帧
 
-触发信号没有到 sensor。检查 sensor 配置是否为 isx031std-30fps-iemb、LPWM trigger_source 是否为 8、帧率是否为 30 fps，见 [sensor 配置](#sensor-config)。
+触发信号没有到 sensor。检查 sensor 配置是否为 isx031std-30 fps-iemb、LPWM trigger_source 是否为 8、帧率是否为 30 fps，见 [sensor 配置](#sensor-config)。
 
 ### 提示 sensor "xxx" not found
 
@@ -722,7 +722,7 @@ RESULT 第二条为 no，落在网格上的帧比例掉到百分之几。可能�
 |---|---|
 | LPWM 失锁 | 按 [gPTP master](#gptp-master) 确认 ptp4l 与雷达锁定 |
 | 相机起流前没设 globaltime 2 | 用 run_s100.sh 运行，它在相机起流前设置 globaltime |
-| eth0 PPS 的模式变了 | isx031std-30fps-iemb 的 offset 29800 µs 按 Acore eth0 PPS fixed mode（上升沿在 536.871 ms）计算。用 ethtool 切成 flex mode 后上升沿在整秒，offset 要按 [多路 Camera 及与 Lidar 同步](./index.md) 的公式重算 |
+| eth0 PPS 的模式变了 | isx031std-30 fps-iemb 的 offset 29800 µs 按 Acore eth0 PPS fixed mode（上升沿在 536.871 ms）计算。用 ethtool 切成 flex mode 后上升沿在整秒，offset 要按 [多路 Camera 及与 Lidar 同步](./index.md) 的公式重算 |
 
 按本页步骤用 run_s100.sh 运行时，重点排查第三个原因（S600 不涉及，其 offset 由配置覆盖）。
 

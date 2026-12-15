@@ -7,7 +7,7 @@ description: "时间同步应用场景：示例源码目录与编译，多路 Ca
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 3 应用场景介绍
+# 应用场景介绍
 
 ## 多路 Camera 同步
 

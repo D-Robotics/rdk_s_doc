@@ -15,12 +15,12 @@ description: "V4L2 模式的故障定位：驱动、节点、链路、数据四�
 
 | 层 | 检查命令 | 正常判据 | 异常去向 |
 | --- | --- | --- | --- |
-| 驱动 | `lsmod \| grep -E "vid_v4l2\|v4l2_cim"` | V4L2 七个模块都在，HBN 模块不在 | 回到[切换到 V4L2 模式](./02_mode_switch.md)按顺序重载 |
-| 节点 | `ls /dev/video*`、`v4l2-ctl --list-devices` | 出现 `vs-video*` 节点 | 场景未生效或实体缺失，见[选择场景与定位设备节点](./03_scene_and_nodes.md) |
+| 驱动 | `lsmod \| grep -E "vid_v4l2\|v4l2_cim"` | V4L2 七个模块都在，HBN 模块不在 | 回到 [切换到 V4L2 模式](./02_mode_switch.md) 按顺序重载 |
+| 节点 | `ls /dev/video*`、`v4l2-ctl --list-devices` | 出现 `vs-video*` 节点 | 场景未生效或实体缺失，见 [选择场景与定位设备节点](./03_scene_and_nodes.md) |
 | 链路 | `media-ctl -p` | 采集节点有 `[ENABLED]` 链路，计数大于 0 | 场景参数或实体名有误，重新加载 `vid_v4l2` |
 | 数据 | `v4l2-ctl -d /dev/videoN --get-fmt-video` 后抓帧 | 格式与 sensor 输出一致，能取到帧 | 见下方现象速查 |
 
-切换 HBN 与 V4L2 是全有或全无的操作：出现半残状态（部分模块属于 HBN、部分属于 V4L2）时，重启开发板后按[切换到 V4L2 模式](./02_mode_switch.md)的顺序重新操作。
+切换 HBN 与 V4L2 是全有或全无的操作：出现半残状态（部分模块属于 HBN、部分属于 V4L2）时，重启开发板后按 [切换到 V4L2 模式](./02_mode_switch.md) 的顺序重新操作。
 
 ## 现象速查
 
@@ -29,13 +29,13 @@ description: "V4L2 模式的故障定位：驱动、节点、链路、数据四�
 | 加载后没有 `/dev/video*` | 驱动层 | 前端模块未加载或顺序不对；`vid_v4l2` 必须最后加载 |
 | 节点在，链路计数为 0 | 链路层 | 未指定 `scene`/`scene_table`，或实体名写错 |
 | `--get-fmt-video` 报 `Invalid argument` | 数据层 | 未接模组或 sensor 驱动未加载，格式未建立 |
-| `DQBUF` 一直阻塞 | 链路层 | 上游无帧：核对 sensor 供电、MIPI 链路、`isp_service` 是否运行；I2C 与 MIPI 层面的排查见[Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
+| `DQBUF` 一直阻塞 | 链路层 | 上游无帧：核对 sensor 供电、MIPI 链路、`isp_service` 是否运行；I2C 与 MIPI 层面的排查见 [Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
 | 图像全黑或全绿 | 数据层 | 曝光未收敛（增大 `--stream-skip`）、镜头遮挡、sensor 初始化失败 |
 | 图像错位、撕裂或边缘彩色条纹 | 数据层 | 解码行宽与上报的 `Bytes per Line` 不一致 |
 | 颜色异常（偏绿、偏紫） | 数据层 | 曝光或白平衡未收敛；RAW 节点直读未做去马赛克 |
 | 帧率低于预期 | 数据层 | `isp_service` 未运行（RAW sensor）、多路超出带宽、下游处理阻塞未及时归还缓冲 |
 | 多路画面时间不同步 | 数据层 | 用 `v4l2_buffer.timestamp` 或元数据时间戳对齐，不使用应用侧收帧时刻 |
-| GDC 校正结果错位 | 数据层 | 输入输出 stride 与链路不符，见[使用 GDC 畸变校正](./06_gdc.md) |
+| GDC 校正结果错位 | 数据层 | 输入输出 stride 与链路不符，见 [使用 GDC 畸变校正](./06_gdc.md) |
 | `rmmod` 卡住不返回 | 驱动层 | 解串器卸载阻塞（`max96712` 实测出现过）：重启开发板后重做 |
 | 卸载 `vid_v4l2` 时系统重启 | 驱动层 | 有采集实例未关闭；先停所有采集程序再卸载 |
 
@@ -50,7 +50,7 @@ dmesg | grep -iE "vid_v4l2|vs-video|scene_table|link :|mipi|cim|isp|sensor"
 | `total scene_table:...` | 加载时实际传入的场景字符串 |
 | `scene_table: num_link N` | 解析出的链接条数，与 `media-ctl -p` 的 `[ENABLED]` 计数对比 |
 | `link :` | 每条链接的建链记录；在实体查找之前打印，实体缺失时也会打印 |
-| `close sensor failed` 持续出现 | sensor 关闭失败，常见于加载的 sensor 驱动与实际接入的模组不匹配；进一步排查见[Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
+| `close sensor failed` 持续出现 | sensor 关闭失败，常见于加载的 sensor 驱动与实际接入的模组不匹配；进一步排查见 [Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
 | `camera_init_result ... invalid wake` | sensor 未被唤醒，核对模组供电与 I2C 链路 |
 | `init_fmt ...` | 每次 `S_FMT` 后驱动的格式决策（宽高、行宽、缓冲区大小） |
 | `calb_load ... timeout` | ISP 标定加载超时；无标定运行会导致颜色异常 |

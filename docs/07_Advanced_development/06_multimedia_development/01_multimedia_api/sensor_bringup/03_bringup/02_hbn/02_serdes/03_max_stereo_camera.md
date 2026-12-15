@@ -13,13 +13,13 @@ description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D
 - 相对单目流程（见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md)），双目的差异集中在三处：
   1. **sensor 驱动**：
     - 用两个 mode_type（emode）区分左右目，两颗 sensor 共享一颗加串器
-    - 加串器初始化下沉到 serial 模块， 不在sensor 驱动中调用
+    - 加串器初始化下沉到 serial 模块， 不在 sensor 驱动中调用
   2. **App 配置：vp_sensors**：
     - 左右目各一份 vp_sensor 配置，`addr` 错开、`extra_mode` 与驱动左右目 emode 一一对应
-    - `sensor_group_count = 2`： SDK中的多媒体示例程序用来做参数校验，用户正式程序可以忽略
+    - `sensor_group_count = 2`： SDK 中的多媒体示例程序用来做参数校验，用户正式程序可以忽略
   3. **应用程序**：
-    - SDK 中的示例程序：调用`vp_sensors.c` 中实现的函数 按 link 运行时拼接 `link_desp`（`+` 分隔同链多颗 sensor）和 vc 分配。
-    - 用户自己的程序：按照实际接入的sensor 情况，配置固定的 `link_desp` 与 vc (参考[Serdes 模组概述](./01_debug_config.md#link_desp) 中**场景四**和**场景五**)
+    - SDK 中的示例程序：调用 `vp_sensors.c` 中实现的函数 按 link 运行时拼接 `link_desp`（`+` 分隔同链多颗 sensor）和 vc 分配。
+    - 用户自己的程序：按照实际接入的 sensor 情况，配置固定的 `link_desp` 与 vc (参考 [Serdes 模组概述](./01_debug_config.md#link_desp) 中**场景四**和**场景五**)
 - 通用概念与 dts 配置请先阅读 [Camera 调试指南](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview)。
 
 :::note
@@ -31,35 +31,35 @@ description: "MAXIM GMSL 双目 sensor 点亮流程（以 OG05D1S ×2 + MAX9295D
 - og05d1s 驱动目录：`source/hobot-camera/drivers/sensor/og05d1sstd`
 - serial 驱动目录：`source/hobot-camera/drivers/sensor/serial/max9295d`
 - deserial 驱动目录：`source/hobot-camera/drivers/deserial/max96712`
-- App 配置 vp_sensors目录：`source/hobot-spdev/src/vp_sensors/og05d1sstd`
+- App 配置 vp_sensors 目录：`source/hobot-spdev/src/vp_sensors/og05d1sstd`
 - 示例程序目录：`source/hobot-multimedia-samples/debian/app/multimedia_samples/sample_vin`
 src/deserial/
 ## 双目模组信息
 必须拿到双目模组的信息才能进行驱动和 vp_sensors 的配置
 
 ### 硬件框图
-![KKC5M01硬件框图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/KKC5M01.png)
+![KKC5M01 硬件框图](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/camsys/KKC5M01.png)
 ### 加串器引脚分配
 
 瞰瞰双目双目模组的加串器 MAX9295D 引脚分配如下（来源：KK 提供的串行器硬件接口配置表，备注列照录原文）：
 
 | 引脚 | 接线网络 | 备注 |
 | --- | --- | --- |
-| MFP0 | IMU_FSIN | IMU同步输入/输出 |
-| MFP1 | IMU_FSOUT | IMU同步输出(预留) |
-| MFP2 | EEPROM_WP | EEPROM写保护 |
-| MFP3 | CAMR1_RESET | SENSOR1复位 |
-| MFP4 | CFG0 | 串行器I2C地址选择0X80 |
-| MFP5 | CFG1 | 串行器COAX、GMSL2、6Gbps模式选择 |
-| MFP6 | CAMR1_INTR | SENSOR1错误中断输出(INTR,ERRB) |
-| MFP7 | FSYNC | SENSOR1,SENSOR2 PWM同步 |
-| MFP8 | CAMR2_RESET | SENSOR2复位 |
-| MFP9 | CAMR2_INTR | SENSOR2错误中断输出(INTR,ERRB) |
-| MFP10 | IMU_RST | IMU复位脚 |
+| MFP0 | IMU_FSIN | IMU 同步输入/输出 |
+| MFP1 | IMU_FSOUT | IMU 同步输出(预留) |
+| MFP2 | EEPROM_WP | EEPROM 写保护 |
+| MFP3 | CAMR1_RESET | SENSOR1 复位 |
+| MFP4 | CFG0 | 串行器 I2C 地址选择 0X80 |
+| MFP5 | CFG1 | 串行器 COAX、GMSL2、6Gbps 模式选择 |
+| MFP6 | CAMR1_INTR | SENSOR1 错误中断输出(INTR,ERRB) |
+| MFP7 | FSYNC | SENSOR1,SENSOR2 PWM 同步 |
+| MFP8 | CAMR2_RESET | SENSOR2 复位 |
+| MFP9 | CAMR2_INTR | SENSOR2 错误中断输出(INTR,ERRB) |
+| MFP10 | IMU_RST | IMU 复位脚 |
 | MFP11 | IMU_I2C_SDA | IMU I2C/UART_RX (预留) |
 | MFP12 | IMU_I2C_SCL | IMU I2C/UART_TX (预留) |
-| MFP13 | IMU_ACCEL_INT1 | IMU ACCEL中断 |
-| MFP14 | IMU_GYRO_INT3 | IMU GYRO中断 |
+| MFP13 | IMU_ACCEL_INT1 | IMU ACCEL 中断 |
+| MFP14 | IMU_GYRO_INT3 | IMU GYRO 中断 |
 | MFP15 | I2C_SDA | Sensor_L,Sensor_R,EEPROM,IMU |
 | MFP16 | I2C_SCL | Sensor_L,Sensor_R,EEPROM,IMU |
 
@@ -87,7 +87,7 @@ src/deserial/
 2. EEPROM 对应 `eeprom_addr = 0x50`
 3. MAX9295D 对应 `serial_addr = 0x40`
 
-## dts配置
+## dts 配置
 
 - GMSL dts 涉及 vcon GMSL RX、poc_map、deserial 节点等，与单目一致，配置方法参考 [修改平台设备树](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#修改平台设备树-dts)。
 
@@ -312,7 +312,7 @@ static int32_t sensor_config_index_trig_mode(sensor_info_t *sensor_info)
 
 流程中通用层接口（`vin_sensor_emode_parse` / `DESERIAL_MAXOPS` / `TRIG_PIN` / `mfp_cfg` / `max_serial_mfp_config`）的说明见 [MAXIM GMSL 单目相机 Bring-Up](./02_max_camera.md#sensor_config_index_trig_shutter_mode)。
 
-#### 2A相关回调函数
+#### 2A 相关回调函数
 
 RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar0820std 正好相反）：
 
@@ -322,7 +322,7 @@ RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar08
 
 ### 驱动部署
 1. 进入 RDK 根目录， 执行 `./mk_debs.sh hobot-camera` 编译并打包
-2. 把生成的deb包 `out/product/deb_packages/hobot-camera_*_arm64.deb`，传输到 RDK板子上
+2. 把生成的 deb 包 `out/product/deb_packages/hobot-camera_*_arm64.deb`，传输到 RDK 板子上
 3. 在板子中执行 `dpkg -i hobot-camera_*_arm64.deb` 命令安装 deb 包
 
 ## App 配置：vp_sensors
@@ -369,15 +369,15 @@ RAW sensor 板端跑 ISP，这三个接口**都要注册**（与 YUV 单目 ar08
 |           | `vc_index`                  | 静态均为 0，运行时按 link_desp token 分配（左 0 / 右 1） |
 |           | `cim_isp_flyby`             | 0（offline）                                    |
 |           | `ipi_channels`              | 1                                               |
-|           | `lpwm_attr`                 | 30fps 周期 33333µs 触发波形（fsync 触发源）     |
+|           | `lpwm_attr`                 | 30 fps 周期 33333µs 触发波形（fsync 触发源）     |
 | VIN 输出  | `ddr_en`                    | 1                                               |
 |           | `wstride`                   | 3904（align32(2592×12/8)=3888→3904，与 ISP 对齐） |
 |           | `pack_mode`                 | 1                                               |
 |           | `pingpong_ring`             | 1                                               |
 | ISP       | `isp_attr` 等               | 非 NULL（hw_id 3 / slot_id 4），RAW 走板端 ISP  |
 
-### SDK的示例程序需要的参数
-由于 SDK 支持多种 serdes模组，并且模组是可插拔的，所以增加如下3个环节，适配这种动态插拔的情况（客户的正式程序中不需要）
+### SDK 的示例程序需要的参数
+由于 SDK 支持多种 serdes 模组，并且模组是可插拔的，所以增加如下 3 个环节，适配这种动态插拔的情况（客户的正式程序中不需要）
 
 #### sensor_group_count 校验
 
@@ -430,7 +430,7 @@ VC 分配在上一节 link_desp 拼接完成之后、deserial 与 vin node 创�
 ## 程序验证
 
 ### 同时获取双目图像
- **get_multi_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:1@512`（`+`号两端分别对应左目和右目）时表示当前link 接入了一个双目
+ **get_multi_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:1@512`（`+` 号两端分别对应左目和右目）时表示当前 link 接入了一个双目
     ```sh
      ./get_multi_vin_data -c "sensor=22 link=0" -c "sensor=23 link=0"
         Using index:22  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_left.c
@@ -464,7 +464,7 @@ VC 分配在上一节 link_desp 拼接完成之后、deserial 与 vin node 创�
         Dump image to file(handle_100197_chn0_2592x1944_stride_3904_frameid_1_ts_444916626109350.raw), size(7589376) succeeded
     ```
 ### 只获取单目图像
- **get_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:0@512`（`+`号两端的配置完全一致）时表示 双目模组只跑单目
+ **get_vin_data**：link_desp 配置成 `og05d1sstd:0@512+og05d1sstd:0@512`（`+` 号两端的配置完全一致）时表示 双目模组只跑单目
     ```sh
     ./get_vin_data -s 22 -l 0
         Using index:22  sensor_name:og05d1sstd-30fps  config_file:linear_2592x1944_raw12_30fps_left.c

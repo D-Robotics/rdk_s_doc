@@ -8,38 +8,38 @@ description: "RDK S100/S600 时间同步的硬件原理：时钟域、UTC 引入
 import DocScope from '@site/src/components/DocScope';
 ```
 
-# 1.1 硬件描述
+# 硬件描述
 
 ## 时间同步整体描述{#principle}
 
 1. 时间同步主要用于从外部时间源获取时间或者使用内部的时间源为基准进行同步
-2. 同步系统的RTC 时间、ETH（PHC）时间、Linux系统时间，同步后，其他设备共用同一时间基准进行处理
+2. 同步系统的 RTC 时间、ETH（PHC）时间、Linux 系统时间，同步后，其他设备共用同一时间基准进行处理
 
 1. 系统中同时存在多个时钟，内部时间源如下：
-    - Main Domain：ETH0、ETH1（基于PHC硬件）,系统时间
+    - Main Domain：ETH0、ETH1（基于 PHC 硬件）,系统时间
     - MCU：RTC 
-2. 系统中除了支持标准的 PTP/gPTP同步方式外，还支持 timesync_sample进行外部和内部时间的同步
-3. timesync_sample 可以支持 外部UTC时间同步和PHC和RTC、系统时间的同步
+2. 系统中除了支持标准的 PTP/gPTP 同步方式外，还支持 timesync_sample 进行外部和内部时间的同步
+3. timesync_sample 可以支持 外部 UTC 时间同步和 PHC 和 RTC、系统时间的同步
    - timesync_sample 依赖 PPS 完成时间的同步， PPS 的作用是为各时钟提供同一时刻的参考沿
-   - 系统的RTC、ETH（PHC）时间源支持输出PPS信号和接收PPS信号
+   - 系统的 RTC、ETH（PHC）时间源支持输出 PPS 信号和接收 PPS 信号
    - timesync_sample 同步的原理是在 PPS 在秒脉冲上升沿抓取各时钟源的快照（snapshot），计算时钟之间的偏差 offset ，对齐时间
-4. LPWM 进行曝光同步 需要PPS外部触发，外部触发源可以来自RTC、ETH、外部PPS的PPS输出
+4. LPWM 进行曝光同步 需要 PPS 外部触发，外部触发源可以来自 RTC、ETH、外部 PPS 的 PPS 输出
 
 
 ![时间同步整体架构](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_system_software/time_sync_architecture.png)
 
-数据面时间 ：为各sensor数据帧提供时间,精度要求较高,需要单调递增
+数据面时间 ：为各 sensor 数据帧提供时间,精度要求较高,需要单调递增
 
-1. 数据面时间硬件通路：支持CIM 和Can 硬件锁存RTC时间，由硬件完成
-2. 数据面时间软件通路：支持SPI I2C等中断中获取 RTC时间，由软件完成
+1. 数据面时间硬件通路：支持 CIM 和 Can 硬件锁存 RTC 时间，由硬件完成
+2. 数据面时间软件通路：支持 SPI I2C 等中断中获取 RTC 时间，由软件完成
 
 管理面时间：用于各时间源之间的对齐和提供墙上时间
 
-1. 管理面时间软件通路：使用硬件时间戳，时间源之间由软件协议对齐，包含PTP/gPTP同步方式和timesync_sample同步方式
+1. 管理面时间软件通路：使用硬件时间戳，时间源之间由软件协议对齐，包含 PTP/gPTP 同步方式和 timesync_sample 同步方式
 
 使用时间源的硬件：
-1. CIM、CAN 使用 RTC snapshot时间
-2. IMU、USS、Rader 、Lidar等外设
+1. CIM、CAN 使用 RTC snapshot 时间
+2. IMU、USS、Rader 、Lidar 等外设
 ### 时钟域
 
 系统中参与时间同步的时钟见下表。每个时钟只能由属主一侧修改，这决定了各场景中由哪一侧执行修正。
@@ -66,7 +66,7 @@ S600 的 MCU 侧另有 `TimeKeeperXgmacShadow`。MCU 通过影子寄存器只读
 与传感器数据相关的时间轴有三条，所有对齐都以这三条轴为参考。
 
 1. PHC 是网卡自带的硬件时钟。
-2. RTC 指 MCU侧维护的实时时钟。Acore 指 SoC 上运行 Linux 的主核域。IPC 是 Acore 与 MCU 之间传递数据的通道。
+2. RTC 指 MCU 侧维护的实时时钟。Acore 指 SoC 上运行 Linux 的主核域。IPC 是 Acore 与 MCU 之间传递数据的通道。
 3. LPWM 是 触发信号源，由 PPS 触发后按配置输出方波。CIM 是相机输入模块，接收 MIPI 图像并锁存触发时间戳。两个平台上相机时间戳所在的时间轴不同，下表按平台分列。
 
 <DocScope products="RDK S100">
@@ -257,7 +257,7 @@ echo 1 >/sys/devices/platform/soc/soc:globaltime/phcindex
 | 编号 | 来源 | 周期 | 典型用途 |
 |---|---|---|---|
 | 0 | MCU RTC PPS（MCU 侧 RTC 输出） | 1 s，默认输出 | 以 MCU RTC 为参考给 Acore PHC 对齐时的快照源，见 [方案二](./02_software_config.md#quick_start_scheme2) |
-| 2 | PPS0 pad（外部输入） | 由外部信号决定 | 接入 GPS 等外部 PPS。引脚复用需先[修改](#pps_pad_config) |
+| 2 | PPS0 pad（外部输入） | 由外部信号决定 | 接入 GPS 等外部 PPS。引脚复用需先 [修改](#pps_pad_config) |
 | 3 | PPS1 pad（外部输入） | 由外部信号决定 | 接入 GPS 等外部 PPS |
 | 4 | PPS2 pad（外部输入，或对外的 PPS 输出） | 由外部信号决定 | 接入 GPS 等外部 PPS，或把内部 PPS 输出到外部。输入与输出共用同一个 pad，由 FUN_SEL 二选一，[配置方法](#pps_pad_config) |
 | 8 | Acore eth0 PPS | [周期可配](#acore_eth_pps_output)，常用 1 s、400 ms | 对外输出 PPS，可触发 LPWM 做曝光同步 |
@@ -287,8 +287,8 @@ echo 1 >/sys/devices/platform/soc/soc:globaltime/phcindex
 |---|---|---|
 | GIC | 脉冲边沿触发 Acore 侧中断 | MCU RTC、PPS0、PPS1、PPS2、MCU ETH PPS 五路的中断默认接到 GIC。MCU 侧要在脉冲边沿锁存 RTC 快照，还需在 MCU 中断表里使能对应 PPS 的中断。默认只使能 RTC PPS、MCU ETH PPS、Acore eth0 PPS 三项，PPS0、PPS1、PPS2 默认未使能。[使能方法](./02_software_config.md#timesyncctrl) |
 | Acore ETH | 在脉冲边沿给网卡自身硬件时钟锁存快照 | 可接收 PPS 源输入 |
-| LPWM | 产生 LPWM 波形 | 可接收 PPS 源输入，并按 PPS 产生对应的 LPWM 波形，用于相机曝光同步。触发源选择与[配置方法](./04_scenarios/index.md) |
-| PPS OUT | 把芯片内部的 PPS 输出到外部 | 输出源由 MCU 侧 `PpsConfig.PpsSource` 选择，默认为 AON RTC PPS（MCU RTC 输出的 PPS）。PPS2 与 PPS_OUT 共用 pad，引脚复用的[配置方法](#pps_pad_config) |
+| LPWM | 产生 LPWM 波形 | 可接收 PPS 源输入，并按 PPS 产生对应的 LPWM 波形，用于相机曝光同步。触发源选择与 [配置方法](./04_scenarios/index.md) |
+| PPS OUT | 把芯片内部的 PPS 输出到外部 | 输出源由 MCU 侧 `PpsConfig.PpsSource` 选择，默认为 AON RTC PPS（MCU RTC 输出的 PPS）。PPS2 与 PPS_OUT 共用 pad，引脚复用的 [配置方法](#pps_pad_config) |
 
 ### PPS 编号对照表{#pps_index}
 
