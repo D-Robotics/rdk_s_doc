@@ -69,4 +69,4 @@ wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/ai_tool
 
 
 **Online Reading URL**
-[https://toolchain.d-robotics.cc/](https://developer.d-robotics.cc/oe_s_doc/en/index.html)
+[https://toolchain.d-robotics.cc/](https://developer.d-robotics.cc/oe_s_doc/v3.7.0/guide/doc_introduction.html)
