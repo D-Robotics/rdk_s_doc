@@ -27,13 +27,15 @@
     "test": "node scripts/test-doc-scope-filter-parity.mjs"
   },
   "dependencies": {
+    "@d-robotics/docusaurus-plugin-guaji": "https://static.d-robotics.cc/npm-plugin/d-robotics-docusaurus-plugin-guaji-0.1.1.tgz",
     "@docusaurus/core": "^3.7.0",
+    "@docusaurus/plugin-client-redirects": "^3.8.1",
     "@docusaurus/plugin-sitemap": "^3.8.1",
     "@docusaurus/preset-classic": "^3.7.0",
     "@docusaurus/theme-mermaid": "3.8.1",
-    "@easyops-cn/docusaurus-search-local": "^0.52.2",
     "@giscus/react": "^3.0.0",
     "@mdx-js/react": "^3.0.0",
+    "cheerio": "^1.1.0",
     "clsx": "^2.0.0",
     "docusaurus-plugin-copy-page-button": "^0.8.0",
     "docusaurus-plugin-image-zoom": "^3.0.1",
@@ -43,10 +45,7 @@
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "remark-directive": "^4.0.0",
-    "unist-util-visit": "^5.1.0",
-    "@d-robotics/docusaurus-plugin-guaji": "https://static.d-robotics.cc/npm-plugin/d-robotics-docusaurus-plugin-guaji-0.1.1.tgz",
-    "@docusaurus/plugin-client-redirects": "^3.8.1",
-    "cheerio": "^1.1.0"
+    "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.7.0",
