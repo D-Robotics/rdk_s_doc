@@ -8,7 +8,7 @@ The **netstat command** is used to print the status of the network system in Lin
 
 ## Syntax
 
-```
+```text
 netstat [-vWeenNcCF] [<Af>] -r         
 netstat {-V|--version|-h|--help}
 netstat [-vWnNcaeol] [<Socket> ...]
@@ -50,7 +50,7 @@ netstat { [-vWeenNac] -i | [-cnNe] -M | -s [-6tuw] }
 
 Display detailed network conditions
 
-```
+```text
 netstat -a       #List all ports
 netstat -at      #List all TCP ports
 netstat -au      #List all UDP ports
@@ -58,19 +58,19 @@ netstat -au      #List all UDP ports
 
 Display current host UDP connections
 
-```
+```text
 netstat -nu
 ```
 
 Display usage of UDP port numbers
 
-```
+```text
 netstat -apu
 ```
 
 Display network card list
 
-```
+```text
 netstat -i
 ```
 
@@ -85,13 +85,13 @@ eth1             1500      540      0      0 0           498      0      0      
 
 Display multicast group relationships
 
-```
+```text
 netstat -g
 ```
 
 Display network statistics
 
-```
+```text
 netstat -s    #Display statistics of all ports
 netstat -st   #Display statistics of TCP ports
 netstat -su   #Display statistics of UDP ports
@@ -99,7 +99,7 @@ netstat -su   #Display statistics of UDP ports
 
 Display listening sockets
 
-```
+```text
 netstat -l      #Only display listening ports
 netstat -lt     #Only list all listening TCP ports
 netstat -lu     #Only list all listening UDP ports
@@ -108,7 +108,7 @@ netstat -lx     #Only list all listening UNIX ports
 
 Display PID and process name in netstat output
 
-```
+```text
 netstat -pt
 ```
 
@@ -116,7 +116,7 @@ netstat -pt
 
 Continuously output netstat information
 
-```
+```text
 netstat -c   #output network information every second
 ```
 

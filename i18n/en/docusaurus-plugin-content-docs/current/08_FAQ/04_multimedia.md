@@ -16,7 +16,7 @@ This section answers common questions about video encoding/decoding, audio proce
     * **Solution:**
         * If you use `ffmpeg` to stream from a video file (such as `.mp4` or `.avi`), it is recommended to add the `-bsf:v h264_mp4toannexb` (H.264 Bitstream Filter: MP4 to Annex B) option to the command (note: in newer versions of ffmpeg, `-vbsf` has been replaced by `-bsf:v`). This filter automatically adds `PPS` and `SPS` information to the stream.
             **`ffmpeg` streaming command example:**
-            ```
+            ```text
             ffmpeg -re -stream_loop -1 -i xxx.mp4 -c:v copy -bsf:v h264_mp4toannexb -f rtsp rtsp://192.168.1.195:8554/h264_stream
             ```
             (Replace `xxx.mp4` with your video file name, and replace the RTSP server address `rtsp://192.168.1.195:8554/h264_stream` with the actual address.)
@@ -137,7 +137,7 @@ Using the methods above, you can accurately identify and control different audio
 
     Reference configuration changes:
 
-    ```
+    ```text
         .ifexists module-udev-detect.so
         load-module module-alsa-sink device=hw:0,1 mmap=false tsched=0 fragments=2 fragment_size=1920 rate=48000 channels=2 # add
         load-module module-alsa-source device=hw:0,0 mmap=false tsched=0 fragments=2 fragment_size=1920 rate=48000 channels=2 # add

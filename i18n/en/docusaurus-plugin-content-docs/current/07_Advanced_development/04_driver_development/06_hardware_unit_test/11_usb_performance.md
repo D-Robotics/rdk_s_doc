@@ -249,7 +249,7 @@ cat /sys/class/udc/*/current_speed
 
 On the PC, open the network configuration panel. You should see a network adapter labeled `Remote RNDIS Compatible Device`:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/RNIS_Device-en.png" alt="RNDIS network adapter" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/RNIS_Device-en.png" alt="RNDIS network adapter" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 **3.** Configure the IP address of the `usb0` interface so that it is in the same subnet as the PC-side remote network adapter:
 
@@ -259,7 +259,7 @@ ifconfig usb0 192.168.1.110
 
 The PC-side remote network adapter IP configuration is shown below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/NETWORK_CONFIG-en.png" alt="PC-side network adapter IP configuration" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/NETWORK_CONFIG-en.png" alt="PC-side network adapter IP configuration" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::note
 This document uses `ifconfig` to configure `usb0`. Some newer images recommend `ip addr` instead; the two are equivalent, for example `ip addr add 192.168.1.110/24 dev usb0`.

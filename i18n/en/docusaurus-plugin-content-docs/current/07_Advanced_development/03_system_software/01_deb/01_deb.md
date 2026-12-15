@@ -25,7 +25,7 @@ The single-deb-package development model is still being explored. This section c
 
 Each `hobot-*` directory under the RDK source `source/` is the source of one deb package. Unlike standard Debian packaging (handwritten `debian/control`, `debian/rules` + `dpkg-buildpackage`), RDK uses a "pre-placed file tree + dynamically generated control by `mk_debs.sh`" approach. The directory structure is as follows:
 
-```
+```text
 hobot-xxx/
 ├── debian/           # Packaging content root (the file tree is installed into the rootfs)
 │   ├── usr/          # Files installed under /usr (bin, lib, include, etc.)

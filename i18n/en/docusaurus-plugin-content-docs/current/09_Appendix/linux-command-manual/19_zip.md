@@ -8,7 +8,7 @@ The **zip command** is used to compress files or perform packaging operations on
 
 ## Syntax
 
-```
+```bash
 zip [-options] [-b path] [-t mmddyyyy] [-n suffixes] [zipfile list] [-xi list]
 ```
 
@@ -52,7 +52,7 @@ zip [-options] [-b path] [-t mmddyyyy] [-n suffixes] [zipfile list] [-xi list]
 
 Pack all files and folders under the `/app` directory into a `app.zip` file in the current directory:
 
-```
+```bash
 zip -q -r app.zip /app
 ```
 
@@ -67,13 +67,13 @@ Expected output (excerpt, without `-q`):
 
 If we are in the `/app` directory, we can execute the following command:
 
-```
+```bash
 zip -q -r app.zip *
 ```
 
 Delete the file `a.c` from the compressed file `cp.zip`:
 
-```
+```bash
 zip -dv cp.zip a.c
 ```
 

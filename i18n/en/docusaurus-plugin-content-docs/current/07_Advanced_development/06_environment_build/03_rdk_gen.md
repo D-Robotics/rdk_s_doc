@@ -488,11 +488,11 @@ Create `boot.json` in the `source/bootloader/device/rdk/s600/partition_config_fi
 **Supported partition parameters:**
 - `depends`: Defines partition dependencies; which partitions must be built before the current partition can be built. A list of dependent partition names.
 - `components`: Defines the contents of the current partition, which can be sub-image paths or file directories. File directories are made into a filesystem; currently supported filesystems are ext4 and fat16. Use `:` after the path to specify the size occupied by this part in the partition. Multiple sub-images are allowed; sub-images are recommended to be placed in the corresponding partition directory under `out/xxx/deploy`.
-- `components_nose`: Non-secure boot image components.
+- `components_nose`: non-secure boot image components.
 - `pre_cmd`: Commands to be executed before creating the image from the component contents.
 - `post_cmd`: Commands to be executed after creating the image from the component contents.
 - `fs_type`: Image type: None/ext4/fat16/misc.
-- `medium`: The storage medium for the image: emmc/nor.
+- `medium`: The storage medium for the image: eMMC/nor.
 - `ota_is_update`: Whether the full OTA package includes this partition.
 - `ota_update_mode`: OTA update mode for the partition; `image` for image-level upgrade (default), `image_diff` for differential image upgrade.
 - `is_rootfs`: Whether this is a rootfs partition.
@@ -502,7 +502,7 @@ Create `boot.json` in the `source/bootloader/device/rdk/s600/partition_config_fi
 - `have_anti_ver`: Whether the partition image contains an anti-rollback version, true or false.
 - `load_addr`: Load address of the image; only effective for partition images that include a flash image header.
 - `entry_addr`: Entry address of the image; only effective for partition images that include a flash image header.
-- `nose_support`: Non-secure boot image support.
+- `nose_support`: non-secure boot image support.
 
 :::info Tip
 1. The partition order in the JSON file is the actual partition order on the board.
@@ -609,7 +609,7 @@ export RDK_DISK_MEDIUM="nvme"
 ```
 
 ### Build Process After Modifying the conf File
-After making the modifications, compile uboot/spl, update miniboot/bootloader, and perform a full build:
+After making the modifications, compile U-Boot/spl, update miniboot/bootloader, and perform a full build:
 ```shell
 # cd to the source root directory, build the hobot-miniboot deb package
 ./mk_debs.sh hobot-miniboot # The generated deb package path is out/product/deb_packages/hobot-miniboot_4.0.Z-xxx_arm64.deb
@@ -647,7 +647,7 @@ sudo ./pack_image.sh -l  # Use local deb packages during the build; the -l flag 
 ```
 
 ### Build Process After Modifying the conf File
-After making the modifications, compile uboot/spl, update miniboot/bootloader, and perform a full build:
+After making the modifications, compile U-Boot/spl, update miniboot/bootloader, and perform a full build:
 ```shell
 # cd to the source root directory, build the hobot-miniboot deb package
 ./mk_debs.sh hobot-miniboot # The generated deb package path is out/product/deb_packages/hobot-miniboot_5.Y.Z-xxx_arm64.deb

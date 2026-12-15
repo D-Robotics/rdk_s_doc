@@ -22,7 +22,7 @@ The example source code is pre-installed in the `/app/cdev_demo/vio2display/` di
 
 On-board path: `/app/cdev_demo/vio2display/`
 
-```
+```text
 vio2display/
 ├── Makefile
 └── vio2display.c

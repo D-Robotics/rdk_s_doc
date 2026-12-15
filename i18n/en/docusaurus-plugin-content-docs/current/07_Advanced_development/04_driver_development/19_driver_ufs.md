@@ -59,7 +59,7 @@ The UFS subsystem consists of the following parts:
 
 ### Software Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    Application Layer                         │
 ├─────────────────────────────────────────────────────────────┤
@@ -131,7 +131,7 @@ kernel-dts/drobot-s600-soc.dtsi        # S600 SoC configuration
 </DocScope>
 
 
-```
+```text
 # UFS core support
 CONFIG_SCSI_UFSHCD=y                   # Enable UFS Host Controller driver
 CONFIG_SCSI_UFSHCD_PLATFORM=y          # Platform driver support
@@ -597,7 +597,7 @@ Key FIO output metrics:
 - **clat (completion latency)**: Completion latency, the most important metric
 
 Example output:
-```
+```text
 seq_write_4k: (groupid=0, jobs=1): err= 0: pid=1234: Mon Jan  1 00:00:00 2024
   write: IOPS=50.5k, BW=197MiB/s (207MB/s)(11.5GiB/60001msec)
     slat (usec): min=3, max=100, avg= 5.23, stdev= 2.15

@@ -214,9 +214,9 @@ For **Storage medium**, select `eMMC`. The supported regions are:
 
 | Region | Actual storage medium | Firmware content | Image |
 | --- | --- | -------- | ---- |
-| miniboot_flash | Norflash | Basic boot image on Norflash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
+| miniboot_flash | NOR Flash | Basic boot image on NOR Flash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
 | miniboot_emmc | eMMC | Basic boot image on eMMC, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_emmc.img |
-| emmc | eMMC | Complete eMMC image, already includes miniboot_emmc | img_packages/disk/emmc_disk.simg |
+| eMMC | eMMC | Complete eMMC image, already includes miniboot_emmc | img_packages/disk/emmc_disk.simg |
 
 Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Flash specific regions**, and select the target regions (such as `miniboot_flash` and `miniboot_emmc`). Complete the flashing and verify the boot.
 
@@ -226,11 +226,11 @@ Based on the steps in [Flash the full image](#flash-the-full-image), expand **Ad
 
 <DocScope products="RDK S600">
 
-`miniboot_flash` is on Norflash and is independent of the selected medium; it can be selected for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
+`miniboot_flash` is on NOR Flash and is independent of the selected medium; it can be selected for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
 
 | Region | Actual storage medium | Firmware content | Image |
 | --- | --- | -------- | ---- |
-| miniboot_flash | Norflash | Basic boot image on Norflash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
+| miniboot_flash | NOR Flash | Basic boot image on NOR Flash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
 | miniboot_ufs | UFS | Basic boot image on UFS, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_ufs.img |
 | ufs | UFS | Complete UFS image, already includes miniboot_ufs | img_packages/disk/ufs_disk.simg |
 | miniboot_nvme | NVMe | Basic boot image on NVMe, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_nvme.img |
@@ -252,8 +252,8 @@ For **Storage medium**, select `eMMC`. The supported backup regions are:
 
 | Region | Actual storage medium | Firmware content | Backup image |
 | --- | --- | -------- | ------------ |
-| miniboot_flash | Norflash | Complete Norflash image | img_packages/disk/miniboot_flash_backup.img |
-| emmc | eMMC | Complete eMMC image | img_packages/disk/emmc_disk_backup.img |
+| miniboot_flash | NOR Flash | Complete NOR Flash image | img_packages/disk/miniboot_flash_backup.img |
+| eMMC | eMMC | Complete eMMC image | img_packages/disk/emmc_disk_backup.img |
 
 Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Back up specific regions**, and select the target region (such as `miniboot_flash`). After flashing completes, open `img_packages/disk/` and check the backup image file `miniboot_flash_backup.img`.
 
@@ -268,11 +268,11 @@ Based on the steps in [Flash the full image](#flash-the-full-image), expand **Ad
 
 <DocScope products="RDK S600">
 
-`miniboot_flash` is on Norflash and can be backed up for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
+`miniboot_flash` is on NOR Flash and can be backed up for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
 
 | Region | Actual storage medium | Firmware content | Backup image |
 | --- | --- | -------- | ------------ |
-| miniboot_flash | Norflash | Complete Norflash image | img_packages/disk/miniboot_flash_backup.img |
+| miniboot_flash | NOR Flash | Complete NOR Flash image | img_packages/disk/miniboot_flash_backup.img |
 | ufs | UFS | Complete UFS image | img_packages/disk/ufs_disk_backup.img |
 | nvme | NVMe | Complete NVMe image | img_packages/disk/nvme_disk_backup.img |
 

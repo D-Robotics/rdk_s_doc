@@ -307,9 +307,9 @@ In `hb_super_btype_node`, `fdt_feat` is the name of the Kernel dtb, and `pxe_lab
 
 ### Handling the Cancellation of the SLEEP KEY (U-Boot Side)
 
-In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the device to sleep when pressed and entering the uboot fastboot mode during startup. The SLEEP KEY uses the PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
+In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the device to sleep when pressed and entering the U-Boot fastboot mode during startup. The SLEEP KEY uses the PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
 
-In the uboot code `source/bootloader/uboot/arch/arm/mach-hobot/super/boot_info.c`, for the function `hb_get_fb_key_status`, force the return value to `1`.
+In the U-Boot code `source/bootloader/uboot/arch/arm/mach-hobot/super/boot_info.c`, for the function `hb_get_fb_key_status`, force the return value to `1`.
 
 ```c
 static uint32_t hb_get_fb_key_status(void)

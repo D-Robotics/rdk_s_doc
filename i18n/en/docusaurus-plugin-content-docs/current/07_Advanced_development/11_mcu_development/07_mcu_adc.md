@@ -286,7 +286,7 @@ static const Adc_GroupCfg Adc_GroupsCfg[] =
 
 - Syntax
 
-```
+```text
 Adc_TestNormal [Action]
 ```
 
@@ -295,13 +295,13 @@ Make sure the `AdcWithoutInterrupt` field in `Adc_GroupsCfg` is configured as `S
 :::
 
 Step 1: Start ADC continuous acquisition
-```
+```text
 D-Robotics:/$ Adc_TestNormal start
 [053.313330 0]Adc test running...
 ```
 
 Step 2: Read acquisition results
-```
+```text
 D-Robotics:/$ Adc_TestNormal read
 [058.068598 0]##############################
 [058.069085 0]ADC0 channel: 0, sample: 2466 -> 1083 mv
@@ -325,7 +325,7 @@ D-Robotics:/$ Adc_TestNormal read
 ```
 
 Step 3: Stop ADC continuous acquisition
-```
+```text
 D-Robotics:/$ Adc_TestNormal stop
 [096.167557 0]Adc test exit.
 ```

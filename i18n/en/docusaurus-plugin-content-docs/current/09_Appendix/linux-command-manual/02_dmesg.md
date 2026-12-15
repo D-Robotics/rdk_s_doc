@@ -10,7 +10,7 @@ The kernel stores the kernel boot logs in the ring buffer. If you didn't have ti
 
 ## Syntax
 
-```
+```bash
 dmesg [options]
 
 dmesg -C / dmesg --clear
@@ -28,7 +28,7 @@ dmesg -c / dmesg --read-clear [options]
 
 - Display all kernel log content in the ring buffer
 
-  ```
+  ```bash
   dmesg
   ```
 
@@ -43,12 +43,12 @@ dmesg -c / dmesg --read-clear [options]
 
 - Save the kernel log to a file
 
-```
+```bash
 dmesg > kernel.log
 ```
 
 - Clear the cached logs; useful for reducing log content when debugging drivers
 
-```
+```bash
 dmesg -C
 ```

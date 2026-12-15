@@ -22,7 +22,7 @@ The example source code is pre-installed in the `/app/cdev_demo/vio2encoder/` di
 
 On-board path: `/app/cdev_demo/vio2encoder/`
 
-```
+```text
 vio2encoder/
 ├── Makefile
 └── vio2encoder.c

@@ -96,25 +96,25 @@ The LPWM trigger source is PPS, with a common period of 1s. After receiving a tr
 
 The offset setting depends on the sensor fps. If the fps is not divisible by 1s, an offset must be set; otherwise the offset is set to 0.
 
-In a common scenario with a 30fps sensor, period should be set to 1s/fps = 33333us. After running 30 frames, the sensor reaches 999,990us, leaving a 10us gap to the next PPS trigger. Therefore the offset should be set to 10us (at least 10us, and at most period - duty_time us; to be safe, add 1 to the calculated offset), otherwise lpwm will emit 31 square waves within 1s.
+In a common scenario with a 30 fps sensor, period should be set to 1s/fps = 33333us. After running 30 frames, the sensor reaches 999,990us, leaving a 10us gap to the next PPS trigger. Therefore the offset should be set to 10us (at least 10us, and at most period - duty_time us; to be safe, add 1 to the calculated offset), otherwise lpwm will emit 31 square waves within 1s.
 
 Due to hardware or peripheral differences, the PPS may fall into the high-level region. If slow synchronization is disabled, or after slow synchronization succeeds, the high-level region must be traversed before entering the next trigger period (i.e., the offset is recalculated). In this case the number of LPWM waveforms within a trigger period may not reach the expected count, causing the sensor frame rate to fall short of expectations. You can increase the offset appropriately to ensure the PPS always falls in the low-level region and outputs the expected waveform.
 
-```
+```text
 Period = 1000000 / fps
 Offset = 1000000 - Period * fps + 1
 ```
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### Recommended Configurations
 
 | Scenario | trigger_source | trigger_mode | duty_time | offset | period |
 |---------|----------------|--------------|-----------|--------|--------|
-| All 30fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333 |
-| All 25fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 40000 |
-| 12.5/25fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 80000/40000 |
-| 30/10fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333/100000 |
+| All 30 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333 |
+| All 25 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 40000 |
+| 12.5/25 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 80000/40000 |
+| 30/10 fps | 8(eth0)/9(eth1) | 1 | 100 | 11 | 33333/100000 |
 
 ## Hardware Path
 
@@ -153,7 +153,7 @@ For scenarios where Camera and Lidar are used together and must be synchronized,
 
 - Lidar and S100 are time-synchronized and work on the same time axis.
 - Lidar can start periodic scanning on demand based on the synchronized time. Taking 10Hz (100ms period) as an example, it can start scanning at every whole hundred ms.
-- The camera uses the synchronized-time PPS as the LPWM trigger source to trigger exposure/readout of each frame, aligning with the Lidar scan time. Here 30fps is used as an example.
+- The camera uses the synchronized-time PPS as the LPWM trigger source to trigger exposure/readout of each frame, aligning with the Lidar scan time. Here 30 fps is used as an example.
 - The camera image data timestamp must be on the same time axis as the Lidar data timestamp, with a certain alignment relationship for fusion.
 
 The expected time alignment target is as follows:
@@ -194,7 +194,7 @@ The same slave mode also has multiple synchronization methods. The commonly used
 
 The configuration is as follows:
 
-```
+```text
 // See: source/hobot-camera/drivers/sensor/ar0820/inc/ar0820_setting.h
 uint16_t ar0820_trigger_standard_setting[] = {
     //0x301A, 0x0058, // RESET_REGISTER_RESET,RESET_REGISTER_STDBY_EOF
@@ -266,7 +266,7 @@ Based on the above hardware connection and software scheme, the synchronization 
 - Use Acore ETH PPS0 triggering.
 - Lidar starts scanning at each whole hundred ms, with data carrying aligned timestamps.
 - The camera (taking AR0820 as an example) uses SHUTTER SYNC output sync with auto exposure.
-- Use the LPWM offset to adjust the phase to whole hundred ms. For example, at 30fps, offset=463.129ms modulo 33.333ms = 29.8ms.
+- Use the LPWM offset to adjust the phase to whole hundred ms. For example, at 30 fps, offset=463.129ms modulo 33.333ms = 29.8ms.
 - After the offset is correctly configured, the camera can output synchronously at whole hundred ms (every 3 frames), aligning with the Lidar data.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/cam_sync/05_camera_sync_07.png" alt="Camera and Lidar synchronization alignment scheme diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -275,7 +275,7 @@ Based on the above hardware connection and software scheme, the synchronization 
 
 The following is the synchronization configuration for a single AR0820:
 
-```
+```json
 {
      "deserial_0": {
      "deserial_name": "max96712",
@@ -308,7 +308,7 @@ The following is the synchronization configuration for a single AR0820:
 
 The synchronization enable here is mainly completed by config_index bit9 (+512):
 
-```
+```json
 {
     "config_0":{
         "port_0":{
@@ -320,7 +320,7 @@ The synchronization enable here is mainly completed by config_index bit9 (+512):
 
 The trig_pin under Deserial configures the MFP index to which LPWM connects on the hardware. The deserial library must support it, and it is configured in the json:
 
-```
+```text
 "deserial_gpio": {
         "trig_pin": [5]
 },
@@ -333,7 +333,7 @@ The trig_pin under Deserial configures the MFP index to which LPWM connects on t
 
 LPWM configuration is done via json. An example configuration is as follows; for more, refer to: [LPWM Configuration Item Description](#lpwm-configuration-item-description):
 
-```
+```json
 {
     "lpwm_chn0": {
         "trigger_source": 8,
@@ -378,10 +378,10 @@ If trigger_mode is set to 1 and trigger_source is set to 8, ETH PPS0 is used for
 
 ## Quick Example
 
-Camera synchronization has no independent function API; it is implemented through sensor configuration files + LPWM configuration. The minimal configuration flow is as follows (using AR0820 + ETH PPS0 trigger at 30fps as an example):
+Camera synchronization has no independent function API; it is implemented through sensor configuration files + LPWM configuration. The minimal configuration flow is as follows (using AR0820 + ETH PPS0 trigger at 30 fps as an example):
 
 1. **Configure the camera to Slave/Shutter Sync mode**: In the sensor configuration, add 512 (bit9) to `config_index` to enable sync; configure `deserial_gpio.trig_pin` with the MFP index to which LPWM connects.
-2. **Configure LPWM output**: Configure `trigger_source=8` (ETH PPS0), `trigger_mode=1` (external trigger), `period=33333us` (1s/30fps), and `offset` using the formula `1000000 - period * fps + 1`.
+2. **Configure LPWM output**: Configure `trigger_source=8` (ETH PPS0), `trigger_mode=1` (external trigger), `period=33333us` (1s/30 fps), and `offset` using the formula `1000000 - period * fps + 1`.
 3. **Load the configuration and start streaming**: The configuration file is loaded by the sensor library; LPWM outputs a square wave triggered by PPS, and multiple cameras synchronize exposure/output.
 
 ```json

@@ -10,7 +10,7 @@ It can use different options to filter and limit the search results. Any string 
 
 ## Syntax
 
-```
+```bash
 find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]
 ```
 
@@ -68,13 +68,13 @@ Expected output (excerpt):
 
 Find a file named file.txt in the current directory:
 
-```
+```bash
 find . -name file.txt
 ```
 
 List all files with the **.c** file extension in the current directory and its subdirectories:
 
-```
+```bash
 find . -name "*.c"
 ```
 
@@ -86,13 +86,13 @@ find . -iname "*.c"
 
 List all files in the current directory and its subdirectories:
 
-```
+```bash
 find . -type f
 ```
 
 Find files larger than 1MB in /home directory:
 
-```
+```bash
 find . -size +1M
 ```
 
@@ -123,43 +123,43 @@ find . -type f -size 10k
 
 Find files modified in /var/log directory 7 days ago
 
-```
+```bash
 find /var/log -mtime +7
 ```
 
 List all files that were last updated 20 days ago in the current directory and its subdirectories, exactly 20 days ago
 
-```
+```bash
 find . -ctime  20
 ```
 
 List all files that were last updated 20 days ago or earlier in the current directory and its subdirectories
 
-```
+```bash
 find . -ctime  +20
 ```
 
 List all files that were last updated within the last 20 days in the current directory and its subdirectories
 
-```
+```bash
 find . -ctime  20
 ```
 
 Find regular files in /var/log directory whose modification time is more than 7 days ago, and prompt before deleting them
 
-```
+```bash
 find /var/log -type f -mtime +7 -ok rm {} \;
 ```
 
 Find files in the current directory whose owner has read and write permissions, and the group and other users have read permissions
 
-```
+```bash
 find . -type f -perm 644 -exec ls -l {} \;
 ```
 
 List all ordinary files in the system with a length of 0, and display their complete paths.
 
-```
+```bash
 find / -type f -size 0 -exec ls -l {} \;
 ```
 

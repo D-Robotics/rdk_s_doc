@@ -100,7 +100,7 @@ Returns 0 on success, and -1 on failure
 
 **Note**:
 
-The `DISPLAY` object must be initialized before calling. `chn` supports 0~3. On a desktop system channel 0 is already used by the graphical system, so applications should use channel 1 and use channels 2~3 for graphic-layer overlay. The maximum resolution is 1920 x 1080 and the maximum frame rate is 60fps.
+The `DISPLAY` object must be initialized before calling. `chn` supports 0~3. On a desktop system channel 0 is already used by the graphical system, so applications should use channel 1 and use channels 2~3 for graphic-layer overlay. The maximum resolution is 1920 x 1080 and the maximum frame rate is 60 fps.
 
 **Compatibility**:
 

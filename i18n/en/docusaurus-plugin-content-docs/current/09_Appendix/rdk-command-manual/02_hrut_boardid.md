@@ -14,7 +14,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Syntax
 
-```
+```bash
 hrut_boardid
 ```
 
@@ -24,13 +24,13 @@ Get the current board ID:
 
 <DocScope products="RDK S100">
 
-```
+```shell
 root@ubuntu:~# hrut_boardid
 0x6A84
 ```
 
 Output explanation:
-```
+```text
 0x   6A          8             4
      ^^          ^             ^
      ||          |             |
@@ -41,13 +41,13 @@ Output explanation:
 
 <DocScope products="RDK S600">
 
-```
+```shell
 root@ubuntu:~# hrut_boardid
 0x5131310
 ```
 
 Output explanation:
-```
+```text
 0x   5131310
      ^^^^^^^
   S600 Carrier Board ID

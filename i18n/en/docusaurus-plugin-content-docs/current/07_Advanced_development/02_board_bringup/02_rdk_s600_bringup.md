@@ -169,7 +169,7 @@ static int BoardId_Check(uint32 BoardId)
 
 ### Disable SLEEP KEY Handling (MCU Side)
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the U-Boot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
 In the MCU0 code, the interrupt status of AON GPIO 8 is checked to decide whether to enter sleep mode. The interrupt is registered in the ICU module, so you need to disable the interrupt for AON GPIO 8 in the ICU module.
 
@@ -262,9 +262,9 @@ In the U-Boot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg
 
 ### Disable SLEEP KEY Handling (U-Boot Side)
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the U-Boot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
-In the uboot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force it to return `1`.
+In the U-Boot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force it to return `1`.
 
 ```c
 static uint32_t hb_get_fb_key_status(void)
