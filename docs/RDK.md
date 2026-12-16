@@ -18,7 +18,7 @@ import DocScope from '@site/src/components/DocScope';
 RDK OS 是基于 Ubuntu 定制的板端操作系统镜像，烧录后即开箱可用；TogetheROS.Bot（tros.b）机器人中间件预装在镜像内。详见下文 [RDK OS 介绍](#rdk-os-introduction)。
 
 :::note 注意
-确认系统版本号：`cat /etc/version`；`rdkos_info` 查看板卡与运行时信息。详见 [系统状态查询](./01_Quick_start/03_install_os_and_setup/03_system_status.md)。
+确认系统版本号：`cat /etc/version`；`rdkos_info` 查看板卡与运行时信息。详见 [系统状态查询](./Quick_start/install_os_and_setup/system_status.md)。
 :::
 
 ### 产品介绍
@@ -116,17 +116,17 @@ RDK OS 开箱即有：
 
 ### RDK S100 版本发布
 
-- [RDKS100_LNX_SDK_V4.0.5_20260507](./10_Release_Note/01_s100/01_v4_0_5_260507.md)
-- [RDKS100_LNX_SDK_V4.0.5](./10_Release_Note/01_s100/02_v4_0_5.md)
-- [RDKS100_LNX_SDK_V4.0.4](./10_Release_Note/01_s100/03_v4_0_4.md)
-- [RDKS100_LNX_SDK_V4.0.3](./10_Release_Note/01_s100/04_v4_0_3.md)
-- [RDKS100_LNX_SDK_V4.0.2](./10_Release_Note/01_s100/05_v4_0_2.md)
+- [RDKS100_LNX_SDK_V4.0.5_20260507](./Release_Note/s100/v4_0_5_260507.md)
+- [RDKS100_LNX_SDK_V4.0.5](./Release_Note/s100/v4_0_5.md)
+- [RDKS100_LNX_SDK_V4.0.4](./Release_Note/s100/v4_0_4.md)
+- [RDKS100_LNX_SDK_V4.0.3](./Release_Note/s100/v4_0_3.md)
+- [RDKS100_LNX_SDK_V4.0.2](./Release_Note/s100/v4_0_2.md)
 
 ### RDK S600 版本发布
 
-- [RDKS600_LNX_SDK_V5.1.0](./10_Release_Note/02_s600/03_v5_1_0.md)
-- [RDKS600_LNX_SDK_V5.0.1_BETA](./10_Release_Note/02_s600/02_v5_0_1.md)
-- [RDKS600_LNX_SDK_V5.0.0_BETA](./10_Release_Note/02_s600/01_v5_0_0.md)
+- [RDKS600_LNX_SDK_V5.1.0](./Release_Note/s600/v5_1_0.md)
+- [RDKS600_LNX_SDK_V5.0.1_BETA](./Release_Note/s600/v5_0_1.md)
+- [RDKS600_LNX_SDK_V5.0.0_BETA](./Release_Note/s600/v5_0_0.md)
 
 ## 生态项目对接
 
