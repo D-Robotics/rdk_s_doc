@@ -9,14 +9,15 @@ on:
 
 jobs:
   sync-gh-pages:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
 
     steps:
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: gh-pages
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup ossutil v2
@@ -33,9 +34,20 @@ jobs:
           OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         run: |
           ~/ossutil cp -r . oss://cn-rdk-front-prod/rdk_s_doc/ \
+          --exclude "/.git/**" \
+          --exclude "/ossutil.zip" \
+          --exclude "/ossutil-*/**" \
           -e https://d-robotics.cc \
           -i $OSS_ACCESS_KEY_ID \
           -k $OSS_ACCESS_KEY_SECRET \
           --region cn-beijing \
           --update \
           --retry-times=3
+
+  update-algolia-index:
+    needs: sync-gh-pages
+    uses: ./.github/workflows/algolia-index.yml
+    secrets:
+      ALGOLIA_ADMIN_API_KEY: ${{ secrets.ALGOLIA_ADMIN_API_KEY }}
+      OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+      OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
