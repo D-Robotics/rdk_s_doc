@@ -6,7 +6,6 @@ description: "调试串口 USB Type-C 接线、串口工具配置与串口登录
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 # 调试串口
@@ -52,9 +51,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 - **如何区分**：两个串口的 COM 号先后顺序不固定，无法仅凭 COM 号判断；Windows 下在设备管理器中查看两个 CH340 串口，逐个打开看输出：出现 Linux 启动日志或登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。Linux 下用 `ls /dev/ttyUSB*` 查看。
 - **波特率**：Main 域与 MCU 域均为 921600（8N1、无流控）。
 
-<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-> **图片占位**：Windows 设备管理器中显示的两个 CH340 串口（待补）
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/windows-dual-com-ports.png" alt="Windows 设备管理器中的两个 CH340 串口" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
 ## PC 串口工具
 

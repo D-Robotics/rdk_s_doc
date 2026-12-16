@@ -6,7 +6,6 @@ description: "RDK S100/S600 用 XBurn 烧录系统镜像的步骤"
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 # 烧录步骤
@@ -184,9 +183,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
    <DocScope products="RDK S100">
 
-   <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-   > **图片占位**：RDK S100 的 XBurn 烧录进度截图（待补）
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s100-xburn-burn-progress.png" alt="XBurn burn progress (RDK S100)" style={{ width: '100%' }} />
 
    </DocScope>
 
@@ -227,9 +224,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
    <DocScope products="RDK S600">
 
-   <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-   > **图片占位**：RDK S600 启动进入 Ubuntu 桌面的截图（待补）
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-ubuntu-desktop.png" alt="RDK S600 Ubuntu desktop" style={{ width: '100%' }} />
 
    </DocScope>
 

@@ -8,7 +8,6 @@ description: "RDK S100/S600 烧录前准备：镜像下载、工具、数据线�
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 本页介绍烧录系统前的准备工作：获取系统镜像、安装 XBurn 烧录工具、连接数据线并检查硬件与环境。
@@ -112,9 +111,7 @@ product/
 
 **开发板电源接口位置**
 
-<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-> **图片占位**：RDK S100 电源接口（J1）实物图（待补）
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s100-power-j1.png" alt="RDK S100 power connector (J1)" style={{ width: '80%', maxWidth: '720px', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -128,9 +125,7 @@ product/
 
 **开发板电源接口位置**
 
-<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-> **图片占位**：RDK S600 电源接口（J1）实物图（待补）
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-power-j1.png" alt="RDK S600 power connector (J1)" style={{ width: '80%', maxWidth: '720px', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320">
-  <rect width="960" height="320" fill="#fafafa"/>
-  <rect x="12" y="12" width="936" height="296" rx="8" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="2" stroke-dasharray="14 10"/>
-  <text x="480" y="150" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="40" font-weight="bold" fill="#8a8a8a" text-anchor="middle">图片待补</text>
-  <text x="480" y="200" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" fill="#a5a5a5" text-anchor="middle">IMAGE PLACEHOLDER</text>
-</svg>

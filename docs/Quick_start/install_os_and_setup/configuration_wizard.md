@@ -14,7 +14,6 @@ description: "入门配置：账户、Wi-Fi、SSH、中文环境、RDK Studio、
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import DocScope from '@site/src/components/DocScope';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 ## 前置条件
@@ -305,19 +304,7 @@ NoMachine 未提供 apt 源，需从官网获取 `.deb` 安装包。
 
 在官网选择 ARM64 版本安装包，单击 **Download**。
 
-<DocScope products="RDK S100">
-
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine 下载示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-> **图片占位**：RDK S600 的 NoMachine 下载示意图（待补）
-
-</DocScope>
 
 **安装**
 

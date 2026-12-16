@@ -8,7 +8,6 @@ description: "通过 SSH/串口/NoMachine 远程登录开发板的方法与默�
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 ```
 
 远程登录是烧录系统后从 PC 访问开发板的基本方式。开发板日常开发通常不外接显示器与键鼠，需通过串口或 SSH 远程操作。完成登录后，可在 PC 端获得板端 shell，执行命令、部署与调试程序。
@@ -74,11 +73,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 在 Windows 上使用串口功能时，需要先安装 CH340 驱动，驱动程序可从资源中心的 [工具子栏目](https://developer.d-robotics.cc/resource) 获取。完成驱动安装后，在设备管理器中可以查看到类似如下图所示的 COM 设备（具体以实际为准）。PC 会识别出 Main 域与 MCU 域两个串口（CH340），**COM 号先后顺序不固定**，无法仅凭 COM 号区分；需逐个打开看输出：出现 Linux 启动日志或登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。串口登录使用 Main 域串口，两个串口波特率均为 921600。MCU 域串口默认只输出日志、没有 Shell，需要 Shell 时需烧录带 Shell 版本的 MCU 固件。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/COM.jpg" alt="设备管理器中的 COM 设备" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block' }} />
-
-<img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-> **图片占位**：Windows 设备管理器中显示 Main 域与 MCU 域两个 COM 口的截图（待补）
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/windows-dual-com-ports.png" alt="Windows 设备管理器中的两个 COM 口" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 #### 连接使用
 
@@ -314,9 +309,7 @@ NoMachine 功能需要 S600 端的软件包支持，配置指南见 [NoMachine �
 
 1. 打开 NoMachine 客户端，单击 **Add** 增加主机配置
 
-   <img src={useBaseUrl('/img/placeholder.svg')} alt="图片待补" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
-
-   > **图片占位**：RDK S100 的 NoMachine 新建主机配置截图（待补）
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-0.png" alt="NoMachine 新建主机配置" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 </DocScope>
 
