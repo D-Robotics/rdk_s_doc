@@ -197,6 +197,11 @@ description: "VIO（视频输入）API 接口说明"
 - GMSL 摄像头：`video_index` 填解串器接入的 mipi host，`sensor_name` 填摄像头型号，`des_link` 填解串器 link 端口（0~3）
 - `des_idx` 为保留字段，解串器编号由 `video_index` 推导，无需填写
 - 同一 mipi host 不允许被两路重复打开
+- `gdc_bin` 非空时开启 GDC（几何畸变校正），GDC 作为链路末级：MIPI 摄像头为 `VIN→ISP→PYM→GDC`，GMSL 摄像头为 `VIN→PYM→GDC`；取帧从 GDC 输出（`sp_vio_get_yuv` 自动按输出尺寸取帧）
+- `gdc_bin` 为 NULL 或空字符串时不开启 GDC，链路保持不变
+- GDC 输入分辨率 = `width/height`（或传感器默认分辨率）；GDC 输出分辨率 = `gdc_out_width/gdc_out_height`（0 表示与输入相同）
+- `gdc_bin` 由客户通过 GDC 标定工具生成；GDC 关闭时 `gdc_out_width/gdc_out_height` 无效
+- GDC 输出分辨率需与所用 GDC 标定文件匹配：按 GDC 文件的输出规格填写 `gdc_out_width/gdc_out_height`（宽度需 16 对齐）；例如标定文件输出为 1088x1920，则填 1088/1920
 
 **【兼容性】**
 
@@ -487,9 +492,12 @@ typedef struct {
     int32_t     chn_num;       // PYM 输出通道数，0 表示默认
     int32_t    *width;         // 输出宽度，NULL 表示传感器默认分辨率
     int32_t    *height;        // 输出高度，NULL 表示传感器默认分辨率
+    const char *gdc_bin;       // GDC 标定文件路径，NULL 表示不开启 GDC
     int32_t     des_idx;       // 保留字段（解串器编号由 video_index 推导）
     int32_t     des_link;      // 解串器 link 端口，0~3
     const char *sensor_name;   // 摄像头型号，NULL 表示自动探测
+    int32_t     gdc_out_width; // GDC 输出宽度，0 表示与输入相同
+    int32_t     gdc_out_height;// GDC 输出高度，0 表示与输入相同
 } sp_cam_desc_t;
 ```
 
@@ -555,6 +563,31 @@ sp_camera_get_info(cams[0], &info);       // 回读第 0 路实际参数
 
 /* 使用 cams[i] 取流，示例见 sp_vio_get_yuv */
 sp_close_cameras(cams, 6);                // 一次关闭全部
+```
+
+GDC 输出分辨率配置（按所用 GDC 标定文件的输出规格设置，示例中为 1088x1920）：
+
+```c
+sp_cam_desc_t desc;
+int in_w = 1920, in_h = 1080;
+int out_w = 1088, out_h = 1920;
+
+memset(&desc, 0, sizeof(desc));
+desc.struct_size    = sizeof(sp_cam_desc_t);
+desc.video_index    = 4;                     // S600：RX4；S100：0
+desc.sensor_name    = "imx219-30fps";
+desc.width          = &in_w;
+desc.height         = &in_h;
+desc.gdc_bin        = "/path/to/gdc.bin";    // 客户 GDC 标定文件
+desc.gdc_out_width  = out_w;                 // 按标定文件的输出宽度设置（需 16 对齐）
+desc.gdc_out_height = out_h;                 // 按标定文件的输出高度设置
+
+void *cam = NULL;
+int n = sp_open_cameras(&cam, 1, &desc);     // 传 gdc_bin 即开启 GDC
+char *buf = malloc(out_w * out_h * 3 / 2);
+sp_vio_get_yuv(cam, buf, out_w, out_h, 2000);  // 取 GDC 输出尺寸的帧
+free(buf);
+sp_close_cameras(&cam, 1);
 ```
 
 ## 常见问题

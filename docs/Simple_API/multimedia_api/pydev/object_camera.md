@@ -36,7 +36,8 @@ Camera 对象用于完成 MIPI Camera 的图像采集和处理功能，包含了
 【函数声明】  
 
 ```python
-Camera.open_cam(pipe_id, video_index, fps, width, height, raw_height, raw_width)
+Camera.open_cam(pipe_id, video_index, fps, width, height, raw_height, raw_width,
+                gdc_bin=None, gdc_out_width=0, gdc_out_height=0)
 ```
 
 【参数描述】  
@@ -50,6 +51,9 @@ Camera.open_cam(pipe_id, video_index, fps, width, height, raw_height, raw_width)
 | height      | camera 最终图像输出高度  |    视 camera 型号而定，默认值 1080 |
 | raw_height       | camera 原始 RAW 图像输出高度    |  默认值 -1（不设置）|
 | raw_width      | camera 原始 RAW 图像输出宽度  |    默认值 -1（不设置）|
+| gdc_bin       | GDC 标定文件路径；省略或 None 表示不开启 GDC | 字符串路径，如 `"/path/to/gdc.bin"` |
+| gdc_out_width | GDC 输出宽度；0 表示与输入相同 | 按所用 GDC 标定文件的输出宽度设置（需 16 对齐，如 1088） |
+| gdc_out_height | GDC 输出高度；0 表示与输入相同 | 整数 |
 
 【使用方法】 
 
@@ -102,6 +106,13 @@ cam.open_cam(0, -1, 10, [3840, 1920], [2160, 1080], 3000, 4000)
 【参考代码】  
 
 无
+
+【注意事项（GDC）】
+
+- 传入 `gdc_bin` 即开启 GDC（几何畸变校正），GDC 作为链路末级：MIPI 摄像头为 `VIN→ISP→PYM→GDC`，GMSL 摄像头为 `VIN→PYM→GDC`；`get_img()` 自动从 GDC 输出取帧
+- `gdc_bin` 省略或为 `None` 时不开启 GDC；GDC 输入分辨率为 `width/height`，输出分辨率为 `gdc_out_width/gdc_out_height`（0 表示与输入相同）
+- GDC 输出分辨率需与所用 GDC 标定文件匹配：按 GDC 文件的输出规格填写 `gdc_out_width/gdc_out_height`（宽度需 16 对齐）；例如标定文件输出为 1088x1920，则填 1088/1920
+- `gdc_bin` 由客户通过 GDC 标定工具生成
 
 【兼容性】
 
@@ -202,7 +213,7 @@ Camera.get_img(module, width, height)
 
 | 参数名称 | 定义描述                 | 取值范围     |
 | -------- | ------- | ----------- |
-| module   | 需要获取图像的模块（0=SP_DEV_VIN、1=SP_DEV_ISP、2=SP_DEV_VPS） | 默认为 2（SP_DEV_VPS） |
+| module   | 需要获取图像的模块（0=SP_DEV_VIN、1=SP_DEV_ISP、2=SP_DEV_VPS、4=SP_DEV_GDC） | 默认跟随相机输出级：GDC 开启时为 4（SP_DEV_GDC），否则为 2（SP_DEV_VPS） |
 | width    | 需要获取图像的宽度 | `open_cam`、`open_vps` 设置的输出宽度 |
 | height   | 需要获取图像的高度 | `open_cam`、`open_vps` 设置的输出高度 |
 
@@ -232,6 +243,8 @@ img = cam.get_img(2)
 【注意事项】 
 
 该方法需要在 `open_cam`、`open_vps` 之后调用  
+
+GDC 开启时（`open_cam`/`open_cameras` 传入 `gdc_bin`）默认从 GDC 输出取帧，无需手动传 `module`；返回帧尺寸为 GDC 输出分辨率（如 1088x1920 对应 3133440 字节）。
 
 【参考代码】  
 
@@ -433,6 +446,8 @@ cam.close_cam()
 | `sensor_name` | str | 摄像头型号，如 `imx219-30fps`；省略则自动探测 |
 | `des_link` | int | 解串器 link 端口 0~3，GMSL 摄像头必填 |
 | `width` / `height` | int | 输出分辨率，省略使用传感器默认值 |
+| `gdc_bin` | str | GDC 标定文件路径；省略表示不开启 GDC |
+| `gdc_out_width` / `gdc_out_height` | int | GDC 输出分辨率；0 表示与输入相同（按所用 GDC 标定文件的输出规格设置，宽度需 16 对齐，如 1088） |
 
 **【返回类型】**
 
@@ -443,6 +458,23 @@ cam.close_cam()
 - 返回值为**列表**而非路数，可用 `len(cams)` 获取打开路数
 - 打开后需调用 `close_cameras` 释放；未调用时对象被回收会自动关闭
 - 同一 mipi host 不允许被两路重复打开
+- 传入 `gdc_bin` 即开启 GDC；`get_img()` 自动从 GDC 输出取帧，返回帧尺寸为 GDC 输出分辨率（如 1088x1920 对应 3133440 字节）
+
+**【使用方法】**
+
+```python
+# GDC 输出分辨率按标定文件设置（示例：标定文件输出 1088x1920）
+cams = libsrcampy.open_cameras(descs=[
+    {"video_index": 4,                       # S600：RX4；S100：0
+     "sensor_name": "imx219-30fps",
+     "width": 1920, "height": 1080,
+     "gdc_bin": "/path/to/gdc.bin",
+     "gdc_out_width": 1088, "gdc_out_height": 1920},
+])
+img = cams[0].get_img()                      # 自动从 GDC 输出取帧
+print(len(img))                              # 1088 * 1920 * 3 / 2 = 3133440
+libsrcampy.close_cameras(cams=cams)
+```
 
 **【兼容性】**
 
