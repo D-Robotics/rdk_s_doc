@@ -56,7 +56,7 @@ To add a custom config.txt configuration option, modify the U-Boot source code:
 :::note Development Reference
 The config.txt parsing source code is located in the U-Boot source tree of the BSP, at the path
 `board/hobot/common/drobot_boot_config.c`. For how to obtain the source code, see
-[Development Environment and Compilation](../../Advanced_development/environment_build/environment_build.md).
+[Development Environment and Compilation](../../Advanced_development/environment_build/overview.md).
 :::
 
 ## Verification
@@ -81,4 +81,4 @@ The config.txt parsing source code is located in the U-Boot source tree of the B
 ## Related Documentation
 
 - [config.txt Configuration Guide](./overview.md)
-- [Development Environment and Compilation](../../Advanced_development/environment_build/environment_build.md)
+- [Development Environment and Compilation](../../Advanced_development/environment_build/overview.md)

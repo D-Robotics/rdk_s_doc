@@ -24,13 +24,13 @@ SPI（Serial Peripheral Interface）是 RDK 开发板上常用的同步串行总
 
 <DocScope products="RDK S100">
 
-用户态 40-pin 示例见 [SPI 应用（40-pin）](/Demos/peripheral/01_40pin/s100/spi)。
+用户态 40-pin 示例见 [SPI 应用（40-pin）](/Demos/peripheral/40pin/s100/spi)。
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-用户态 14-pin SPI1 示例见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+用户态 14-pin SPI1 示例见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 </DocScope>
 
@@ -68,7 +68,7 @@ S100 Acore 集成 **2 路** SPI 控制器（`spi0`、`spi1`）。
 
 SoC 默认 DTS 仅为每路控制器配置 `spidev@0`（`reg = <0>`），故出厂镜像通常出现 `/dev/spidev0.0` 与 `/dev/spidev1.0`。硬件虽支持 2 路 CS，若需用户态访问 **CS1**（如 40-pin Pin 26），须在板级 DTS 中额外添加 `spidev@1 { reg = <1>; }` 子节点。
 
-40-pin **SPI0** 引脚对应关系：Pin **19** MOSI、**21** MISO、**23** SCLK、**24** CS0、**26** CS1。上述 **Pin 编号指 40-pin 扩展口物理脚位**，与 [Pinctrl 调试指南](./driver_pinctrl_dev.md) debugfs 中的「pin N」（SoC pad 编号，如 pin 21 = SPI0_MOSI）不是同一套编号。回环验证须短接 MISO 与 MOSI，详见 [SPI 应用（40-pin）](/Demos/peripheral/01_40pin/s100/spi)。
+40-pin **SPI0** 引脚对应关系：Pin **19** MOSI、**21** MISO、**23** SCLK、**24** CS0、**26** CS1。上述 **Pin 编号指 40-pin 扩展口物理脚位**，与 [Pinctrl 调试指南](./driver_pinctrl_dev.md) debugfs 中的「pin N」（SoC pad 编号，如 pin 21 = SPI0_MOSI）不是同一套编号。回环验证须短接 MISO 与 MOSI，详见 [SPI 应用（40-pin）](/Demos/peripheral/40pin/s100/spi)。
 
 </DocScope>
 
@@ -92,7 +92,7 @@ S600 Acore 集成 **4 路** SPI 控制器（`spi0`～`spi3`）。
   - **代码端（S600 BSP/SDK）**：源文件 `${SDK}/source/hobot-io-samples/debian/boot/overlays/s600_v0p2_enable_spi1.dtso`；执行 `mk_debs.sh` 编译 `hobot-io-samples` 时在同目录由 `.dtso` 生成 `s600_v0p2_enable_spi1.dtbo` 并打入 deb。**定制 pinmux 时改的是 SDK 中的 `.dtso`，不是板级主 DTS。**
   - **板端（RDK OS 运行时）**：安装 `hobot-io-samples` deb 后，二进制位于 `/boot/overlays/s600_v0p2_enable_spi1.dtbo`（由镜像/包管理安装，不在 SDK 源码树内）。
   - **启用**：编辑板端 `/boot/config.txt`，写入 `dtbo_file_path=/overlays/s600_v0p2_enable_spi1.dtbo` 并重启（`config.txt` 中为相对 `/boot` 的启动加载路径；完整路径即 `/boot/overlays/s600_v0p2_enable_spi1.dtbo`，可用 `ls` 确认已安装）。
-- 使能与回环步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+- 使能与回环步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 :::
 
@@ -489,7 +489,7 @@ ls /dev/spidev*
 dmesg | grep -i spi1
 ```
 
-重启后应出现 `/dev/spidev1.0`（及可能仍存在的 `/dev/spidev0.0`）。用户态回环请使用 **SPI1** / `bus 1` / `cs 0`。完整步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+重启后应出现 `/dev/spidev1.0`（及可能仍存在的 `/dev/spidev0.0`）。用户态回环请使用 **SPI1** / `bus 1` / `cs 0`。完整步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 </DocScope>
 
@@ -600,7 +600,7 @@ cd /app/40pin_samples
 python3 test_spi.py
 ```
 
-交互输入 `bus 0`、`cs 0`，短接正确时应持续打印 `0x55 0xAA`。默认 DTS 仅注册 CS0；使用 CS1 前须在板级 DTS 添加 `spidev@1`。接线与参数见 [SPI 应用（40-pin）](/Demos/peripheral/01_40pin/s100/spi)。
+交互输入 `bus 0`、`cs 0`，短接正确时应持续打印 `0x55 0xAA`。默认 DTS 仅注册 CS0；使用 CS1 前须在板级 DTS 添加 `spidev@1`。接线与参数见 [SPI 应用（40-pin）](/Demos/peripheral/40pin/s100/spi)。
 
 </DocScope>
 
@@ -614,7 +614,7 @@ python3 test_spi.py
 python3 /app/40pin_samples/test_spi.py
 ```
 
-选择 `bus 1`、`cs 0`（对应 `/dev/spidev1.0`），成功时打印 `0x55 0xAA`。详见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+选择 `bus 1`、`cs 0`（对应 `/dev/spidev1.0`），成功时打印 `0x55 0xAA`。详见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 </DocScope>
 

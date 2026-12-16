@@ -24,7 +24,7 @@ I2C（Inter-Integrated Circuit）是 RDK 开发板上常用的两线制串行总
 
 <DocScope products="RDK S100">
 
-用户态 40-pin 示例见 [I2C 应用（40-pin）](/Demos/peripheral/01_40pin/s100/i2c)。
+用户态 40-pin 示例见 [I2C 应用（40-pin）](/Demos/peripheral/40pin/s100/i2c)。
 
 </DocScope>
 
@@ -59,7 +59,7 @@ S100 Acore 集成 6 路 DesignWare I2C 控制器（`i2c0`～`i2c5`），板端�
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/Actual_device_diagram.png" alt="S100 40-pin I2C5 与 UART2 拨码开关实物图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-扣合 Audio Driver HAT 等扩展子板时，叠接示意见 [I2C 应用（40-pin）](/Demos/peripheral/01_40pin/s100/i2c#外设连接) 或 [Audio 使用](../../Demos/peripheral/audio.md#外设连接与拨码)。
+扣合 Audio Driver HAT 等扩展子板时，叠接示意见 [I2C 应用（40-pin）](/Demos/peripheral/40pin/s100/i2c#外设连接) 或 [Audio 使用](../../Demos/peripheral/audio.md#外设连接与拨码)。
 
 </DocScope>
 
@@ -402,7 +402,7 @@ Read data from device 0x8 on I2C bus 5
 read value= b'\x1c'
 ```
 
-完整交互日志与接线说明见 [I2C 应用（40-pin）](/Demos/peripheral/01_40pin/s100/i2c)。
+完整交互日志与接线说明见 [I2C 应用（40-pin）](/Demos/peripheral/40pin/s100/i2c)。
 
 </DocScope>
 
@@ -582,6 +582,6 @@ cat /sys/kernel/debug/dw_i2c5/whitelist
 
 **原因**：S100 40-pin 上 I2C4（Pin 27/28）接板载 RTC/风扇等，I2C5（Pin 3/5）接扩展子板；二者 bus 号不同。
 
-**解决**：扩展外设示例使用 bus `5`；板载器件使用 bus `4` 并由内核驱动管理。详见 [I2C 应用（40-pin）](/Demos/peripheral/01_40pin/s100/i2c)。
+**解决**：扩展外设示例使用 bus `5`；板载器件使用 bus `4` 并由内核驱动管理。详见 [I2C 应用（40-pin）](/Demos/peripheral/40pin/s100/i2c)。
 
 </DocScope>

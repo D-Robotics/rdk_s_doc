@@ -232,5 +232,5 @@ If the PC does not recognize the new device after switching Gadget modes:
 
 ## Related Documentation
 
-- [System Customization](./system_customization/system_customization.md)
-- [Peripheral Application Examples](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [System Customization](./system_customization/overview.md)
+- [Peripheral Application Examples](/Demos/peripheral/40pin/s100/40pin_define)

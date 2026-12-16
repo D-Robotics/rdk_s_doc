@@ -14,14 +14,14 @@ Podman 是 Docker 的替代方案，无需守护进程（daemonless），且默�
 
 **适用读者**：模式 3 深度定制开发者——希望在无守护进程的容器内搭建可复现 BSP 编译环境的研发工程师。
 
-**前置条件**：宿主机已安装 Podman；BSP 源码已获取（见 [搭建开发环境](./environment_build.md)）。
+**前置条件**：宿主机已安装 Podman；BSP 源码已获取（见 [搭建开发环境](./overview.md)）。
 
 **与其他模块关系**：本页是 [使用 Docker 编译](./docker_build.md) 的 daemonless 替代方案，编译流程与依赖一致。
 
 ## 环境准备
 
 - 宿主机已安装 Podman
-- BSP 源码已获取（见 [搭建开发环境](./environment_build.md)）
+- BSP 源码已获取（见 [搭建开发环境](./overview.md)）
 
 ## 安装 Podman
 

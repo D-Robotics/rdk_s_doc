@@ -14,9 +14,9 @@ import DocScope from '@site/src/components/DocScope';
 
 **适用读者**：模式 3 深度定制开发者——需要在 BSP 源码中定位组件或脚本的研发工程师。
 
-**前置条件**：已获取 BSP 源码包（目录根为 `rdk-gen`）；可结合 [搭建开发环境](./environment_build.md) 的编译流程使用。
+**前置条件**：已获取 BSP 源码包（目录根为 `rdk-gen`）；可结合 [搭建开发环境](./overview.md) 的编译流程使用。
 
-**与其他模块关系**：本页是全 BSP 结构的索引；deb 包开发见 [deb 包开发](../system_software/deb/deb.md)，构建系统细节见 [构建系统开发指南](./rdk_gen.md)，镜像定制见 [系统定制](../system_software/system_customization/system_customization.md)。
+**与其他模块关系**：本页是全 BSP 结构的索引；deb 包开发见 [deb 包开发](../system_software/deb/deb.md)，构建系统细节见 [构建系统开发指南](./rdk_gen.md)，镜像定制见 [系统定制](../system_software/system_customization/overview.md)。
 
 <DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
 
@@ -105,4 +105,4 @@ sudo ./pack_image.sh  # 一键构建系统镜像
 
 </DocScope>
 
-详见 [搭建开发环境](./environment_build.md)。
+详见 [搭建开发环境](./overview.md)。

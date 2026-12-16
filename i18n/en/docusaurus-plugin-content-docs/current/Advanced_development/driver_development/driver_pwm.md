@@ -192,6 +192,6 @@ dmesg | grep -i lpwm
 
 ## Related Documentation
 
-- [Expansion Pin Usage (PWM)](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Expansion Pin Usage (PWM)](/Demos/peripheral/40pin/s100/40pin_define)
 - [SPI Debugging Guide](./driver_spi_dev.md)
 - [Pinctrl Debugging Guide](./driver_pinctrl_dev.md)

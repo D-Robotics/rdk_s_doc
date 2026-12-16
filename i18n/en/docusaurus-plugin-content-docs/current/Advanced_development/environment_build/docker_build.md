@@ -11,7 +11,7 @@ Using a Docker container avoids installing the cross-compilation toolchain and d
 ## Prerequisites
 
 - Docker installed on the host machine
-- BSP source code obtained (see [Set up the development environment](./environment_build.md))
+- BSP source code obtained (see [Set up the development environment](./overview.md))
 
 ## Installing Docker
 
@@ -78,7 +78,7 @@ The build artifacts are located under `/workspace/out/` inside the container (`o
 
 ## Related Documentation
 
-- [Set up the development environment](./environment_build.md)
+- [Set up the development environment](./overview.md)
 - [BSP source directory structure](./bsp_source_layout.md)
 - [RDK build system (rdk-gen)](./rdk_gen.md)
 - [Build with Podman](./podman_build.md)

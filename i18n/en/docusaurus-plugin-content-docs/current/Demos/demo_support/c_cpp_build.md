@@ -59,7 +59,7 @@ sudo apt install libgflags-dev
 
 ## Cross-Compilation (Optional)
 
-Compiling on the board is the simplest. If you need to cross-compile on a PC (to save board resources or for batch builds), use the RDK cross toolchain; see [Development Environment and Compilation](../../Advanced_development/environment_build/environment_build.md) in Chapter 5 Advanced Development for details.
+Compiling on the board is the simplest. If you need to cross-compile on a PC (to save board resources or for batch builds), use the RDK cross toolchain; see [Development Environment and Compilation](../../Advanced_development/environment_build/overview.md) in Chapter 5 Advanced Development for details.
 
 ## FAQ
 
@@ -71,4 +71,4 @@ Compiling on the board is the simplest. If you need to cross-compile on a PC (to
 
 - [ResNet18 (C/C++) Example](../algorithm_demo/classification/resnet18.md)
 - [Model Acquisition and Placement](./model_files.md)
-- [Development Environment and Compilation (Advanced)](../../Advanced_development/environment_build/environment_build.md)
+- [Development Environment and Compilation (Advanced)](../../Advanced_development/environment_build/overview.md)

@@ -529,4 +529,4 @@ For an `-O2` build, the `linux` port also sets `PORT_CFLAGS` to `-O2`, so the `C
 - [Overview](./overview.md)
 - [CPU-BPU-DDR Stress Test](./bpu_cpu_ddr_stress.md)
 - [DDR Bandwidth Test](./ddr_bandwidth.md)
-- [Development Environment Setup and Compilation](../../environment_build/environment_build.md)
+- [Development Environment Setup and Compilation](../../environment_build/overview.md)

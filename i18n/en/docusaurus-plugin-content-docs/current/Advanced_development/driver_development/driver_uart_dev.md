@@ -16,7 +16,7 @@ UART (Universal Asynchronous Receiver/Transmitter) is the basic serial communica
 
 **Prerequisites**: RDK OS has been flashed and the board can be logged in; familiarity with the Linux device tree (DTS) and pinctrl basics; for serial loopback or transmit/receive self-testing, prepare jumper wires or a USB-to-TTL module.
 
-**Relationships with Other Modules**: This driver is the underlying implementation of the user-space serial read/write application [3.1.1 Expansion Pin Usage](/Demos/peripheral/01_40pin/s100/01_40pin_define); the board-level entry for the debug console uart0 is in [2.16 Debug Serial](../../System_configuration/debug_serial.md); kernel and U-Boot option configuration is in [5.4.1 Configuring U-Boot and Kernel Option Parameters](./uboot_kernel_config.md).
+**Relationships with Other Modules**: This driver is the underlying implementation of the user-space serial read/write application [3.1.1 Expansion Pin Usage](/Demos/peripheral/40pin/s100/40pin_define); the board-level entry for the debug console uart0 is in [2.16 Debug Serial](../../System_configuration/debug_serial.md); kernel and U-Boot option configuration is in [5.4.1 Configuring U-Boot and Kernel Option Parameters](./uboot_kernel_config.md).
 
 ### Hardware Resources
 
@@ -191,6 +191,6 @@ On RDK S600, uart4 is initialized as /dev/ttyS1. uart4 does not have physical pi
 
 ## Related Documentation
 
-- [Expansion Pin Usage](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Expansion Pin Usage](/Demos/peripheral/40pin/s100/40pin_define)
 - [dpkg-deb Command](../../Appendix/linux-command-manual/dpkg-deb.md)
 - [Debug Serial](../../System_configuration/debug_serial.md)

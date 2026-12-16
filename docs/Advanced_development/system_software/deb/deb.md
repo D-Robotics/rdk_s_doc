@@ -7,15 +7,15 @@ slug: /Advanced_development/system_software/deb/deb
 
 # deb 包开发
 
-RDK 系统基于 Debian/Ubuntu，系统组件以 deb 包形式分发。本节面向模式 3（高度定制）用户，介绍如何在 deb/源码层开发系统组件；镜像层的 apt/配置层定制见 [系统定制](../system_customization/system_customization.md)。
+RDK 系统基于 Debian/Ubuntu，系统组件以 deb 包形式分发。本节面向模式 3（高度定制）用户，介绍如何在 deb/源码层开发系统组件；镜像层的 apt/配置层定制见 [系统定制](../system_customization/overview.md)。
 
 **定位**：RDK 系统组件的 deb 包开发方法与打包规范，覆盖从源码目录组织、`mk_debs.sh` 打包到板端安装的完整链路。
 
 **适用读者**：模式 3 深度定制开发者（商业客户/深度团队）——需要新增或修改系统组件（deb 包）的研发工程师。
 
-**前置条件**：已搭建 BSP 编译环境（见 [搭建开发环境](/Advanced_development/environment_build/environment_build)）；了解 Debian 打包基本概念（control、postinst）。
+**前置条件**：已搭建 BSP 编译环境（见 [搭建开发环境](/Advanced_development/environment_build/overview)）；了解 Debian 打包基本概念（control、postinst）。
 
-**与其他模块关系**：deb 包是镜像定制（[系统定制](../system_customization/system_customization.md)）与板端组件升级（[系统 OTA](/Advanced_development/system_software/ota_system)、[miniboot 升级](/Advanced_development/system_software/ota_miniboot)）的产物来源；打包目录规范见 [BSP 源码目录结构](/Advanced_development/environment_build/bsp_source_layout)。
+**与其他模块关系**：deb 包是镜像定制（[系统定制](../system_customization/overview.md)）与板端组件升级（[系统 OTA](/Advanced_development/system_software/ota_system)、[miniboot 升级](/Advanced_development/system_software/ota_miniboot)）的产物来源；打包目录规范见 [BSP 源码目录结构](/Advanced_development/environment_build/bsp_source_layout)。
 
 :::note 说明
 单 deb 包开发模式仍在探索阶段，本节记录当前现状与设计原则，打包流程可能随版本调整。

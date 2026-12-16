@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 This page guides you through connecting the basic peripherals and completing the first boot after you receive an RDK development board. Simply connect the power, display, and input devices to enter the desktop environment (Desktop edition) or the console (Server edition), preparing the board for the subsequent flashing, configuration, and development.
 
-> For the installation of accessories such as the Camera Expansion Board and the MCU Port Expansion Board, see the documents of each board under [Expansion Boards](/01_Quick_start/01_hardware_introduction/03_expansion_board). For in-depth network configuration, see [Network Configuration](../System_configuration/network_config.md). For flashing the OS, see [OS Flashing](./install_os_and_setup/instruction.md).
+> For the installation of accessories such as the Camera Expansion Board and the MCU Port Expansion Board, see the documents of each board under [Expansion Boards](/Quick_start/hardware_introduction/expansion_board). For in-depth network configuration, see [Network Configuration](../System_configuration/network_config.md). For flashing the OS, see [OS Flashing](./install_os_and_setup/instruction.md).
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ Before you begin, prepare the following:
 - [ ] Desktop edition: HDMI monitor, USB keyboard and mouse.
 - [ ] Server edition: USB Type-C data cable (debug serial port) and a PC serial terminal tool (for serial login, see [Remote Login](install_os_and_setup/remote_login.md)).
 - [ ] Wired Ethernet cable (optional; recommended for remote login).
-- Completed: understanding the interface layout in [Introduction to the RDK S100 Hardware](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit) or [Introduction to the RDK S600 Hardware](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit).
+- Completed: understanding the interface layout in [Introduction to the RDK S100 Hardware](/Quick_start/hardware_introduction/rdk_s100) or [Introduction to the RDK S600 Hardware](/Quick_start/hardware_introduction/rdk_s600).
 
 ## Power
 
@@ -59,13 +59,13 @@ The development board can boot directly from the onboard storage without an addi
 
 <DocScope products="RDK S100">
 
-The RDK S100 boots from the onboard **eMMC**. The boot device selection is determined by the **SW3** DIP switch, which is set to the eMMC boot position at the factory. If you need to boot from other media (NVMe boot is currently not supported), refer to the SW3 description in [Introduction to the S100 Hardware](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#boot-device-selection-sw3).
+The RDK S100 boots from the onboard **eMMC**. The boot device selection is determined by the **SW3** DIP switch, which is set to the eMMC boot position at the factory. If you need to boot from other media (NVMe boot is currently not supported), refer to the SW3 description in [Introduction to the S100 Hardware](/Quick_start/hardware_introduction/rdk_s100#boot-device-selection-sw3).
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-The RDK S600 boots from the onboard **UFS**. The boot device selection is determined by the **SW8 BOOT** DIP switch, which is set to the UFS boot position at the factory. If you need to boot from NVMe, refer to the SW8 description in [Introduction to the S600 Hardware](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#boot-sw8), and use the NVMe edition image.
+The RDK S600 boots from the onboard **UFS**. The boot device selection is determined by the **SW8 BOOT** DIP switch, which is set to the UFS boot position at the factory. If you need to boot from NVMe, refer to the SW8 description in [Introduction to the S600 Hardware](/Quick_start/hardware_introduction/rdk_s600#boot-sw8), and use the NVMe edition image.
 
 </DocScope>
 
@@ -116,7 +116,7 @@ The RDK S100 provides an onboard I2S/PCM audio interface.
 
 <DocScope products="RDK S600">
 
-The RDK S600 provides a PCM+I2C interface (J19) for connecting audio-related function daughter boards. See [Introduction to the S600 Hardware](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit).
+The RDK S600 provides a PCM+I2C interface (J19) for connecting audio-related function daughter boards. See [Introduction to the S600 Hardware](/Quick_start/hardware_introduction/rdk_s600).
 
 </DocScope>
 
@@ -176,7 +176,7 @@ The USB Type-A ports are used for connecting storage devices such as USB flash d
 
 ## Related Documentation
 
-- [Expansion Boards](/01_Quick_start/01_hardware_introduction/03_expansion_board)
+- [Expansion Boards](/Quick_start/hardware_introduction/expansion_board)
 - [OS Flashing](./install_os_and_setup/instruction.md)
 - [System Status Query](install_os_and_setup/system_status.md)
 - [Initial Configuration](install_os_and_setup/configuration_wizard.md)

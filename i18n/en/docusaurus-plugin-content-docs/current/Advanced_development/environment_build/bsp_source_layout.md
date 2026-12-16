@@ -70,10 +70,10 @@ sudo ./pack_image.sh  # One-click system image build
 ./mk_debs.sh          # Build all deb packages
 ```
 
-See [Set up the development environment](./environment_build.md) for details.
+See [Set up the development environment](./overview.md) for details.
 
 ## Related Documentation
 
-- [Set up the development environment](./environment_build.md)
+- [Set up the development environment](./overview.md)
 - [Build system development guide](./rdk_gen.md)
-- [System customization](../system_software/system_customization/system_customization.md)
+- [System customization](../system_software/system_customization/overview.md)

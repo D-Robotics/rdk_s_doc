@@ -31,7 +31,7 @@ description: "Introduction and download of the RDK Studio integrated development
 
 ## Comparison with Manually Setting Up a Development Environment
 
-| Aspect | RDK Studio | Manual setup ([5.1.1](../../Advanced_development/environment_build/environment_build.md)) |
+| Aspect | RDK Studio | Manual setup ([5.1.1](../../Advanced_development/environment_build/overview.md)) |
 | --- | --- | --- |
 | Installation | Just download the installer | Install toolchain + dependencies |
 | Compilation | One click inside the IDE | Command line mk_*.sh |
@@ -44,5 +44,5 @@ description: "Introduction and download of the RDK Studio integrated development
 ## Related Documentation
 
 - [Using TogetheROS.Bot](./trosb.md)
-- [Development Environment and Compilation](../../Advanced_development/environment_build/environment_build.md)
+- [Development Environment and Compilation](../../Advanced_development/environment_build/overview.md)
 - [Algorithm Toolchain Development Guide](../../Advanced_development/algorithm_toolchain/algorithm_toolchain/overview.md)

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/i2c
 sidebar_position: 5
 title: "I2C 应用（RDK S100）"
 sidebar_products: RDK S100

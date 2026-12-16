@@ -57,7 +57,7 @@ Of these, `07_cpu_performance`, `08_ddr_bandwidth`, and `10_gpu_3d_test` provide
 | [CPU Performance Test](./cpu_performance.md) | CoreMark single-core and multi-core scores |
 | [DDR Bandwidth Test](./ddr_bandwidth.md) | STREAM and lmbench bandwidth, memory latency |
 | [USB Bus Speed Test](./usb_performance.md) | USB bus speed |
-| [3D GPU Performance Test](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu) | GPU compute and bandwidth |
+| [3D GPU Performance Test](/Advanced_development/driver_development/hardware_unit_test/3d_gpu) | GPU compute and bandwidth |
 
 </DocScope>
 <DocScope products="RDK S600">
@@ -73,7 +73,7 @@ Of these, `07_cpu_performance`, `08_ddr_bandwidth`, and `10_gpu_3d_test` provide
 | [CPU Performance Test](./cpu_performance.md) | CoreMark single-core and multi-core scores |
 | [DDR Bandwidth Test](./ddr_bandwidth.md) | STREAM and lmbench bandwidth, memory latency |
 | [USB Bus Speed Test](./usb_performance.md) | USB bus speed |
-| [3D GPU Performance Test](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu) | GPU compute and bandwidth |
+| [3D GPU Performance Test](/Advanced_development/driver_development/hardware_unit_test/3d_gpu) | GPU compute and bandwidth |
 
 </DocScope>
 
@@ -125,4 +125,4 @@ Detailed test methods, procedures, and pass/fail criteria for each test item are
 - [CPU-BPU-DDR Stress Test](./bpu_cpu_ddr_stress.md)
 - [CPU Performance Test](./cpu_performance.md)
 - [DDR Bandwidth Test](./ddr_bandwidth.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

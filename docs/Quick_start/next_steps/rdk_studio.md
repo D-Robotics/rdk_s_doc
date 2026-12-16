@@ -31,7 +31,7 @@ description: "RDK Studio 集成开发环境介绍与下载"
 
 ## 与手动搭建开发环境的对比
 
-| 方面 | RDK Studio | 手动搭建（[5.1.1](/Advanced_development/environment_build/environment_build)） |
+| 方面 | RDK Studio | 手动搭建（[5.1.1](/Advanced_development/environment_build/overview)） |
 | --- | --- | --- |
 | 安装 | 下载安装包即可 | 安装工具链+依赖 |
 | 编译 | IDE 内一键 | 命令行 mk_*.sh |

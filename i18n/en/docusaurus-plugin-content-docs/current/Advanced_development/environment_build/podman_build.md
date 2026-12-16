@@ -11,7 +11,7 @@ Podman is an alternative to Docker. It is daemonless and runs as a non-root user
 ## Prerequisites
 
 - Podman installed on the host machine
-- BSP source code obtained (see [Set up the development environment](./environment_build.md))
+- BSP source code obtained (see [Set up the development environment](./overview.md))
 
 ## Installing Podman
 
@@ -73,7 +73,7 @@ Under SELinux, the mounted directory must add the `:Z` label, otherwise it canno
 
 ## Related Documentation
 
-- [Set up the development environment](./environment_build.md)
+- [Set up the development environment](./overview.md)
 - [Build with Docker](./docker_build.md)
 - [RDK build system (rdk-gen)](./rdk_gen.md)
 - [BSP source directory structure](./bsp_source_layout.md)

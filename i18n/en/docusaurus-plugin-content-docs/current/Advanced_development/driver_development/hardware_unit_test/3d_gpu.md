@@ -1,5 +1,4 @@
 ---
-slug: /Advanced_development/driver_development/hardware_unit_test/12_3d_gpu
 sidebar_position: 12
 ---
 
@@ -313,4 +312,4 @@ Error: main: Could not initialize canvas
 ## Related Documentation
 
 - [Driver Functional Unit Test](./overview.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

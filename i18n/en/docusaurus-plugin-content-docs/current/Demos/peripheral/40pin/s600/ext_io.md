@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/ext_io
 sidebar_position: 1
 title: "Pin Definitions and Applications (RDK S600)"
 sidebar_products: RDK S600
@@ -86,7 +85,7 @@ Outputting 1 to Pin 3
 
 ## Related Documentation
 
-- [Expansion Pin Application (S600)](/Demos/peripheral/01_40pin/s600/ext_io)
-- [GPIO Application](/Demos/peripheral/01_40pin/s600/gpio)
+- [Expansion Pin Application (S600)](/Demos/peripheral/40pin/s600/ext_io)
+- [GPIO Application](/Demos/peripheral/40pin/s600/gpio)
 - [GPIO Usage](../../../../Advanced_development/driver_development/driver_gpio_dev.md)
 - [Hardware Introduction](../../../../Quick_start/hardware_introduction/rdk_s600.md)

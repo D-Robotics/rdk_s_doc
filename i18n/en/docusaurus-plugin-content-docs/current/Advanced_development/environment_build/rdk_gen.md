@@ -687,8 +687,8 @@ sudo ./pack_image.sh -l  # Use local deb packages during the build; the -l flag 
 
 ## Related Documentation
 
-- [Set Up the Development Environment](./environment_build.md)
+- [Set Up the Development Environment](./overview.md)
 - [BSP Source Directory Structure](./bsp_source_layout.md)
 - [Docker Build Environment](./docker_build.md)
 - [Podman Build Environment](./podman_build.md)
-- [System Customization](../system_software/system_customization/system_customization.md)
+- [System Customization](../system_software/system_customization/overview.md)

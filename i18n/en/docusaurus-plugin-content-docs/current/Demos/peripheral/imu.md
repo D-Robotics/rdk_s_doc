@@ -122,5 +122,5 @@ Error: init IMU 'bmi08x' failed !!! Quit Now
 
 ## Related Documentation
 
-- [Extended Pin Application](/Demos/peripheral/01_40pin/s600/gpio)
+- [Extended Pin Application](/Demos/peripheral/40pin/s600/gpio)
 - [C/C++ Demo Programming Guide](../demo_support/c_cpp_build.md)

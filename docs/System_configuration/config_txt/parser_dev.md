@@ -56,7 +56,7 @@ cmdline）、`loglevel`（由板级代码拼进 cmdline）、`ion*`（设置内�
 :::note 开发参考
 config.txt 解析源码位于 BSP 的 U-Boot 源码树中，路径为
 `board/hobot/common/drobot_boot_config.c`。获取源码见
-[开发环境与编译](../../Advanced_development/environment_build/environment_build.md)。
+[开发环境与编译](../../Advanced_development/environment_build/overview.md)。
 :::
 
 ## 验证

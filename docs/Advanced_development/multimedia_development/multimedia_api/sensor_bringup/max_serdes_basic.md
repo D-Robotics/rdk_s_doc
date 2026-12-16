@@ -1,5 +1,4 @@
 ---
-slug: /Advanced_development/multimedia_development/multimedia_api/sensor_bringup/01_5_max_serdes_basic
 sidebar_position: 1.5
 title: "Max SERDES 基础知识"
 description: "Maxim SERDES 基础知识（待补充）"

@@ -1,5 +1,5 @@
 ---
-slug: /Advanced_development/system_software/system_customization/system_customization
+slug: /Advanced_development/system_software/system_customization/overview
 title: "System Customization"
 sidebar_position: 1
 description: "RDK system customization: image remastering, custom rootfs, deb/source-level customization"
@@ -108,7 +108,7 @@ The generated image can be flashed to the board using [System burning](../../../
 ## Related Documentation
 
 - [deb package development](../deb/deb.md)
-- [Set up the development environment](../../environment_build/environment_build.md)
+- [Set up the development environment](../../environment_build/overview.md)
 - [BSP source directory structure](../../environment_build/bsp_source_layout.md)
 - [System burning](../../../Quick_start/install_os_and_setup/instruction.md)
 - [System update](../../../System_configuration/system_update/apt_usage.md)

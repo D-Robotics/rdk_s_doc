@@ -66,7 +66,7 @@ controlC1  pcmC1D0c  pcmC1D0p  seq  timer
 
 ### 外设连接与拨码
 
-将 Audio Driver HAT REV2 **对准扣合**在 40-pin 排针上（与 [I2C 应用](/Demos/peripheral/01_40pin/s100/i2c) 为同一子板）：
+将 Audio Driver HAT REV2 **对准扣合**在 40-pin 排针上（与 [I2C 应用](/Demos/peripheral/40pin/s100/i2c) 为同一子板）：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin_i2c_demo_connect.png" alt="Audio Driver HAT 与 40-pin 叠接示意" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -100,7 +100,7 @@ root@ubuntu:~# i2cdetect -y -r 5
 70: -- -- -- -- -- -- -- --
 ```
 
-若矩阵全为 `--`，请检查扣合与 I2C5 拨码（见 [I2C 应用 — 环境准备](/Demos/peripheral/01_40pin/s100/i2c#环境准备)）。出现 `08`/`40`/`42` 后，还须执行 [加载声卡驱动](#加载声卡驱动) 才能使用 `arecord`/`aplay`。
+若矩阵全为 `--`，请检查扣合与 I2C5 拨码（见 [I2C 应用 — 环境准备](/Demos/peripheral/40pin/s100/i2c#环境准备)）。出现 `08`/`40`/`42` 后，还须执行 [加载声卡驱动](#加载声卡驱动) 才能使用 `arecord`/`aplay`。
 
 :::info
 

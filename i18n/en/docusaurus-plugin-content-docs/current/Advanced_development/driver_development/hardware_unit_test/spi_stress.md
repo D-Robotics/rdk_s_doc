@@ -256,4 +256,4 @@ Note: When performing an external loopback test, execute the SPI Slave program f
 ## Related Documentation
 
 - [Driver Functional Unit Test](./overview.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

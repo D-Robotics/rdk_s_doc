@@ -1,5 +1,5 @@
 ---
-slug: /Advanced_development/environment_build/environment_build
+slug: /Advanced_development/environment_build/overview
 sidebar_position: 1
 title: "开发环境搭建及编译说明"
 description: "RDK S100/S600 交叉编译环境搭建、源码获取与系统镜像编译"
@@ -13,7 +13,7 @@ description: "RDK S100/S600 交叉编译环境搭建、源码获取与系统镜�
 
 **前置条件**：具备一台 Ubuntu 18.04 / 20.04 / 22.04 的 x86_64 主机（见「主机要求」）；已获取 BSP 源码包（需注册登录）。
 
-**与其他模块关系**：本环境是 [deb 包开发](../system_software/deb/deb.md)、[系统定制](../system_software/system_customization/system_customization.md) 与后续驱动、内核开发的前置；源码目录结构见 [BSP 源码目录结构](./bsp_source_layout.md)。
+**与其他模块关系**：本环境是 [deb 包开发](../system_software/deb/deb.md)、[系统定制](../system_software/system_customization/overview.md) 与后续驱动、内核开发的前置；源码目录结构见 [BSP 源码目录结构](./bsp_source_layout.md)。
 
 ## 主机要求
 

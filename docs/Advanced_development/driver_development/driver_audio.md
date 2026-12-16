@@ -689,7 +689,7 @@ USB 声卡设备号以 `arecord -l` 为准；14-pin I2S 子板与 S100 类似，
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="PCM 与 Wi-Fi 拨码开关" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-Codec 与 I2C5 扫描方法见 [I2C 应用（40-pin）](/Demos/peripheral/01_40pin/s100/i2c)。
+Codec 与 I2C5 扫描方法见 [I2C 应用（40-pin）](/Demos/peripheral/40pin/s100/i2c)。
 
 </DocScope>
 

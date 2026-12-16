@@ -26,13 +26,13 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 - [ ] 已完成基础外设连接，见 [开始使用 RDK](../getting_started.md)。
 <DocScope products="RDK S100">
 
-- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)。
+- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/Quick_start/hardware_introduction/rdk_s100)。
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)。
+- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/Quick_start/hardware_introduction/rdk_s600)。
 
 </DocScope>
 

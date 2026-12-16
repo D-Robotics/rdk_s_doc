@@ -1,5 +1,5 @@
 ---
-slug: /Advanced_development/environment_build/environment_build
+slug: /Advanced_development/environment_build/overview
 sidebar_position: 1
 title: "Development Environment Setup and Build Instructions"
 description: "RDK S100/S600 cross-compilation environment setup, source code acquisition and system image build"
@@ -13,7 +13,7 @@ This section describes the requirements and setup of a cross-compilation develop
 
 **Prerequisites**: have an x86_64 host running Ubuntu 18.04 / 20.04 / 22.04 (see "Host Requirements"); have obtained the BSP source package (registration/login required).
 
-**Relationship with other modules**: this environment is a prerequisite for [deb package development](../system_software/deb/deb.md), [System customization](../system_software/system_customization/system_customization.md) and subsequent driver/kernel development; for the source directory structure, see [BSP Source Directory Structure](./bsp_source_layout.md).
+**Relationship with other modules**: this environment is a prerequisite for [deb package development](../system_software/deb/deb.md), [System customization](../system_software/system_customization/overview.md) and subsequent driver/kernel development; for the source directory structure, see [BSP Source Directory Structure](./bsp_source_layout.md).
 
 ## Host Requirements
 

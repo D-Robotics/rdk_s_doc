@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/gpio
 sidebar_position: 2
 title: "GPIO 应用（RDK S600）"
 sidebar_products: RDK S600
@@ -99,7 +98,7 @@ RDK S600 有 4 个扩展自锁接口，各自的用途如下：
 
 本文的 GPIO 示例使用 **J19** 上的 PCM 管脚（复用为 GPIO）。其余接口的信号由各自的控制器（CAN、UART）占用，不在本文范围内。
 
-管脚定义请参考 [管脚配置与定义](/Demos/peripheral/01_40pin/s600/ext_io#pin_define)
+管脚定义请参考 [管脚配置与定义](/Demos/peripheral/40pin/s600/ext_io#pin_define)
 
 :::
 

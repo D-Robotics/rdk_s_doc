@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/01_40pin_define
 sidebar_position: 1
 title: "管脚定义与应用（RDK S100）"
 sidebar_products: RDK S100

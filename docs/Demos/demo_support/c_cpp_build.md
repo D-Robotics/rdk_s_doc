@@ -59,7 +59,7 @@ sudo apt install libgflags-dev
 
 ## 交叉编译（可选）
 
-板端编译最简单。如需在 PC 上交叉编译（节省板端资源、批量构建），使用 RDK 交叉工具链，详见第 5 章进阶开发的 [开发环境与编译](../../Advanced_development/environment_build/environment_build.md)。
+板端编译最简单。如需在 PC 上交叉编译（节省板端资源、批量构建），使用 RDK 交叉工具链，详见第 5 章进阶开发的 [开发环境与编译](../../Advanced_development/environment_build/overview.md)。
 
 ## 常见问题
 

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/ext_io
 sidebar_position: 1
 title: "管脚定义与应用（RDK S600）"
 sidebar_products: RDK S600

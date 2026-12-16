@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/pwm
 sidebar_position: 3
 title: "PWM Application (RDK S100)"
 sidebar_products: RDK S100
@@ -97,6 +96,6 @@ if __name__ == '__main__':
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Pin Definitions](/Demos/peripheral/40pin/s100/40pin_define)
 - [PWM Driver Debugging Guide](../../../../Advanced_development/driver_development/driver_pwm.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

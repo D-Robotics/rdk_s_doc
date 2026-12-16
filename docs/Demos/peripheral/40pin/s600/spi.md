@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/spi
 sidebar_position: 4
 title: "SPI 应用（RDK S600）"
 sidebar_products: RDK S600

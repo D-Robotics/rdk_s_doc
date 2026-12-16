@@ -475,5 +475,5 @@ D-Robotics:/$ ipcbox_set_mode uart 0
 
 ## Related Documentation
 
-- [Expansion Pin Usage](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Expansion Pin Usage](/Demos/peripheral/40pin/s100/40pin_define)
 - [UART Driver Debugging Guide](../driver_development/driver_uart_dev.md)

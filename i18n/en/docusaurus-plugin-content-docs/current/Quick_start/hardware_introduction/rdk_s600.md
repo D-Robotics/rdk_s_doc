@@ -4,7 +4,6 @@ title: "Developer Kit Introduction (RDK S600)"
 description: Developer Kit Introduction (RDK S600)
 sidebar_label: "Developer Kit Introduction"
 sidebar_products: RDK S600
-slug: /01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit
 ---
 
 # Developer Kit Introduction

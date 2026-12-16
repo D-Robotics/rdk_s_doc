@@ -5,7 +5,7 @@ sidebar_products: RDK S600
 
 # RDK S600 Hardware Bringup
 
-This chapter targets Mode 3 customers and describes the process of bringing up the RDK S600 on a self-developed baseboard / self-developed peripherals: from boardid assignment, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is having obtained the BSP source code (see [Development Environment and Build](../environment_build/environment_build.md)) and understanding the S600 boardid mechanism.
+This chapter targets Mode 3 customers and describes the process of bringing up the RDK S600 on a self-developed baseboard / self-developed peripherals: from boardid assignment, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is having obtained the BSP source code (see [Development Environment and Build](../environment_build/overview.md)) and understanding the S600 boardid mechanism.
 
 The S600 boardid is determined by the combined effect of ADC0, ADC1, ADC2, ADC4, ADC5, and ADC6. Among them, ADC0, ADC1, and ADC2 are used for D-Robotics hardware differentiation and cannot be modified by customers. ADC4 is used to differentiate the module base board, ADC5 is used to differentiate the base board version, and ADC4 and ADC5 can be modified by users. ADC6 is reserved and forced to be 0x1. For details on how to set the voltage divider resistors for the ADC, please contact the D-Robotics FAE team for support.
 
@@ -496,6 +496,6 @@ The source code involved in board-level bringup is spread across three sides: MC
 
 ## Related Documentation
 
-- [Development Environment and Build](../environment_build/environment_build.md)
+- [Development Environment and Build](../environment_build/overview.md)
 - [Driver Development Guide](../driver_development/uboot_kernel_config.md)
 - [Hardware Introduction](../../Quick_start/hardware_introduction/rdk_s600.md)

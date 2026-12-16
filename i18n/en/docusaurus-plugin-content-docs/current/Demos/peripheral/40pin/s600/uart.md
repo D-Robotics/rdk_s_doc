@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/uart
 sidebar_position: 3
 title: "UART Application (RDK S600)"
 sidebar_products: RDK S600
@@ -74,7 +73,7 @@ Recv:
 
 :::caution Note
 In the device tree, the correspondence between ttyS and the uart hardware controllers is: `/dev/ttyS0` ~ `/dev/ttyS7` correspond to `uart0` ~ `uart7` respectively. The 10-pin latching interface of the RDK S600 exposes `uart6`/`uart7`, corresponding to `/dev/ttyS6` and `/dev/ttyS7`.
-For the specific pins, refer to the [Pin Definitions and Applications](/Demos/peripheral/01_40pin/s600/ext_io) chapter.
+For the specific pins, refer to the [Pin Definitions and Applications](/Demos/peripheral/40pin/s600/ext_io) chapter.
 :::
 
 ```python
@@ -153,6 +152,6 @@ if __name__ == '__main__':
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s600/ext_io)
+- [Pin Definitions](/Demos/peripheral/40pin/s600/ext_io)
 - [UART Driver Debugging Guide](../../../../Advanced_development/driver_development/driver_uart_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

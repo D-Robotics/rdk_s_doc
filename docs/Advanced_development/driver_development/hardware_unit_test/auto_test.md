@@ -69,7 +69,7 @@ AutoTest 在驱动功能单元测试脚本的基础上开发，二者相互独�
 └── README.md
 ```
 
-其中 `07_cpu_performance`、`08_ddr_bandwidth`、`10_gpu_3d_test` 只提供源码和编译说明，不是可直接调用的压测脚本，因此没有配置在 `config.ini` 中。三者的独立测试方法见 [CPU 性能测试](./cpu_performance.md)、[DDR 带宽测试](./ddr_bandwidth.md)、[3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu)。
+其中 `07_cpu_performance`、`08_ddr_bandwidth`、`10_gpu_3d_test` 只提供源码和编译说明，不是可直接调用的压测脚本，因此没有配置在 `config.ini` 中。三者的独立测试方法见 [CPU 性能测试](./cpu_performance.md)、[DDR 带宽测试](./ddr_bandwidth.md)、[3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/3d_gpu)。
 
 ## 使用方法
 

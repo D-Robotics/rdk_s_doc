@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/uart
 sidebar_position: 4
 title: "串口应用（RDK S100）"
 sidebar_products: RDK S100
@@ -39,7 +38,7 @@ uart2: uart@394C0000 {
 };
 ```
 
-管脚定义请参考 [管脚配置与定义](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+管脚定义请参考 [管脚配置与定义](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 

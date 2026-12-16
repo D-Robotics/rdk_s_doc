@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/01_40pin_define
 sidebar_position: 1
 title: "Pin Definitions and Applications (RDK S100)"
 sidebar_products: RDK S100
@@ -92,6 +91,6 @@ Outputting 1 to Pin 23
 
 ## Related Documentation
 
-- [Expansion Pin Application (S100)](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Expansion Pin Application (S100)](/Demos/peripheral/40pin/s100/40pin_define)
 - [GPIO Usage](../../../../Advanced_development/driver_development/driver_gpio_dev.md)
 - [Hardware Introduction](../../../../Quick_start/hardware_introduction/rdk_s100.md)

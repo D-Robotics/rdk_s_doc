@@ -1,5 +1,4 @@
 ---
-slug: /Advanced_development/driver_development/hardware_unit_test/12_3d_gpu
 sidebar_position: 12
 title: "3D GPU 性能测试"
 description: "3D GPU 性能测试"

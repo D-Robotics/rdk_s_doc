@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/pwm
 sidebar_position: 3
 title: "PWM 应用（RDK S100）"
 sidebar_products: RDK S100
@@ -45,7 +44,7 @@ PWM running. Press CTRL+C to exit.
 | **33** | `LPWM1_DOUT0` | `lpwm1` 通道 0 | **是**（`output_pin = 33`） |
 | **32** | `LPWM1_DOUT1` | `lpwm1` 通道 1 | 可改 `output_pin = 32` 测试 |
 
-管脚位置见 [管脚定义](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define) 示意图。
+管脚位置见 [管脚定义](/Demos/peripheral/40pin/s100/40pin_define#40pin_define) 示意图。
 
 ### 上电前检查
 
@@ -56,7 +55,7 @@ PWM running. Press CTRL+C to exit.
 ### 系统与软件
 
 - **系统**：已烧录 RDK OS，可登录 `root@ubuntu`
-- **依赖**：Python3、`Hobot.GPIO`（板端预装，见 [GPIO 应用](/Demos/peripheral/01_40pin/s100/gpio)）
+- **依赖**：Python3、`Hobot.GPIO`（板端预装，见 [GPIO 应用](/Demos/peripheral/40pin/s100/gpio)）
 
 ## 代码位置
 

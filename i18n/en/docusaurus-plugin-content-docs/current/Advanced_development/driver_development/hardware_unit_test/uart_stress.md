@@ -286,4 +286,4 @@ This is uart send test 50 times
 ## Related Documentation
 
 - [Driver Functional Unit Test](./overview.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

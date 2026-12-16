@@ -856,7 +856,7 @@ Using DRM zero-copy backend: display pym chn0 1920x1080, output 1920x1080 (plane
 ### 功能概述
 `uvc_capture_sample ` 是一个测试 uvc camera (USB 接口的摄像头)视频采集通路的程序,  完成 uvc camera 的图像采集并保存输出的图片，支持显示 ISP 相关信息。
 
-将 UVC camera 接入开发板的 USB 接口（J19/J20）即可使用本示例，接口详情参考 [USB 接口 (J19/J20)](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#usb-接口-45)。
+将 UVC camera 接入开发板的 USB 接口（J19/J20）即可使用本示例，接口详情参考 [USB 接口 (J19/J20)](/Quick_start/hardware_introduction/rdk_s100#usb-接口-45)。
 
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/uvc_capture_sample`

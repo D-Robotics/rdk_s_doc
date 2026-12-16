@@ -63,7 +63,7 @@ Before you start flashing, make sure you have completed:
 Before flashing the system image to the RDK S100 with XBurn, select a download mode based on the device state, then enter that mode and run the flashing.
 
 :::warning Prerequisite check
-  Currently, set the [SW3 switch](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#boot-device-selection-sw3) to boot from onboard eMMC. Booting from an M.2 NVMe SSD is not supported yet.
+  Currently, set the [SW3 switch](/Quick_start/hardware_introduction/rdk_s100#boot-device-selection-sw3) to boot from onboard eMMC. Booting from an M.2 NVMe SSD is not supported yet.
 :::
 
 </DocScope>
@@ -78,10 +78,10 @@ To flash the system image to the RDK S600 with XBurn, select a download mode bas
 
 <DocScope products="RDK S100">
 
-1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑ to enter Download mode.
+1. Set the [SW1](/Quick_start/hardware_introduction/rdk_s100#switches-sw1sw2) DIP switch to ↑, and power off.
+2. Set the [SW2](/Quick_start/hardware_introduction/rdk_s100#switches-sw1sw2) DIP switch to ↑ to enter Download mode.
 3. Set the SW1 DIP switch to ▽, and power on.
-4. Check the [DOWNLOAD indicator LED](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#download-red): a lit LED means the device is in DFU mode; if it does not light up, press [K1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#buttons-k1k2) to reset the system and retry.
+4. Check the [DOWNLOAD indicator LED](/Quick_start/hardware_introduction/rdk_s100#download-red): a lit LED means the device is in DFU mode; if it does not light up, press [K1](/Quick_start/hardware_introduction/rdk_s100#buttons-k1k2) to reset the system and retry.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/board_dfu1.png" alt="Enter DFU mode" style={{ width: '100%' }} />
 
@@ -93,10 +93,10 @@ The currently sold version of the RDK S600 is V1P0. Enter DFU mode as follows:
 
 **V1P0 version (current)**
 
-1. Set the [SW3](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF`, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `ON` to enter DFU mode.
+1. Set the [SW3](/Quick_start/hardware_introduction/rdk_s600#switches-sw2sw3) DIP switch to `OFF`, and power off.
+2. Set the [SW2](/Quick_start/hardware_introduction/rdk_s600#switches-sw2sw3) DIP switch to `ON` to enter DFU mode.
 3. Set the SW3 DIP switch to `ON`, and power on.
-4. Check the [D61 Flash LED](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#indicator-leds-d59d60d61): steady on means the device is in DFU mode.
+4. Check the [D61 Flash LED](/Quick_start/hardware_introduction/rdk_s600#indicator-leds-d59d60d61): steady on means the device is in DFU mode.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/image-S600-dfu-mode.png" alt="image-S600-dfu-mode" style={{ width: '100%' }} />
 
@@ -106,16 +106,16 @@ The currently sold version of the RDK S600 is V1P0. Enter DFU mode as follows:
 
 <DocScope products="RDK S100">
 
-1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↓ to enter normal boot mode.
+1. Set the [SW1](/Quick_start/hardware_introduction/rdk_s100#switches-sw1sw2) DIP switch to ↑, and power off.
+2. Set the [SW2](/Quick_start/hardware_introduction/rdk_s100#switches-sw1sw2) DIP switch to ↓ to enter normal boot mode.
 3. Set the SW1 DIP switch to ▽, and power on.
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-1. Set the [SW3](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF`, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF` to enter normal boot mode.
+1. Set the [SW3](/Quick_start/hardware_introduction/rdk_s600#switches-sw2sw3) DIP switch to `OFF`, and power off.
+2. Set the [SW2](/Quick_start/hardware_introduction/rdk_s600#switches-sw2sw3) DIP switch to `OFF` to enter normal boot mode.
 3. Set the SW3 DIP switch to `ON`, and power on.
 
 </DocScope>
@@ -163,7 +163,7 @@ Use this for a first-time flash or system recovery. It flashes the complete syst
 Use this for a first-time flash or system recovery. It flashes the complete system image package. For **Storage medium**, select `UFS` (onboard) or `NVMe` (expansion) based on the actual setup.
 
 :::warning Boot disk selection
-The boot disk is determined by the [SW8 BOOT DIP switch](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#boot-sw8). **Before flashing**, set the SW8 DIP switch correctly according to the target storage medium, and keep the switch position unchanged after flashing:
+The boot disk is determined by the [SW8 BOOT DIP switch](/Quick_start/hardware_introduction/rdk_s600#boot-sw8). **Before flashing**, set the SW8 DIP switch correctly according to the target storage medium, and keep the switch position unchanged after flashing:
 
 - Boot from **UFS**: Set SW8 to the UFS boot position (`D12=ON, D13=ON` or `D12=OFF, D13=OFF`).
 - Boot from **NVMe**: Set SW8 to the NVMe boot position (`D12=OFF, D13=ON`).
@@ -330,12 +330,12 @@ For detailed status query commands and sample outputs, see [System status](syste
 
 <DocScope products="RDK S100">
 
-- [S100 hardware introduction](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)
+- [S100 hardware introduction](/Quick_start/hardware_introduction/rdk_s100)
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-- [S600 hardware introduction](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+- [S600 hardware introduction](/Quick_start/hardware_introduction/rdk_s600)
 
 </DocScope>

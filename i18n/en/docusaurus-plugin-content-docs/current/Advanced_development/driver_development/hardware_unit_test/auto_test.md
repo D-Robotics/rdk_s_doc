@@ -255,11 +255,11 @@ The success criteria above come from the log messages built into each script. A 
 ## Related Documentation
 
 - [Driver Functional Unit Test](./overview.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)
 - [CPU-BPU-DDR Stress Test](./bpu_cpu_ddr_stress.md)
 - [eMMC Stress Test](./emmc_stress.md)
 - [UART Stress Test](./uart_stress.md)
 - [SPI Stress Test](./spi_stress.md)
 - [CPU Performance Testing](./cpu_performance.md)
 - [DDR Bandwidth Testing](./ddr_bandwidth.md)
-- [3D GPU Performance Testing](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu)
+- [3D GPU Performance Testing](/Advanced_development/driver_development/hardware_unit_test/3d_gpu)

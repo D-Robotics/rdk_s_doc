@@ -789,4 +789,4 @@ ls -lt /app/chip_base_test/log/
 - [Driver Functional Unit Test](/Advanced_development/driver_development/hardware_unit_test)
 - [Overview](./overview.md)
 - [AutoTest Usage](./auto_test.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

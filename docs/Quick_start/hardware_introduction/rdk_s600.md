@@ -4,7 +4,6 @@ title: "开发者套件简介（RDK S600）"
 description: 开发者套件简介（RDK S600）
 sidebar_label: "开发者套件简介"
 sidebar_products: RDK S600
-slug: /01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit
 ---
 
 # 开发者套件简介

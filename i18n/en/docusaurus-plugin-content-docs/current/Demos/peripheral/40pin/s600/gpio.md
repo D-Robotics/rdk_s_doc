@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/gpio
 sidebar_position: 2
 title: "GPIO Application (RDK S600)"
 sidebar_products: RDK S600
@@ -90,7 +89,7 @@ GPIO.setwarnings(False)
 
 On the `RDK S600` platform, GPIO expansion via two 10-pin latching connectors, one 12-pin latching connector and one 14-pin latching connector is supported. There are the following limitations during use:
 
-For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/01_40pin/s600/ext_io#pin_define)
+For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/40pin/s600/ext_io#pin_define)
 
 :::
 
@@ -760,6 +759,6 @@ sunrise@ubuntu:/root$ sudo hb_gpioinfo
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s600/ext_io)
+- [Pin Definitions](/Demos/peripheral/40pin/s600/ext_io)
 - [GPIO Usage](../../../../Advanced_development/driver_development/driver_gpio_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

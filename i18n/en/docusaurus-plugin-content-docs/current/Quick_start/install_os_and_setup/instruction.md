@@ -126,12 +126,12 @@ After the preparation is done, confirm:
 
 <DocScope products="RDK S100">
 
-- [S100 hardware introduction](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)
+- [S100 hardware introduction](/Quick_start/hardware_introduction/rdk_s100)
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-- [S600 hardware introduction](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+- [S600 hardware introduction](/Quick_start/hardware_introduction/rdk_s600)
 
 </DocScope>

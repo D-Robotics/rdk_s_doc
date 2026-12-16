@@ -4,7 +4,6 @@ title: "Developer Kit Introduction (RDK S100)"
 description: Developer Kit Introduction (RDK S100)
 sidebar_label: "Developer Kit Introduction"
 sidebar_products: RDK S100
-slug: /01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit
 ---
 
 # Developer Kit Introduction

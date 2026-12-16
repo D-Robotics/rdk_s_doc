@@ -110,7 +110,7 @@ root@ubuntu:~# ls /dev/spidev*
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/03_40pin_user_guide/image/40pin_user_guide/image-rdk_s600_spi.png" alt="RDK S600 SPI 回环测试硬件连接示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-完整接线步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+完整接线步骤见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 </DocScope>
 
@@ -385,7 +385,7 @@ RX | 67 C6 69 73 51 FF 4A EC 29 CD __ __ __ __ __ __ __ __ __ __ __ __ __ __ __
 
 <DocScope products="RDK S600">
 
-S600 SPI0 引脚接 CAN 收发器，无法外接 SPI 线；外部回环须在 **14-pin SPI1**（overlay 后）上接线，使用 `/dev/spidev1.0`，见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+S600 SPI0 引脚接 CAN 收发器，无法外接 SPI 线；外部回环须在 **14-pin SPI1**（overlay 后）上接线，使用 `/dev/spidev1.0`，见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 </DocScope>
 
@@ -409,7 +409,7 @@ S600 SPI0 引脚接 CAN 收发器，无法外接 SPI 线；外部回环须在 **
 
 **原因**：SPI1 overlay 未加载或未重启。
 
-**解决**：确认 `/boot/overlays/s600_v0p2_enable_spi1.dtbo` 已安装，在 `/boot/config.txt` 写入 `dtbo_file_path=/overlays/s600_v0p2_enable_spi1.dtbo` 后重启；详见 [SPI 应用（RDK S600）](/Demos/peripheral/01_40pin/s600/spi)。
+**解决**：确认 `/boot/overlays/s600_v0p2_enable_spi1.dtbo` 已安装，在 `/boot/config.txt` 写入 `dtbo_file_path=/overlays/s600_v0p2_enable_spi1.dtbo` 后重启；详见 [SPI 应用（RDK S600）](/Demos/peripheral/40pin/s600/spi)。
 
 ### S600 误用 `/dev/spidev0.0` 压测失败
 

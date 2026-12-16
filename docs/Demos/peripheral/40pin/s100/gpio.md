@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/gpio
 sidebar_position: 2
 title: "GPIO 应用（RDK S100）"
 sidebar_products: RDK S100
@@ -107,7 +106,7 @@ RDK S100 的 40-pin 在使用过程中有以下限制：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin.png" alt="管脚配置实物图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-管脚定义请参考 [管脚配置与定义](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+管脚定义请参考 [管脚配置与定义](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 
@@ -194,7 +193,7 @@ GPIO.gpio_function(channel)
 
 在 `RDK S100` 平台上，`40-pin` 上由 I2C 扩展 IO 器件提供的 `40PIN_GPIO[x]_3V3` 管脚不受 Pinctrl 管理、没有复用功能，不支持硬件触发中断，它们在 `BOARD` 编码模式下的编号为：**11**、**13**、**15**、**16**、**18**、**22**、**29**、**31**、**36**、**37**。我们非常不建议通过这些管脚来实现中断的功能，如果必须实现，软件上最多支持 200 Hz。
 
-管脚定义请参考 [管脚配置与定义](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+管脚定义请参考 [管脚配置与定义](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 

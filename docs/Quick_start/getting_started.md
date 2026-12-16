@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 本节介绍开发者套件的基础外设连接与首次上电流程，涵盖电源、启动介质、键盘与鼠标、显示器、音频、网络及 USB 接口。完成后开发板可进入 Ubuntu 桌面（Desktop 版）或串口控制台（Server 版），并具备接入网络与远程登录的条件。
 
-> 相机扩展板、MCU 接口扩展板等配件的安装见 [扩展板介绍](/01_Quick_start/01_hardware_introduction/03_expansion_board) 各板卡文档。网络深度配置见 [网络配置](../System_configuration/network_config.md)。烧录系统见 [系统烧录](./install_os_and_setup/instruction.md)。
+> 相机扩展板、MCU 接口扩展板等配件的安装见 [扩展板介绍](/Quick_start/hardware_introduction/expansion_board) 各板卡文档。网络深度配置见 [网络配置](../System_configuration/network_config.md)。烧录系统见 [系统烧录](./install_os_and_setup/instruction.md)。
 
 **适用读者**：模式 1 用户——首次使用 RDK 开发者套件，需要完成基础外设连接与首次上电的开发者。
 
@@ -25,13 +25,13 @@ import DocScope from '@site/src/components/DocScope';
 - [ ] 开发板与配套电源适配器（建议使用随附适配器）
 <DocScope products="RDK S100">
 
-- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)
+- [ ] 已了解手中板卡的接口布局：[RDK S100 硬件介绍](/Quick_start/hardware_introduction/rdk_s100)
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+- [ ] 已了解手中板卡的接口布局：[RDK S600 硬件介绍](/Quick_start/hardware_introduction/rdk_s600)
 
 </DocScope>
 - [ ] Desktop 版：HDMI 显示器、HDMI 线、USB 键盘与鼠标（建议使用长度 1 米以内的 HDMI 线）
@@ -101,7 +101,7 @@ RDK S600 使用 4-pin 连接器（J1）供电：
 
 RDK S100 从板载 **eMMC** 启动，启动盘由 SW3 拨码选择。SW3 中 D13=0、D12=1 为 eMMC 启动位，出厂即为此位。
 
-当前 S100 仅支持 eMMC 启动，暂不支持 NVMe 启动。拨码位置见 [S100 硬件介绍](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#boot-device-selection-sw3)。
+当前 S100 仅支持 eMMC 启动，暂不支持 NVMe 启动。拨码位置见 [S100 硬件介绍](/Quick_start/hardware_introduction/rdk_s100#boot-device-selection-sw3)。
 
 </DocScope>
 
@@ -115,7 +115,7 @@ RDK S600 从板载 **UFS** 启动，启动盘由 BOOT 拨码（SW8）选择。�
 | OFF | OFF | UFS |
 | OFF | ON | NVMe，需使用 NVMe 版本镜像 |
 
-拨码位置见 [S600 硬件介绍](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#boot-sw8)。
+拨码位置见 [S600 硬件介绍](/Quick_start/hardware_introduction/rdk_s600#boot-sw8)。
 
 </DocScope>
 

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/spi
 sidebar_position: 4
 title: "SPI Application (RDK S600)"
 sidebar_products: RDK S600
@@ -140,6 +139,6 @@ if __name__ == '__main__':
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s600/ext_io)
+- [Pin Definitions](/Demos/peripheral/40pin/s600/ext_io)
 - [SPI Debugging Guide](../../../../Advanced_development/driver_development/driver_spi_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

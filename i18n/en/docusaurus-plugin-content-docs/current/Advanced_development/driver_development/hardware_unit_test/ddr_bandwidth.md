@@ -640,4 +640,4 @@ On the S600, the **read bandwidth is significantly lower than the write bandwidt
 
 - [Driver Functional Unit Test](./overview.md)
 - [CPU-BPU-DDR Stress Test](./bpu_cpu_ddr_stress.md)
-- [Set Up the Development Environment](../../environment_build/environment_build.md)
+- [Set Up the Development Environment](../../environment_build/overview.md)

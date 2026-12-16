@@ -24,7 +24,7 @@ PWM（Pulse Width Modulation，脉宽调制）用于在引脚上输出可调频�
 
 <DocScope products="RDK S100">
 
-用户态 40-pin 示例见 [PWM 应用（40-pin）](/Demos/peripheral/01_40pin/s100/pwm)。
+用户态 40-pin 示例见 [PWM 应用（40-pin）](/Demos/peripheral/40pin/s100/pwm)。
 
 </DocScope>
 
@@ -317,7 +317,7 @@ root@ubuntu:/app/40pin_samples# python3 simple_pwm.py
 PWM running. Press CTRL+C to exit.
 ```
 
-脚本在 **Pin 33**（`lpwm1` 通道 0）上以 **48 kHz** 输出，占空比在 0%-100% 间自动扫变（本板实测频率约 **47.6 kHz**）。完整参数、波形截图与接线说明见 [PWM 应用（40-pin）](/Demos/peripheral/01_40pin/s100/pwm)。
+脚本在 **Pin 33**（`lpwm1` 通道 0）上以 **48 kHz** 输出，占空比在 0%-100% 间自动扫变（本板实测频率约 **47.6 kHz**）。完整参数、波形截图与接线说明见 [PWM 应用（40-pin）](/Demos/peripheral/40pin/s100/pwm)。
 
 </DocScope>
 
@@ -400,7 +400,7 @@ cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -i lpwm
 
 **原因**：当前硬件未引出 40-pin LPWM 引脚，或所用 BOARD 编号不是 Pin `32`/`33`。
 
-**解决**：在已引出 40-pin LPWM 的 RDK S100 开发板上运行；仅 Pin `32`、`33` 支持 `Hobot.GPIO.PWM`。详见 [PWM 应用（40-pin）](/Demos/peripheral/01_40pin/s100/pwm)。
+**解决**：在已引出 40-pin LPWM 的 RDK S100 开发板上运行；仅 Pin `32`、`33` 支持 `Hobot.GPIO.PWM`。详见 [PWM 应用（40-pin）](/Demos/peripheral/40pin/s100/pwm)。
 
 ### pwmchip0/pwmchip8 与相机功能冲突
 

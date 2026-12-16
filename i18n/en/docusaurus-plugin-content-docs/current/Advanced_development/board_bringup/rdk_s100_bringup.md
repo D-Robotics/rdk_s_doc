@@ -5,7 +5,7 @@ sidebar_products: RDK S100
 
 # RDK S100 Hardware Bringup
 
-This chapter targets Mode 3 customers and describes the process of bringing up the RDK S100 on a self-developed baseboard / self-developed peripherals: from boardid assignment, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is having obtained the BSP source code (see [Development Environment and Build](../environment_build/environment_build.md)) and understanding the S100 boardid mechanism.
+This chapter targets Mode 3 customers and describes the process of bringing up the RDK S100 on a self-developed baseboard / self-developed peripherals: from boardid assignment, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is having obtained the BSP source code (see [Development Environment and Build](../environment_build/overview.md)) and understanding the S100 boardid mechanism.
 
 The S100 boardid is determined by the combined effect of ADC0, ADC1, ADC3, and ADC4. Among these, ADC0 and ADC1 are used for Donggua hardware differentiation and cannot be modified by the customer; ADC3 is used to identify the power-up sequence of Acore peripherals, allowing customers to customize the power-up sequence and modify the ADC3 voltage divider resistor accordingly; ADC4 is used to identify the hardware version. For details on how to set the ADC voltage divider resistors, please contact the Donggua FAE team for support.
 
@@ -510,6 +510,6 @@ The source code involved in board-level bringup is spread across three sides: MC
 
 ## Related Documentation
 
-- [Development Environment and Build](../environment_build/environment_build.md)
+- [Development Environment and Build](../environment_build/overview.md)
 - [Driver Development Guide](../driver_development/uboot_kernel_config.md)
 - [Hardware Introduction](../../Quick_start/hardware_introduction/rdk_s100.md)

@@ -385,4 +385,4 @@ sudo echo hello > /lib/modules-load.d/hello.conf
 ## Related Documentation
 
 - [Realtime Kernel Usage](./realtime_kernel.md)
-- [Set Up the Development Environment](../environment_build/environment_build.md)
+- [Set Up the Development Environment](../environment_build/overview.md)

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s600/uart
 sidebar_position: 3
 title: "串口应用（RDK S600）"
 sidebar_products: RDK S600
@@ -71,7 +70,7 @@ Recv:
 
 :::caution 注意
 设备树中 ttyS 与 uart 节点的对应关系为：`/dev/ttyS0` ~ `/dev/ttyS7` 依次对应 `uart0` ~ `uart7`。RDK S600 的 J18（10-pin 自锁接口）引出的是 `uart6`/`uart7`，对应 `/dev/ttyS6` 与 `/dev/ttyS7`。
-具体引脚请参考 [管脚定义与应用](/Demos/peripheral/01_40pin/s600/ext_io) 章节。
+具体引脚请参考 [管脚定义与应用](/Demos/peripheral/40pin/s600/ext_io) 章节。
 :::
 
 ```python

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/gpio
 sidebar_position: 2
 title: "GPIO Application (RDK S100)"
 sidebar_products: RDK S100
@@ -95,7 +94,7 @@ See the figure below for the details:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin.png" alt="Pin configuration photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 
@@ -182,7 +181,7 @@ An edge is a change of an electrical signal `from low to high` (rising edge) or 
 
 On the `RDK S100` platform, the pins named PERI_GPIO on the `40-pin` header do not support interrupt usage; their numbers in the `BOARD` numbering mode are: **11**, **13**, **15**, **16**, **18**, **22**, **29**, **31**, **36**, **37**;
 
-For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 
@@ -697,6 +696,6 @@ sunrise@ubuntu:/root$ sudo hb_gpioinfo
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Pin Definitions](/Demos/peripheral/40pin/s100/40pin_define)
 - [GPIO Usage](../../../../Advanced_development/driver_development/driver_gpio_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

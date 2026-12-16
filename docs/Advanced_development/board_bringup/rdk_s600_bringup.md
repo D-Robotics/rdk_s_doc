@@ -7,7 +7,7 @@ sidebar_products: RDK S600
 
 # RDK S600 硬件点亮
 
-本篇面向模式 3（高度定制）客户，介绍在自研底板/自研外设上点亮 RDK S600 的流程：从 boardid 分配、MCU 侧电源管理、spl/U-Boot 与 Kernel 侧新增硬件，到上板调试。前置条件为已获取 BSP 源码（见 [搭建开发环境](../environment_build/environment_build.md)），并了解 S600 的 boardid 机制。
+本篇面向模式 3（高度定制）客户，介绍在自研底板/自研外设上点亮 RDK S600 的流程：从 boardid 分配、MCU 侧电源管理、spl/U-Boot 与 Kernel 侧新增硬件，到上板调试。前置条件为已获取 BSP 源码（见 [搭建开发环境](../environment_build/overview.md)），并了解 S600 的 boardid 机制。
 
 ## boardid 机制
 

@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/i2c
 sidebar_position: 5
 title: "I2C Application (RDK S100)"
 sidebar_products: RDK S100
@@ -18,7 +17,7 @@ By default, the RDK S100 enables I2C5 (physical pins 3 and 5) and I2C4 (physical
 <!-- TODO(F1): uart/i2c diagram reuses audio3.png; likely the wrong schematic, replace with the correct one -->
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="I2C application diagram" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 
@@ -131,6 +130,6 @@ if __name__ == '__main__':
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Pin Definitions](/Demos/peripheral/40pin/s100/40pin_define)
 - [I2C Debugging Guide](../../../../Advanced_development/driver_development/driver_i2c_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

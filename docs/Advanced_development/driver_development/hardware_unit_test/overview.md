@@ -58,7 +58,7 @@ import DocScope from '@site/src/components/DocScope';
 | [CPU 性能测试](./cpu_performance.md) | CoreMark 单核与多核跑分 |
 | [DDR 带宽测试](./ddr_bandwidth.md) | STREAM 与 lmbench 带宽、访存延迟 |
 | [USB 总线速率测试](./usb_performance.md) | USB 总线速率 |
-| [3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu) | GPU 算力与带宽 |
+| [3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/3d_gpu) | GPU 算力与带宽 |
 
 </DocScope>
 <DocScope products="RDK S600">
@@ -74,7 +74,7 @@ import DocScope from '@site/src/components/DocScope';
 | [CPU 性能测试](./cpu_performance.md) | CoreMark 单核与多核跑分 |
 | [DDR 带宽测试](./ddr_bandwidth.md) | STREAM 与 lmbench 带宽、访存延迟 |
 | [USB 总线速率测试](./usb_performance.md) | USB 总线速率 |
-| [3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/12_3d_gpu) | GPU 算力与带宽 |
+| [3D GPU 性能测试](/Advanced_development/driver_development/hardware_unit_test/3d_gpu) | GPU 算力与带宽 |
 
 </DocScope>
 

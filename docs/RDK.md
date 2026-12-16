@@ -70,7 +70,7 @@ RDK OS 开箱即有：
 | --- | --- |
 | [XBurn](https://developer.d-robotics.cc/xburn_doc/install) | 系统烧录工具 |
 | [RDK Studio](https://developer.d-robotics.cc/rdkstudio) | 集成开发环境 |
-| 交叉编译工具链 | 见 [搭建开发环境](/Advanced_development/environment_build/environment_build) |
+| 交叉编译工具链 | 见 [搭建开发环境](/Advanced_development/environment_build/overview) |
 
 ### 硬件资料
 

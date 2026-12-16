@@ -1,5 +1,4 @@
 ---
-slug: /Demos/peripheral/01_40pin/s100/uart
 sidebar_position: 4
 title: "UART Application (RDK S100)"
 sidebar_products: RDK S100
@@ -40,7 +39,7 @@ uart2: uart@394C0000 {
 };
 ```
 
-For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define#40pin_define)
+For pin definitions, refer to [Pin Configuration and Definitions](/Demos/peripheral/40pin/s100/40pin_define#40pin_define)
 
 :::
 
@@ -177,6 +176,6 @@ if __name__ == '__main__':
 
 ## Related Documentation
 
-- [Pin Definitions](/Demos/peripheral/01_40pin/s100/01_40pin_define)
+- [Pin Definitions](/Demos/peripheral/40pin/s100/40pin_define)
 - [UART Driver Debugging Guide](../../../../Advanced_development/driver_development/driver_uart_dev.md)
 - [C/C++ Demo Programming Guide](../../../demo_support/c_cpp_build.md)

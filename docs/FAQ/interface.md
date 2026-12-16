@@ -241,7 +241,7 @@ import DocScope from '@site/src/components/DocScope';
 
 * **`ttyS1` 被占用的表现**： 蓝牙服务运行期间，`fuser /dev/ttyS1` 能看到 `hciattach` 进程；此时自己程序打开该串口读写会与蓝牙流量互相干扰。
 * **外接串口设备的正确做法**：
-    1. 使用 40PIN 上的 **UART2**（`UART2_TX_3V3`/`UART2_RX_3V3`，与 I2C5 复用，通过 SW6 拨码切换），配合 `test_serial.py` 等示例使用，参考 [UART 示例文档](/Demos/peripheral/01_40pin/s100/uart)。
+    1. 使用 40PIN 上的 **UART2**（`UART2_TX_3V3`/`UART2_RX_3V3`，与 I2C5 复用，通过 SW6 拨码切换），配合 `test_serial.py` 等示例使用，参考 [UART 示例文档](/Demos/peripheral/40pin/s100/uart)。
     2. 默认 disabled 的串口（如 `/dev/ttyS2`）需修改设备树启用并配置 pinctrl 后才可使用（未启用时执行 `stty -F /dev/ttyS2` 会报 `Input/output error`），参考 [UART 驱动开发文档](/Advanced_development/driver_development/driver_uart_dev)。
 * **排查命令**：
     ```bash

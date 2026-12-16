@@ -7,15 +7,15 @@ slug: /Advanced_development/system_software/deb/deb
 
 # deb Package Development
 
-The RDK system is based on Debian/Ubuntu, and system components are distributed as deb packages. This section targets Mode 3 (deep customization) users and describes how to develop system components at the deb/source level. For image-level apt/configuration customization, see [System customization](../system_customization/system_customization.md).
+The RDK system is based on Debian/Ubuntu, and system components are distributed as deb packages. This section targets Mode 3 (deep customization) users and describes how to develop system components at the deb/source level. For image-level apt/configuration customization, see [System customization](../system_customization/overview.md).
 
 **Positioning**: the deb package development method and packaging conventions for RDK system components, covering the complete chain from source directory organization, `mk_debs.sh` packaging, to on-board installation.
 
 **Target audience**: Mode 3 deep-customization developers (commercial customers / deep teams) — R&D engineers who need to add or modify system components (deb packages).
 
-**Prerequisites**: the BSP build environment is set up (see [Set up the development environment](../../environment_build/environment_build.md)); understand the basic Debian packaging concepts (control, postinst).
+**Prerequisites**: the BSP build environment is set up (see [Set up the development environment](../../environment_build/overview.md)); understand the basic Debian packaging concepts (control, postinst).
 
-**Relationship with other modules**: deb packages are the source of image customization ([System customization](../system_customization/system_customization.md)) and on-board component upgrades ([System OTA](../ota_system.md), [miniboot upgrade](../ota_miniboot.md)); for the packaging directory conventions, see [BSP source directory structure](../../environment_build/bsp_source_layout.md).
+**Relationship with other modules**: deb packages are the source of image customization ([System customization](../system_customization/overview.md)) and on-board component upgrades ([System OTA](../ota_system.md), [miniboot upgrade](../ota_miniboot.md)); for the packaging directory conventions, see [BSP source directory structure](../../environment_build/bsp_source_layout.md).
 
 :::note To Be Completed
 The single-deb-package development model is still being explored. This section currently records the current status and design principles; the actual content will be supplemented once the development workflow stabilizes (ADR D3).
@@ -92,6 +92,6 @@ For the full list and source directory descriptions, see [BSP source directory s
 
 ## Related Documentation
 
-- [System customization](../system_customization/system_customization.md)
-- [Set up the development environment](../../environment_build/environment_build.md)
+- [System customization](../system_customization/overview.md)
+- [Set up the development environment](../../environment_build/overview.md)
 - [BSP source directory structure](../../environment_build/bsp_source_layout.md)
