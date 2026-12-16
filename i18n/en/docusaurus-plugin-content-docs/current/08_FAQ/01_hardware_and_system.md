@@ -150,10 +150,14 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    cat /etc/apt/sources.list.d/sunrise.list
    ```
 
-   Correct configuration should look like:
-   ```
-   deb [signed-by=/usr/share/keyrings/sunrise.gpg] http://archive.d-robotics.cc/ubuntu-rdk-s100 jammy main #RDK S100
-   ```
+   A correct entry consists of "source type + signing option + repository address + Ubuntu codename + component + optional comment" in the following order (`<...>` are placeholders; this only illustrates the format — **do not copy directly**. Use the actual output of the command above as the source of truth):
+
+   `deb [signed-by=/usr/share/keyrings/sunrise.gpg] <repository-address> <ubuntu-codename> <component> # <product-comment>`
+
+   - Repository address: the domain must be `archive.d-robotics.cc`; the repository path depends on the board model and release stage (RDK S100, RDK X5, and RDK X3 differ) and may change over time. Use the value configured on your board.
+   - Ubuntu codename: such as `jammy`, `noble`, or `focal`; it must match the board OS and can be checked with `lsb_release -cs`.
+   - Component: `main` or `universe`; use the value configured on your board.
+   - Comment: optional, for example `# RDK S100`.
 
 2. **Update hostname configuration**
 
@@ -165,12 +169,9 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    ```
 
 3. **Switch from beta to release repository**
-   As of 2025-07-14, the RDK S100 release repository was not yet published.
+   The repository name and availability of the release repository are subject to the official release notes.
 
-   If you use the beta repository (with a `-beta` suffix), switch to the release repository:
-   ```bash
-   sudo sed -i 's/ubuntu-rdk-s100-beta/ubuntu-rdk-s100/g' /etc/apt/sources.list.d/sunrise.list
-   ```
+   If you are using a beta repository (with a `-beta` suffix), update the corresponding repository name in `/etc/apt/sources.list.d/sunrise.list` according to the official release notes to switch to the corresponding release repository. Do not copy a fixed repository name.
 
 4. **Update the GPG key**
    ```bash
