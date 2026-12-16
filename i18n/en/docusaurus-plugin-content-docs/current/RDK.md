@@ -18,7 +18,7 @@ import DocScope from '@site/src/components/DocScope';
 The TogetheROS.Bot (tros.b) robotics middleware is preinstalled in the image. See [RDK OS Introduction](#rdk-os-introduction) below for details.
 
 :::note Note
-Check the system version number: `cat /etc/version`; use `rdkos_info` to view board and runtime information. See [System Status Query](./01_Quick_start/03_install_os_and_setup/03_system_status.md) for details.
+Check the system version number: `cat /etc/version`; use `rdkos_info` to view board and runtime information. See [System Status Query](./Quick_start/install_os_and_setup/system_status.md) for details.
 :::
 
 ### Product Introduction
@@ -49,9 +49,9 @@ RDK OS works out of the box with:
 
 - **BPU runtime**: `hobot-dnn` (UCP/DNN, the BPU inference stack).
 - **Camera support**: `hobot-camera` (sensor support package).
-- **tros.b robotics middleware**: TogetheROS.Bot based on ROS/ROS2, preinstalled in the image (see [Using TogetheROS.Bot](./01_Quick_start/04_next_steps/02_trosb.md)).
+- **tros.b robotics middleware**: TogetheROS.Bot based on ROS/ROS2, preinstalled in the image (see [Using TogetheROS.Bot](./Quick_start/next_steps/trosb.md)).
 - **Algorithm toolchain runtime**: capable of loading `.hbm` quantized models for inference.
-- **apt sources**: the official D-Robotics source (`archive.d-robotics.cc`) + Ubuntu sources, see [Package Management apt](./02_System_configuration/03_system_update/01_apt_usage.md).
+- **apt sources**: the official D-Robotics source (`archive.d-robotics.cc`) + Ubuntu sources, see [Package Management apt](./System_configuration/system_update/apt_usage.md).
 
 ## Resource Index
 
@@ -70,15 +70,15 @@ RDK OS works out of the box with:
 | --- | --- |
 | [XBurn](https://developer.d-robotics.cc/xburn_doc/install) | System flashing tool |
 | [RDK Studio](https://developer.d-robotics.cc/rdkstudio) | Integrated development environment |
-| Cross-compilation toolchain | See [Setting Up the Development Environment](./07_Advanced_development/06_environment_build/01_environment_build.md) |
+| Cross-compilation toolchain | See [Setting Up the Development Environment](./Advanced_development/environment_build/overview.md) |
 
 ### Hardware Materials
 
 | Category | Description |
 | --- | --- |
-| Schematics / interface annotation diagrams / mechanical dimension drawings | See the documents for each kit and expansion board in [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
-| STEP 3D models / product renders | See the hardware materials section of [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
-| Certified accessories list (AVL) | See the accessories list section of [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
+| Schematics / interface annotation diagrams / mechanical dimension drawings | See the documents for each kit and expansion board in [Hardware Introduction](./Quick_start/hardware_introduction/rdk_s100.md) |
+| STEP 3D models / product renders | See the hardware materials section of [Hardware Introduction](./Quick_start/hardware_introduction/rdk_s100.md) |
+| Certified accessories list (AVL) | See the accessories list section of [Hardware Introduction](./Quick_start/hardware_introduction/rdk_s100.md) |
 
 ### Commercial Edition Materials
 
@@ -116,17 +116,17 @@ For the recommended path of each mode, see the table above.
 
 ### RDK S100 Version Releases
 
-- [RDKS100_LNX_SDK_V4.0.5_20260507](./10_Release_Note/01_s100/01_v4_0_5_260507.md)
-- [RDKS100_LNX_SDK_V4.0.5](./10_Release_Note/01_s100/02_v4_0_5.md)
-- [RDKS100_LNX_SDK_V4.0.4](./10_Release_Note/01_s100/03_v4_0_4.md)
-- [RDKS100_LNX_SDK_V4.0.3](./10_Release_Note/01_s100/04_v4_0_3.md)
-- [RDKS100_LNX_SDK_V4.0.2](./10_Release_Note/01_s100/05_v4_0_2.md)
+- [RDKS100_LNX_SDK_V4.0.5_20260507](./Release_Note/s100/v4_0_5_260507.md)
+- [RDKS100_LNX_SDK_V4.0.5](./Release_Note/s100/v4_0_5.md)
+- [RDKS100_LNX_SDK_V4.0.4](./Release_Note/s100/v4_0_4.md)
+- [RDKS100_LNX_SDK_V4.0.3](./Release_Note/s100/v4_0_3.md)
+- [RDKS100_LNX_SDK_V4.0.2](./Release_Note/s100/v4_0_2.md)
 
 ### RDK S600 Version Releases
 
-- [RDKS600_LNX_SDK_V5.1.0](./10_Release_Note/02_s600/03_v5_1_0.md)
-- [RDKS600_LNX_SDK_V5.0.1_BETA](./10_Release_Note/02_s600/02_v5_0_1.md)
-- [RDKS600_LNX_SDK_V5.0.0_BETA](./10_Release_Note/02_s600/01_v5_0_0.md)
+- [RDKS600_LNX_SDK_V5.1.0](./Release_Note/s600/v5_1_0.md)
+- [RDKS600_LNX_SDK_V5.0.1_BETA](./Release_Note/s600/v5_0_1.md)
+- [RDKS600_LNX_SDK_V5.0.0_BETA](./Release_Note/s600/v5_0_0.md)
 
 ## Ecosystem Project Cooperation
 
