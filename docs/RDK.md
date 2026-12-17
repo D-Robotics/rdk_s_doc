@@ -124,9 +124,8 @@ RDK OS 开箱即有：
 
 ### RDK S600 版本发布
 
+- [RDKS600_LNX_SDK_V5.1.1](./Release_Note/s600/v5_1_1.md)
 - [RDKS600_LNX_SDK_V5.1.0](./Release_Note/s600/v5_1_0.md)
-- [RDKS600_LNX_SDK_V5.0.1_BETA](./Release_Note/s600/v5_0_1.md)
-- [RDKS600_LNX_SDK_V5.0.0_BETA](./Release_Note/s600/v5_0_0.md)
 
 ## 生态项目对接
 

@@ -124,9 +124,8 @@ For the recommended path of each mode, see the table above.
 
 ### RDK S600 Version Releases
 
+- [RDKS600_LNX_SDK_V5.1.1](./Release_Note/s600/v5_1_1.md)
 - [RDKS600_LNX_SDK_V5.1.0](./Release_Note/s600/v5_1_0.md)
-- [RDKS600_LNX_SDK_V5.0.1_BETA](./Release_Note/s600/v5_0_1.md)
-- [RDKS600_LNX_SDK_V5.0.0_BETA](./Release_Note/s600/v5_0_0.md)
 
 ## Ecosystem Project Cooperation
 
