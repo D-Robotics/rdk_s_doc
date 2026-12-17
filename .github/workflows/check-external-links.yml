@@ -68,6 +68,19 @@ jobs:
           # label 不存在则创建（已存在会报错，忽略即可）
           gh label create "$LABEL" --color d73a4a 2>/dev/null || true
 
+          # 本轮结果可采信才继续：lychee-action 配 fail:false 时永不失败，崩溃/被杀也可能
+          # 留下一份残缺报告；若照样进入「无 Errors」分支，会把仍开着的问题 issue 误关。
+          # exit_code 由 lychee-action 透出：0=全部通过，2=存在失效链接，其它=异常。
+          rc="${{ steps.lychee.outputs.exit_code }}"
+          if [ "$rc" != "0" ] && [ "$rc" != "2" ]; then
+            echo "::error::lychee 退出码异常（rc=${rc:-空}），本轮结果不采信，不更新也不关闭 issue"
+            exit 1
+          fi
+          if [ ! -s "$REPORT" ] || ! grep -qE '^\|[^|]*Errors[^|]*\|[[:space:]]*[0-9]+' "$REPORT"; then
+            echo "::error::lychee 报告缺失或不完整（无 Summary），本轮结果不采信"
+            exit 1
+          fi
+
           has_failures() {
             [ -f "$REPORT" ] && grep -q '### Errors' "$REPORT"
           }
