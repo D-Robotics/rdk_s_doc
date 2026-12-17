@@ -91,7 +91,11 @@ Flashing transfers the image over a Type-C data cable. A substandard cable cause
 
 <DocScope products="RDK S100">
 
-Use a Type-C data cable to connect a USB port on your PC to the Type-C port of the RDK S100.
+Use a Type-C data cable to connect a USB port on your PC to the Type-C port (J16) of the RDK S100.
+
+**Development board Type-C port location**
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 Type-C port location (J16)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 

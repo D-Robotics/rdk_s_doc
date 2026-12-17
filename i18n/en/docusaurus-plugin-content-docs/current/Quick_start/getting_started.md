@@ -38,8 +38,12 @@ RDK S100 power specifications:
 
 - Power input: DC 12~20V, maximum 150W
 - Included adapter: 90W power adapter
-- Power interface: DC round jack
-- Power switch: **SW1** (toggle to ON to power on, OFF to power off)
+- Power interface: DC round jack (J1, inner diameter 2.5mm, outer diameter 6mm)
+- Power switch: **SW1** (toggle to ▽ for ON to power on, ↑ for OFF to power off)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j1-dc-jack.png" alt="RDK S100 DC power jack (J1)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 power switch (SW1) and flashing mode switch (SW2)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -61,6 +65,8 @@ The development board can boot directly from the onboard storage without an addi
 
 The RDK S100 boots from the onboard **eMMC**. The boot device selection is determined by the **SW3** DIP switch, which is set to the eMMC boot position at the factory. If you need to boot from other media (NVMe boot is currently not supported), refer to the SW3 description in [Introduction to the S100 Hardware](/Quick_start/hardware_introduction/rdk_s100#boot-device-selection-sw3).
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw3-boot-switch.png" alt="RDK S100 boot device selection DIP switch (SW3)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 </DocScope>
 
 <DocScope products="RDK S600">
@@ -76,7 +82,9 @@ The RDK S600 boots from the onboard **UFS**. The boot device selection is determ
 
 <DocScope products="RDK S100">
 
-The RDK S100 provides 4 USB 3.0 Type-A ports.
+The RDK S100 provides 4 USB 3.0 Type-A ports (J19/J20).
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j19-j20-usb3.png" alt="RDK S100 USB 3.0 Type-A ports (J19/J20)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -92,7 +100,9 @@ Connect a monitor through the **HDMI** interface.
 
 <DocScope products="RDK S100">
 
-The RDK S100 provides one HDMI Type-A port, supporting up to **2560×1440@60Hz**.
+The RDK S100 provides one HDMI Type-A port (J21), supporting up to **2560×1440@60Hz**.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j21-hdmi.png" alt="RDK S100 HDMI interface (J21)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -110,7 +120,9 @@ Audio can be output via HDMI (built-in speakers of the monitor/TV) or via the on
 
 <DocScope products="RDK S100">
 
-The RDK S100 provides an onboard I2S/PCM audio interface.
+The RDK S100 provides an onboard I2S/PCM audio interface (on the 40-Pin expansion header J24, with PCM0 switched via SW6) for connecting the Audio Driver HAT REV2 daughter board.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j24-main-header.png" alt="RDK S100 40-Pin main expansion header (J24)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -128,7 +140,9 @@ Plug an Ethernet cable into the **RJ45** port of the development board.
 
 <DocScope products="RDK S100">
 
-The RDK S100 provides 2 1000M Ethernet ports (RJ45).
+The RDK S100 provides 2 1000M Ethernet ports (RJ45): U43 is `eth0` and U45 is `eth1`.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-u43-u45-eth.png" alt="RDK S100 Gigabit Ethernet ports (U43 eth0 / U45 eth1)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -147,6 +161,14 @@ Wi-Fi requires the M.2 Key E Wi-Fi & Bluetooth module to be installed first. For
 ## USB Flash Connection
 
 The USB Type-A ports are used for connecting storage devices such as USB flash drives and portable hard drives. The USB Type-C port is used for OS flashing and serial debugging, and is not used as a regular USB data port. For flashing instructions, see [OS Flashing](./install_os_and_setup/instruction.md).
+
+<DocScope products="RDK S100">
+
+The USB Type-C port on the RDK S100 is J16, with two built-in CH340 chips corresponding to the debug serial ports of the Main domain and MCU domain respectively.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 USB Type-C port (J16)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+</DocScope>
 
 ## First Boot
 

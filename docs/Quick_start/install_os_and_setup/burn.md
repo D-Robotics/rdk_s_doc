@@ -65,7 +65,15 @@ import DocScope from '@site/src/components/DocScope';
 3. 将 SW1 拨码至 ↓，开启电源。
 4. 检查 DOWNLOAD 指示灯：灯亮表示已进入 DFU 模式；若不亮，按下 K1 复位系统后重试。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/board_dfu1.png" alt="Enter DFU mode" style={{ width: '100%' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-dfu-overview.png" alt="RDK S100 进入 DFU 模式相关开关、按键与指示灯位置" style={{ width: '80%', maxWidth: '860px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+**电源开关（SW1）与烧录模式开关（SW2）局部图**
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 烧录模式开关（SW2）与电源开关（SW1）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+**主板指示灯（POWER / DOWNLOAD / SYSTEM）局部图**
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-leds.png" alt="RDK S100 主板指示灯（POWER / DOWNLOAD / SYSTEM）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 预期结果：DOWNLOAD 指示灯点亮，表示已进入 DFU 模式。
 

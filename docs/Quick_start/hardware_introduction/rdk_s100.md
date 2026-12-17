@@ -115,6 +115,8 @@ D-Robotics RDK S100 系列开发者套件搭载 S100 智能计算平台，BPU �
 
 ### DC Jack (1)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j1-dc-jack.png" alt="RDK S100 主板供电接口（J1）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 :::info
 
 额定电压为 20V，额定电流为 10A，S100 主板允许输入 12-20V 电源供电，可以选择内径 2.5mm，外径 6mm 适配器为 S100 系统供电。
@@ -125,6 +127,8 @@ D-Robotics RDK S100 系列开发者套件搭载 S100 智能计算平台，BPU �
 :::
 
 ### Type-C (2){#type-c-j16}
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 Type-C 接口（J16）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 USB Type-C(J16)仅用于烧录和调试使用，不是一个标准的全功能 USB Type-C 口，包含如下功能：
 
@@ -144,9 +148,13 @@ RDK S100 开发板提供的 USB Type-C 口仅支持 Device 模式。
 
 ### HDMI 接口 (3)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j21-hdmi.png" alt="RDK S100 HDMI 接口（J21）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 RDK S100 开发板提供一路 HDMI 显示接口，最高支持 2k 60 帧的显示模式。开发板上电后会通过 HDMI 接口输出 Ubuntu 图形界面，配合特定的示例程序，同时还支持摄像头、视频流画面的预览显示功能。
 
 ### USB 接口 (4/5)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j19-j20-usb3.png" alt="RDK S100 USB 3.0 Type-A 接口（J19/J20）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 RDK S100 开发板提供了四路 PCIE 拓展出来的 USB 3.0 标准接口，可以满足 4 路 USB 外设同时接入使用，每一路 USB 3.0 接口均支持最大 5V/1A 的输出功率。
 
@@ -158,6 +166,8 @@ RDK S100 开发板提供了四路 PCIE 拓展出来的 USB 3.0 标准接口，�
 
 ### 有线网口 (6/7)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-u43-u45-eth.png" alt="RDK S100 千兆以太网接口（U43 eth0 / U45 eth1）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 开发板配备两路千兆以太网接口，兼容 1000BASE-T 和 100BASE-T 标准，支持自动协商速率切换。
 
 | 序号 | 标识 | 功能说明                             | IP 配置方式                  | 默认 IP 地址   |
@@ -167,6 +177,8 @@ RDK S100 开发板提供了四路 PCIE 拓展出来的 USB 3.0 标准接口，�
 
 
 ### M.2 Key E Expansion Slot (8)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j17-m2-keye.png" alt="RDK S100 M.2 Key E 接口（J17）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 默认用于连接支持 PCIe 的 Wi-Fi 和四线 UART 的 BT 模组，PCIE 支持 Gen3x1，未提供 USB，SDIO 接口，无 LED 和 ALERT 信号。
 
@@ -178,6 +190,8 @@ RDK S100 开发板提供了四路 PCIE 拓展出来的 USB 3.0 标准接口，�
 :::
 
 ### MCU Expansion Connector (9)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j23-mcu-exp.png" alt="RDK S100 MCU 扩展板 100-Pin 接口（J23）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 RDK S100 主板包含一个 100-Pin 扩展接口 MCU Expansion Connector，以下简称 MCU 100-Pin Connector。
 
@@ -201,6 +215,8 @@ RDK S100 主板包含一个 100-Pin 扩展接口 MCU Expansion Connector，以�
 
 ### MCU Expansion Header (12)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j22-mcu-header.png" alt="RDK S100 MCU 域 16-Pin 接口（J22）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 RDK S100 主板包含一个 16-pin 扩展接口 MCU Expansion Header，以下简称 16-Pin Header。
 
 - 电源信号：VDD_AON_PERI_MCU_3V3、VDD_AON_PERI_MCU_5V。
@@ -220,6 +236,8 @@ RDK S100 主板包含一个 16-pin 扩展接口 MCU Expansion Header，以下简
 :::
 
 ### Main Expansion Header (13)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j24-main-header.png" alt="RDK S100 40-Pin 扩展接口（J24）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 RDK S100 主板包含一个 40-pin 扩展接口 Main Expansion Header，以下简称 40-Pin Header。
 
@@ -242,6 +260,8 @@ RDK S100 主板包含一个 40-pin 扩展接口 Main Expansion Header，以下�
 
 ### FAN Connector (14)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j8-fan.png" alt="RDK S100 风扇控制接口（J8）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 FAN Connector 用于连接散热风扇，支持风扇转动速率控制。
 
 :::info 提示
@@ -251,6 +271,8 @@ FAN Connector 用于连接散热风扇，支持风扇转动速率控制。
 :::
 
 ### RTC (15)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j3-rtc.png" alt="RDK S100 RTC 电池接口（J3）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 RDK S100 主板包含 RTC 外接电池连接器（J3），用于外接 RTC 备用电池，在主板掉电后保持实时时钟继续计时。板载 RTC 芯片为 YSN8130E，通过 I2C4 通信，I2C 地址为 `0x32`（不含读写位）。
 
@@ -278,6 +300,8 @@ V1P1 硬件版本中 pin 序如下：
 
 ### Automatic EXT CTRL Connector (17)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j2-ext-ctrl.png" alt="RDK S100 主板功能接插件（J2）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 RDK S100 主板有一个 Automatic EXT CTRL Connector 12-Pin 连接器，主要作用如下：
 
 - 将主板上的系统运行灯、电源指示灯拓展到主板外部，以便观察主板处于何种工作状态。
@@ -294,6 +318,8 @@ RDK S100 主板有一个 Automatic EXT CTRL Connector 12-Pin 连接器，主要�
 
 ### M.2 Key M Expansion Slot (22)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j18-m2-keym.png" alt="RDK S100 M.2 Key M 接口（J18，板卡背面）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 用于接 PCIe 固态硬盘，支持 Gen3x1，有 ALERT 信号，无 LED 信号。
 
 :::info
@@ -305,6 +331,8 @@ RDK S100 主板有一个 Automatic EXT CTRL Connector 12-Pin 连接器，主要�
 :::
 
 ### Camera Expansion Connector (23)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j25-cam-exp.png" alt="RDK S100 相机扩展板 100-Pin 接口（J25，板卡背面）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 RDK S100 主板包含一个 100-pin 扩展接口 Camera Expansion Connector，以下简称 CAM 100-Pin Connector。
 
@@ -329,6 +357,8 @@ RDK S100 主板包含一个 100-pin 扩展接口 Camera Expansion Connector，�
 
 #### 功能切换（10）
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw6-function-switch.png" alt="RDK S100 功能切换拨码开关（SW6）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 40-Pin 中 I2C5 与 UART2 接口管脚复用，40-Pin（J24）与 M.2 KEY E 连接器（J17）共用 PCM0 接口，可通过 SW6 拨码开关进行切换使用。
 
 :::info 建议
@@ -344,12 +374,16 @@ RDK S100 主板包含一个 100-pin 扩展接口 Camera Expansion Connector，�
 
 #### 系统启动盘选择（11）{#boot-device-selection-sw3}
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw3-boot-switch.png" alt="RDK S100 系统启动盘选择拨码开关（SW3）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 | D13 | D12 | 启动介质 | 描述                     |
 | --- | --- | -------- | ------------------------ |
 | 0   | 1   | eMMC     | 从板载 eMMC 启动         |
 | 1   | 0   | NVMe     | 从 M.2 NVMe 固态硬盘启动 |
 
 ### 按键（18/19）{#buttons-k1k2}
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-k1-k2-buttons.png" alt="RDK S100 睡眠按键（K2）与复位按键（K1）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 | 序号 | 名称  | 描述                                | 使用方法                       |
 | ---- | ----- | ----------------------------------- | ------------------------------ |
@@ -358,6 +392,8 @@ RDK S100 主板包含一个 100-pin 扩展接口 Camera Expansion Connector，�
 
 ### 开关（20/21）{#switches-sw1sw2}
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 烧录模式开关（SW2）与电源开关（SW1）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 | 序号 | 名称     | 描述             | 使用方法                         |
 | ---- | -------- | ---------------- | -------------------------------- |
 | 20   | DOWNLOAD | DFU 烧录模式开关 | ▽（↓）：正常启动模式，↑：DFU 烧录模式 |
@@ -365,7 +401,9 @@ RDK S100 主板包含一个 100-pin 扩展接口 Camera Expansion Connector，�
 
 ### 指示灯
 
-RDK S100 主板 J8 连接器侧边有 POWER、DOWNLOAD 和 SYSTEM 三个指示灯，分别用于指示主板电源状态，DFU 烧录模式和系统运行状态
+RDK S100 主板 J8 连接器侧边有 POWER、DOWNLOAD 和 SYSTEM 三个指示灯，分别用于指示主板电源状态，DFU 烧录模式和系统运行状态。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-leds.png" alt="RDK S100 主板指示灯（POWER / DOWNLOAD / SYSTEM）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### POWER（绿色）
 

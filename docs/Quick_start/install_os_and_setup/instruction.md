@@ -107,7 +107,7 @@ product/
 
 **开发板 Type-C 接口位置**
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s100-typec-port.png" alt="RDK S100 Type-C port location" style={{ width: '80%', maxWidth: '720px', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 Type-C 接口位置（J16）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 **开发板电源接口位置**
 

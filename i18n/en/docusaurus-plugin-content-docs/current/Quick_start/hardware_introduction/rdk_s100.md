@@ -102,6 +102,8 @@ Interface definition: <a href="https://archive.d-robotics.cc/downloads/hardware/
 
 ### DC Jack (J1)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j1-dc-jack.png" alt="RDK S100 DC power jack (J1)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 :::info
 
 The rated voltage is 20V and the rated current is 10A. The S100 main board accepts 12~20V power input. You can use an adapter with an inner diameter of 2.5mm and an outer diameter of 6mm to power the S100 system.
@@ -112,6 +114,8 @@ The rated voltage is 20V and the rated current is 10A. The S100 main board accep
 :::
 
 ### Automatic EXT CTRL Connector (J2)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j2-ext-ctrl.png" alt="RDK S100 Automatic EXT CTRL connector (J2)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The RDK S100 main board has an Automatic EXT CTRL Connector 12-Pin connector, mainly used for the following:
 
@@ -128,6 +132,8 @@ The RDK S100 main board has an Automatic EXT CTRL Connector 12-Pin connector, ma
 :::
 
 ### RTC (J3)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j3-rtc.png" alt="RDK S100 RTC battery connector (J3)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The RDK S100 main board includes an RTC external battery connector (J3) for connecting an external RTC backup battery, which keeps the real-time clock running after the main board loses power. The onboard RTC chip is YSN8130E, which communicates via I2C4 with the I2C address `0x32` (excluding the read/write bit).
 
@@ -155,6 +161,8 @@ The pinout for the V1P1 hardware version is as follows:
 
 ### FAN Connector (J8)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j8-fan.png" alt="RDK S100 fan control connector (J8)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 The FAN Connector is used to connect a cooling fan and supports fan rotation speed control.
 
 :::info Tip
@@ -164,6 +172,8 @@ The FAN Connector is used to connect a cooling fan and supports fan rotation spe
 :::
 
 ### Type-C (J16){#type-c-j16}
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 USB Type-C port (J16)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 USB Type-C (J16) is only used for flashing and debugging. It is not a standard full-featured USB Type-C port and includes the following functions:
 
@@ -183,6 +193,8 @@ The USB Type-C port provided by the RDK S100 development board only supports Dev
 
 ### M.2 Key E Expansion Slot (J17)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j17-m2-keye.png" alt="RDK S100 M.2 Key E expansion slot (J17)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 By default, it is used to connect a Wi-Fi module supporting PCIe and a BT module with 4-wire UART. PCIe supports Gen3x1. USB and SDIO interfaces are not provided, and there are no LED or ALERT signals.
 
 :::info
@@ -193,6 +205,8 @@ By default, it is used to connect a Wi-Fi module supporting PCIe and a BT module
 :::
 
 ### M.2 Key M Expansion Slot (J18)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j18-m2-keym.png" alt="RDK S100 M.2 Key M expansion slot (J18, bottom side)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 Used to connect a PCIe solid-state drive. It supports Gen3x1, has an ALERT signal, and has no LED signal.
 
@@ -205,6 +219,8 @@ Used to connect a PCIe solid-state drive. It supports Gen3x1, has an ALERT signa
 :::
 
 ### MCU Expansion Header (J22)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j22-mcu-header.png" alt="RDK S100 MCU 16-Pin expansion header (J22)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The RDK S100 main board includes a 16-pin expansion interface, the MCU Expansion Header, hereinafter referred to as the 16-Pin Header.
 
@@ -225,6 +241,8 @@ The RDK S100 main board includes a 16-pin expansion interface, the MCU Expansion
 :::
 
 ### MCU Expansion Connector (J23)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j23-mcu-exp.png" alt="RDK S100 MCU 100-Pin expansion connector (J23)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The RDK S100 main board includes a 100-Pin expansion interface, the MCU Expansion Connector, hereinafter referred to as the MCU 100-Pin Connector.
 
@@ -248,6 +266,8 @@ The RDK S100 main board includes a 100-Pin expansion interface, the MCU Expansio
 
 ### Main Expansion Header (J24)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j24-main-header.png" alt="RDK S100 40-Pin main expansion header (J24)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 The RDK S100 main board includes a 40-pin expansion interface, the Main Expansion Header, hereinafter referred to as the 40-Pin Header.
 
 - Power signals: VDD_PERI_3V3, VDD_PERI_5V.
@@ -269,6 +289,8 @@ The RDK S100 main board includes a 40-pin expansion interface, the Main Expansio
 
 ### Camera Expansion Connector (J25)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j25-cam-exp.png" alt="RDK S100 camera 100-Pin expansion connector (J25, bottom side)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 The RDK S100 main board includes a 100-pin expansion interface, the Camera Expansion Connector, hereinafter referred to as the CAM 100-Pin Connector.
 
 - Power signals: VDD_PERI_3V3, VDD_PERI_12V, VDDIO_TOP_1V8.
@@ -289,6 +311,8 @@ The RDK S100 main board includes a 100-pin expansion interface, the Camera Expan
 
 ### Wired Ethernet Ports (U43/U45)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-u43-u45-eth.png" alt="RDK S100 Gigabit Ethernet ports (U43 eth0 / U45 eth1)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 The development board is equipped with two Gigabit Ethernet interfaces, compatible with the 1000BASE-T and 100BASE-T standards, supporting auto-negotiation for speed switching.
 
 | No. | Label | Function Description                             | IP Configuration Method                  | Default IP Address   |
@@ -298,9 +322,13 @@ The development board is equipped with two Gigabit Ethernet interfaces, compatib
 
 ### HDMI Interface (J21)
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j21-hdmi.png" alt="RDK S100 HDMI interface (J21)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 The RDK S100 development board provides one HDMI display interface, supporting display modes up to 2K at 60 fps. After power-on, the development board outputs the Ubuntu graphical interface through the HDMI interface. Together with specific sample programs, it also supports preview display of camera and video stream feeds.
 
 ### USB Interfaces (J19/J20)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j19-j20-usb3.png" alt="RDK S100 USB 3.0 Type-A ports (J19/J20)" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The RDK S100 development board provides four USB 3.0 standard interfaces expanded via PCIe, allowing up to 4 USB peripherals to be connected and used simultaneously. Each USB 3.0 interface supports a maximum output of 5V/1A.
 
@@ -314,12 +342,16 @@ The RDK S100 development board provides four USB 3.0 standard interfaces expande
 
 ### Buttons (K1/K2){#buttons-k1k2}
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-k1-k2-buttons.png" alt="RDK S100 sleep button (K2) and reset button (K1)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 | No. | Name  | Description                                | Usage                       |
 | ---- | ----- | ----------------------------------- | ------------------------------ |
 | K1   | RESET | Reset the S100 system                      | After pressing the button, the system enters reset       |
 | K2   | SLEEP | Control the S100 system to enter sleep or wake up the S100 | A single-press interrupt triggers the sleep and wake-up functions |
 
 ### Switches (SW1/SW2){#switches-sw1sw2}
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 flashing mode switch (SW2) and power switch (SW1)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 | No. | Name     | Description             | Usage                         |
 | ---- | -------- | ---------------- | -------------------------------- |
@@ -329,6 +361,8 @@ The RDK S100 development board provides four USB 3.0 standard interfaces expande
 ### DIP Switches (SW3/SW6)
 
 #### Boot Device Selection (SW3){#boot-device-selection-sw3}
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw3-boot-switch.png" alt="RDK S100 boot device selection DIP switch (SW3)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::info
 
@@ -342,6 +376,8 @@ Currently only eMMC boot is supported
 | 1   | 0   | NVMe     | Boot from an M.2 NVMe solid-state drive |
 
 #### Function Selection (SW6)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw6-function-switch.png" alt="RDK S100 function selection DIP switch (SW6)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 The I2C5 and UART2 interface pins on the 40-Pin are multiplexed. The 40-Pin (J24) and the M.2 KEY E connector (J17) share the PCM0 interface, which can be switched via the SW6 DIP switch.
 
@@ -359,6 +395,8 @@ For PCM0, if you do not need the Bluetooth audio function of the Wi-Fi module, y
 ### Indicator LEDs
 
 On the side of the J8 connector of the RDK S100 main board, there are three indicator LEDs: POWER, DOWNLOAD, and SYSTEM, which indicate the main board power status, DFU flashing mode, and system running status respectively.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-leds.png" alt="RDK S100 indicator LEDs (POWER / DOWNLOAD / SYSTEM)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### POWER (Green)
 

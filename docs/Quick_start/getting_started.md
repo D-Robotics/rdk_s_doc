@@ -63,6 +63,10 @@ RDK S100 使用 DC 圆口（J1）供电：
 - 电源接口：内径 2.5mm、外径 6mm 的 DC 圆口
 - 电源开关：SW1，向下（↓）为 `ON`（上电），向上（↑）为 `OFF`（断电）
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j1-dc-jack.png" alt="RDK S100 主板供电接口（J1）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 电源开关（SW1）与烧录模式开关（SW2）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 </DocScope>
 
 <DocScope products="RDK S600">
@@ -102,6 +106,8 @@ RDK S600 使用 4-pin 连接器（J1）供电：
 RDK S100 从板载 **eMMC** 启动，启动盘由 SW3 拨码选择。SW3 中 D13=0、D12=1 为 eMMC 启动位，出厂即为此位。
 
 当前 S100 仅支持 eMMC 启动，暂不支持 NVMe 启动。拨码位置见 [S100 硬件介绍](/Quick_start/hardware_introduction/rdk_s100#boot-device-selection-sw3)。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw3-boot-switch.png" alt="RDK S100 系统启动盘选择拨码开关（SW3）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -144,6 +150,8 @@ RDK S600 从板载 **UFS** 启动，启动盘由 BOOT 拨码（SW8）选择。�
 
 RDK S100 提供 4 个 USB 3.0 Type-A 接口（J19/J20）。
 
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j19-j20-usb3.png" alt="RDK S100 USB 3.0 Type-A 接口（J19/J20）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
 </DocScope>
 
 <DocScope products="RDK S600">
@@ -167,6 +175,8 @@ lsusb
 <DocScope products="RDK S100">
 
 RDK S100 提供 1 个 HDMI Type-A 接口（J21），最高支持 **2560×1440@60Hz**。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j21-hdmi.png" alt="RDK S100 HDMI 接口（J21）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -192,7 +202,9 @@ cat /sys/class/drm/card0-HDMI-A-1/status
 
 <DocScope products="RDK S100">
 
-RDK S100 提供板载 I2S/PCM 音频接口，可接入 Audio Driver HAT REV2 音频子板。
+RDK S100 提供板载 I2S/PCM 音频接口（位于 40-Pin 扩展接口 J24，通过 SW6 切换 PCM0），可接入 Audio Driver HAT REV2 音频子板。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j24-main-header.png" alt="RDK S100 40-Pin 扩展接口（J24）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -230,6 +242,8 @@ aplay -l
 <DocScope products="RDK S100">
 
 RDK S100 提供 2 个 1000M 以太网口（RJ45）：U43 为 `eth0`，U45 为 `eth1`。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-u43-u45-eth.png" alt="RDK S100 千兆以太网接口（U43 eth0 / U45 eth1）" style={{ width: '70%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -273,6 +287,8 @@ USB 接口按用途分为两类，接线前请先确认用途，避免插错接�
 <DocScope products="RDK S100">
 
 RDK S100 的 USB Type-C 接口为 J16，内置 2 颗 CH340 芯片，分别对应 Main 域与 MCU 域的调试串口。PC 上识别出的两个 CH340 串口，COM 号先后顺序不固定，无法仅凭 COM 号判断，需在设备管理器中查看并逐个打开确认：输出 Linux 启动日志和登录提示的是 Main 域，输出 MCU 日志的是 MCU 域。MCU 域串口默认只输出日志、没有 Shell；需要 Shell 时需烧录带 Shell 版本的 MCU 固件。两个串口波特率均为 921600。
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 Type-C 接口（J16）" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 

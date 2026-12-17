@@ -59,7 +59,7 @@ Before using serial login, confirm that the board's serial cable is correctly co
 
 <DocScope products="RDK S100">
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s100-uart.jpg" alt="S100 serial connection diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-j16-typec.png" alt="RDK S100 Type-C debug serial port location (J16)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 

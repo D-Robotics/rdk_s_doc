@@ -83,7 +83,15 @@ To flash the system image to the RDK S600 with XBurn, select a download mode bas
 3. Set the SW1 DIP switch to ▽, and power on.
 4. Check the [DOWNLOAD indicator LED](/Quick_start/hardware_introduction/rdk_s100#download-red): a lit LED means the device is in DFU mode; if it does not light up, press [K1](/Quick_start/hardware_introduction/rdk_s100#buttons-k1k2) to reset the system and retry.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/board_dfu1.png" alt="Enter DFU mode" style={{ width: '100%' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-dfu-overview.png" alt="RDK S100 switches, buttons, and LEDs for entering DFU mode" style={{ width: '80%', maxWidth: '860px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+**Power switch (SW1) and flashing mode switch (SW2)**
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-sw1-sw2-switches.png" alt="RDK S100 flashing mode switch (SW2) and power switch (SW1)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+**Indicator LEDs (POWER / DOWNLOAD / SYSTEM)**
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/s100-leds.png" alt="RDK S100 indicator LEDs (POWER / DOWNLOAD / SYSTEM)" style={{ width: '60%', maxWidth: '720px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
