@@ -161,17 +161,13 @@ int gdc_set_attr(int fd, hb_mem_common_buf_t *bin,
 
 RDK S100 实测（sc233hgs / isx031 / og05d1s 分别接 mipi4 link0 / link1 / link2，T2 gdc 场景，`sample_capture_gdc_display --save` 保存的 NV12 帧）：
 
-| sensor | 分辨率 | 帧率 | 校正后 | 校正前 |
+| sensor | 分辨率 | 帧率 | mesh | 结果 |
 | --- | --- | --- | --- | --- |
-| sc233hgs | 1920x1080 | 30 fps | ![sc233hgs 校正后](/img/gdc/sc233hgs_1920x1080_gdc.png) | ![sc233hgs 校正前](/img/gdc/sc233hgs_1920x1080_raw.png) |
-| isx031 | 1920x1536 | 30 fps | ![isx031 校正后](/img/gdc/isx031_1920x1536_gdc.png) | 本轮模组输出全黑，见下文说明 |
-| og05d1s | 2592x1944 | 27 fps | ![og05d1s 校正后](/img/gdc/og05d1s_2592x1944_gdc.png) | ![og05d1s 校正前](/img/gdc/og05d1s_2592x1944_raw.png) |
+| sc233hgs | 1920x1080 | 30 fps | `sc233hgs_1920x1080.bin` | 校正正常，帧正常落盘 |
+| isx031 | 1920x1536 | 30 fps | `isx031_1920x1536.bin` | 帧为全黑（见下文说明） |
+| og05d1s | 2592x1944 | 27 fps | `og05d1s_2592x1944.bin` | 校正正常，帧正常落盘 |
 
-校正效果以 sc233hgs 为例（左：校正前；右：校正后）：
-
-![sc233hgs 校正前后对比](/img/gdc/sc233hgs_gdc_compare.png)
-
-校正前画面中部与边缘的像素密度差异明显（桶形畸变把边缘内容压缩），校正后中心行几乎不动（位移 −1 px），顶部/底部行带被拉开（局部细节 ×1.39，角点位移 24–60 px），直线物体在边缘处恢复为直线。isx031 本轮采集到的帧为全黑（Y=16/UV=128，不经 GDC 直出同样全黑，CIM/MIPI 无错误计数），属于模组侧无图像，校正链路本身在该节点上工作正常（帧率 30 fps、文件正常落盘）。
+以 sc233hgs 为例，校正前画面中部与边缘的像素密度差异明显（桶形畸变把边缘内容压缩），校正后中心行几乎不动（位移 −1 px），顶部/底部行带被拉开（局部细节 ×1.39，角点位移 24–60 px），直线物体在边缘处恢复为直线。isx031 本轮采集到的帧为全黑（Y=16/UV=128，不经 GDC 直出同样全黑，CIM/MIPI 无错误计数），属于模组侧无图像，校正链路本身在该节点上工作正常（帧率 30 fps、文件正常落盘）。
 
 </DocScope>
 
