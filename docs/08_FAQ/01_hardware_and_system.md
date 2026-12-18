@@ -150,10 +150,16 @@ import DocScope from '@site/src/components/DocScope';
    cat /etc/apt/sources.list.d/sunrise.list
    ```
 
-   正确的配置应类似：
-   ```
-   deb [signed-by=/usr/share/keyrings/sunrise.gpg] http://archive.d-robotics.cc/ubuntu-rdk-s100 jammy main #RDK S100
-   ```
+   正确的配置由「源类型 + 签名选项 + 软件源地址 + Ubuntu 版本代号 + 组件 + 可选注释」组成，字段顺序如下（`<...>` 为占位符，仅说明格式，**请勿直接复制**）：
+
+   `deb [signed-by=/usr/share/keyrings/sunrise.gpg] <软件源地址> <Ubuntu 版本代号> <组件> # <产品注释>`
+
+   判断配置是否正确时，可对照以下规则：
+   - 软件源域名应为 `archive.d-robotics.cc`（旧域名 `archive.sunrisepi.tech`、`sunrise.horizon.cc` 需替换）
+   - 官方软件源目录 `http://archive.d-robotics.cc/` 中应能看到配置的仓库目录（如 `ubuntu-rdk-...`）；不在目录列表中的仓库路径当前无法使用
+   - 对应仓库下应有 `dists/<版本代号>/` 目录及 `Release` 文件，且版本代号与板端系统版本一致，可用 `lsb_release -cs` 查看（如 `jammy`、`noble`、`focal`）
+   - 组件应为该仓库 `dists/<版本代号>/` 下实际存在的组件目录（如 `main`）
+   - 注释可选，用于标识对应产品，例如 `# RDK S100`
 
 2. **更新域名配置**
 
@@ -165,12 +171,9 @@ import DocScope from '@site/src/components/DocScope';
    ```
 
 3. **切换测试版到正式版**
-   截至 25-7-14，RDK S100 的正式版源尚未发布。
+   正式版源的仓库名及发布状态以官方发布说明为准。
 
-   如果使用测试版源（包含 `-beta` 后缀），需要切换到正式版：
-   ```bash
-   sudo sed -i 's/ubuntu-rdk-s100-beta/ubuntu-rdk-s100/g' /etc/apt/sources.list.d/sunrise.list
-   ```
+   如果当前使用测试版源（仓库名包含 `-beta` 后缀），需要按官方发布说明修改 `/etc/apt/sources.list.d/sunrise.list` 中的对应仓库名，切换到对应正式版源；不要直接套用固定仓库名。
 
 4. **更新 GPG 密钥**
    ```bash
