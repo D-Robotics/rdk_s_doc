@@ -147,30 +147,6 @@ int gdc_set_attr(int fd, hb_mem_common_buf_t *bin,
 
 `VIDIOC_S_FMT` 与下发的宽高不一致时，驱动按下发值重设 GDC 格式；输入输出队列格式的行宽仍以 `VIDIOC_G_FMT` 上报为准。
 
-## 用镜头畸变表生成 config bin
-
-镜头厂给出的「畸变表」通常是设计数据：视场角 θ → 实际像高（mm）与参考像高（mm），参考像高 = f·tanθ。把它转成 GDC 的 custom 采样点网格，即可得到把这颗镜头校正回透视相机的 config bin：
-
-1. 像元尺寸（µm）从 sensor 数据手册取，把 mm 换成像素。
-2. 对每个输出像素：半径 r_out（mm）→ 由参考像高曲线反解视场角 θ → 实际像高曲线给出源半径 r_src → 写成 `Y:X` 源坐标。
-3. 用 `sample_gdc/2-generate_bin/generate_bin` 由网格生成 `.bin`，命名 `res/gdc/<sensor>_<W>x<H>.bin`。
-
-`multimedia_samples_v4l2/res/gdc/` 下提供了三颗镜头的 bin 与生成脚本（`tools/make_custom_config.py`、原始畸变表）。`sample_capture_gdc_display` 按 `/dev/videoN` 的 media 拓扑识别 sensor、按节点帧尺寸拼出文件名并下发，不需要命令行指定 mesh。
-
-<DocScope versions=">=5.3.0" products="RDK S100">
-
-RDK S100 实测（sc233hgs / isx031 / og05d1s 分别接 mipi4 link0 / link1 / link2，T2 gdc 场景，`sample_capture_gdc_display --save` 保存的 NV12 帧）：
-
-| sensor | 分辨率 | 帧率 | mesh | 结果 |
-| --- | --- | --- | --- | --- |
-| sc233hgs | 1920x1080 | 30 fps | `sc233hgs_1920x1080.bin` | 校正正常，帧正常落盘 |
-| isx031 | 1920x1536 | 30 fps | `isx031_1920x1536.bin` | 帧为全黑（见下文说明） |
-| og05d1s | 2592x1944 | 27 fps | `og05d1s_2592x1944.bin` | 校正正常，帧正常落盘 |
-
-以 sc233hgs 为例，校正前画面中部与边缘的像素密度差异明显（桶形畸变把边缘内容压缩），校正后中心行几乎不动（位移 −1 px），顶部/底部行带被拉开（局部细节 ×1.39，角点位移 24–60 px），直线物体在边缘处恢复为直线。isx031 本轮采集到的帧为全黑（Y=16/UV=128，不经 GDC 直出同样全黑，CIM/MIPI 无错误计数），属于模组侧无图像，校正链路本身在该节点上工作正常（帧率 30 fps、文件正常落盘）。
-
-</DocScope>
-
 ## M2M 离线处理流程
 
 `video-m2m` 节点有 OUTPUT 与 CAPTURE 两个队列：
