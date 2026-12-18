@@ -6,7 +6,13 @@ description: "HDMI/DP monitor connection, resolution, and multi-display"
 
 # Display Configuration
 
-The RDK board connects to a monitor via the HDMI/DP interface. The Desktop edition shows the graphical desktop out of the box, and the Server edition allows configuring the console resolution.
+The RDK board connects to a monitor via the HDMI/DP interface. The Desktop edition shows the graphical desktop out of the box, while the Server edition has no graphical desktop.
+
+**Target readers**: Mode 1 Desktop edition users — developers who need to use the graphical desktop with an external monitor.
+
+**Prerequisites**: A monitor is connected with an HDMI/DP cable; the Desktop edition has entered the graphical desktop (X11 or Wayland session).
+
+**Relation to other modules**: For screen power-saving settings, see [Screen Sleep and Power Management](./11_screen_sleep.md); for audio output switching, see [Audio Configuration](./10_audio_output.md).
 
 :::info Note
 The RDK OS Desktop edition runs GNOME (Wayland session) by default. `xrandr` is an X11 tool and only works in the X11 session; under the Wayland session, adjust the resolution in "Settings → Displays", or run `gnome-control-center display` to open the settings.
@@ -58,8 +64,6 @@ $ cat /sys/class/drm/card0-HDMI-A-1/modes
 1280x720
 ```
 
-The Server edition console resolution is configured with the `video=` parameter in config.txt (see [config.txt Configuration Guide](./05_config_txt/00_overview.md)).
-
 ## Multi-Display
 
 In the X11 session, use `xrandr` to list all outputs. You can set the primary display and extended display:
@@ -91,9 +95,3 @@ In the Wayland session, configure the rotation direction in "Settings → Displa
 - Monitor connected: `cat /sys/class/drm/card0-HDMI-A-1/status` outputs `connected`.
 - Supported resolutions: `cat /sys/class/drm/card0-HDMI-A-1/modes` lists the supported display modes.
 - Current resolution: under X11, use `xrandr` to check the mode marked with `*`; under Wayland, check in "Settings → Displays".
-
-## Related Documentation
-
-- [config.txt Configuration Guide](./05_config_txt/00_overview.md)
-- [Screen Sleep and Power Management](./11_screen_sleep.md)
-- [Audio Configuration](./10_audio_output.md)

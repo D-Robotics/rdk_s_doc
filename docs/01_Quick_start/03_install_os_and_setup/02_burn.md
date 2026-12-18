@@ -90,11 +90,11 @@ RDK S600 当前在售版本为 V1P0，进入 DFU 模式方式如下：
 
 **Power 按键、Flash LED 实物图**
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-power-switch.png" alt="RDK S600 PWR KEY switch and Flash LED" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-power-switch.png" alt="RDK S600 PWR KEY switch and Flash LED" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
 **Flash 按键实物图**
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-flash-switch.png" alt="RDK S600 FLASH switch" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-flash-switch.png" alt="RDK S600 FLASH switch" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
 预期结果：Flash LED 灯常亮，表示已进入 DFU 模式。
 

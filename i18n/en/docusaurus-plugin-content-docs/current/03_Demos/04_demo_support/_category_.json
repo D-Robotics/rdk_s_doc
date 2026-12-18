@@ -1,9 +1,9 @@
 {
   "position": 4,
-  "label": "示例编程指南",
+  "label": "Example programming guide",
   "link": {
     "type": "generated-index",
-    "description": "示例编程指南",
+    "description": "Example programming guide",
     "slug": "/Demos/demo_support"
   }
 }

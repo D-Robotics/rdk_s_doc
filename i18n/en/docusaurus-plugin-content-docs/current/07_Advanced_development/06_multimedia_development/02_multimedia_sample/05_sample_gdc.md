@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 # sample_gdc User Guide
 
 ## Function Overview
-The `sample_gdc` directory contains example programs that demonstrate how to use GDC. The main functions are described below:
+The sample_gdc directory contains example programs that demonstrate how to use GDC. The main functions are described below:
 
 1. `generate_custom_config.py`: Generates the correction calibration configuration parameters for GDC.
 2. `generate_bin`: Reads a local JSON configuration file and generates the corresponding `gdc.bin` file.
@@ -42,7 +42,7 @@ This example demonstrates how to prepare input images in advance using a custom 
 ### Development and Usage Workflow
 
 <DocScope products="RDK S100">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/S100-gdc.jpg" alt="S100 GDC Data Flow Diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/S100-gdc.jpg" alt="S100 GDC Data Flow Diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 <DocScope products="RDK S600">
@@ -51,13 +51,13 @@ This example demonstrates how to prepare input images in advance using a custom 
 
 Use the `generate_custom_config.py` script on a PC to generate the correction calibration configuration parameters for GDC.
 
-- Prepare a chessboard image (`chessboard.png`). It can be printed out or previewed on a monitor.
+- Prepare a chessboard image (chessboard.png). It can be printed out or previewed on a monitor.
 
 - Use the target camera sensor to capture chessboard images from different angles. Capture around 15 images; it is recommended to capture more.
 
-  <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Checkerboard_Image.png" alt="Chessboard Calibration Image" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+  <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Checkerboard_Image.png" alt="Chessboard Calibration Image" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- Use the chessboard images above as input and run the following Python script (make sure the system supports Python 3 and the `opencv-python` library is installed) to generate the GDC correction calibration parameter file (`custom_config.txt`):
+- Use the chessboard images above as input and run the following Python script (make sure the system supports Python 3 and the `opencv-python` library is installed) to generate the GDC correction calibration parameter file (custom_config.txt):
 
   ```bash
   # Enter /app/multimedia_samples/sample_gdc/1-custom_config directory
@@ -153,11 +153,11 @@ Use the `generate_custom_config.py` script on a PC to generate the correction ca
 
   If run in a terminal of a graphical desktop, the calibration and correction effects during execution will be displayed:
 
-  <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Calibration_Process.png" alt="Calibration Process" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+  <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Calibration_Process.png" alt="Calibration Process" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Correction_Effect.png" alt="Correction Effect" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+  <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Correction_Effect.png" alt="Correction Effect" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-Command-line options for `generate_custom_config.py`:
+Command-line options for generate_custom_config.py:
 
 ```bash
 usage: generate_custom_config.py [-h] [-i INPUT_IMAGES_DIR] [-t TEST_IMAGE]
@@ -181,7 +181,7 @@ optional arguments:
 
 This program reads a local `gdc_bin_custom_config.json` configuration file and generates the corresponding `gdc.bin` file.
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 - Code location: `/app/multimedia_samples/sample_gdc/2-generate_bin`
 - Directory structure:
@@ -247,9 +247,9 @@ Generate bin file size:10972
 
 ### Function Overview
 
-The `gdc_static_valid` program reads a local NV12 YUV image, sends the `gdc.bin` file and the image together to GDC for transformation processing, and finally saves the result as a local NV12-format YUV image.
+The gdc_static_valid program reads a local NV12 YUV image, sends the gdc.bin file and the image together to GDC for transformation processing, and finally saves the result as a local NV12-format YUV image.
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 - Code location: `/app/multimedia_samples/sample_gdc/3-gdc_static_valid`
 - Directory structure:
@@ -298,17 +298,18 @@ If --ow and --oh are not specified, they will default to the input width and hei
 
 #### Program Argument Options Description
 
-Option descriptions for `gdc_static_valid`:
+Option descriptions for gdc_static_valid:
 
 Options:
 
-- `c, --config`: Specifies the `gdc.bin` configuration file.
+- `c, --config`: Specifies the gdc.bin configuration file.
 - `i, --input`: Specifies the input NV12 image.
 - `o, --output`: Specifies the output NV12 image.
 - `w, --iw`: Specifies the input image width (horizontal resolution).
 - `h, --ih`: Specifies the input image height (vertical resolution).
-- `x, --ow`: Specifies the output image width (horizontal resolution) (optional). Defaults to the same value as `--iw`.
-- `y, --oh`: Specifies the output image height (vertical resolution) (optional). Defaults to the same value as `--ih`.
+- `x, --ow`: Specifies the output image width (horizontal resolution) (optional). Defaults to the same value as --iw.
+- `y, --oh`: Specifies the output image height (vertical resolution) (optional). Defaults to the same value as --ih.
+- `f, --feedback`: Uses feedback mode.
 
 #### Execution Result
 
@@ -336,9 +337,9 @@ handle 34661 GDC dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800
 
 ### Function Overview
 
-The `gdc_stress_test` program reads a local NV12 YUV image, sends the `gdc.bin` file and the image together to GDC for transformation processing, and finally saves the result as a local NV12-format YUV image. It can specify the number of times GDC processing is performed, record the runtime, and calculate the frame rate (FPS) and total elapsed time.
+The gdc_stress_test program reads a local NV12 YUV image, sends the gdc.bin file and the image together to GDC for transformation processing, and finally saves the result as a local NV12-format YUV image. It can specify the number of times GDC processing is performed, record the runtime, and calculate the frame rate (FPS) and total elapsed time.
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 - Code location: `/app/multimedia_samples/sample_gdc/4-gdc_stress_test`
 - Directory structure:
@@ -391,17 +392,17 @@ If --ow and --oh are not specified, they will default to the input width and hei
 
 #### Program Argument Options Description
 
-Option descriptions for `gdc_stress_test`:
+Option descriptions for gdc_stress_test:
 
 Options:
 
-- `c, --config`: Specifies the `gdc.bin` configuration file.
+- `c, --config`: Specifies the gdc.bin configuration file.
 - `i, --input`: Specifies the input NV12 image.
 - `o, --output`: Specifies the output NV12 image.
 - `w, --iw`: Specifies the input image width (horizontal resolution).
 - `h, --ih`: Specifies the input image height (vertical resolution).
-- `x, --ow`: Specifies the output image width (horizontal resolution) (optional). Defaults to the same value as `--iw`.
-- `y, --oh`: Specifies the output image height (vertical resolution) (optional). Defaults to the same value as `--ih`.
+- `x, --ow`: Specifies the output image width (horizontal resolution) (optional). Defaults to the same value as --iw.
+- `y, --oh`: Specifies the output image height (vertical resolution) (optional). Defaults to the same value as --ih.
 - `C, --Count`: Specifies the number of times the image is sent to the GDC module.
 - `p, --p`: Specifies the process id.
 - `f, --feedback`: Uses feedback mode.
@@ -466,9 +467,9 @@ fps average gdc [process3] = 142
 ## 5-gdc_equisolid
 ### Function Overview
 
-The `gdc_equisolid` program reads a local NV12 YUV image, sends the image to GDC for panoramic correction processing, and finally saves the corrected result as a local NV12-format YUV image.
+The gdc_equisolid program reads a local NV12 YUV image, sends the image to GDC for panoramic correction processing, and finally saves the corrected result as a local NV12-format YUV image.
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 - Code location: `/app/multimedia_samples/sample_gdc/5-gdc_equisolid`
 - Directory structure:
@@ -509,7 +510,7 @@ Options:
 
 #### Program Argument Options Description
 
-Option descriptions for `gdc_equisolid`:
+Option descriptions for gdc_equisolid:
 
 Options:
 
@@ -543,17 +544,17 @@ handle 34661 GDC dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800
 
 ### Function Overview
 
-The `gdc_transformation` described in this document implements the GDC module to apply 180-degree linear transformation, cylindrical transformation, equidistant transformation, and keystone correction + dewarping to the feedback input images.
+The gdc_transformation described in this document implements the GDC module to apply 180-degree linear transformation, cylindrical transformation, equidistant transformation, and keystone correction + dewarping to the feedback input images.
 
-#### Software Architecture Description
+### Software Architecture Description
 
-The `gdc_transformation` program uses a feedback workflow: it reads the original YUV file and the JSON file generated by the GDC Tool from system storage as the input image for GDC. It relies on `libgdcbin.so` to compute the GDC coordinate points, and saves the transformation result of the image as a local NV12-format YUV image.
+The gdc_transformation program uses a feedback workflow: it reads the original YUV file and the JSON file generated by the GDC Tool from system storage as the input image for GDC. It relies on `libgdcbin.so` to compute the GDC coordinate points, and saves the transformation result of the image as a local NV12-format YUV image.
 
-The JSON files generated by the GDC Tool are all in the `gdc_res` directory. The current `gdc_res` directory contains four JSON files, whose transformation effects are Affine, Equisolid (cylinder), Equidistant, and Keystone+dewarping respectively. `gdc_transformation` dumps four YUV images based on these four JSON files.
+The JSON files generated by the GDC Tool are all in the gdc_res directory. The current gdc_res directory contains four JSON files, whose transformation effects are Affine, Equisolid (cylinder), Equidistant, and Keystone+dewarping respectively. gdc_transformation dumps four YUV images based on these four JSON files.
 
-Note: The number of JSON files in the `gdc_res` directory determines the number of YUV images that will be dumped.
+Note: The number of JSON files in the gdc_res directory determines the number of YUV images that will be dumped.
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 - Code location: `/app/multimedia_samples/sample_gdc/6-gdc_transformation`
 - Directory structure:
@@ -570,7 +571,7 @@ Note: The number of JSON files in the `gdc_res` directory determines the number 
 		│   └── test_building_1920x1080.yuv
 		└── gdc_transformation.c
 	```
-The root directory contains the Makefile. The `gdc_res` directory contains resource files, such as JSON files generated by the GDC Tool and YUV images. `gdc_transformation.c` is the file where the main entry is located.
+The root directory contains the Makefile. The gdc_res directory contains resource files, such as JSON files generated by the GDC Tool and YUV images. gdc_transformation.c is the file where the main entry is located.
 
 ### Compilation and Deployment
 
@@ -599,7 +600,7 @@ Options:
 
 #### Program Argument Options Description
 
-Option descriptions for `gdc_transformation`:
+Option descriptions for gdc_transformation:
 
 Options:
 
@@ -633,25 +634,14 @@ gdc gen cfg_buf 0xaaab00d868b0, size 8548
 Dump image to file(Equisolid_cylinder.yuv), size(2073600) + size1(1036800) succeeded
 ```
 
-Option descriptions for `gdc_transformation`:
-
-```bash
-#./gdc_transformation -h
-Usage: gdc_transformation [OPTIONS]
-Options:
-  i, --input <input_file>       Specify the input image file.
-  x, --ix <input_width>         Specify the width of the input image.
-  y, --iy <input_height>        Specify the height of the input image.
-```
-
 #### Description of Execution Results
 The original image is shown below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Original_Image.png" alt="Actual Image Showing Execution Results" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Original_Image.png" alt="Actual Image Showing Execution Results" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 After parsing and transforming each JSON file separately, four processed NV12-format YUV images are output. The results are shown below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Transformed_Effect.png" alt="Transformation Effect" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/02_multimedia_application/sample_gdc/Transformed_Effect.png" alt="Transformation Effect" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ## FAQ
 
@@ -670,16 +660,3 @@ After parsing and transforming each JSON file separately, four processed NV12-fo
 **Cause**: The input/output geometry configured in the bin does not match the actual input image, or `2-generate_bin` was not run first to generate the corresponding bin.
 
 **Solution**: Make sure to use the bin generated by `2-generate_bin` (`gdc.bin`), and keep the input image resolution consistent with the bin configuration.
-
-### Insufficient Memory During Stress Test or Transformation
-
-**Symptom**: `4-gdc_stress_test` / `6-gdc_transformation` reports a memory allocation failure.
-
-**Cause**: Multiple processing channels request large blocks of ION memory at the same time, exceeding the system limit.
-
-**Solution**: Reduce the number of concurrent channels or lower the resolution; adjust the system ION memory allocation if necessary.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

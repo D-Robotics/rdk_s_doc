@@ -1,9 +1,9 @@
 {
   "position": 2,
-  "label": "算法推理",
+  "label": "Algorithm inference",
   "link": {
     "type": "generated-index",
-    "description": "算法推理",
+    "description": "Algorithm inference",
     "slug": "/Simple_API/inference_api"
   }
 }

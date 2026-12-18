@@ -1,9 +1,9 @@
 {
   "position": 3,
-  "label": "系统软件开发",
+  "label": "System software development",
   "link": {
     "type": "generated-index",
-    "description": "系统软件开发",
+    "description": "System software development",
     "slug": "/Advanced_development/system_software"
   }
 }

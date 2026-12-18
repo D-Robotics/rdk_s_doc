@@ -4,9 +4,19 @@ sidebar_position: 15
 description: "Viewing system logs and service status with dmesg/journalctl/systemctl"
 ---
 
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
+```
+
 # System Log Viewing
 
 During troubleshooting, three types of logs are commonly used: kernel logs (`dmesg`), systemd logs (`journalctl`), and service status (`systemctl status`).
+
+**Target readers**: Mode 1 users — developers who need to troubleshoot boot, kernel, or service problems.
+
+**Prerequisites**: You have logged in to the board via SSH or serial port; non-root users need `sudo` to view kernel logs.
+
+**Relation to other modules**: For cleaning up space used by logs, see [Storage and Disk Management](./12_storage.md); for configuring services to start automatically at boot, see [Boot Auto-Start Configuration](./06_self_start.md).
 
 ## Kernel Logs dmesg
 
@@ -16,12 +26,16 @@ View the kernel ring buffer logs (drivers, hardware, BPU, etc.):
 dmesg | tail -20
 ```
 
+<DocScope products="RDK S600">
+
 Measured on RDK S600 (BPU core memory allocation):
 
 ```text
 [15543.458668] bpu-core: bpu core mem alloc mem addr addr = 0xffff800020860000, 0x4200d00000, 0xff1a00000, 0xffa100000, 0x100000
 [15544.414637] bpu-core: bpu core mem alloc mem addr addr = 0xffff800052cd0000, 0x4210e10000, 0xff6000000, 0xffe000000, 0x2000000
 ```
+
+</DocScope>
 
 Filter by level: `dmesg --level=err,warn`. Follow in real time: `dmesg -w`.
 
@@ -37,12 +51,16 @@ journalctl -p err                # Only errors and above
 journalctl -f                    # Follow in real time
 ```
 
+<DocScope products="RDK S600">
+
 Check the disk usage of logs (measured on S600):
 
 ```bash
 journalctl --disk-usage
 # Archived and active journals take up 231.2M in the file system.
 ```
+
+</DocScope>
 
 Clean up old logs (limit to 100M): `journalctl --vacuum-size=100M`.
 
@@ -52,6 +70,8 @@ Clean up old logs (limit to 100M): `journalctl --vacuum-size=100M`.
 systemctl status ssh             # Check the status of a service
 systemctl is-system-running       # Check the overall system state
 ```
+
+<DocScope products="RDK S600">
 
 Measured on S600:
 
@@ -70,7 +90,11 @@ $ systemctl status ssh
 TriggeredBy: ● ssh.socket
 ```
 
-`degraded` means some service failed to start (`apport.service` in this example); use `systemctl --failed` to identify it. If `ssh` shows `active (running)`, it is normal.
+`degraded` means some service failed to start (`apport.service` in this example); use `systemctl --failed` to identify it.
+
+</DocScope>
+
+If `ssh` shows `active (running)`, it is normal.
 
 ## FAQ
 
@@ -83,10 +107,3 @@ TriggeredBy: ● ssh.socket
 - Kernel logs: `dmesg | tail -20` shows the kernel/driver logs; `dmesg --level=err,warn` shows only errors and warnings.
 - systemd logs: `journalctl -b` shows the logs for the current boot; `journalctl -u ssh` shows the logs for a specific service.
 - Service status: `systemctl status ssh` showing `Active: active (running)` means it is normal; `systemctl --failed` lists the failed services.
-
-## Related Documentation
-
-- [Boot Auto-Start Configuration](./06_self_start.md)
-- [Storage and Disk Management](./12_storage.md)
-- [Linux Command: dmesg](../09_Appendix/linux-command-manual/02_dmesg.md)
-- [Linux Command: ps (Process Viewing)](../09_Appendix/linux-command-manual/12_ps.md)

@@ -432,10 +432,3 @@ The host number corresponding to the camera is shown in the figure below:
 **Cause**: This method must be called after `open_cam` and `open_vps`.
 
 **Solution**: Make sure `open_cam`/`open_vps` is called before `get_img`.
-
-## Related Documentation
-
-- [Multimedia Interface Description](./01_pydev_multimedia_api.md)
-- [Encoder Object](./03_object_encoder.md)
-- [VIO API](../cdev/01_vio_api.md)
-- [Python Multimedia Examples](../../../03_Demos/02_multimedia_demo/02_pydev/01_pydev_multimedia.md)

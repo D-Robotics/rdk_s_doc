@@ -1,9 +1,9 @@
 {
   "position": 3,
-  "label": "算法示例",
+  "label": "Algorithm examples",
   "link": {
     "type": "generated-index",
-    "description": "算法示例",
+    "description": "Algorithm examples",
     "slug": "/Demos/algorithm_demo"
   }
 }

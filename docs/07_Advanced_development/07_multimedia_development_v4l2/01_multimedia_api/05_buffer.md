@@ -7,7 +7,7 @@ description: "V4L2 模式下的缓冲区使用方式：mmap、dmabuf 导出与�
 # 缓冲区管理与零拷贝
 ## 概述
 
-缓冲区的分配方式由 `mops` 参数决定（见[切换到 V4L2 模式](./02_mode_switch.md)）：`ion` 支持 mmap 与 dmabuf，`dma` 额外支持 userptr。本章说明三种方式的使用方法，以及把采集缓冲区交给其它硬件或进程时避免拷贝的做法。
+缓冲区的分配方式由 `mops` 参数决定（见 [切换到 V4L2 模式](./02_mode_switch.md)）：`ion` 支持 mmap 与 dmabuf，`dma` 额外支持 userptr。本章说明三种方式的使用方法，以及把采集缓冲区交给其它硬件或进程时避免拷贝的做法。
 
 ## 三种使用方式
 
@@ -119,7 +119,7 @@ ioctl(fd, VIDIOC_GET_BUF_PHYS, &phys);
 ## 缓存一致性
 
 - 视频队列内的缓冲区（mmap、dmabuf、userptr 入队后）由驱动在入队与出队时完成缓存同步，应用不需额外操作
-- 不经过视频队列的共享内存（如 GDC 的 config bin）不会被自动同步，CPU 写入后需要显式 flush，见[使用 GDC 畸变校正](./06_gdc.md)
+- 不经过视频队列的共享内存（如 GDC 的 config bin）不会被自动同步，CPU 写入后需要显式 flush，见 [使用 GDC 畸变校正](./06_gdc.md)
 
 ## 常见问题
 

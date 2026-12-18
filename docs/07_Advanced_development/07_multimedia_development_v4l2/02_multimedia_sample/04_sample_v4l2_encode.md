@@ -18,7 +18,7 @@ flowchart LR
     D --> E[码流文件]
 ```
 
-本示例走厂商 VPU 驱动（mediacodec 模式）。ffmpeg / gstreamer 的 `wave5` 硬件编解码验证见[硬编解码验证](./09_sample_codec_verify.md)，两种模式互斥。
+本示例走厂商 VPU 驱动（mediacodec 模式）。ffmpeg / gstreamer 的 `wave5` 硬件编解码验证见 [硬编解码验证](./09_sample_codec_verify.md)，两种模式互斥。
 
 ## 代码位置及目录结构
 
@@ -70,7 +70,7 @@ cd /app/multimedia_v4l2/sample_v4l2_encode
 
 ### 运行效果
 
-H.264，og05d1s 模组 2592 x 1944 @ 30fps，编码 90 帧：
+H.264，og05d1s 模组 2592 x 1944 @ 30 fps，编码 90 帧：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_encode# ./v4l2_encode -d /dev/video0 -o /tmp/out.h264 --codec h264 -w 2592 -h 1944 --kbps 8000 --frames 90
@@ -104,5 +104,5 @@ H.265 同样输出 `summary: captured=90 encoded=90`；hbmem 模式下 `capture:
 | --- | --- | --- |
 | `stride ... refusing to run as packed` | `-w`/`-h` 与采集实际输出不一致 | 按采集实际宽高传参（本例 2592 x 1944） |
 | 实测码率远高于 `--kbps` 目标 | CBR 起始阶段码控保持在初始 QP 附近，未压到目标码率 | 按程序提示调大 `--init-qp`，或接受起始阶段的高码率 |
-| 打开编码器失败 | 设备树处于 `v4l2m2m` 模式，厂商 VPU 节点被禁用 | 切回 mediacodec 模式，见[硬编解码验证](./09_sample_codec_verify.md) |
-| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |
+| 打开编码器失败 | 设备树处于 `v4l2m2m` 模式，厂商 VPU 节点被禁用 | 切回 mediacodec 模式，见 [硬编解码验证](./09_sample_codec_verify.md) |
+| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) |

@@ -1,9 +1,13 @@
 ---
 sidebar_position: 2
+title: "LLM Toolchain v1.0.5"
+description: "Models, download methods, and performance data supported by RDK S600 LLM Toolchain v1.0.5"
 sidebar_products: RDK S600
 ---
 
-# LLM Toolchain_v1.0.5
+# LLM Toolchain v1.0.5
+
+The RDK S600 LLM Toolchain (D-Robotics_LLM_S600) is used to deploy and run five types of models on RDK S600: LLM, VLM, VLA, ASR, and GEMMA. It is intended for Mode 3 (deep customization) developers.
 
 On the RDK S600 platform, D-Robotics_LLM_S600 currently supports the following models and features:
 
@@ -25,8 +29,8 @@ Supports Qwen2.5-VL-3B/7B-Instruct and Qwen3-VL-2B/4B/8B-Instruct for multi-imag
 **ASR**  
 Supports whisper-medium for Chinese and English speech recognition.
 
-**Gemma**  
-Supports Gemma-4-E2B-it for multi-image and text understanding.
+**GEMMA**
+Supports gemma-4-E2B-it for multi-image and text processing.
 
 
 ## Download Methods
@@ -45,7 +49,7 @@ wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/llm_s600/1.0.5/D
 
 **D-Robotics_LLM_S600 Compiled Models**  
 
-After downloading the development toolkit, refer to `oellm_runtime/model/resolve_model_nash-p.md` for download links.
+After downloading the development toolkit, refer to oellm_runtime/model/resolve_model_nash-p.md for download links.
 
 ## Model Performance Benchmark
 
@@ -342,7 +346,7 @@ General configuration:
 
 General configuration:
 
-- **qtype**:All use 8-bit quantization weights
+**qtype**: All use 8-bit quantization weights
 
 :::info
 
@@ -475,7 +479,8 @@ General configuration:
 
 :::info
 
-**TTFT(ms):** The time to first token of the Gemma model is the sum of the vit processing time and the prefill processing time. Audio processing is not yet supported.
+- **TTFT(ms)**: The time to first token of the Gemma model is the sum of the vit processing time and the prefill processing time.
+- Audio processing is not yet supported.
 
 :::
 
@@ -517,8 +522,3 @@ General configuration:
 
 </tbody>
 </table>
-
-## Related Documentation
-
-- [Algorithm Toolchain Development Guide](../../01_algorithm_toolchain/01_overview.md)
-- [LLM Toolchain v1.0.2](./01_llm_toolchain_v1_0_2.md)

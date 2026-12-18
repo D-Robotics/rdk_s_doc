@@ -1,40 +1,68 @@
 ---
 sidebar_position: 2
+title: "RDK S600 Hardware Bringup"
+description: RDK S600 Hardware Bringup
 sidebar_products: RDK S600
 ---
 
 # RDK S600 Hardware Bringup
 
-This chapter targets Mode 3 customers and describes the process of bringing up the RDK S600 on a self-developed baseboard / self-developed peripherals: from boardid assignment, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is having obtained the BSP source code (see [Development Environment and Build](../06_environment_build/01_environment_build.md)) and understanding the S600 boardid mechanism.
+This document targets Mode 3 (highly customized) customers and describes the process of bringing up the RDK S600 on a self-developed baseboard / self-developed peripherals: from boardid allocation, MCU-side power management, adding hardware on the spl/U-Boot and Kernel sides, to on-board debugging. The prerequisite is that you have obtained the BSP source code (see [Set Up the Development Environment](../06_environment_build/01_environment_build.md)) and understand the boardid mechanism of the S600.
 
-The S600 boardid is determined by the combined effect of ADC0, ADC1, ADC2, ADC4, ADC5, and ADC6. Among them, ADC0, ADC1, and ADC2 are used for D-Robotics hardware differentiation and cannot be modified by customers. ADC4 is used to differentiate the module base board, ADC5 is used to differentiate the base board version, and ADC4 and ADC5 can be modified by users. ADC6 is reserved and forced to be 0x1. For details on how to set the voltage divider resistors for the ADC, please contact the D-Robotics FAE team for support.
+## boardid Mechanism
 
-ADC0, ADC1, and ADC2 channels have a total of 8 levels, corresponding to 0x0-0x7. ADC4 and ADC5 channels have a total of 7 levels, corresponding to 0x0-0x6. The boardid of the S600 is a 28-bit unsigned integer, for example `0x5131310`, where boardid[27:24] corresponds to ADC0, which is 0x5; boardid[23:20] corresponds to ADC1, which is 0x1; boardid[19:16] corresponds to ADC2, which is 0x3; boardid[15:12] corresponds to ADC4, which is 0x1; boardid[11:8] corresponds to ADC5, which is 0x3; boardid[7:4] corresponds to ADC6, which is 0x1; boardid[3:0] defaults to 0x0.
+The boardid of the RDK S600 is a 28-bit unsigned integer, jointly determined by samples from six ADC channels: ADC0_IO[0], ADC0_IO[1], ADC0_IO[2], ADC0_IO[4], ADC0_IO[5], and ADC0_IO[6]. Each channel occupies one nibble (4 bits), corresponding to one boardid field:
 
-The boardid is formed by ADC sampling and implemented in the SBL. The corresponding code path is `mcu/BootLoader/BoardId/src/Board_Id_Matrixp.c`, function `SBL_GetADC_To_AonSram`.
+| boardid Bit Range | ADC Channel | Purpose | Level | Customer-Modifiable |
+|---|---|---|---|---|
+| [27:24] | ADC0_IO[0] | Customer/Project | 0x5: D-Robotics S600 project | No |
+| [23:20] | ADC0_IO[1] | Hardware board type | 0x0: Factory test mode; 0x1: S600 Module | No |
+| [19:16] | ADC0_IO[2] | Hardware board version | 0x1: V0P1; 0x2: V0P2; 0x3: V1P0; 0x4: V1P1 | No |
+| [15:12] | ADC0_IO[4] | Baseboard type | 0x1/0x2/0x3: D-Robotics baseboard; 0xF: Production test disabled | Yes |
+| [11:8] | ADC0_IO[5] | Baseboard version number | 0x1: V0P1; 0x2: V0P2; 0x3: V1P0; 0x4: V1P1; 0xF: Production test disabled | Yes |
+| [7:4] | ADC0_IO[6] | PCIe RC/EP detection | 0x1: Default; 0xF: Production test disabled | No |
+| [3:0] | — | Reserved | 0x0 | No |
 
-## Hardware Resources
+Among them, ADC0_IO[0]~ADC0_IO[2] are used for D-Robotics hardware differentiation and are maintained by D-Robotics; customers cannot modify them. ADC0_IO[4] (baseboard type) and ADC0_IO[5] (baseboard version number) can be customized by customers. ADC0_IO[6] is reserved and defaults to 0x1.
 
-S600 board-level bringup relies on the boardid mechanism, which is jointly determined by six ADC channels ADC0, ADC1, ADC2, ADC4, ADC5 and ADC6. The default configuration is as follows:
+ADC0_IO[3] is for DDR type identification (DDR_TYPE_ID) and does not participate in the boardid calculation: 0x0 is LPDDR5 single-rank 32GB, and 0x1 is LPDDR5 dual-rank 64GB. It is maintained by D-Robotics.
 
-| ADC Channel | Purpose | Customer-Modifiable |
-|---------|------|---------|
-| ADC0 | Hardware differentiation | No |
-| ADC1 | Hardware differentiation | No |
-| ADC2 | Hardware differentiation | No |
-| ADC4 | module baseboard differentiation | Yes |
-| ADC5 | baseboard version differentiation | Yes |
-| ADC6 | Reserved (forced to 0x1) | No |
+For example, `0x5131310`: ADC0_IO[0]=0x5 (D-Robotics S600 project), ADC0_IO[1]=0x1 (S600 Module), ADC0_IO[2]=0x3 (V1P0), ADC0_IO[4]=0x1 (D-Robotics baseboard), ADC0_IO[5]=0x3 (baseboard V1P0), ADC0_IO[6]=0x1 (Default), and the lower 4 bits are reserved as 0x0.
 
-ADC0~ADC2 each have 8 levels (0x0~0x7); ADC4 and ADC5 each have 7 levels (0x0~0x6). The boardid is a 28-bit unsigned integer; for example, `0x5131310` corresponds to ADC0=0x5, ADC1=0x1, ADC2=0x3, ADC4=0x1, ADC5=0x3, ADC6=0x1.
+The boardid is generated by ADC sampling inside the SBL. The corresponding code path is `mcu/BootLoader/BoardId/src/Board_Id_Matrixp.c` (function `SBL_GetADC_To_AonSram`). This part is closed-source code, and customers do not need to worry about it.
+
+### Baseboard Type and Baseboard Version Number
+
+Baseboard type (ADC0_IO[4]) and baseboard version number (ADC0_IO[5]) are the two fields that customers care about most when designing a custom baseboard, and both can be customized. The current plan is:
+
+- Baseboard type: 0x1/0x2/0x3 are D-Robotics baseboards; 0xF is forced override for production testing and is disabled.
+- Baseboard version number: 0x1/0x2/0x3/0x4 correspond to RDK S600 Module Carrier Board V0P1/V0P2/V1P0/V1P1 respectively; 0xF is forced override for production testing and is disabled.
+
+When customizing a baseboard, customers can apply for new levels and register the corresponding boardid on the MCU, U-Boot, and Kernel sides (see the following sections).
+
+### ADC Level Voltage Divider Resistor Design
+
+Each ADC channel sets the sampled voltage through a voltage divider, mapping the sampled voltage to a level code. The table below lists the voltage range, typical voltage, and recommended voltage divider resistors for levels 0x0 to 0x6. In the table, Ru is the pull-up resistor and Rd is the pull-down resistor; the pull-up power supply is 1.8V.
+
+| Level | Voltage Range | Typical Voltage | Recommended Divider Resistor |
+|---|---|---|---|
+| 0x0 | 0mV-180mV | 0mV | Pull down to ground (PD) |
+| 0x1 | 181mV-360mV | 272mV | Ru:33.2k; Rd:5.9k |
+| 0x2 | 361mV-560mV | 462mV | Ru:33.2k; Rd:11.5k |
+| 0x3 | 561mV-780mV | 672mV | Ru:33k; Rd:19.6k |
+| 0x4 | 781mV-1090mV | 937mV | Ru:33.2k; Rd:36k |
+| 0x5 | 1091mV-1400mV | 1247mV | Ru:6.81k; Rd:15.4k |
+| 0x6 | 1401mV-1800mV | 1602mV | Ru:33.2k; Rd:267k |
+
+This design mainly targets the two customer-customizable channels, baseboard type (ADC0_IO[4]) and baseboard version number (ADC0_IO[5]), increasing the level margin and reducing the risk of ADC interference.
 
 ## Software Architecture
 
-Board-level bringup advances level by level: "SBL generates boardid → MCU power management → spl/U-Boot configuration → Kernel configuration and loading → on-board debugging":
+Board-level bringup proceeds level by level as "SBL generates boardid → MCU power management → spl/U-Boot configuration → Kernel configuration and loading → on-board debugging":
 
 ```mermaid
 flowchart TD
-    A["SBL<br/>ADC sampling generates boardid"] --> B["MCU<br/>Acore power management"]
+    A["SBL<br/>ADC sampling generates boardid"] --> B["MCU<br/>Peripheral power management"]
     B --> C["spl / U-Boot<br/>config files + device tree + boardid"]
     C --> D["Kernel<br/>config files + device tree + load ko by boardid"]
     D --> E["on-board debugging<br/>boot info comparison"]
@@ -42,13 +70,13 @@ flowchart TD
 
 ## Adding New Hardware Under MCU
 
-:::info Note
+:::info Tip
 
 What needs to be done on the MCU side is to implement your own Acore peripheral power-on method. If you are following D-Robotics' design, customers do not need to modify the MCU and can ignore this part.
 
 :::
 
-### Add Acore Power Management Code
+### Adding Acore Power Management Code
 
 #### Boot Stage
 
@@ -119,7 +147,7 @@ const Pmic_GpioConfigType PmicGpioConfig[PMIC_GPIO_INIT_CONFIG_NUM] = {
 
 **If the user uses the PMIC configuration of the D-Robotics S600 MD, they need to modify it according to their own power solution.**
 
-### Add Version Information
+### Adding Version Information
 
 1. In `mcu/Service/Board/BoardInfo/inc/McuVersion.h`, add boardid information.
 
@@ -167,11 +195,11 @@ static int BoardId_Check(uint32 BoardId)
 }
 ```
 
-### Disable SLEEP KEY Handling (MCU Side)
+### Canceling SLEEP KEY Handling (MCU Side)
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY, whose functions are to put the device to sleep via key press and to enter the U-Boot fastboot state by pressing the key at startup. The PIN used by the SLEEP KEY is AON GPIO 8; other functions of this PIN are SPI8_CSN1 or CAN11_RX. If any of these functions is used, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
-In the MCU0 code, the interrupt status of AON GPIO 8 is checked to decide whether to enter sleep mode. The interrupt is registered in the ICU module, so you need to disable the interrupt for AON GPIO 8 in the ICU module.
+In the MCU0 code, the interrupt status of AON GPIO 8 is checked to determine whether to enter sleep mode. The interrupt is registered in the ICU module, so you need to disable the AON GPIO 8 interrupt in the ICU module.
 
 In the `Icu_Gpio_ChannelConfig_PB` array in the MCU code file `mcu/Config/McalCdd/gen_s600_md/Icu/src/Icu_PBCfg.c`, make the following settings:
 
@@ -190,19 +218,19 @@ In the `Icu_Gpio_ChannelConfig_PB` array in the MCU code file `mcu/Config/McalCd
         ...
 ```
 
-- Change `NotificationEnable` to `FALSE`.
-- Change `IntEnable` to `FALSE`.
-- Change `IntMask` to `TRUE`.
+- Change `NotificationEnable` to `FALSE`
+- Change `IntEnable` to `FALSE`
+- Change `IntMask` to `TRUE`
 
-## Adding New Hardware Under SPL and U-Boot
+## Adding Hardware Under spl and U-Boot
 
-The SPL is the SPL under U-Boot.
+spl refers to the spl under U-Boot.
 
-### Add Configuration File
+### Adding Configuration Files
 
-The U-Boot configuration file is located in the SDK directory `source/bootloader/uboot/configs`, with the corresponding configuration file `hobot_s600_defconfig`.
+The U-Boot configuration files are located in the SDK directory `source/bootloader/uboot/configs`. The corresponding configuration file is `hobot_s600_defconfig`.
 
-The U-Boot configuration file is specified in the bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s600/board_s600_debug.mk`, with the variable `HR_UBOOT_CONFIG_FILE` specifying the U-Boot configuration file.
+The U-Boot configuration file is specified in the bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s600/board_s600_debug.mk`, and the variable `HR_UBOOT_CONFIG_FILE` specifies the U-Boot configuration file.
 
 ```shell
 # hobot_s600_defconfig
@@ -213,9 +241,9 @@ export HR_ARCH_UBOOT="arm"
 ...
 ```
 
-If customers need to generate their own U-Boot config file, they can replace it as described above. Generally, reusing D-Robotics' configuration is sufficient.
+If customers have requirements, they can generate their own U-Boot config file and replace it as described above. Generally, reusing the D-Robotics configuration is sufficient.
 
-### Add Device Tree
+### Adding Device Trees
 
 The U-Boot device tree file is located in the SDK directory `source/bootloader/uboot/arch/arm/dts/drobot-s600-rdk.dts`. The device tree is specified by the variable `CONFIG_DEFAULT_DEVICE_TREE` in the configuration file.
 
@@ -226,11 +254,11 @@ CONFIG_DEFAULT_DEVICE_TREE="drobot-s600-rdk"
 ...
 ```
 
-If customers need to add their own device tree file, note that they must `#include "hobot-s600-soc.dtsi"` in their device tree file, then override settings later, and finally replace as described above. Generally, reusing D-Robotics' configuration is sufficient. When adding your own device tree file, remember to include it in the Makefile for compilation.
+If customers have requirements, they can add their own device tree files, ensuring to `#include "hobot-s600-soc.dtsi"` in their device tree file, then override it later, and finally replace it as described above. Generally, reusing the D-Robotics configuration is sufficient. When adding your own device tree file, ensure it is included in the Makefile for compilation.
 
-### Add Board ID
+### Adding boardid
 
-In the U-Boot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.dtsi`, under `board_cfg`, add board-level configuration information.
+In the `board_cfg` of `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.dtsi` in the U-Boot dts, add board-level configuration information.
 
 ```c
     board_cfg {
@@ -250,7 +278,7 @@ In the U-Boot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg
     }
 ```
 
-- `u-boot,dm-spl`: Indicates that this dts configuration will be used in the SPL stage and must be added.
+- `u-boot,dm-spl`: Indicates that this dts configuration is used in the SPL stage and must be added.
 - `boardid`: Represents the new boardid to be added by the customer.
 - `soc_name`: Represents the chip name.
 - `hw_name`: Hardware name.
@@ -260,11 +288,11 @@ In the U-Boot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg
 - `pxe_label`: Kernel configuration in extlinux.
 - `bootsrc`: Indicates selecting the boot medium based on strap pin.
 
-### Disable SLEEP KEY Handling (U-Boot Side)
+### Canceling SLEEP KEY Handling (U-Boot Side)
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY, whose functions are to put the device to sleep via key press and to enter the U-Boot fastboot state by pressing the key at startup. The PIN used by the SLEEP KEY is AON GPIO 8; other functions of this PIN are SPI8_CSN1 or CAN11_RX. If any of these functions is used, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
-In the uboot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force it to return `1`.
+In the U-Boot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force the return value to `1`.
 
 ```c
 static uint32_t hb_get_fb_key_status(void)
@@ -274,13 +302,13 @@ static uint32_t hb_get_fb_key_status(void)
 }
 ```
 
-## Adding New Hardware Under Kernel
+## Adding Hardware Under Kernel
 
-### Add Configuration File
+### Adding Configuration Files
 
-The Kernel configuration file is located in the SDK directory `source/hobot-drivers/configs`. The configuration file corresponding to the S600 is `drobot_s600_defconfig`.
+The Kernel configuration files are located in the SDK directory `source/hobot-drivers/configs`. The configuration file corresponding to the S600 is `drobot_s600_defconfig`.
 
-The Kernel configuration file is specified in `mk_kernel.sh`.
+The Kernel configuration file is specified in mk_kernel.sh.
 
 ```shell
 # mk_kernel.sh
@@ -289,15 +317,15 @@ export KERNEL_DEFCONFIG=drobot_s600_defconfig
 ...
 ```
 
-If customers need to generate their own Kernel config file, they can replace it as described above. Generally, reusing D-Robotics' configuration is sufficient.
+If customers have requirements, they can generate their own Kernel config file and replace it as described above. Generally, reusing the D-Robotics configuration is sufficient.
 
-### Add Device Tree
+### Adding Device Trees
 
-The Kernel device tree file is located in the SDK directory `source/hobot-drivers/kernel-dts`.
+The Kernel device tree files are located in the SDK directory `source/hobot-drivers/kernel-dts`.
 
-If customers need to add their own device tree file, note that they must `#include "rdk-s600-mcb.dtsi"` in their device tree file, then override settings later. Generally, reusing D-Robotics' configuration is sufficient. When adding your own device tree file, remember to include it in the Makefile for compilation.
+If customers have requirements, they can add their own device tree files, ensuring to `#include "rdk-s600-mcb.dtsi"` in their device tree file, then override it later. Generally, reusing the D-Robotics configuration is sufficient. When adding your own device tree file, ensure it is included in the Makefile for compilation.
 
-### Extlinux Configuration
+### extlinux Configuration
 
 In the S600, U-Boot parses the Kernel configuration based on extlinux and selects the corresponding dtb, Kernel image, and initramfs to load.
 
@@ -315,11 +343,11 @@ label drobot-s600-rdk-v1p0-kernel
 
 The `label` must correspond to the `pxe_label` in `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.dtsi`.
 
-The `domufdt` file `rdk-s600-mcb-v1p0.dtb` must be consistent with the Kernel device tree naming to be used.
+The rdk-s600-mcb-v1p0.dtb in `domufdt` must be consistent with the naming of the Kernel device tree to be used.
 
 ## Loading ko Based on boardid
 
-In the file `source/hobot-utils/debian/usr/bin/hobot-loadko.sh`, you need to decide whether to load the PCIe driver based on the boardid.
+In the file `source/hobot-utils/debian/usr/bin/hobot-loadko.sh`, it is necessary to choose whether to load the pcie driver based on the boardid.
 
 ```shell
 boardid_sys_path="/sys/class/boardinfo/adc_boardid"
@@ -346,7 +374,7 @@ if [ -f "$boardid_sys_path" ]; then
                         *)
                                 ;;
                 esac
-        elif [[ "$boardid" =~ ^0x(51)[1234567][01234567][1234567][1234567].$ ]];then # S600
+        elif [[ "$boardid" =~ ^0x(51)[01234567][0123456][0123456][1234567].$ ]];then # S600
                 # S600 Boardid rules
                 modprobe hobot-pcie-rc
         else
@@ -355,9 +383,9 @@ if [ -f "$boardid_sys_path" ]; then
 fi
 ```
 
-## Configuring Ion Based on boardid
+## Configuring ion Based on boardid
 
-In the file `source/hobot-utils/debian/usr/hobot/bin/hb_switch_ion.sh`, you need to select the ion configuration based on the boardid.
+In the file `source/hobot-utils/debian/usr/hobot/bin/hb_switch_ion.sh`, it is necessary to choose the ion configuration based on the boardid.
 
 ```shell
 function get_dtb()
@@ -367,7 +395,7 @@ function get_dtb()
         boardid="$(cat $boardid_sys_path)"
 
         # get chip
-        if [[ "$boardid" =~ ^0x(51)[1234567][01234567][1234567][1234567].$ ]]; then
+        if [[ "$boardid" =~ ^0x(51)[01234567][0123456][0123456][1234567].$ ]]; then
             # S600
             if [[ "$boardid" == "0x5111110"  ]]; then
                 echo "rdk-s600-mcb-v0p1.dtb"
@@ -385,13 +413,13 @@ function get_dtb()
 
 ## On-Board Debugging
 
-When debugging on the board, it is recommended to use the debug image. The release image disables most logs, making it difficult to locate issues when problems occur.
+When debugging on the board, it is recommended to use the debug image, as the release image disables most logs, making it impossible to locate issues when problems occur.
 
 Method to compile the debug image:
 
 In the script `pack_image.sh`, the default configuration selects the beta configuration.
 
-### Check if the Startup Information Meets Expectations
+### Check if the Boot Information Matches Expectations
 
 - The SBL log will print the ADC level values.
 
@@ -409,7 +437,7 @@ In the script `pack_image.sh`, the default configuration selects the beta config
 ...
 ```
 
-- The SPL log will print the ADC level values.
+- The spl log will print the ADC level values.
 
 ```shell
 U-Boot SPL 2022.04-00885-ge6f5dae98d (May 28 2026 - 16:43:04 +0800)
@@ -418,7 +446,7 @@ hb_fetch_boardinfo targetid[0x5131310]
 ...
 ```
 
-- The U-Boot log will print the Model, which can be used to determine if it matches the definition in the U-Boot dts.
+- The U-Boot log will print the Model, which can determine whether it is consistent with the definition in the U-Boot dts.
 
 ```shell
 U-Boot 2022.04-00885-ge6f5dae98d (May 28 2026 - 16:43:04 +0800)
@@ -454,7 +482,7 @@ Retrieving file: /hobot/rdk-s600-mcb-v1p0.dtb
 
 - Check the board info in bootargs.
 
-Mainly check `hobotboot.socname=S600`, `board.hwname=rdk`, `board.ver=V1P0`, `board.pcie_mode=rc`, etc., to see if they match the definitions in U-Boot.
+Mainly `hobotboot.socname=S600` `board.hwname=rdk` `board.ver=V1P0` `board.pcie_mode=rc`, etc., to see if they are consistent with the definitions in U-Boot.
 
 ```shell
 root@ubuntu:~# cat /proc/cmdline
@@ -483,19 +511,22 @@ S600
 8e09458433902940750b6e1900000786
 ```
 
-## Code Location
+## Code Paths
 
-The source code involved in board-level bringup is spread across three sides: MCU, U-Boot and Kernel:
+The source code involved in board-level bringup is spread across three sides: MCU, U-Boot, and Kernel:
 
 - MCU-side power management: `mcu/BootLoader/Sys/src/Sys_InitSocEarly.c` (`Sys_Lld_SetPmicGpio`)
 - SBL boardid generation: `mcu/BootLoader/BoardId/src/Board_Id_Matrixp.c`
 - U-Boot side: config file `hobot_s600_defconfig`, device tree and boardid-related code
 - Kernel side: config script `mk_kernel.sh`, device tree and the ko loaded by boardid
 
-<!-- TODO(Sx): pending collection -- FAQ: there are no real "symptom -> cause -> solution" materials for hardware bringup yet -->
+## FAQ
 
-## Related Documentation
+### boardid Not Matched, PCIe Driver Not Loaded Automatically
 
-- [Development Environment and Build](../06_environment_build/01_environment_build.md)
-- [Driver Development Guide](../04_driver_development/01_uboot_kernel_config.md)
-- [Hardware Introduction](../../01_Quick_start/01_hardware_introduction/02_rdk_s600.md)
+- **Symptom**: After the system boots, the PCIe driver `hobot-pcie-rc` is not loaded automatically. PCIe devices such as NVMe SSDs and PCIe NICs are unavailable. `Unsupported boardid:0x..., PCIE not Initialized!` appears in `dmesg`.
+- **Cause**: The boardid value does not match (does not hit) the branches registered in `hobot-loadko.sh`. This commonly occurs when the boardid is not registered in the script after hardware customization. It may also be that the boardids registered on the MCU, U-Boot, and Kernel sides are inconsistent.
+- **Solution**:
+  1. Run `cat /sys/class/boardinfo/adc_boardid` to view the actual boardid.
+  2. Compare it with the boardid printed in the SBL/U-Boot log to determine whether the three sides are consistent.
+  3. If they are inconsistent, complete the branch for the custom boardid in `hobot-loadko.sh` (see "Loading ko Based on boardid" above), or correct the boardid definitions on the three sides.

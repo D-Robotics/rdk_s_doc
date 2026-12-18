@@ -41,7 +41,7 @@ S600 的 ISP 硬件有 **4 个**（ISP0 ~ ISP3），通路构成与 S100 相同�
 
 **MCFE**：Multi-Context Front End，用于 ISP 多路调度控制与 buffer 管理，逐路进行 Multi-camera 图像处理。
 
-**RAW Domain**：RAW 域图像处理，负责 RAW 数据进 ISP 后的各路校正与处理，按功能大致分为以下几类：
+**RAW Domain**：RAW 域图像处理，负责 RAW 数据进 ISP 后的各路校正与处理，按功能分为以下几类：
 
 - **输入与格式**：input port（含 input crop 功能）、channel switch、input formatter、sensor offset linear、digital gain。
 - **Gamma / 位深处理**：gamma FE（即 decompander）、gamma_sqrt、gamma_sq、gamma BE。

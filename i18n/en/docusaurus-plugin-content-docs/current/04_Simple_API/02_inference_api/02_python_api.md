@@ -9,17 +9,19 @@ description: "hbm_runtime Python API: model loading, inference, scheduling param
 
 hbm_runtime is a pybind11-based Python binding API for accessing and operating the underlying libhbucp / libdnn C++ libraries, providing high-performance neural network model loading and inference capabilities.
 
+- **Interface layer**: Encapsulated simple interface (Mode 1). For underlying BPU primitives, see [BPU Underlying API](../../07_Advanced_development/06_multimedia_development/01_multimedia_api/13_bpu_api.md); for the equivalent C API, see [C Language Inference API](./01_c_api.md).
+
 This API encapsulates the low-level model runtime details, allowing Python users to conveniently load one or multiple neural network models, query and manage the models' input/output metadata, and perform inference operations flexibly. The API supports multiple input data formats and automatically converts inputs to C-contiguous storage when necessary, to guarantee the correctness and efficiency of low-level access.
 
 In addition, the new API releases the Python GIL on the C++ side during inference, so that multiple Python threads can call run() concurrently. For multi-model inference scenarios, the runtime automatically uses multi-threaded parallel scheduling for the inference tasks of each model to improve throughput.
 
-### Applicable Scenarios
+## Applicable Scenarios
 - Quickly integrate and invoke the hbm_runtime runtime capabilities in a Python environment.
 - Applications with high requirements on inference efficiency and scheduling flexibility, such as robotic vision and intelligent edge computing.
 - Scenarios where multiple models need to be loaded and managed simultaneously, with task scheduling parameters (priority/core binding/device ID, etc.) configured per inference call as needed.
 - Scenarios where compile-time BPU information of a model (e.g., the compile-time BPU core count) needs to be queried to assist runtime resource planning and consistency checks.
 
-### Key Features
+## Key Features
 - Multi-model support
   - Supports loading a single model or a model group composed of multiple models; the input/output metadata of each model can be retrieved independently, and inference can be run on each of them.
   - run() supports one-shot inference over multi-model inputs and returns results keyed by model name (even when running a single model, the nested structure `{model_name: {...}}` is returned).
@@ -412,7 +414,7 @@ The Python module hbm_runtime is a PyBind11-wrapped D-Robotics HBM model inferen
 
 ### Enumerated Types
 #### hbDNNDataType
-#### Tensor data type enum:
+Supported data types:
 - S4: 4-bit signed
 - U4: 4-bit unsigned
 - S8: 8-bit signed
@@ -429,16 +431,16 @@ The Python module hbm_runtime is a PyBind11-wrapped D-Robotics HBM model inferen
 - BOOL8: 8-bit bool type
 - MAX: maximum value (reserved field)
 
-#### Example
+#### hbDNNDataType Example
 ```python
 from hbm_runtime import hbDNNDataType
 print(hbDNNDataType.F32)  # Output: hbDNNDataType.F32
 ```
 #### hbDNNQuantiType
-#### Tensor quantization type enum:
+Supported quantization types:
 - NONE: non-quantized type
 - SCALE: linear scaling quantization (scale + zero_point)
-#### Example
+#### hbDNNQuantiType Example
 ```python
 from hbm_runtime import hbDNNQuantiType
 print(hbDNNQuantiType.SCALE)  # Output: hbDNNQuantiType.SCALE
@@ -787,7 +789,7 @@ All the properties below are read-only.
     - The scheduling parameters passed in run() **only take effect for the current inference call** and do not modify or affect the default scheduling parameters already set.
     - If a scheduling field is not passed in run(), that field automatically falls back to the default value configured via set_scheduling_params().
 
-    Priority relationship: `run() parameters  >  set_scheduling_params() defaults  >  built-in initial defaults`
+    Priority relationship: `run() 参数  >  set_scheduling_params() 默认值  >  内置初始默认值`
 
   - Parameter description
 
@@ -1004,11 +1006,3 @@ run() provides 3 input forms (single input / single-model multi-input / multi-mo
 
 ## Notes
 - Dynamic inputs and outputs have not been tested; use them with caution;
-
-## Related Documentation
-
-- [ResNet18 Classification Example (Python)](../../03_Demos/03_algorithm_demo/02_classification/01_resnet18_py.md)
-- [YOLOv5x Detection Example (Python)](../../03_Demos/03_algorithm_demo/03_detection/01_yolov5x_py.md)
-- [C Inference API](./01_c_api.md)
-- [Model Download and Placement](../../03_Demos/04_demo_support/01_model_files.md)
-- [Using Your Own Model](../../03_Demos/04_demo_support/04_custom_model.md)

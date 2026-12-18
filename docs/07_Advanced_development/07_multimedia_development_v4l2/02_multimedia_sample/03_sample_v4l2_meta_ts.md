@@ -59,7 +59,7 @@ cd /app/multimedia_v4l2/sample_v4l2_meta_ts
 
 ### 运行效果
 
-og05d1s 模组（2592 x 1944 @ 30fps），处理 20 帧：
+og05d1s 模组（2592 x 1944 @ 30 fps），处理 20 帧：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_meta_ts# ./v4l2_meta_ts -d /dev/video0 --frames 20
@@ -89,7 +89,7 @@ summary: 20 hbts records, hw dt mean 33.333 ms, max 33.349 ms
 | `dt` | 相邻两条 HBTS 记录 `mono` 的间隔，稳定在帧周期附近说明产流均匀 |
 | `vb2` | 视频帧出队时的软件时间戳（ns），与 `mono` 并排对照 |
 
-- `video:` 行按 vb2 时间戳统计帧率；`summary:` 行统计 HBTS 记录数与相邻记录间隔的均值、最大值。30fps 相机 `dt` 均值应约 33.3 ms。
+- `video:` 行按 vb2 时间戳统计帧率；`summary:` 行统计 HBTS 记录数与相邻记录间隔的均值、最大值。30 fps 相机 `dt` 均值应约 33.3 ms。
 - 本例 `/dev/video0` 的配对元数据节点是 `/dev/video1`；节点编号随系统内视频设备变化，以程序打印的 `meta node:` 为准。
 
 ## 常见问题

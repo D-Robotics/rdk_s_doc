@@ -12,7 +12,7 @@ This section describes the requirements and setup of a cross-compilation develop
 
 **Prerequisites**: have an x86_64 host running Ubuntu 18.04 / 20.04 / 22.04 (see "Host Requirements"); have obtained the BSP source package (registration/login required).
 
-**Relationship with other modules**: this environment is a prerequisite for [deb package development](../03_system_software/01_deb/01_deb.md), [System customization](../03_system_software/02_system_customization/01_system_customization.md) and subsequent driver/kernel development; for the source directory structure, see [BSP Source Directory Structure](./02_bsp_source_layout.md).
+**Relationship with other modules**: this environment is a prerequisite for [deb package development](../03_system_software/01_deb/01_deb.md), [System customization](../03_system_software/02_system_customization/01_system_customization.md) and subsequent driver/kernel development; for the source directory structure, see [BSP Source Code Layout](./02_bsp_source_layout.md).
 
 ## Host Requirements
 
@@ -48,21 +48,39 @@ pip3 install -r requirements.txt
 
 ### Installing the Cross-Compilation Toolchain
 
-The cross-compilation toolchain must be extracted and installed into the `/opt` directory; the `CROSS_COMPILE` hardcoded in `mk_kernel.sh` points to this path. Toolchain versions for different platforms:
+The cross-compilation toolchain must be extracted and installed into the `/opt` directory; the `mk_kernel.sh` hardcodes `CROSS_COMPILE` to point to this path. The following commands are executed on the host; extracting to `/opt` requires `sudo`.
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
 
-| Platform | Toolchain |
-| --- | --- |
-| RDK S100 | `arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu` |
-| RDK S600 | `arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu` |
+RDK S100 and RDK S600 share the same source code and both use the gcc 13.2 toolchain:
 
-Take RDK S100 as an example to download and install:
+```bash
+curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
+```
+
+</DocScope>
+
+<DocScope products="RDK S100" versions="< 5.3.0">
+
+RDK S100 uses the gcc 11.3 toolchain:
 
 ```bash
 curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
 sudo tar -xvf arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
 ```
 
-For RDK S600, replace `11.3.rel1` with `13.2.Rel1` in the commands above.
+</DocScope>
+
+<DocScope products="RDK S600" versions="< 5.3.0">
+
+RDK S600 uses the gcc 13.2 toolchain:
+
+```bash
+curl -fO http://archive.d-robotics.cc/toolchain/arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+sudo tar -xvf arm-gnu-toolchain-13.2.Rel1-x86_64-aarch64-none-linux-gnu.tar.xz -C /opt
+```
+
+</DocScope>
 
 ## Cross-Compilation Development Environment
 
@@ -106,9 +124,33 @@ If you wish to obtain the commercial edition content, click the link below to fi
 
 ## Build Process
 
-For the BSP source directory structure, see [BSP Source Directory Structure](./02_bsp_source_layout.md).
+For the BSP source directory structure, see [BSP Source Code Layout](./02_bsp_source_layout.md).
 
-After entering the source root directory (`rdk-gen`), the main entry for building the system image is `pack_image.sh`, which automatically downloads the samplefs and deb packages, customizes the rootfs and packages the image:
+After entering the source root directory (`rdk-gen`), the main entry for building the system image is `pack_image.sh`, which automatically downloads the samplefs and deb packages, customizes the rootfs and packages the image.
+
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+Before building, you must first select a build version: `./lunch.sh` points `build_params/current.conf` to the selected configuration; if no version is selected, the build scripts report an error directly.
+
+```bash
+cd rdk-gen
+
+# First select the build version: SoC, image type, release or beta
+./lunch.sh
+
+# One-click build of the complete system image (requires sudo; automatically downloads samplefs and deb packages)
+sudo ./pack_image.sh
+
+# Only set up the deb build environment (download and install dependency packages, no final image packaging)
+sudo ./pack_image.sh -p
+
+# Offline build (use the existing deb packages under local out/product/deb_packages)
+sudo ./pack_image.sh -l
+```
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
 
 ```bash
 cd rdk-gen
@@ -122,6 +164,8 @@ sudo ./pack_image.sh -p
 # Offline build (use the existing deb packages under local out/product/deb_packages)
 sudo ./pack_image.sh -l
 ```
+
+</DocScope>
 
 The build output is a flashable system image located at `out/product/img_packages/`. For the flashing method, see [System Flashing](../../01_Quick_start/03_install_os_and_setup/01_instruction.md).
 
@@ -146,7 +190,26 @@ Build output description:
 | Kernel deb package | `out/product/deb_packages/linux-image-*.deb` |
 | Customized deb packages | `out/product/deb_packages/` |
 
-> Board-level configuration is selected through the `*.conf` files under `build_params/`. The scripts read `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf` (S100) or `ubuntu-24.04_desktop_rdk-s600_beta.conf` (S600) by default; a different one can be specified with the `-c` parameter.
+> In addition to `.deb`, `hobot-camera` and `hobot-spdev` also generate `.dsc` and `.tar.xz` source packages under `out/product/deb_packages/`. On the board, you can download them with `apt-get source` and rebuild; see [Package Management apt](../../02_System_configuration/03_system_update/02_apt_usage.md).
+
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
+
+> The board-level configuration is selected through the `build_params/current.conf` symbolic link, which points to a
+> `*.conf` file under `build_params/`. Before building an image, kernel or deb package, you must first select a version: run
+> `./lunch.sh` in the source root directory (without arguments it shows an interactive menu; you can also pass an argument
+> combination directly, for example `./lunch.sh <SoC>_<镜像类型>_<模式>`). All build scripts read this symbolic link; if no
+> version is selected, the link does not exist and the scripts report an error directly. You can also specify a configuration
+> file with `-c` on a single command, which updates the symbolic link at the same time.
+
+</DocScope>
+
+<DocScope products="RDK S100, RDK S600" versions="< 5.3.0">
+
+> The board-level configuration is selected through the `*.conf` files under `build_params/`. Each script reads
+> `build_params/ubuntu-22.04_desktop_rdk-s100_release.conf` (S100) or
+> `ubuntu-24.04_desktop_rdk-s600_beta.conf` (S600) by default; a different one can be specified with the `-c` parameter.
+
+</DocScope>
 
 > Containerized builds (to avoid polluting the host environment) are described in [Docker Build](./04_docker_build.md) and [Podman Build](./05_podman_build.md).
 
@@ -165,11 +228,3 @@ sudo update-binfmts --enable qemu-aarch64
 ```
 
 Also ensure qemu-user-static is 5.2 or newer and binfmt-support is 2.2.1 or newer.
-
-## Related Documentation
-
-- [BSP Source Directory Structure](./02_bsp_source_layout.md)
-- [Build System Development Guide](./03_rdk_gen.md)
-- [Build with Docker](./04_docker_build.md)
-- [Build with Podman](./05_podman_build.md)
-- [System Flashing](../../01_Quick_start/03_install_os_and_setup/01_instruction.md)

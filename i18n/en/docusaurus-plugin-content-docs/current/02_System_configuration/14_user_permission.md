@@ -8,6 +8,12 @@ description: "Managing users/groups, sudo, and su"
 
 RDK OS provides two accounts by default. For Mode 2 productization, you often need to create dedicated users and configure sudo and permission isolation.
 
+**Target readers**: Mode 1 users — developers who need to manage board accounts and permissions, or create dedicated users for Mode 2 productization.
+
+**Prerequisites**: You have logged in to the board via SSH or serial port and have `sudo` permission.
+
+**Relation to other modules**: For serial port login, see [Debug Serial Port](./16_debug_serial.md); for starting a program automatically at boot as a specified user, see [Boot Auto-Start Configuration](./06_self_start.md).
+
 ## Default Accounts
 
 | Account | Username | Password | Description |
@@ -74,7 +80,7 @@ chown <user>:<group> <file>   # Change owner and group
 
 - Current identity: `whoami`/`id` shows the current user and uid.
 - User exists: `grep "^sunrise:" /etc/passwd` finds the default user; after creating a new user, `grep "^myapp:" /etc/passwd` finds it.
-- Group membership and permissions: `groups <user>` shows the groups the user belongs to; `ls -l <file>` shows permissions and ownership.
+- Group membership and permissions: `groups <用户>` shows the groups the user belongs to; `ls -l <文件>` shows permissions and ownership.
 
 ## FAQ
 
@@ -82,7 +88,7 @@ chown <user>:<group> <file>   # Change owner and group
 
 **Cause**: Insufficient file/directory permissions, or the user is not in the corresponding group (for example, `dialout` for serial port access, `video` for display device access).
 
-**Solution**: Use `sudo` to elevate privileges, or add the user to the corresponding group with `sudo usermod -aG <group> <user>` and log in again.
+**Solution**: Use `sudo` to elevate privileges, or add the user to the corresponding group with `sudo usermod -aG <组> <用户>` and log in again.
 
 ### sudo Requires a Password or Cannot Elevate
 
@@ -94,9 +100,4 @@ chown <user>:<group> <file>   # Change owner and group
 
 **Cause**: `usermod -G` (overwrite) was mistakenly used instead of `-aG` (append).
 
-**Solution**: To append a group, use `sudo usermod -aG <group> <user>` to keep the existing groups.
-
-## Related Documentation
-
-- [Boot Auto-Start Configuration](./06_self_start.md)
-- [System Log Viewing](./15_system_log.md)
+**Solution**: To append a group, use `sudo usermod -aG <组> <用户>` to keep the existing groups.

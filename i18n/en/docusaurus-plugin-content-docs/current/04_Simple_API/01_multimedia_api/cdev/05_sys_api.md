@@ -125,8 +125,3 @@ sp_module_unbind(vio, SP_MTYPE_VIO, disp, SP_MTYPE_DISPLAY); // Unbind before ex
 **Cause**: The modules were not unbound with `sp_module_unbind` before exiting.
 
 **Solution**: Call `sp_module_unbind` to unbind the modules before exiting.
-
-## Related Documentation
-
-- [VIO API](./01_vio_api.md)
-- [ENCODER API](./02_encoder_api.md)

@@ -1,9 +1,9 @@
 {
   "position": 2,
-  "label": "Python 示例",
+  "label": "Python examples",
   "link": {
     "type": "generated-index",
-    "description": "Python 示例",
+    "description": "Python examples",
     "slug": "/Demos/multimedia_demo/pydev"
   }
 }

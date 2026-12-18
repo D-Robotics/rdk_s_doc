@@ -1,27 +1,31 @@
 ---
 sidebar_position: 4
 title: "Introduction to PCIe User-Space High Level API"
-description: "Introduction to PCIe User-Space High Level API"
+description: "Topic send/receive APIs, parameters, return values, and error codes of libhbpciehl"
 ---
 # Introduction to PCIe User-Space High Level API
 
-## Overview
+## Module Overview
 
-`libhbpciehl` (PCIe High Level API, the `libhbpciehl.so` shared library) is built on top of the Low Level API (`libhbpcie.so`). It abstracts the general topic / subscribe / publish concepts and shields the hardware differences among different series of computing platforms, making it easier for users to use PCIe for data communication.
+`libhbpciehl` (PCIe High Level API, dynamic library `libhbpciehl.so`) is built on top of the Low Level
+API (`libhbpcie.so`). It abstracts the general topic / subscribe / publish concepts and
+shields the hardware differences among different series of computing platforms, making it easier for users to use PCIe for data communication.
 
-- **Positioning**: Sends and receives data (publish / subscribe) between RC and EP through topics.
-- **Interface level**: This document covers the low-level API, which wraps the primitive layer of `libhbpcie.so` rather than the business encapsulation layer.
+- **Function positioning**: Sends and receives data (publish / subscribe) between RC and EP through topics.
+- **Interface level**: This document covers the 【High Level API】, which is wrapped from the primitives of the Low Level API (`libhbpcie.so`). It is positioned as a transport primitive interface, not a business encapsulation layer.
 - **Applicable scenarios**: Large-block data communication over direct PCIe connections between two or more boards (such as moving images and feature maps).
-- **Target Audience**: Developers in Mode 3 (business customers / deep teams) who need to operate the PCIe data channel directly.
-- **Prerequisites**: PCIe link configuration and driver loading must be completed (see [PCIe Kernel Configuration](./03_s100x_pcie_sw_setup.md)), and you should be familiar with the [PCIe Software Architecture](./02_s100x_pcie_sw_arch.md).
-- **Specifications**: Each topic is a full-duplex channel; the DMA transfer `weight` ranges from `1` to `31` (WRR weighted round-robin arbitration).
-- **Compatibility**: Applies to Ultra/Super series hardware (including RDK S100/S600), starting from software version 0.1.0.
+- **Target audience**: Mode 3 commercial customers/deep teams, developers who need to operate the PCIe data channel directly.
+- **Prerequisites**: PCIe link configuration and driver loading must be completed (see
+  [PCIe Kernel Configuration](./03_s100x_pcie_sw_setup.md)), and you should be familiar with
+  [PCIe Software Architecture](./02_s100x_pcie_sw_arch.md).
+- **Specifications**: A handler is set as sender or receiver through `pciePublish` or `pcieSubscribe`; the DMA transfer weight ranges from `1~31` (WRR weighted round-robin arbitration).
+- **Compatibility**: Applies to Ultra/Super series hardware, starting from software version 0.1.0.
 
-The main supported features are:
+The following functions are mainly supported:
 
 - Data sending (publish)
 - Data receiving (subscribe)
-- Send/Receive buffer management
+- Send/receive buffer management
   - Using built-in buffers
   - Using user-allocated buffers (requires physically contiguous addresses)
 
@@ -44,62 +48,69 @@ The main supported features are:
 
 The flow for the sender and receiver is shown in the figure below:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/pcie/hl_process.png" alt="Diagram description" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/pcie/hl_process.png" alt="Diagram of the Publisher/Subscriber data send/receive flow" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-### Publisher(chip#0)
+:::note Note
+The following two snippets illustrate the call flow and omit error return value checks and the preparation of user data; in actual use, the return value of every API must be checked.
+:::
+
+### Publisher (chip#0)
 
 ```c
-void main()
+#include <stdint.h>
+#include <hb_pcie_hl.h>
+
+int main(void)
 {
-    uint32_t size;
+    uint32_t size = 0;
     void *addr;
     uint64_t phys;
     pcieHandler ph;
-    void *UserBuffer;
-    uint64_t UserBufferPhys;
+    int useInnerBuffer = 1;
 
     /* connect chip1 topic0 */
     pcieInit(&ph, 1, 0);
 
-    pciePublish(ph);
+    pciePublish(ph, 1);
 
     if (useInnerBuffer) {
         pcieGetMaxInnerBufSize(ph, &size);
         pcieAllocInnerBuf(ph, size, &addr, &phys);
-        /* fill user data to inner buffer */
-        ...
-
+        /* write the data to be sent into the built-in buffer: addr is the virtual address, phys is the physical address */
     } else {
-        /* prepare the User data */
-        ...
-        /* use data in user buffer */
-        pcieRegisterUserBuf(ph, UserBufferPhys, size);
+        /* prepare a physically contiguous buffer yourself and assign phys and size */
+        pcieRegisterUserBuf(ph, phys, size);
     }
 
     pcieSendData(ph, size);
 
     pcieDeInit(ph);
 
-    return;
+    return 0;
 }
 ```
 
-### Subscriber(chip#1)
+### Subscriber (chip#1)
 
 ```c
-void recvDataHandler(pcieHandler ph, uint32_t RecvSize, void *pData)
+#include <stdint.h>
+#include <stddef.h>
+#include <unistd.h>
+#include <hb_pcie_hl.h>
+
+void recvDataHandler(pcieHandler ph, uint32_t size, void *privateData)
 {
-    /* deal with the received data */
-    ...
+    /* process the received data: privateData is the private data passed through by pcieStartRecv */
 }
 
-void main()
+int main(void)
 {
-    void *pData;
+    void *pData = NULL;
     pcieHandler ph;
-    uint32_t size;
+    uint32_t size = 0;
     void *addr;
     uint64_t phys;
+    int useInnerBuffer = 1;
 
     /* connect chip0 topic0 */
     pcieInit(&ph, 0, 0);
@@ -110,9 +121,8 @@ void main()
         pcieGetMaxInnerBufSize(ph, &size);
         pcieAllocInnerBuf(ph, size, &addr, &phys);
     } else {
-        /* alloc user buff */
-        ...
-        pcieRegisterUserBuf(ph, UserBufferPhys, size);
+        /* prepare a physically contiguous buffer yourself and assign phys and size */
+        pcieRegisterUserBuf(ph, phys, size);
     }
 
     pcieStartRecv(ph, recvDataHandler, pData);
@@ -124,17 +134,17 @@ void main()
 
     pcieDeInit(ph);
 
-    return;
+    return 0;
 }
 ```
 
-## API Interface Description
+## API Reference
 
 All interfaces follow the same return value convention: returning `0` indicates success, and returning an error code greater than `0` indicates failure (see [Return Value Description](#return-value-description) for the error codes).
 
 ### pcieInit
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieInit(pcieHandler *ph, uint8_t chipID, uint8_t topicID);
@@ -142,15 +152,16 @@ pcieErrCode pcieInit(pcieHandler *ph, uint8_t chipID, uint8_t topicID);
 
 **Description**
 
-Initializes topic resources and creates a `pcieHandler` handle. This must be called before any other interface. Configuration file priority: first check the `HB_PCIE_HL_CONFIG_FILE` environment variable; if it is not set, auto-detect based on system information.
+Initializes topic resources and creates a `pcieHandler` handle. This must be called before any other interface.
+Configuration file priority: use the `HB_PCIE_HL_CONFIG_FILE` environment variable first; if it is not set, auto-detect based on system information.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler *` | Output parameter, returns the created handler |
-| chipID | `uint8_t` | ID of the peer chip to publish to or subscribe from |
-| topicID | `uint8_t` | Topic ID, starting from 0 |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler *` | Yes | None | Output parameter, returns the created handler |
+| chipID | `uint8_t` | Yes | None | ID of the peer chip to publish to or subscribe from |
+| topicID | `uint8_t` | Yes | None | Topic ID, starting from 0 |
 
 **Return Value**
 
@@ -158,11 +169,11 @@ Initializes topic resources and creates a `pcieHandler` handle. This must be cal
 
 **Notes**
 
-The same topic can only be published by one end and subscribed by another end at a time. Re-initializing the same topic returns `ERR_TOPIC_NOT_AVAILABLE`.
+The same topic can only be published by one end and subscribed by the other end at a time. When the channel resources of the topic are already occupied (a BAR with the same name has been requested), `ERR_TOPIC_NOT_AVAILABLE` is returned.
 
 ### pcieDeInit
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieDeInit(pcieHandler ph);
@@ -172,11 +183,11 @@ pcieErrCode pcieDeInit(pcieHandler ph);
 
 Releases all resources requested by `pcieInit`.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler returned by `pcieInit` |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler returned by `pcieInit` |
 
 **Return Value**
 
@@ -184,7 +195,7 @@ Releases all resources requested by `pcieInit`.
 
 ### pcieGetMaxTopicSize
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieGetMaxTopicSize(pcieHandler ph, uint8_t *topicSize);
@@ -194,12 +205,12 @@ pcieErrCode pcieGetMaxTopicSize(pcieHandler ph, uint8_t *topicSize);
 
 Gets the maximum number of supported topics. Topic numbering starts from 0.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| topicSize | `uint8_t *` | Output parameter, returns the maximum number of topics |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| topicSize | `uint8_t *` | Yes | None | Output parameter, returns the maximum number of topics |
 
 **Return Value**
 
@@ -207,7 +218,7 @@ Gets the maximum number of supported topics. Topic numbering starts from 0.
 
 ### pciePublish
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pciePublish(pcieHandler ph, uint8_t weight);
@@ -217,12 +228,12 @@ pcieErrCode pciePublish(pcieHandler ph, uint8_t weight);
 
 Sets the current handler to publish mode.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| weight | `uint8_t` | DMA transfer priority, range `1`~`31` |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| weight | `uint8_t` | Yes | None | DMA transfer priority, range `1~31` |
 
 **Return Value**
 
@@ -234,7 +245,7 @@ The DMA controller uses weighted round-robin (WRR) arbitration to select the nex
 
 ### pcieSubscribe
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieSubscribe(pcieHandler ph);
@@ -244,11 +255,11 @@ pcieErrCode pcieSubscribe(pcieHandler ph);
 
 Sets the current handler to subscribe mode.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
 
 **Return Value**
 
@@ -256,7 +267,7 @@ Sets the current handler to subscribe mode.
 
 ### pcieGetMaxInnerBufSize
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieGetMaxInnerBufSize(pcieHandler ph, uint32_t *size);
@@ -266,12 +277,12 @@ pcieErrCode pcieGetMaxInnerBufSize(pcieHandler ph, uint32_t *size);
 
 Gets the maximum size of the built-in buffer for use by `pcieAllocInnerBuf`.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| size | `uint32_t *` | Output parameter, returns the maximum size of the built-in buffer |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| size | `uint32_t *` | Yes | None | Output parameter, returns the maximum size of the built-in buffer |
 
 **Return Value**
 
@@ -279,7 +290,7 @@ Gets the maximum size of the built-in buffer for use by `pcieAllocInnerBuf`.
 
 ### pcieAllocInnerBuf
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieAllocInnerBuf(pcieHandler ph, uint32_t size,
@@ -290,14 +301,14 @@ pcieErrCode pcieAllocInnerBuf(pcieHandler ph, uint32_t size,
 
 Allocates a built-in buffer: it serves as the send buffer in publish mode and the receive buffer in subscribe mode.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| size | `uint32_t` | Buffer size |
-| virtualAddr | `void **` | Output parameter, returns the virtual address |
-| physAddr | `uint64_t *` | Output parameter, returns the physical address |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| size | `uint32_t` | Yes | None | Buffer size |
+| virtualAddr | `void **` | Yes | None | Output parameter, returns the virtual address |
+| physAddr | `uint64_t *` | Yes | None | Output parameter, returns the physical address |
 
 **Return Value**
 
@@ -305,11 +316,11 @@ Allocates a built-in buffer: it serves as the send buffer in publish mode and th
 
 **Notes**
 
-Choose either the built-in buffer or the user buffer; registering both returns `ERR_INNER_BUFFER_ALLOCED`.
+Choose either the built-in buffer or the user buffer.
 
 ### pcieRegisterUserBuf
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieRegisterUserBuf(pcieHandler ph, uint64_t physAddr,
@@ -320,13 +331,13 @@ pcieErrCode pcieRegisterUserBuf(pcieHandler ph, uint64_t physAddr,
 
 Uses a user-allocated buffer as the send or receive buffer.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| physAddr | `uint64_t` | Physical address of the user buffer (must be physically contiguous) |
-| size | `uint32_t` | Buffer size |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| physAddr | `uint64_t` | Yes | None | Physical address of the user buffer (must be physically contiguous) |
+| size | `uint32_t` | Yes | None | Buffer size |
 
 **Return Value**
 
@@ -334,7 +345,7 @@ Uses a user-allocated buffer as the send or receive buffer.
 
 ### pcieStartRecv
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieStartRecv(pcieHandler ph, recvDataCallBack fun,
@@ -350,13 +361,13 @@ typedef void (*recvDataCallBack)(pcieHandler ph, uint32_t size,
                                  void *privateData);
 ```
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| fun | `recvDataCallBack` | Receive data callback function |
-| funData | `void *` | Private data for the callback function, passed through during the callback |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| fun | `recvDataCallBack` | Yes | None | Receive data callback function |
+| funData | `void *` | Yes | None | Private data for the callback function, passed through during the callback |
 
 **Return Value**
 
@@ -368,7 +379,7 @@ During callback execution, the receive buffer is in the busy state; after the ca
 
 ### pcieSendData
 
-**Function Declaration**
+**Function Prototype**
 
 ```c
 pcieErrCode pcieSendData(pcieHandler ph, uint32_t size);
@@ -378,12 +389,12 @@ pcieErrCode pcieSendData(pcieHandler ph, uint32_t size);
 
 Sends data to the subscriber.
 
-**Parameter Description**
+**Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| ph | `pcieHandler` | Handler |
-| size | `uint32_t` | Size of the data to send |
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ph | `pcieHandler` | Yes | None | Handler |
+| size | `uint32_t` | Yes | None | Size of the data to send |
 
 **Return Value**
 
@@ -421,7 +432,9 @@ The send size cannot exceed the size of the allocated/registered buffer; otherwi
 | `ERR_SUBSCRIBE_NOT_EXIST` | Subscriber does not exist |
 | `ERR_RECV_BUF_NOT_READY` | Receive buffer not allocated or not registered |
 | `ERR_RECV_BUF_IN_BUSY` | Receive buffer in use |
-| `ERR_MUTEX_INIT_FAIL` / `ERR_MUTEX_LOCK_FAIL` / `ERR_MUTEX_UNLOCK_FAIL` | Mutex initialization / locking / unlocking failed |
+| `ERR_MUTEX_INIT_FAIL` | Mutex initialization failed |
+| `ERR_MUTEX_LOCK_FAIL` | Mutex locking failed |
+| `ERR_MUTEX_UNLOCK_FAIL` | Mutex unlocking failed |
 | `ERR_DMA_XFER_FAIL` | DMA transfer failed |
 | `ERR_INTERRUPT_TRIGGER_FAIL` | Failed to trigger the interrupt |
 | `ERR_USER_BUFFER_REGISTERED` | User buffer already registered |
@@ -431,10 +444,3 @@ The send size cannot exceed the size of the allocated/registered buffer; otherwi
 | `ERR_PTHREAD_OPERATION_FAIL` | Thread operation failed |
 | `ERR_IOMMU_UNMAP_FAIL` | IOMMU unmapping failed |
 | `ERR_INNERBUF_CACHE_FAIL` | Built-in buffer cache clean/invalid failed |
-
-## Related Documentation
-
-- [PCIe Software Architecture](./02_s100x_pcie_sw_arch.md)
-- [PCIe Kernel Configuration](./03_s100x_pcie_sw_setup.md)
-- [PCIe Hardware Specifications](./01_s100x_pcie_hw_guide.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)

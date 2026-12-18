@@ -1,0 +1,9 @@
+{
+  "label": "IMU Application",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "description": "Examples for reading IMU sensor data",
+    "slug": "/Demos/peripheral/imu"
+  }
+}

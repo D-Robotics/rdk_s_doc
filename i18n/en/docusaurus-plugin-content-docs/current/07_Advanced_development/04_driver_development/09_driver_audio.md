@@ -1,5 +1,7 @@
 ---
 sidebar_position: 9
+title: "Audio Debugging Guide"
+description: "Audio Debugging Guide"
 ---
 
 # Audio Debugging Guide
@@ -8,264 +10,759 @@ sidebar_position: 9
 import DocScope from '@site/src/components/DocScope';
 ```
 
-This chapter mainly covers the specifications and features of I2S, basic audio knowledge, and instructions for adding codecs and debugging sound cards.
-
 ## Overview
 
-The audio subsystem is based on the ALSA (Advanced Linux Sound Architecture) framework. A sound card consists of four parts: the CPU DAI, the CODEC DAI, the PLATFORM, and the sound card. The CPU DAI is the I2S interface driver, the CODEC DAI is the external codec driver, the PLATFORM is the DMA driver, and the sound card binds the CPU DAI and CODEC DAI together. On RDK platforms, drivers under `sound/soc/hobot/` work together with external codec chips (such as es7210/es8156) to perform recording and playback.
+The audio subsystem is based on the Linux **ALSA** (Advanced Linux Sound Architecture) framework. On the RDK Acore side, the Hobot **Super Audio** driver stack connects to the SoC **I2S/PCM** controller; through the device tree, the CPU DAI, Codec DAI, Platform (PDMA), and Sound Card are bound into a complete sound card. User space accesses it through `/dev/snd/*` and `arecord`/`aplay`/`amixer`.
+
+**Module Positioning**: This document describes the RDK platform I2S sound card driver paths, kernel configuration, device tree nodes, recording/playback methods in the kernel and user space, and ALSA debugging methods, used to troubleshoot issues such as the sound card not being registered, the Codec not working, sample parameter mismatch, and xrun. For user-space audio service configuration such as PulseAudio/PipeWire, see the system configuration document; for application-layer command examples, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
+**Target Audience**: Mode 3 deep-customization developers (commercial customers / deep teams) — BSP/driver engineers who need to port Codecs, customize sound card DTS, or debug audio paths.
+
+**Prerequisites**: RDK OS is flashed and you can log in to the board; you understand the basics of ALSA and device tree; an audio daughter board, USB sound card, or corresponding I2S peripheral is connected.
+
+**Relationships with Other Modules**: The Codec control bus is mostly I2C, see [I2C Debugging Guide](./03_driver_i2c_dev.md); for PCM pin mux, see [Pinctrl Debugging Guide](./05_driver_pinctrl_dev.md); for system output device selection, see [Audio Configuration](../../02_System_configuration/10_audio_output.md).
 
 <DocScope products="RDK S100">
-The S100 connects an audio daughter board via the 40-pin PCM header (Audio Driver HAT, typically configured with 2x es7210 + 1x es8156). The PCM pins are multiplexed with the PCIe Wi-Fi module and switched via a DIP switch.
+
+For user-space recording/playback examples, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
 </DocScope>
 
 <DocScope products="RDK S600">
-The S600 similarly works with external codecs (such as es7210/es8156) via PCM/I2S pins, supporting the same recording/playback paths as the S100.
+
+For user-space USB sound card and 14-pin I2S examples, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
 </DocScope>
 
-**Target Audience**: Mode 3 deep-customization developers (commercial customers/deep teams) — BSP/driver engineers who need to port codecs, customize sound cards, or debug the audio path.
+### Hardware Resources
 
-**Prerequisites**: RDK OS is flashed and the board is accessible; understanding of the ALSA framework and device tree basics; an audio daughter board or codec hardware is connected.
+An ALSA sound card consists of the following four parts:
 
-**Relationships with Other Modules**: This driver is the low-level implementation of user-space audio applications (recording/playback). For system-level audio output configuration, see "Audio Configuration"; for the application layer, see "Audio Applications".
+| Component | Description |
+|---|---|
+| **CPU DAI** | SoC-side I2S/PCM interface driver (`hobot_cpudai_super`) |
+| **Codec DAI** | External Codec chip driver (such as `snd-soc-es7210`, `snd-soc-es8156`) |
+| **Platform** | PDMA transfer driver (merged into `hobot_cpudai_super`) |
+| **Sound Card** | Sound card driver binding CPU/Codec (such as `hobot_snd_super_ac_fdx_host`) |
 
-### Terminology
+**I2S controller hardware specifications (SoC IP)**:
 
-- **CPU DAI**: The digital audio interface on the CPU side, typically an I2S interface, responsible for control bus transmission.
-- **CODEC DAI**: Refers to the codec. Controls the codec workflow and provides it to the core layer.
-- **DAI LINK**: Binds the CPU DAI and CODEC DAI, referring to the hardware controller driver.
-- **PLATFORM**: Specifies the platform driver on the CPU side, usually a DMA driver used for data transmission.
-- **DAPM**: Dynamic Audio Power Management.
+- **Channels**: Supports 1 / 2 / 4 / 8 / 16 channels
+- **Sampling rate**: 8 kHz, 16 kHz, 32 kHz, 44.1 kHz, 48 kHz, 96 kHz, 192 kHz
+- **Sampling precision**: 8 / 16 / 24 / 32 bit
+- **Transfer protocol**: I2S, DSP (TDM)
+- **Master/Slave mode**: Configurable as Master or Slave
+- **Clock relationship**: The I2S module `sysclk` must be **6 times or more** the `bclk`
+- **Full duplex**: Full duplex is supported; in full duplex, **SDIO0 is input and SDIO1 is output**, and they cannot be swapped
+- **bclk limit**: Output must not exceed **25 MHz**
 
-## Driver Code
+**Driver-registered capabilities** (`hobot-cpudai-super.c` / `hobot-i2s-super.h`; the actual selectable PCM parameters of `arecord`/`aplay` are subject to this):
 
-The audio driver source code is located in the kernel `sound/soc/` directory:
+- **Channels**: 1-16 (`HOBOT_I2S_CHANNEL_MAX`)
+- **Sampling rate**: 8 kHz-192 kHz (`SNDRV_PCM_RATE_8000_192000`)
+- **Sample format**: S8, S16_LE, S24_3LE, S24_LE, S32_LE (`HOBOT_I2S_FMTS`)
+- **Frame format**: DTS `i2s_mode` is commonly `1` (I2S) or `7` (DSP_A); `dai-format` corresponds to `"i2s"` / `"dsp_a"`
+- **Duplex mode**: I2S / sound card node `work_mode`: `0` half duplex, `1` full duplex
+- **PDMA alignment**: The PDMA controller requires the data width, buffer address, and period length to be aligned as a whole to **64 bytes** (DTS `pdma,data-width = <64>`, `pdma,is_fix_width = <1>`, see `hobot-pdmac-platform.c`); the I2S DMA driver internally also rounds to 8 bytes (`HOBOT_PDMA_ALIGN`). When configuring `period-size`, you must ensure that the converted period byte count (frames × bytes per frame) is a multiple of 64
 
-```text
-sound/soc/hobot/hobot-snd-super-ac-fdx-host.c   # sound card driver
-sound/soc/hobot/hobot-cpudai-super.c            # CPU DAI (I2S) driver
-sound/soc/hobot/hobot-i2s-super.c               # I2S control driver
-sound/soc/hobot/hobot-platform-super.c          # DMA (platform) driver
-sound/soc/codecs/snd-soc-es7210.c               # es7210 codec driver
-sound/soc/codecs/snd-soc-es8156.c               # es8156 codec driver
-```
+<DocScope products="RDK S100">
 
-The corresponding kernel modules are: `hobot_cpudai_super`, `hobot_snd_super_ac_fdx_host`, `snd-soc-es7210`, `snd-soc-es8156`.
+The S100 SoC provides **I2S0** and **I2S1** controllers; the RDK board-level audio daughter board solution uses **I2S0** (`peri_pcm0`) with ES7210/ES8156 on **I2C5**.
 
-## Usage
+| Component | DTS Node | Base Address | Control/Data | Description |
+|---|---|---|---|---|
+| I2S0 | `i2s@39480000` | `0x39480000` | `peri_pcm0` | Connects to Audio HAT; `work_mode = <1>` full duplex |
+| I2S1 | `i2s@39490000` | `0x39490000` | `peri_pcm1` | Enabled by default in the SoC; not used by the board-level HAT solution |
+| Codec (record) | `es7210_0@40` | — | **I2C5** `0x40` / `0x42` | 2× ES7210, 8-channel ADC |
+| Codec (playback) | `es8156@8` | — | **I2C5** `0x08` | ES8156 DAC |
+| Sound card | `snd2` | — | `model = "s100snd2"` | `compatible = "hobot, super-snd-ac-fdx-master"` |
 
-Using the audio driver involves the following stages:
+**40-pin PCM and Wi-Fi multiplexing**: The expansion port PCM pins (SoC `peri_pcm0`, pinctrl pin 35-39) are multiplexed with the PCIe Wi-Fi module. When using the Audio Driver HAT, switch the DIP switches to **PCM** (40 PIN switch to the left, PCM switch to the right); for details, see [Audio Daughter Board and Development Board Connection](#audio-daughter-board-and-development-board-connection).
 
-- **U-Boot stage**: Generally no special audio configuration is required in U-Boot (optional).
-- **Kernel stage**: Compile and load the codec/CPU DAI/sound card drivers and configure the device tree. See "Adding a New Codec" in "Audio Development Instructions".
-- **User-space usage**: After the drivers are loaded, play/record via ALSA tools (`aplay`/`arecord`) or applications. See "Debugging Instructions" for debugging methods.
+In the factory SoC DTS, `snd2` is `status = "okay"`, but the sound card related kernel modules **are not loaded automatically at boot by default**; `/dev/snd/*` appears only after `modprobe` (see "Usage").
 
-## Audio Development Instructions
+</DocScope>
 
-A complete sound card consists of a CPU DAI, a CODEC DAI, a platform, and a sound card.
+<DocScope products="RDK S600">
 
-CPU DAI driver: Typically an I2S interface driver.
+The S600 SoC provides **I2S0 to I2S3** four controllers; the RDK board level enables **I2S1** and **I2S2** (`hsi_pcm1` / `hsi_pcm2`) by default, and the Codec is attached to **I2C7**.
 
-CODEC DAI driver: Refers to the external codec driver.
-
-Platform driver: Usually a DMA driver, used to manage audio data.
-
-Sound card driver: Responsible for connecting the CPU DAI and the CODEC DAI, for example, sound/soc/hobot/hobot-snd-super-ac-fdx-host.c.
-
-### I2S Parameter Description
-
-I2S chip capabilities:
-
-- Channel support: Supports 1/2/4/8/16 channels.
-- Sampling rate support: 8k/16k/32k/48k/44.1k/96k/192k.
-- Sample precision support: 8bit/16bit/24bit/32bit.
-- Transmission protocol support: I2S/DSP(TDM).
-- I2S supports configuration as master or slave mode.
-- The sysclk of the I2S module needs to be at least 6 times the bclk.
-- Supports full-duplex mode. In full-duplex mode, sdio0 is input and sdio1 is output, which cannot be changed.
-- The bclk output cannot exceed 25MHz.
-
-### Instructions for Adding a New Codec
-
-#### Adding a Codec Driver
-
-Add the codec driver file to the sound/soc/codecs/ directory.
-
-#### Adding Compilation Options
-
-- Add the compilation configuration for the codec driver by modifying sound/soc/codec/Kconfig and the Makefile.
-
-Refer to the following for additions to Kconfig:
-
-```
-config SND_SOC_ES7210
-        tristate "ES7210 Audio Codec"
-        depends on I2C
-```
-
-Refer to the following for additions to the Makefile:
-
-```
-obj-$(CONFIG_SND_SOC_ES7210)   += snd-soc-es7210.o
-```
-
-- Modify the config configuration via menuconfig to enable compilation.
-
-```
-sudo ./mk_kernel.sh menuconfig
-```
-
-After executing the above command, open the Kernel Configuration interface, enter `CONFIG_SND_SOC_ES7210` and enable it.
-
-#### Modifying the DTS
-
-Modifying the DTS generally involves the following:
-
-- Adding the codec driver node. The codec registers are typically controlled via I2C. Knowing which I2C bus the codec is mounted on, add the codec information to the corresponding I2C node. Refer to the following:
-
-```
-i2c5: i2c@39470000 {
-    es7210_0: es7210_0@40 {
-            compatible = "MicArray_0";
-            reg = <0x40>;
-            #sound-dai-cells = <1>;
-            channels = <8>;
-            adc_dev_num = <2>;
-            status = "okay";
-    };
-};
-```
-
-- Adding the sound card node. Establish the DAI link binding relationship between the codec and I2S. Refer to the following:
-
-```
-snd2: snd2 {
-        status = "okay";
-        model = "s100snd2";
-        compatible = "hobot, super-snd-ac-fdx-master";
-        i2s_mode = <1>;/*1:i2s mode; 7:dsp_a mode*/
-        work_mode = <1>;/*0:hal-duplex; 1:full-duplex*/
-        channel_max = <2>;
-        mclk_set = <24576000>;
-        dai-link@0 {
-                dai-format = "dsp_a"; //"i2s"/"dsp_a" //corresponds to SND_SOC_DAIFMT_DSP_A
-                // bitclock-master; /configure *-master, equivalent to SND_SOC_DAIFMT_CBM_CFM in dai_fmt. Indicates that the codec is designated as the master providing the clock source.
-                // frame-master;
-                // frame-inversion; //corresponds to SND_SOC_DAIFMT_NB_IF, inverts the polarity of the frame synchronization signal. Normally, the left channel corresponds to low level, and the right channel to high level. Enabling frame-inversion reverses the polarity.
-                link-name = "s100dailink0";
-                cpu {
-                        sound-dai = <&i2s0 0>; //Digital audio interface, controls bus transmission
-                };
-                codec {
-                        sound-dai = <&es7210_0 0>; //Codec chip interface
-                };
-        };
-
-        dai-link@1 {
-                dai-format = "dsp_a";
-                link-name = "s100dailink1";
-                cpu {
-                        sound-dai = <&i2s0 1>;
-                };
-                codec {
-                        sound-dai = <&es8156>;
-                };
-        };
-};
-```
-
-- Additionally, a dummy_codec node is added in the DTS. In cases where there is no external codec or the codec requires separate configuration without relying on the ALSA framework, a sound card device is registered and bound to the virtual codec to create device nodes in user space for controlling I2S/DMA.
-
-## Debugging Instructions
-
-### Sound Card Debugging
+| Component | DTS Node | Base Address | Board Status | Description |
+|---|---|---|---|---|
+| I2S0 | `i2s@34852000` | `0x34852000` | disabled | `hsi_pcm0` |
+| I2S1 | `i2s@34853000` | `0x34853000` | SoC disabled; board okay | 14-pin I2S / `snd2` recording+playback CPU side |
+| I2S2 | `i2s@34854000` | `0x34854000` | SoC okay; board configures pinctrl | `snd3` playback chain CPU side |
+| I2S3 | `i2s@34855000` | `0x34855000` | disabled | `hsi_pcm3` |
+| Codec | `es7210_0@40` etc. | — | **I2C7** `0x40`/`0x42`/`0x08` | Same type as S100: ES7210×2 + ES8156 |
+| Sound card `snd2` | — | — | okay | `model = "s600snd2"`, I2S1 full duplex |
+| Sound card `snd3` | — | — | okay | `model = "s600snd3"`, I2S1 recording + I2S2 playback (half-duplex `work_mode`) |
 
 :::info Note
 
-The sound card debugging in this section is based on the solution using an external Waveshare audio daughter board.
+- **When no on-board Codec is connected at factory on the RDK S600**, `arecord -l` / `aplay -l` reports `no soundcards found...`; you can connect a **USB sound card** (`CONFIG_SND_USB_AUDIO`) or an I2S audio daughter board via the **14-pin** connector.
+- **I2S1 and SPI1** share the `hsi_pcm1` pin group; enabling the SPI1 overlay may conflict with I2S audio, see [SPI Debugging Guide](./07_driver_spi_dev.md).
+- The 14-pin I2S interface IO is **1.8 V**; an external 3.3 V daughter board requires level shifting; for Audio HAT wiring, see [Audio Daughter Board and Development Board Connection (S600)](#audio-daughter-board-and-development-board-connection-s600).
+
 :::
 
-The sound card module exists as a ko file by default and is loaded dynamically. The driver loading commands are as follows:
+</DocScope>
 
+## Driver Code
+
+Hobot audio drivers are located in the `hobot-drivers/sound/soc/` directory:
+
+```bash
+hobot-drivers/sound/soc/hobot/hobot-cpudai-super.c           # CPU DAI
+hobot-drivers/sound/soc/hobot/hobot-audio-driver.c           # Audio driver common layer
+hobot-drivers/sound/soc/hobot/hobot-i2s-super.c              # I2S controller
+hobot-drivers/sound/soc/hobot/hobot-i2s-dma-super.c          # I2S DMA
+hobot-drivers/sound/soc/hobot/hobot-platform-super.c         # Platform (PDMA)
+hobot-drivers/sound/soc/hobot/hobot-snd-super-ac-fdx-host.c  # Full-duplex sound card snd2 (module hobot_snd_super_ac_fdx_host)
+hobot-drivers/sound/soc/hobot/hobot-snd-super-loop.c         # Loopback sound card snd_loop
+hobot-drivers/sound/soc/codecs/es7210.c                      # ES7210 Codec (module snd-soc-es7210)
+hobot-drivers/sound/soc/codecs/es8156.c                      # ES8156 Codec (module snd-soc-es8156)
+hobot-drivers/sound/soc/codecs/dummy_codec.c                 # dummy codec
+kernel/sound/soc/soc-core.c                                  # ASoC framework
 ```
+
+The `hobot_cpudai_super` module is linked from `hobot-cpudai-super.o`, `hobot-audio-driver.o`, `hobot-i2s-super.o`, `hobot-i2s-dma-super.o`, and `hobot-platform-super.o` (see `hobot-drivers/sound/soc/hobot/Makefile`).
+
+### Kernel Configuration
+
+<DocScope products="RDK S100">
+Configuration file path: `hobot-drivers/configs/drobot_s100_defconfig`
+</DocScope>
+<DocScope products="RDK S600">
+Configuration file path: `hobot-drivers/configs/drobot_s600_defconfig`
+</DocScope>
+
+```bash
+CONFIG_SND_SOC=m                  # ASoC framework
+CONFIG_HOBOT_SUPER_AUDIO=m        # CPU DAI / I2S / Platform
+CONFIG_HOBOT_AC_SND=m             # AC series sound card driver
+CONFIG_SND_SOC_ES7210=m           # ES7210 Codec
+CONFIG_SND_SOC_ES8156=m           # ES8156 Codec
+CONFIG_SND_SOC_DUMMY_CODEC=m      # dummy codec (loopback test)
+```
+
+<DocScope products="RDK S600">
+
+```bash
+CONFIG_SND_USB_AUDIO=m            # USB sound card (UAC)
+```
+
+</DocScope>
+
+Corresponding kernel modules (must be manually loaded in the following order; see "Usage" for steps):
+
+| Module Name | Description |
+|---|---|
+| `hobot_cpudai_super` | CPU DAI + I2S + PDMA |
+| `snd-soc-es7210` | ES7210 Codec |
+| `snd-soc-es8156` | ES8156 Codec |
+| `hobot_snd_super_ac_fdx_host` | Full-duplex sound card `snd2` (`s100snd2` / `s600snd2`) |
+
+## Device Tree Configuration
+
+Sound card nodes are defined in the SoC DTS (`drobot-s100-soc.dtsi` / `drobot-s600-soc.dtsi`); the Codec is attached as an I2C controller child node; the board-level DTS can override the `status` and `pinctrl-0` of `i2s`/`i2c`.
+
+<DocScope products="RDK S100">
+
+Related DTS files:
+
+- `hobot-drivers/kernel-dts/drobot-s100-soc.dtsi` — I2S, sound card, Codec nodes
+- `hobot-drivers/kernel-dts/drobot-s100-pinctrl.dtsi` — `peri_pcm0`
+- `hobot-drivers/kernel-dts/drobot-s100-pdma.dtsi` — I2S0 PDMA channels
+
+**I2S0 controller example:**
+
+```dts
+i2s0: i2s@39480000 {
+	compatible = "hobot, super-i2s0";
+	reg = <0x0 0x39480000 0x0 0x10000>;
+	interrupt-parent = <&gic>;
+	interrupts = <0 151 4>;
+	clocks = <&scmi_smc_clk CLK_IDX_TOP_PERI_PERI_PCM0>;
+	clock-names = "i2s-sysclk";
+	status = "okay";
+	dmas = <&pdma0 12			/* read channel */
+			&pdma0 13	>;		/* write channel */
+	dma-names = "rx", "tx";
+	work_mode = <1>; //hal 0 //fall 1
+	fifo_depth = <32>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&peri_pcm0>;
+	peri_clk = <24000000 162000000 216000000 307200000 1300000000>;
+	peri_clk_num = <5>;
+	pcm_ws_len = <0>;
+	#sound-dai-cells = <1>;
+};
+```
+
+**I2C5 Codec node example** (excerpted from the `i2c5` child node in `drobot-s100-soc.dtsi`):
+
+```dts
+es7210_0: es7210_0@40 {
+	compatible = "MicArray_0";
+	reg = <0x40>;
+	#sound-dai-cells = <1>;
+	channels = <8>;
+	adc_dev_num = <2>;
+	status = "okay";
+};
+
+es7210_1@42 {
+	compatible = "MicArray_2";
+	reg = <0x42>;
+	channels = <8>;
+	adc_dev_num = <2>;
+	status = "okay";
+};
+
+es8156: es8156@8 {
+	compatible = "everest,es8156";
+	reg = <0x8>;
+	#sound-dai-cells = <0>;
+	status = "okay";
+};
+```
+
+**Sound card snd2 node example:**
+
+```dts
+snd2: snd2 {
+	status = "okay";
+	model = "s100snd2";
+	compatible = "hobot, super-snd-ac-fdx-master";
+	i2s_mode = <1>;/*1:i2s mode; 7:dsp_a mode*/
+	work_mode = <1>;/*0:hal-duplex; 1:full-duplex*/
+	channel_max = <2>;
+	mclk_set = <24576000>;
+	dai-link@0 {
+		dai-format = "dsp_a"; //"i2s"/"dsp_a"
+		link-name = "s100dailink0";
+		cpu {
+			sound-dai = <&i2s0 0>;
+		};
+		codec {
+			sound-dai = <&es7210_0 0>;
+		};
+	};
+
+	dai-link@1 {
+		dai-format = "dsp_a";
+		link-name = "s100dailink1";
+		cpu {
+			sound-dai = <&i2s0 1>;
+		};
+		codec {
+			sound-dai = <&es8156>;
+		};
+	};
+};
+```
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+Related DTS files:
+
+- `hobot-drivers/kernel-dts/drobot-s600-soc.dtsi`
+- `hobot-drivers/kernel-dts/drobot-s600-pinctrl.dtsi`
+- `hobot-drivers/kernel-dts/rdk-s600-mcb.dtsi` — board-level `&i2s1` / `&i2s2` / `&i2c7`
+
+The board level enables I2S1/I2S2 by default:
+
+```dts
+&i2s1 {
+	status = "okay";
+	pinctrl-0 = <&hsi_pcm1>;
+};
+
+&i2s2 {
+	status = "okay";
+	pinctrl-0 = <&hsi_pcm2>;
+};
+```
+
+**I2C7 Codec node example** (excerpted from the `i2c7` child node in `drobot-s600-soc.dtsi`):
+
+```dts
+es7210_0: es7210_0@40 {
+	compatible = "MicArray_0";
+	reg = <0x40>;
+	#sound-dai-cells = <1>;
+	channels = <8>;
+	adc_dev_num = <2>;
+	status = "okay";
+};
+
+es7210_1@42 {
+	compatible = "MicArray_2";
+	reg = <0x42>;
+	channels = <8>;
+	adc_dev_num = <2>;
+	status = "okay";
+};
+
+es8156: es8156@8 {
+	compatible = "everest,es8156";
+	reg = <0x8>;
+	#sound-dai-cells = <0>;
+	status = "okay";
+};
+```
+
+**Sound card snd2 node example (I2S1 full duplex, model `s600snd2`):**
+
+```dts
+snd2: snd2 {
+	status = "okay";
+	model = "s600snd2";
+	compatible = "hobot, super-snd-ac-fdx-master";
+	i2s_mode = <1>;/*1:i2s mode; 7:dsp_a mode*/
+	work_mode = <1>;/*0:hal-duplex; 1:full-duplex*/
+	channel_max = <2>;
+	mclk_set = <24576000>;
+	dai-link@0 {
+		dai-format = "dsp_a"; //"i2s"/"dsp_a"
+		link-name = "s600dailink0";
+		cpu {
+			sound-dai = <&i2s1 0>;
+		};
+		codec {
+			sound-dai = <&es7210_0 0>;
+		};
+	};
+
+	dai-link@1 {
+		dai-format = "dsp_a";
+		link-name = "s600dailink1";
+		cpu {
+			sound-dai = <&i2s1 1>;
+		};
+		codec {
+			sound-dai = <&es8156>;
+		};
+	};
+};
+```
+
+**Sound card snd3 node example (half duplex, model `s600snd3`):**
+
+```dts
+snd3: snd3 {
+	status = "okay";
+	model = "s600snd3";
+	compatible = "hobot, super-snd-ac-master";
+	i2s_mode = <1>;/*1:i2s mode; 7:dsp_a mode*/
+	work_mode = <0>;/*0:hal-duplex; 1:full-duplex*/
+	channel_max = <2>;
+	mclk_set = <24576000>;
+	dai-link@0 {
+		dai-format = "dsp_a"; //"i2s"/"dsp_a"
+		link-name = "s600dailink0";
+		cpu {
+			sound-dai = <&i2s1 0>;
+		};
+		codec {
+			sound-dai = <&es7210_0 0>;
+		};
+	};
+
+	dai-link@1 {
+		dai-format = "dsp_a";
+		link-name = "s600dailink1";
+		cpu {
+			sound-dai = <&i2s2 1>;
+		};
+		codec {
+			sound-dai = <&es8156>;
+		};
+	};
+};
+```
+
+The Codec is attached to **I2C7** (`&i2c7 { status = "okay"; }` in the board-level `rdk-s600-mcb.dtsi`); the node structure is the same as I2C5 on the S100.
+
+</DocScope>
+
+Key property descriptions:
+
+| Property | Description |
+|---|---|
+| `i2s_mode` | I2S frame format: 1 = I2S, 7 = DSP_A |
+| `work_mode` | 0 = half duplex, 1 = full duplex |
+| `mclk_set` | Master clock frequency (Hz), commonly 24576000 |
+| `dai-format` | DAI link format: `"i2s"` / `"dsp_a"`, etc. |
+| `channel_max` | Maximum channel count of the sound card |
+| `#sound-dai-cells` | Must be declared in the Codec node; CPU I2S uses `<1>` |
+
+### dummy_codec and Loopback Sound Card
+
+The SoC DTS provides `dummy_codec` and `snd_loop` nodes: when there is no external Codec, or the Codec needs to be configured separately from ALSA, you can bind the virtual Codec loopback sound card to verify the I2S/PDMA path.
+
+<DocScope products="RDK S100">
+
+```dts
+dummy_codec: dummy_codec {
+	compatible = "drobot,super-dummy-codec";
+	status = "okay";
+	#sound-dai-cells = <0>;
+};
+
+snd_loop: snd_loop {
+	status = "okay";
+	model = "s100-loop";
+	compatible = "hobot, super-snd-loop";
+	work_mode = <1>;/*0:hal-duplex; 1:full-duplex*/
+	mclk_set = <24576000>;
+	mono_mode = <1>;
+	dai-link@0 {
+		dai-format = "dsp_a"; //"i2s"/"dsp_a"
+		link-name = "s100dailink0";
+		cpu {
+			sound-dai = <&i2s0 0>;
+		};
+		codec {
+			sound-dai = <&dummy_codec>;
+		};
+	};
+};
+```
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+```dts
+snd_loop: snd_loop {
+	status = "okay";
+	model = "s600-loop";
+	compatible = "hobot, super-snd-loop";
+	work_mode = <1>;/*0:hal-duplex; 1:full-duplex*/
+	mclk_set = <24576000>;
+	mono_mode = <1>;
+	dai-link@0 {
+		dai-format = "dsp_a"; //"i2s"/"dsp_a"
+		link-name = "s600dailink0";
+		cpu {
+			sound-dai = <&i2s1 0>;
+		};
+		codec {
+			sound-dai = <&dummy_codec>;
+		};
+	};
+};
+```
+
+</DocScope>
+
+### Adding a New Codec
+
+1. **Add the driver**: Place the Codec driver source file in `hobot-drivers/sound/soc/codecs/` (or the kernel `sound/soc/codecs/`), and add build entries in `Kconfig` / `Makefile`, for example:
+
+```kconfig
+config SND_SOC_ES7210
+	tristate "ES7210 Audio Codec"
+	depends on I2C
+```
+
+```makefile
+obj-$(CONFIG_SND_SOC_ES7210) += snd-soc-es7210.o
+```
+
+2. **Enable the configuration**: Run menuconfig in the SDK kernel directory and enable the corresponding `CONFIG_SND_SOC_*`:
+
+```bash
+./mk_kernel.sh menuconfig
+```
+
+In the Kernel Configuration interface, search for and enable the target option (such as `CONFIG_SND_SOC_ES7210`).
+
+3. **Modify the DTS**:
+   - Add a Codec child node under the **I2C bus** where the Codec is attached (`reg`, `compatible`, `#sound-dai-cells`).
+   - Add a `dai-link@M` in the `sndN` node, establishing the binding with `cpu { sound-dai = <&i2sX Y>; }` and `codec { sound-dai = <&codec>; }`.
+
+Optional DAI format properties: `bitclock-master` / `frame-master` (clock master/slave), `frame-inversion` (frame polarity inversion), etc., corresponding to the `SND_SOC_DAIFMT_*` flags.
+
+## Usage
+
+### Kernel Stage
+
+<DocScope products="RDK S100">
+
+Sound card modules are provided as `.ko` files and **must be loaded manually in order** (measured on this board: the sound card is not registered automatically after a power cycle):
+
+```bash
 modprobe hobot_cpudai_super
 modprobe snd-soc-es8156
 modprobe snd-soc-es7210
 modprobe hobot_snd_super_ac_fdx_host
 ```
 
-Methods to verify if the sound card is loaded successfully after driver loading:
+Before loading, you can run `i2cdetect -y -r 5` to check whether the daughter board Codec responds on I2C5 (`0x08`/`0x40`/`0x42`); after the modules are loaded, these addresses may show `UU` (occupied by the driver), which is normal.
 
-- Check the /proc/asound/cards node
+Normal `i2cdetect` output before loading:
 
+```text
+root@ubuntu:~# i2cdetect -y -r 5
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         08 -- -- -- -- -- -- --
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+40: 40 -- 42 -- -- -- -- -- -- -- -- -- -- -- -- --
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+70: -- -- -- -- -- -- -- --
 ```
-root@ubuntu:/# cat /proc/asound/cards
+
+After module loading, the same bus may become:
+
+```text
+00:                         UU -- -- -- -- -- -- --
+40: UU -- UU -- -- -- -- -- -- -- -- -- -- -- -- --
+```
+
+Confirm that the sound card is registered:
+
+```bash
+cat /proc/asound/cards
+ls -l /dev/snd/
+arecord -l
+aplay -l
+```
+
+Normal output of `cat /proc/asound/cards`:
+
+```text
+root@ubuntu:~# cat /proc/asound/cards
  0 [s100snd2       ]: s100snd2 - s100snd2
                       s100snd2
 ```
 
-- Check the /dev/snd/ node
+Normal output of `ls -l /dev/snd/`:
 
-```
-root@ubuntu:/# ls -l /dev/snd
+```text
+root@ubuntu:~# ls -l /dev/snd/
 total 0
 crw-rw-r--+ 1 root misc 116,  4 Apr 29 19:09 controlC0
 crw-rw-r--+ 1 root misc 116,  2 Apr 29 19:09 pcmC0D0c
 crw-rw-r--+ 1 root misc 116,  3 Apr 29 19:09 pcmC0D1p
 ```
 
-Reference commands for functional testing after the sound card is loaded successfully:
+Normal output of `arecord -l` / `aplay -l`:
 
+```text
+root@ubuntu:~# arecord -l
+**** List of CAPTURE Hardware Devices ****
+card 0: s100snd2 [s100snd2], device 0: s100dailink0 ES7210 4CH ADC 0-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+
+root@ubuntu:~# aplay -l
+**** List of PLAYBACK Hardware Devices ****
+card 0: s100snd2 [s100snd2], device 1: s100dailink1 ES8156 HiFi-1 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
 ```
-arecord -Dhw:0,0 -c 2 -r 16000 -f S16_LE -t wav -d 5 test.wav
-aplay -Dhw:0,1 test.wav
+
+Normally the sound card name is `s100snd2`, and the device mapping is as follows:
+
+| Function | ALSA Device | Node |
+|---|---|---|
+| Record | `hw:0,0` | `/dev/snd/pcmC0D0c` |
+| Playback | `hw:0,1` | `/dev/snd/pcmC0D1p` |
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+**USB sound card**: After insertion, it is automatically registered by `snd-usb-audio`; run `arecord -l` / `aplay -l` to view the card/device number (commonly `hw:1,0`).
+
+**14-pin I2S daughter board (ES7210/ES8156)**: The loading order is the same as on the S100:
+
+```bash
+modprobe hobot_cpudai_super
+modprobe snd-soc-es8156
+modprobe snd-soc-es7210
+modprobe hobot_snd_super_ac_fdx_host
 ```
 
-:::info Note
+Before loading, you can run `i2cdetect -y -r 7` to check whether the Codec responds on I2C7. After successful loading, confirm that the sound card is registered:
 
-The PDMA driver restricts data size to 64-byte alignment.
+```bash
+cat /proc/asound/cards
+ls -l /dev/snd/
+arecord -l
+aplay -l
+```
 
-It is particularly emphasized here that when configuring the period-size value, the set value must meet the byte alignment requirement.
+Normal output of `cat /proc/asound/cards`:
 
-For arecord/aplay, the corresponding parameter configuration is: --period-size=X
+```text
+root@ubuntu:~# cat /proc/asound/cards
+ 0 [s600snd2       ]: s600snd2 - s600snd2
+                      s600snd2
+```
+
+Normal output of `arecord -l` / `aplay -l`:
+
+```text
+root@ubuntu:~# arecord -l
+**** List of CAPTURE Hardware Devices ****
+card 0: s600snd2 [s600snd2], device 0: s600dailink0 ES7210 4CH ADC 0-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+
+root@ubuntu:~# aplay -l
+**** List of PLAYBACK Hardware Devices ****
+card 0: s600snd2 [s600snd2], device 1: s600dailink1 ES8156 HiFi-1 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+```
+
+For detailed usage examples of `arecord`/`aplay`, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
+</DocScope>
+
+:::info PDMA Alignment
+
+When configuring `--period-size`, you must ensure that the converted **period byte count** (frames × bytes per frame) is a **multiple of 64**: the PDMA controller works at a fixed 64-byte data width (DTS `pdma,data-width = <64>`, `pdma,is_fix_width = <1>`), and the period byte count and buffer address must be aligned to it; otherwise the kernel log reports `is not align to 0x40`, and DMA transfer cannot start. Note that `--period-size` is a requested value, and ALSA rounds it to the nearest valid value; an error is reported only if the rounded value still does not meet the requirement. Therefore, it is recommended to directly use multiples, for example, for 8 channels at 16 bit (16 bytes per frame), use `--period-size=1024` (period 16384 bytes).
+
 :::
 
-### Common Debugging Methods
+### User-Space Usage
 
-#### Adjusting Debug Log Levels
+```bash
+# Recording (example parameters must fall within the hardware capability range)
+arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 3 test.wav
 
+# Playback
+aplay -Dhw:0,1 test.wav
+
+# Volume/route
+amixer scontrols
+amixer sset 'HP' on
 ```
+
+Terminal feedback example when `arecord` / `aplay` executes normally:
+
+```text
+root@ubuntu:~# arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 3 test.wav
+Recording WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+
+root@ubuntu:~# aplay -Dhw:0,1 test.wav
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+```
+
+<DocScope products="RDK S100">
+
+On this board, before playback you usually need to run `amixer sset 'HP' on` to open the headphone path; the recording device is `hw:0,0` and the playback device is `hw:0,1`. For detailed usage examples and `amixer` control descriptions, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+The USB sound card device number is subject to `arecord -l`; for the 14-pin I2S daughter board, similar to the S100, recording is `hw:0,0` and playback is `hw:0,1` (sound card name `s600snd2`). For detailed usage examples, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+### Connecting the Audio Daughter Board to the Development Board {#audio-daughter-board-and-development-board-connection}
+
+Taking the **Audio Driver HAT REV2** stacked on the RDK S100 40-pin header as an example:
+
+- **ES7210×2** (I2C `0x40`/`0x42`): 8-channel recording (4 analog Mic + 2 AEC loopback, etc.)
+- **ES8156** (I2C `0x08`): 2-channel playback
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio1.png" alt="Photo of the audio daughter board" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+Stacking and wiring:
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio2.png" alt="Diagram of the audio daughter board connected to the development board" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+**PCM / Wi-Fi DIP switches**: The 40-pin PCM shares pins with PCIe Wi-Fi; when using the audio daughter board, **set the 40 PIN switch to the left and the PCM switch to the right**:
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="PCM and Wi-Fi DIP switches" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+For the Codec and I2C5 scanning method, see [I2C Application (40-pin)](../../03_Demos/01_peripheral/01_40pin/01_s100/05_i2c.md).
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+### Connecting the Audio Daughter Board to the Development Board {#audio-daughter-board-and-development-board-connection-s600}
+
+Taking the **Audio Driver HAT** connected to the RDK S600 via a **14-pin** ribbon cable as an example (the Codecs are ES7210×2 + ES8156, attached to **I2C7**):
+
+- **ES7210×2** (I2C `0x40` / `0x42`): recording
+- **ES8156** (I2C `0x08`): playback
+- The 14-pin interface IO is **1.8 V**; if the daughter board is 3.3 V, level shifting is required, and connect **GND** and **VCC** correctly
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s600/S600_connect_audio_HAT_1.png" alt="RDK S600 Audio HAT 14-pin connection diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+For detailed examples of loading the sound card modules and using `arecord`/`aplay`, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
+
+</DocScope>
+
+## Debugging
+
+### Confirming the Driver and Sound Card
+
+```bash
+lsmod | grep -E 'hobot|snd|es7210|es8156'
+dmesg | grep -iE 'snd|i2s|es7210|es8156|asoc'
+cat /proc/asound/cards
+ls /dev/snd/
+```
+
+When sound card probe fails, `dmesg` may show:
+
+```text
+soc:sndcard@0: BUG: Can't get codec
+soc:sndcard@0: BUG: Can't get cpu
+probe of soc:sndcard@0 failed with error -22
+```
+
+Check that each node in the DTS is `status = "okay"`, that the I2C address is correct, and that the kernel modules above have been loaded in order. When the modules and DTS are normal, `dmesg` shows registration messages similar to:
+
+```text
+success register cpu dai0 driver
+```
+
+(The specific index and `i2s` node number are subject to the on-board `dmesg`.)
+
+### Adjusting Debug Logs
+
+```bash
 echo "8 4 1 7" > /proc/sys/kernel/printk
 echo -n "file hobot-cpudai-super.c +p" > /sys/kernel/debug/dynamic_debug/control
 echo -n "file hobot-i2s-super.c +p" > /sys/kernel/debug/dynamic_debug/control
 echo -n "file hobot-platform-super.c +p" > /sys/kernel/debug/dynamic_debug/control
+echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
 ```
 
-#### ALSA Procfs Node Description
+### ALSA procfs Nodes
 
-Procfs is a file system in Linux that provides an interface to kernel data structures. The mount directory is `/proc`.
+Mount directory: `/proc/asound`.
 
-The ALSA procfs mount directory is: `/proc/asound`. ALSA uses files in the `/proc/asound` directory to save device information and for control purposes. Through proc nodes, we can quickly view certain information to locate and debug issues encountered.
+| Node | Purpose |
+|---|---|
+| `/proc/asound/cards` | List of registered sound cards |
+| `/proc/asound/pcm` | List of PCM stream devices |
+| `/proc/asound/cardX/pcmYc/sub0/hw_params` | Sampling rate, bit width, channels, period/buffer after the stream is opened |
+| `/proc/asound/cardX/pcmYc/sub0/sw_params` | `start_threshold`, `stop_threshold`, etc. |
+| `/proc/asound/cardX/pcmYp/sub0/status` | Stream status, whether `hw_ptr`/`appl_ptr` are advancing |
 
-#### /proc/asound/cards
+After the PCM stream is opened, view under `/proc/asound/cardX/pcmY[c,p]/sub0/` (`X` is the sound card number, `Y` is the device number, and `c`/`p` means capture/playback).
 
-A list of registered sound cards. By checking this node, you can review the list of sound cards currently registered on the system or check whether a sound card has been registered successfully.
+`hw_params` example (`cat /proc/asound/card0/pcm0c/sub0/hw_params`):
 
-#### /proc/asound/pcm
-
-Information about allocated PCM stream devices. By checking this node, you can find the list of devices supported by the current sound card. This helps in selecting how to set the card/device values for the device node during testing.
-
-#### /proc/asound/cardX/pcmY[c, p]/*
-Each PCM stream device corresponding to a sound card in the system has a procfs directory similar to the above. Here, X represents the sound card number, which can be confirmed via `/proc/asound/cards` or the device node information under `/dev/snd`. Y represents the device number, which can be confirmed via `/proc/asound/pcm` or the device node information under `/dev/snd`. c/p represent capture/playback respectively. This directory allows viewing of PCM device information and status.
-
-###### info
-
-General information about the PCM stream, such as sound card number, device number, stream type, bound codec type, etc.
-
-###### hw_params
-
-When the PCM stream is open, you can view the basic parameter configuration of the PCM, such as sampling rate, bit width, number of channels, period_size, buffer_size, etc. The configured period_size and buffer_size may differ from the values printed here. The actual hardware parameters are those shown here.
-
-```
+```text
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat hw_params
 access: RW_INTERLEAVED
 format: S16_LE
@@ -276,14 +773,9 @@ period_size: 1024
 buffer_size: 4096
 ```
 
-###### sw_params
-When the PCM stream is open, view start_threshold, stop_threshold, silence_threshold, etc. Pay close attention to the start_threshold and stop_threshold values.
+`sw_params` example (`cat /proc/asound/card0/pcm0c/sub0/sw_params`):
 
-start_threshold: If this value is set too high, the delay from the start of playback to sound output will be too long, causing very short sounds not to play.
-
-stop_threshold: Condition for determining whether an xrun is triggered. When the available space size exceeds this value, an xrun is triggered.
-
-```
+```text
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat sw_params
 tstamp_mode: ENABLE
 period_step: 1
@@ -295,161 +787,152 @@ silence_size: 0
 boundary: 4611686018427387904
 ```
 
-###### status
+When `start_threshold` is too large, the delay from starting playback to sound output becomes longer, and very short sounds may not be heard; `stop_threshold` is used to determine whether an xrun is triggered (an overrun is triggered when the available space exceeds this threshold).
 
-You can view the current status of the substream (running, xrun, etc.), and the values of appl_ptr/hw_ptr pointers. The hw_ptr and appl_ptr can identify situations where the underlying hardware cannot transmit or receive any data. For example, if a test is started but interrupts are not triggered normally, data transmission will stall. In this case, the hw_ptr/appl_ptr pointers will stop updating.
+The `status` example (`cat /proc/asound/card0/pcm0c/sub0/status`) can show the substream status (`running`, `xrun`, etc.) and `hw_ptr`/`appl_ptr`. If interrupts are not triggered normally after starting the test and data transfer stalls, these two pointers stop updating.
 
-#### xrun
+### xrun Troubleshooting
 
-Intermittent or continuous periods of choppy audio, sounds resembling "hissing" or "popping" during playback, typically indicate an xrun has occurred. xrun frame drops are inevitable due to system performance limitations. A certain frame drop rate is acceptable depending on the usage scenario requirements, and can only be optimized through various methods to try and avoid it as much as possible. If xrun occurs frequently and cannot be recovered, it is necessary to investigate whether there are defects in the code implementation.
+Playback **underrun** and recording **overrun** cause intermittent sound, popping, or `pcm_read`/`pcm_write` returning **-32**.
 
-#### Scenarios where xrun may occur
+Troubleshooting approach:
 
-During playback, the application continuously fills audio data into the driver buffer. The driver buffer then sends the data to the codec for playback via the I2S FIFO. If the application fills data too slowly, causing the driver buffer to become empty, an underrun is triggered, leading to frame drops and potentially abnormal sound.
+1. Exclude storage I/O impact: write recording data to a ramdisk or discard it to the null device; reference commands:
 
-During recording, the digital signal converted by the codec fills the driver buffer via the I2S FIFO. The application reads the audio data from the driver buffer. If the application reads slower than the data is being written, and the stop_threshold is exceeded, an overrun is triggered.
-
-#### Locating xrun
-
-Check if the xrun is caused by the time consumption of IO operations.
-
-- Write audio files to a ram disk or a specific device file. Reference commands:
-
-```
-Write to ram disk
-mkdir /data/audio_test
+```bash
+# Write to ramdisk
+mkdir -p /data/audio_test
 tinycap /data/audio_test/test.wav
 
-Specific device file
+# Write to the null device (for troubleshooting only, not a long-term solution)
 tinycap /dev/null
 ```
 
-Note: The above methods are only for locating whether xrun is caused by time-consuming IO operations and are not solutions to fix xrun.
+The above commands are only used to determine whether xrun is caused by storage I/O time consumption and are not a root-cause fix.
 
-- Optimize the application testing process.
+2. Run application-layer read/write and file I/O in separate threads, with a ring buffer in between (the ring buffer size can be adjusted as needed). Taking recording as an example: `pcm_read` writes to the ring buffer, and the file-writing thread reads from the ring buffer; as long as the file-writing blocking time does not exceed the ring buffer capacity, xrun can be avoided.
 
-Use separate threads for accessing media storage and reading/writing PCM devices.
-Taking recording as an example, create a separate thread for writing files and create a ring buffer (the size of the ring buffer can be freely adjusted). Write the buffer from pcm_read into the ring buffer, and fwrite reads data from the ring buffer. As long as the fwrite blocking time does not exceed the ring buffer limits, xrun data loss will not occur.
+3. Enable xrun debugging. If `/proc/asound/cardX/pcmY[c,p]/xrun_debug` does not exist, enable it in the kernel configuration, then recompile and flash:
 
-- Rely on the configuration functionality under /proc to view information.
-
-Enable the xrun_debug configuration option in the kernel config. Compile and re-flash the image. (If xrun_debug exists, it indicates the feature is enabled; this step is not needed.)
-
-```
+```text
 CONFIG_SND_PCM_XRUN_DEBUG=y
 CONFIG_SND_VERBOSE_PROCFS=y
 CONFIG_SND_DEBUG=y
 ```
 
-The corresponding proc node location is ```/proc/asound/cardX/pcmY[c,p]/xrun_debug```
+Writing `3` to `xrun_debug` enables basic debugging and stack printing, used to check whether the PCM stream has stopped abnormally:
 
-For example, writing 3 to xrun_debug enables basic debugging and stack dumping functionality, allowing you to see if the PCM stream has stopped for some reason.
-
-```
-# Enable basic debugging and dump stack
-# Useful to just see if the PCM stream is stopped for a reason (usually wrong audio process timing from the scheduler)
-echo 3 > /proc/asound/card0/pcm0p/xrun_debug
+```bash
+# The node is located in the stream directory (pcmYc is the capture stream, pcmYp is the playback stream; for the exact number, refer to ls /proc/asound/cardX/)
+# Taking the S100 board s100snd2 sound card as an example, its playback stream is pcm1p:
+echo 3 > /proc/asound/card0/pcm1p/xrun_debug
 ```
 
-#### Fixing xrun
+Mitigation: raise thread priority, increase `period_size`, and use asynchronous I/O.
 
-- Increase the thread priority (set real-time threads + priority value).
-- Increase the period_size to change the DMA transfer data size.
-- Implement asynchronous I/O reads/writes and ALSA device reads/writes.
+### Pins and Clocks
 
-### Common Issues
+When the sound card is registered but there is no sound or the waveform is abnormal, measure I2S **MCLK/BCLK/LRCK/DATA** with an oscilloscope; check whether the master/slave mode and `mclk_set` in the DTS match the Codec datasheet. When the Codec is a Slave, the host-side BCLK/LRCLK must be output stably; otherwise noise or recording abnormalities easily occur.
 
-#### Error opening device node
+## FAQ
 
-- Unable to open PCM device (cannot open device '/dev/snd/pcmC0D3c': No such file or directory)
+### open Device Fails or Sound Card Cannot Be Found
 
-  - Driver loading failed, resulting in no device node being created under /dev/snd.
-  - The set card/device value is incorrect, causing the corresponding device node not to be found.
+**Cause**: Kernel modules are not loaded, the card/device number is wrong, the DTS `status` is not `okay`, or I2C is not working.
 
-Possible reasons for no device node being generated under /dev/snd:
+Common error example:
 
-  - I2S/codec driver loading failed. Check dmesg for the following prints:
-
-  ```
-  soc:sndcard@0: BUG: Can't get codec
-  soc:sndcard@0: BUG: Can't get cpu
-  probe of soc:sndcard@0 failed with error -22
-  ```
-
-  - The status attribute of each driver node in the DTS is not set to "okay", causing no action to be performed when the driver loads. After driver loading, check dmesg for prints similar to "success register cpu dai0 driver".
-
-- Unable to open PCM device (cannot set hw params: Unknown error -22)
-
-The parameter values set for the current test exceed the intersection of the rate, format, and channel ranges defined in the snd_soc_dai_driver for the I2S and codec drivers.
-
-- Opening the device node hangs, and the application does not print any logs.
-
-The ALSA framework allows a single device to be opened only once at a time. Check if the application implementation starts another instance while a previous instance has not yet exited.
-
-#### Recording/Playback Issues
-
-- pcm_read/pcm_write returns an abnormal value of -5
-
-Adjust the ALSA framework log print level to check if the issue is caused by missing interrupts due to interrupts or hardware links.
-
-```
-echo "8 4 1 7" > /proc/sys/kernel/printk
-echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
+```text
+Unable to open PCM device (cannot open device '/dev/snd/pcmC0D3c': No such file or directory)
 ```
 
-If the print ```write error (DMA or IRQ trouble?)``` appears, it indicates no interrupt. Check the register configuration and hardware link status.
+When the sound card is not loaded, `arecord -l` may show:
 
-- pcm_read/pcm_write returns an abnormal value of -32
+```text
+arecord: device_list:274: no soundcards found...
+```
 
-Typically indicates an xrun has occurred.
+**Solution**: Load the modules as described in "Kernel Stage"; use `arecord -l` / `aplay -l` to confirm the device number; on the S100, first run `i2cdetect -y -r 5` to confirm the Codec.
 
-- pcm_read returns an abnormal value of -16
+### cannot set hw params: Unknown error -22
+
+**Cause**: The sampling rate, format, or channel count exceeds the intersection of the ranges supported by the I2S and Codec drivers' `snd_soc_dai_driver`.
+
+Common error example:
+
+```text
+Unable to open PCM device (cannot set hw params: Unknown error -22)
+```
+
+**Solution**: Query the capabilities with `arecord --dump-hw-params -Dhw:x,y`, then specify `-f`/`-c`/`-r` again.
+
+### Opening the Device Does Not Respond
+
+**Cause**: The same PCM device is occupied; ALSA allows only one open at a time.
+
+**Solution**: Confirm there are no leftover `arecord`/`aplay` processes.
+
+### pcm_read/pcm_write Returns -5
+
+**Cause**: DMA or interrupt abnormality.
+
+**Solution**: Increase dynamic_debug (see "Adjusting Debug Logs"); `dmesg` or the terminal may show:
+
+```text
+write error (DMA or IRQ trouble?)
+```
+
+The print above indicates that no valid interrupt was generated; check the register configuration and hardware connection.
+
+### pcm_read Returns -16
 
 <DocScope products="RDK S100">
-This exception may occur during normal recording (with S100 acting as slave) if the clock suddenly stops or the hardware connection is interrupted.
+
+**Cause**: The clock is suddenly lost or the link is interrupted in Slave mode (S100 acting as Slave for recording).
+
 </DocScope>
+
 <DocScope products="RDK S600">
-This exception may occur during normal recording (with S600 acting as slave) if the clock suddenly stops or the hardware connection is interrupted.
+
+**Cause**: The clock is suddenly lost or the link is interrupted in Slave mode (S600 acting as Slave for recording).
+
 </DocScope>
 
-- Recorded data is all zeros or no sound during playback.
+### Recording Is All Zeros or No Sound During Playback
 
-  - Measure the I2S clock line frequency with an oscilloscope to see if it is normal, and check if the data line has data output.
-  - If the clock frequency is not as expected or a clock signal is measured to be held low continuously, check if the I2S register configuration meets expectations, such as master/slave mode and clock ratio status.
-  - If the above are fine, check if the codec chip is working correctly. Play a sine wave and measure the analog signal output on the codec side. If there is no output here, confirm that the codec's clock ratio configuration matches the J5 end, and that the current clock ratio on the S100 end is within the codec's supported range.
-  - If the codec's output can also measure an accurate signal, check if the power amplifier chip is working normally. Confirm whether the voltage levels of each pin of the power amplifier chip are normal.
+**Cause**: I2S clock is not output, the Codec is not initialized, the playback path is not opened (`HP` is commonly off on the S100), or the power amplifier is not enabled.
 
-- Noise during recording/playback
+**Solution**: Troubleshoot in the following order:
 
-When some codecs are designed to operate in slave mode, the chip's driving clock must be synchronous with the bclk/lrclk clocks. Otherwise, data jumping or repetition issues may occur during recording, leading to noise.
+1. Measure whether the I2S clock line frequency is normal with an oscilloscope, and whether the DATA line outputs data.
+2. If the clock frequency does not meet expectations, or a clock signal remains at a low level, check whether the I2S register configuration meets expectations (master/slave mode, clock ratio, etc.).
+3. If the I2S side is normal, play a sine wave and measure the Codec-side analog output; if there is no output, confirm whether the Codec clock ratio configuration matches the hardware interface (J5 on the S100 Audio HAT) and whether the clock ratio on the S100 side is within the Codec's supported range.
+4. If the Codec analog output is normal, check whether the pin amplitudes of the power amplifier chip are normal.
 
-## Audio Daughter Board Usage Instructions
+Software side: on the S100, run `amixer sset 'HP' on` before playback; for more command examples, see [Audio Application](../../03_Demos/01_peripheral/03_audio.md).
 
-### Audio Daughter Board Introduction
+### Recording/Playback Noise
 
-This section uses the Audio Driver HAT REV2 audio daughter board connected to the **S100** development board as an example.
+**Cause**: When the Codec is a Slave, BCLK/LRCLK and the Codec internal clock are not from the same source; grounding or routing issues.
 
-The audio daughter board contains two es7210 chips with I2C addresses 0x40/0x42. It can record 8-channel audio, with 4 channels receiving analog mic input and 2 channels for AEC echo cancellation of speaker data.
+**Solution**: Confirm clock synchronization and `dai-format`; check the analog link.
 
-It contains one es8156 chip with I2C address 0x8. It can play 2-channel audio, outputting sound via headphones or speakers.
+<DocScope products="RDK S100">
 
-Refer to the physical diagram below: the red circles indicate the es7210, the yellow circle indicates the es8156, and the green circles indicate the 4 mics.
+### Daughter Board Stacked but arecord -l Shows No Device
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio1.png" alt="Audio Daughter Board Introduction diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+**Cause**: Hardware connection alone is not enough; the sound card `.ko` is not loaded, or the PCM DIP switch is still on the Wi-Fi side.
 
-### Connecting the Audio Daughter Board to the Development Board
+**Solution**: Switch the PCM DIP switch; `modprobe` the four modules in order; for the distinction from "only I2C can scan the address", see [Audio Application — Environment Preparation](../../03_Demos/01_peripheral/03_audio.md#environment-preparation).
 
-The connection method is shown below:
+</DocScope>
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio2.png" alt="Connecting the Audio Daughter Board to the Deve... diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} /> 
+<DocScope products="RDK S600">
 
-**Note:** The PCM pins on the 40-pin header are multiplexed with the PCIe Wi-Fi module. The hardware provides a DIP switch to switch the pin functionality.
+### No Built-in Sound Card at Factory
 
-When toggling the pin functions with the DIP switch, move the upper 40-pin DIP switch to the left, and move the lower PCM DIP switch to the right. As shown in the figure below:
+**Cause**: The Codec is not soldered on board; `i2s0`/`i2s3` are disabled by default.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3-en.png" alt="Connecting the Audio Daughter Board to the Deve... diagram" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+**Solution**: Connect a USB sound card, or a 14-pin I2S daughter board + the module loading process above; do not occupy `hsi_pcm1` simultaneously with the SPI1 overlay.
 
-## Related Documentation
-
-- [Audio Configuration](../../02_System_configuration/10_audio_output.md)
-- [Audio Application Examples](../../03_Demos/01_peripheral/03_audio.md)
+</DocScope>

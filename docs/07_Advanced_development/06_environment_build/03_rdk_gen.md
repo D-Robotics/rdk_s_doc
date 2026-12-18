@@ -605,7 +605,7 @@ RDK S600 支持变更 eMMC/UFS 上的分区，只需添加或删除或修改分�
 </DocScope>
 <DocScope products="RDK S600">
 
-### 使用 D-Robotics 自带 ubuntu-24.04_desktop_rdk-s600_XXX.conf 说明
+### 使用 D-Robotics 自带的 ubuntu-24.04_desktop_rdk-s600 配置文件说明
 针对 eMMC、UFS 和 NVMe 存储介质，其对应的驱动程序通过不同的配置变量进行区分。因此，在编译前需根据实际使用的存储颗粒，对编译配置文件进行相应修改。
 
 以 S600 平台为例，必须修改以下两个配置文件：

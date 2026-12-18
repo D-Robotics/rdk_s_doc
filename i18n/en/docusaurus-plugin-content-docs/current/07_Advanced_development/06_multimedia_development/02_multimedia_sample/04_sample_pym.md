@@ -106,8 +106,3 @@ Note:
 **Cause**: In feedback mode, the input image must be sent manually via `hbn_vnode_sendframe`; in vflow mode, PYM is connected as a vnode into vflow and flows automatically.
 
 **Solution**: Use `-f` when debugging by feeding back a single image; use the default vflow mode when used in a pipeline, referring to `sample_pipeline`.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

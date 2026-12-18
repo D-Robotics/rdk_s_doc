@@ -13,7 +13,7 @@ description: "V4L2 模式下确认与设置格式、使用 v4l2-ctl、gstreamer�
 
 以下条件全部满足后才能取到帧：
 
-- 系统已切换到 V4L2 模式并加载了场景（见[切换到 V4L2 模式](./02_mode_switch.md)）
+- 系统已切换到 V4L2 模式并加载了场景（见 [切换到 V4L2 模式](./02_mode_switch.md)）
 - 相机模组已接入，对应的 sensor 驱动已加载
 - `media-ctl -p` 中采集节点存在指向它的 `[ENABLED]` 链路
 

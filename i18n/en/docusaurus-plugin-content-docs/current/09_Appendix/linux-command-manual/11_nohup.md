@@ -59,7 +59,3 @@ Redirect standard error 2 to standard output &1, and then redirect standard outp
 - 0 - stdin (standard input)
 - 1 - stdout (standard output)
 - 2 - stderr (standard error output)
-
-## Related Documentation
-
-- [ps](./12_ps.md)

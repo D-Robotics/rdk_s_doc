@@ -60,7 +60,7 @@ RDK S100 为已验证平台。本页全部接线、命令与实测数据均来�
 
 <DocScope products="RDK S600">
 
-本页内容基于 RDK S100 实测。本样例未适配 RDK S600，CAN（Controller Area Network，控制器局域网）接口编号与 IPC映射、雷达网口与 /dev/ptpN 的对应关系以实际硬件为准。验证前不要按本页参数在 RDK S600 上运行。
+本页内容基于 RDK S100 实测。本样例未适配 RDK S600，CAN（Controller Area Network，控制器局域网）接口编号与 IPC 映射、雷达网口与 /dev/ptpN 的对应关系以实际硬件为准。验证前不要按本页参数在 RDK S600 上运行。
 
 </DocScope>
 

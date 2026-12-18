@@ -1,5 +1,7 @@
 ---
 sidebar_position: 4
+title: "GPIO Usage"
+description: "GPIO driver configuration, device tree references, and user-space sysfs operations, including the gpio-index calculation method"
 ---
 
 # GPIO Usage
@@ -8,20 +10,39 @@ sidebar_position: 4
 import DocScope from '@site/src/components/DocScope';
 ```
 
-<DocScope products="RDK S100">
-The S100 Acore chip has a total of 3 sys with gpio devices, namely peri, cam, and video. Each device supports up to 32 gpio pins, and each gpio pin supports interrupts.
+## Overview
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/gpio_devs.png" alt="GPIO Usage diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+GPIO (General Purpose Input/Output) is the most basic peripheral interface on development boards, used to read pin levels or drive external devices. This driver is implemented based on the DesignWare GPIO controller; each pin can be independently configured as input or output and supports interrupts.
+
+**Target Audience**: Mode 3 deep-customization developers (commercial customers / deep teams). Suitable for BSP/driver engineers who need to operate GPIO pin levels or interrupts, or debug pin multiplexing.
+
+**Prerequisites**: RDK OS has been flashed and the board can be logged in; familiarity with the Linux GPIO subsystem and sysfs/debugfs basics.
+
+**Relationships with Other Modules**: This driver is the underlying implementation of the user-space GPIO application (Expansion Pin Usage); pin multiplexing depends on the Pinctrl subsystem, see "[Pinctrl Debugging Guide](./05_driver_pinctrl_dev.md)".
+
+### Hardware Resources
+
+<DocScope products="RDK S100">
+
+S100 has 4 GPIO controllers in total, belonging to three sys: peri, cam, and video. Each GPIO pin supports interrupts. The specifications of each controller are as follows:
+
+| GPIO Controller | Number of Pins | Base Address | Device Node |
+|---|---|---|---|
+| peri_gpio0 | 32 | 0x394f0000 | peri_port0 |
+| peri_gpio1 | 6 | 0x39500000 | peri_port1 |
+| cam_gpio0 | 18 | 0x370f5000 | cam_port0 |
+| video_gpio0 | 17 | 0x360b0000 | video_port0 |
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/gpio_devs.png" alt="S100 GPIO device overview" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
 <DocScope products="RDK S600">
-## S600 GPIO Overview
 
-The S600 chip has a total of 3 sys with gpio devices, namely hsi, cam, and peri, totaling 110 gpio pins, and each gpio pin supports interrupts.
+S600 has 5 GPIO controllers in total, belonging to three sys: hsi, cam, and peri, declaring 110 GPIO pins in total. Each GPIO pin supports interrupts. The specifications of each controller are as follows:
 
 | GPIO Controller | Number of Pins | Base Address | Device Node |
-|-----------|---------|--------|----------|
+|---|---|---|---|
 | hsi_gpio0 | 32 | 0x33810000 | hsi_port0 |
 | hsi_gpio1 | 32 | 0x33814000 | hsi_port1 |
 | hsi_gpio2 | 3 | 0x33818000 | hsi_port2 |
@@ -30,102 +51,104 @@ The S600 chip has a total of 3 sys with gpio devices, namely hsi, cam, and peri,
 
 </DocScope>
 
-**Target Audience**: Mode 3 deep-customization developers (commercial customers / deep teams) — BSP/driver engineers who need to operate GPIO pin levels or interrupts, or debug pin muxing/index calculation.
-
-**Prerequisites**: RDK OS has been flashed and the board can be logged in; familiarity with the Linux GPIO subsystem and sysfs/debugfs basics.
-
-**Relationships with Other Modules**: This driver is the underlying implementation of the user-space GPIO application (Expansion Pin Usage); pin muxing depends on the Pinctrl subsystem, see "[Pinctrl Debugging Guide](./05_driver_pinctrl_dev.md)".
-
 ## Driver Code
 
 ```bash
-kernel/drivers/gpio/gpio-dwapb.c # gpio driver source file
+source/kernel/drivers/gpio/gpio-dwapb.c        # DesignWare GPIO controller driver
+source/kernel/drivers/gpio/gpiolib.c           # GPIO framework core
+source/kernel/drivers/gpio/gpiolib-sysfs.c     # sysfs interface (/sys/class/gpio)
+source/kernel/drivers/gpio/gpiolib-cdev.c      # character device interface (new ABI)
+source/kernel/drivers/gpio/gpiolib-legacy.c    # legacy integer interface
+source/kernel/drivers/gpio/gpio-tpt2955xa.c    # I2C GPIO expander chip driver (tpt2955xa)
 ```
 
 ### Kernel Configuration
 
-GPIO_DWAPB
+<DocScope products="RDK S100">
+Configuration file path: `source/hobot-drivers/configs/drobot_s100_defconfig`
+</DocScope>
+<DocScope products="RDK S600">
+Configuration file path: `source/hobot-drivers/configs/drobot_s600_defconfig`
+</DocScope>
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_x5/GPIO_MENUCONFIG.png" alt="Kernel Configuration diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+```bash
+CONFIG_GPIO_DWAPB=y        # DesignWare GPIO controller driver
+CONFIG_GPIO_SYSFS=y        # sysfs interface; user-space pin read/write depends on this configuration
+CONFIG_DEBUG_FS=y          # debugfs; the gpio/gpio-ranges nodes in the debugging section depend on this configuration
+CONFIG_GPIO_TPT2955XA=m    # I2C GPIO expander chip driver (module)
+```
 
-### Kernel DTS Configuration
+`GPIO_DWAPB` automatically selects `CONFIG_GPIOLIB`, `CONFIG_GPIO_GENERIC`, `CONFIG_OF_GPIO`, and `CONFIG_GPIOLIB_IRQCHIP`; interrupt support requires no additional configuration.
+
+## Device Tree Configuration
+
+### Controller Nodes
 
 <DocScope products="RDK S100">
 
-The device tree definition of the S100 GPIO controller is located in the `arch/arm64/boot/dts/hobot/drobot-s100-soc.dtsi` file under the kernel folder of the SDK package.
+The device tree definition of the S100 GPIO controller is located in `source/hobot-drivers/kernel-dts/drobot-s100-pinctrl.dtsi`.
 
 :::info Note
-The nodes in s100.dtsi mainly declare SoC common features and are unrelated to specific circuit boards. Generally, no modification is required.
+The nodes in this file mainly declare common SoC features and are unrelated to specific circuit boards; generally, no modification is required.
 :::
 
 </DocScope>
 <DocScope products="RDK S600">
 
-The device tree definition of the S600 GPIO controller is located in the `drobot-s600-pinctrl.dtsi` file under the hobot-drivers/kernel-dts folder of the SDK package.
+The device tree definition of the S600 GPIO controller is located in `source/hobot-drivers/kernel-dts/drobot-s600-pinctrl.dtsi`.
 
 :::info Note
-The nodes in drobot-s600-pinctrl.dtsi mainly declare SoC common features and are unrelated to specific circuit boards. Generally, no modification is required.
+The nodes in this file mainly declare common SoC features and are unrelated to specific circuit boards; generally, no modification is required.
 :::
+
 </DocScope>
 
-## GPIO Usage
+### Referencing GPIO in Device Nodes
 
-### Kernel Space
-
-#### DTS Configuration
+When users need to configure a specific pin as a GPIO function, they can directly reference the predefined GPIO configuration in the device node. Property names generally have the form `<name>-gpios` or `<name>-gpio`; each entry consists of three parts: "GPIO controller, pin number, flags", and pin numbers start from 0.
 
 <DocScope products="RDK S100">
 
-The GPIO configuration for all pins of the S100 is located in the file `arch/arm64/boot/dts/hobot/drobot-s100-soc.dtsi` under the kernel folder of the SDK package.
+The following is an actual usage excerpt from the board-level device tree (`source/hobot-drivers/kernel-dts/rdk-v0p5.dtsi`):
 
-When users need to configure a specific pin as a GPIO function, they can directly reference the predefined GPIO configuration:
+```dts
+reset-gpios = <&peri_port0 25 GPIO_ACTIVE_HIGH>;
+irq-gpios   = <&video_port0 0 IRQ_TYPE_EDGE_FALLING>;
+```
 
-The property naming convention for GPIO device tree nodes is generally `<names>-gpios` or `<names>-gpio`, as shown in the following example:
+Multiple pins can also be referenced in one property, with each `<...>` corresponding to one pin:
 
-```c
-/**
-* peri_port0 represents the first gpio device of the peri sys
-* The following device node has a total of four gpio pins, namely:
-*       pin 16 of the first gpio device of peri sys (starting from 0)
-*       pin 17 of the second gpio device of peri sys (starting from 0)
-*       pin 28 of the first gpio device of cam sys (starting from 0)
-*       pin 18 of the first gpio device of video sys (starting from 0)
-* GPIO_ACTIVE_HIGH indicates active high, generally set to GPIO_ACTIVE_HIGH
-*/
-gpio-test {
-        test-gpios = <&peri_port0 16 GPIO_ACTIVE_HIGH
-                      &peri_port1 17 GPIO_ACTIVE_HIGH
-                      &cam_port0 28 GPIO_ACTIVE_HIGH
-                      &video_port0 18 GPIO_ACTIVE_HIGH>;
-};
+```dts
+ep-perst-gpios = <&gpio_exp_20 3 GPIO_ACTIVE_LOW>,	/* NVME_PERSTB */
+                 <&gpio_exp_24 2 GPIO_ACTIVE_LOW>,	/* WIFI_PERSTB */
+                 <&gpio_exp_27 15 GPIO_ACTIVE_LOW>;	/* USBHUB1_PERSTB */
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-The GPIO configuration for all pins of the S600 is located in the file `drobot-s600-pinctrl.dtsi` under the hobot-drivers/kernel-dts folder of the SDK package.
+The following is an actual usage excerpt from the board-level device tree (`source/hobot-drivers/kernel-dts/rdk-s600-mcb.dtsi`):
 
-When users need to configure a specific pin as a GPIO function, they can directly reference the predefined GPIO configuration:
+```dts
+reset-gpios = <&hsi_port1 31 GPIO_ACTIVE_HIGH>;
+irq-gpios   = <&hsi_port1 15 IRQ_TYPE_EDGE_FALLING>;
+```
 
-The property naming convention for GPIO device tree nodes is generally `<names>-gpios` or `<names>-gpio`, as shown in the following example:
+Multiple pins can also be referenced in one property, with each `<...>` corresponding to one pin:
 
-```c
-/**
-* hsi_port0 represents the first gpio device of the hsi sys
-* The following device node has a total of three gpio pins, namely:
-*       pin 0 of the first gpio device of hsi sys (starting from 0)
-*       pin 1 of the first gpio device of hsi sys (starting from 0)
-*       pin 8 of the first gpio device of cam sys (starting from 0)
-* GPIO_ACTIVE_HIGH indicates active high, generally set to GPIO_ACTIVE_HIGH
-*/
-gpio-test {
-        test-gpios = <&hsi_port0 0 GPIO_ACTIVE_HIGH
-                      &hsi_port0 1 GPIO_ACTIVE_HIGH
-                      &cam_port0 8 GPIO_ACTIVE_HIGH>;
-};
+```dts
+ep-ponrst-gpios = <&gpio_exp_20 0 GPIO_ACTIVE_LOW>,	/* asm3042 hub 0 power on reset */
+                  <&gpio_exp_20 7 GPIO_ACTIVE_LOW>,	/* asm3042 hub 1 power on reset */
+                  <&gpio_exp_27 6 GPIO_ACTIVE_LOW>;	/* asm3042 hub 2 power on reset */
 ```
 
 </DocScope>
+
+In the flags field, `GPIO_ACTIVE_HIGH` / `GPIO_ACTIVE_LOW` indicate active-high / active-low; when used as an interrupt, it is the trigger type (such as `IRQ_TYPE_EDGE_FALLING`). The pin number must be less than the number of pins of the corresponding controller (see the controller specification table in "Overview").
+
+## Functional Usage
+
+### Kernel Stage
 
 #### Driver Code Interface
 
@@ -133,143 +156,325 @@ gpio-test {
 /* include/linux/gpio.h */
 /* Request GPIO */
 int gpio_request(unsigned gpio, const char *label);
-/* Initialize GPIO as output. Set output level */
+/* Initialize GPIO as output and set the output level */
 int gpio_direction_output(unsigned gpio, int value);
 /* Initialize GPIO as input */
 int gpio_direction_input(unsigned gpio);
-/* Get GPIO level */
+/* Get the GPIO level */
 int gpio_get_value(unsigned int gpio);
-/* Set GPIO level */
+/* Set the GPIO level */
 void gpio_set_value(unsigned int gpio, int value);
 /* Free GPIO */
 void gpio_free(unsigned gpio);
-/* Request GPIO interrupt, the return value can be passed to request_irq and free_irq */
+/* Request a GPIO interrupt; the returned value can be passed to request_irq and free_irq */
 int gpio_to_irq(unsigned int gpio);
 ```
 
-### User Space{#user-space}
+:::note
+The above are the classic (legacy) GPIO interfaces, declared in `include/linux/gpio.h` and implemented in `drivers/gpio/gpiolib-legacy.c`. New drivers are recommended to use the descriptor interfaces below.
+:::
+
+The new interface is based on descriptors (`struct gpio_desc *`), declared in `include/linux/gpio/consumer.h`:
+
+```c
+/* Request GPIO; con_id corresponds to the <con_id>-gpios property name in the device tree, e.g. "reset" corresponds to reset-gpios */
+struct gpio_desc *gpiod_get(struct device *dev, const char *con_id,
+                            enum gpiod_flags flags);
+
+/* Request an optional GPIO (returns NULL instead of an error if the property does not exist) */
+struct gpio_desc *gpiod_get_optional(struct device *dev, const char *con_id,
+                                     enum gpiod_flags flags);
+
+/* Free GPIO */
+void gpiod_put(struct gpio_desc *desc);
+
+/* Initialize GPIO as input / output and set the level */
+int gpiod_direction_input(struct gpio_desc *desc);
+int gpiod_direction_output(struct gpio_desc *desc, int value);
+
+/* Get / set the GPIO level */
+int gpiod_get_value(const struct gpio_desc *desc);
+void gpiod_set_value(struct gpio_desc *desc, int value);
+
+/* Get the interrupt number corresponding to the GPIO */
+int gpiod_to_irq(const struct gpio_desc *desc);
+```
+
+Other managed versions such as `devm_gpiod_get()` / `devm_gpiod_get_optional()` are automatically released when the device is unloaded, and are recommended for use in drivers.
+
+### User-space Usage
 
 #### Control Interface
 
-In user space, you can use the /sys/class/gpio node to perform related gpio operations.
+User space can operate GPIO via the nodes under `/sys/class/gpio`. The usage of each node is as follows:
 
-The following nodes exist under the sys node:
-
-```shell
-# Request gpio
+```bash
+# Request GPIO
 echo <gpio_num> > /sys/class/gpio/export
-# Free gpio
+# Free GPIO
 echo <gpio_num> > /sys/class/gpio/unexport
-# Set gpio as output
-# When setting dir to out, you can echo 1/0 to value to represent high/low level input respectively.
+# Set as output; when dir is out, you can write 1/0 to value to output high/low level
 echo out > /sys/class/gpio/gpio<gpio_num>/direction
-# Set high level
+# Output high level
 echo 1 > /sys/class/gpio/gpio<gpio_num>/value
-# Set low level
+# Output low level
 echo 0 > /sys/class/gpio/gpio<gpio_num>/value
 
-# Set gpio as input, when setting dir to in, cat value represents the input value (0-low, 1-high).
+# Set as input; when dir is in, cat value reads back the input level (0 is low, 1 is high)
 echo in > /sys/class/gpio/gpio<gpio_num>/direction
-# Read the external value of gpio
+# Read the GPIO input value
 cat /sys/class/gpio/gpio<gpio_num>/value
-
-
-# View gpio debug interface
-cat /sys/kernel/debug/gpio
-
-# View the relationship between gpio and pinctrl
-# You can see the relationship between system pins and gpio numbers
-cat /sys/kernel/debug/pinctrl/<pinctrl_dev>/gpio-ranges
 ```
 
-### sysfs Interface Introduction
+#### sysfs Interface Introduction
 
-#### export&unexport
+**export and unexport**
 
-/sys/class/gpio/export and /sys/class/gpio/unexport, these two nodes can only be written to, not read.
+`/sys/class/gpio/export` and `/sys/class/gpio/unexport` can only be written, not read.
 
-User programs write the gpio number to request the kernel to export control of a certain gpio to user space, provided that no kernel code has requested this gpio port. For example, the command to request GPIO number 480:
+A user program writes the GPIO number to request the kernel to export control of that GPIO to user space. The prerequisite is that the GPIO has not been requested by kernel code. For example, to request GPIO number 480:
 
-``` {.shell}
+```bash
 echo 480 > export
 ```
 
-The above operation will create a node gpio480 for gpio 480. At this time, a gpio480 directory will be generated under the /sys/class/gpio directory.
+The above operation creates node gpio480 for GPIO 480; a gpio480 directory will be generated under `/sys/class/gpio`.
 
-/sys/class/gpio/unexport has the opposite effect. For example, the command to remove the gpio480 node:
+`/sys/class/gpio/unexport` has the opposite effect. The command to remove the gpio480 node:
 
-``` {.shell}
-echo 480 > unexport # This operation will remove the gpio480 node and release gpio number 480.
+```bash
+echo 480 > unexport    # Remove the gpio480 node and release GPIO number 480
 ```
 
-#### direction
+**direction**
 
-direction indicates the direction of the gpio port, and the read result is in or out. You can also write to this file. When writing out, the gpio is set as output; when writing in, the gpio is set as input.
+direction indicates the direction of the GPIO port, and the read result is in or out. You can also write to this file. When writing out, the GPIO is set as output; when writing in, it is set as input.
 
-#### value
+**value**
 
-When dir is set to in, cat value represents the input value (0-low, 1-high).
+When dir is in, `cat value` represents the input value (0 is low, 1 is high).
 
-When dir is set to out, you can echo 1/0 to value to represent high/low level input respectively.
+When dir is out, you can `echo 1` or `echo 0` to value, representing output high and low levels respectively.
 
-#### edge
+**edge**
 
-When setting interrupts in user space, direction needs to be set to in, and then set the corresponding value to edge.
+When setting interrupts in user space, direction needs to be set to in, then set the corresponding value to edge.
 
-| edge value | Meaning |
+| edge Value | Meaning |
 | --- | --- |
 | none | Indicates the pin is input, not an interrupt pin |
-| rising | Indicates the pin is interrupt input, rising edge triggered |
-| falling | Indicates the pin is interrupt input, falling edge triggered |
-| both | Indicates the pin is interrupt input, edge triggered |
-
-<DocScope products="RDK S100">
+| rising | Indicates the pin is interrupt input, rising-edge triggered |
+| falling | Indicates the pin is interrupt input, falling-edge triggered |
+| both | Indicates the pin is interrupt input, edge-triggered |
 
 ## Debugging
 
-``` {.shell}
+:::note
+In the output of `cat /sys/kernel/debug/gpio`, the `parent` field can be used to distinguish two types of gpiochip:
+
+- `parent: platform/xxxxxxxx.gpio`: GPIO controllers built into the SoC, i.e., the controllers listed in "Overview → Hardware Resources".
+- `parent: i2c/<bus>-<addr>` (such as `i2c/0-0024`): board-level GPIO expander chips mounted via I2C.
+
+Expander chips are not SoC controllers. Their pin numbers are dynamically allocated by the kernel after the SoC controllers. Limited by I2C access speed, expander chips are usually used only for low-frequency control such as reset and enable.
+
+When exporting pins of an expander chip, use the base given by `GPIOs <base>-<base+n>` in the output; do not infer it from the physical order of pins on the board.
+:::
+
+:::note
+The `gpio-ranges` property in the device tree has a different meaning from the `/sys/kernel/debug/pinctrl/<pinctrl_dev>/gpio-ranges` node:
+
+- Device tree property `gpio-ranges`: describes the mapping between Pinctrl pin numbers and GPIO controller local numbers. The format is `<phandle gpio_offset pin_offset count>`; for example, `<&pinctrl_cam 0 0 16>` means Pinctrl pins 0-15 map in order to GPIO local numbers 0-15.
+- debugfs node `gpio-ranges`: prints the GPIO ranges registered at runtime, used to view the correspondence between controllers and pin groups.
+
+Both describe mappings between **local numbers**. The base in gpio-index is dynamically allocated by the kernel and cannot be obtained from this property.
+:::
+
+### Viewing GPIO Usage Status
+
+```bash
 cat /sys/kernel/debug/gpio
 ```
 
-Querying the above node allows you to obtain the gpios currently in use in the system and their status (in, out, IRQ).
+Querying the above node obtains the GPIOs currently in use in the system and their status (in, out, IRQ).
 
-``` {.shell}
+You can also view the correspondence between pin groups and GPIO numbers:
+
+```bash
+cat /sys/kernel/debug/pinctrl/<pinctrl_dev>/gpio-ranges
+```
+
+<DocScope products="RDK S100">
+
+```bash
 root@ubuntu:~# cat /sys/kernel/debug/gpio
-gpiochip4: GPIOs 423-438, parent: i2c/3-0076, 3-0076, can sleep:
-gpio-423 (                    |io-ser-reset0       ) out hi
-gpio-424 (                    |io-ser-reset1       ) out hi
-gpio-425 (                    |io-ser-reset2       ) out hi
-gpio-426 (                    |io-ser-reset3       ) out hi
+gpiochip6: GPIOs 407-422, parent: i2c/0-0027, tpt29555a, can sleep:
+gpio-407 (40PIN_GPIO0         )
+gpio-408 (40PIN_GPIO1         )
+gpio-409 (40PIN_GPIO2         )
+gpio-410 (40PIN_GPIO3         )
+gpio-411 (40PIN_GPIO4         )
+gpio-412 (40PIN_GPIO5         )
+gpio-413 (40PIN_GPIO6         )
+gpio-414 (40PIN_GPIO7         )
+gpio-415 (40PIN_GPIO8         )
+gpio-416 (40PIN_GPIO9         )
+gpio-417 (ALTER_3v3_N         )
+gpio-418 (DES2_POC_EN         )
+gpio-419 (DES3_POC_EN         )
+gpio-420 (UPE_CLKREQ3         )
+gpio-421 (ASM2806_PCIE_RST    |switch-perst        ) out hi ACTIVE LOW
+gpio-422 (ASM3042_PCIE_RSTN0  |ep-perst            ) out hi ACTIVE LOW
+
+gpiochip5: GPIOs 423-430, parent: i2c/0-0024, tpt29554a, can sleep:
+gpio-423 (SGMII0_PHYRSTB      |reset               ) out hi ACTIVE LOW
+gpio-424 (SGMII1_PHYRSTB      |reset               ) out hi ACTIVE LOW
+gpio-425 (M2.E_PCIE_RST       |ep-perst            ) out hi ACTIVE LOW
+gpio-426 (M2.E_WIFI_REG       |ep-ponrst           ) out hi ACTIVE LOW
+gpio-427 (M2.E_BT_REG         |sysfs               ) out hi
+gpio-428 (M2.E_SDIO_RST       )
+gpio-429 (M2.E_BT_DEVICE_WAKE )
+
+gpiochip4: GPIOs 431-438, parent: i2c/0-0020, tpt29554a, can sleep:
+gpio-431 (AMS3042_PORSTN0     |ep-ponrst           ) out hi ACTIVE LOW
+gpio-432 (DES3_PWRON          )
+gpio-433 (DES1_POC_EN         )
+gpio-434 (M2.M_PCIE_RST       |ep-perst            ) out hi ACTIVE LOW
+gpio-435 (DES2_PWRON          )
+gpio-436 (ASM3042_PCIE_RSTN1  |ep-perst            ) out hi ACTIVE LOW
+gpio-437 (M2.M_ALERT          )
+gpio-438 (AMS3042_PORSTN1     |ep-ponrst           ) out hi ACTIVE LOW
 
 gpiochip3: GPIOs 439-455, parent: platform/360b0000.gpio, 360b0000.gpio:
+gpio-439 (                    |irq                 ) in  hi IRQ
 
 gpiochip2: GPIOs 456-473, parent: platform/370f5000.gpio, 370f5000.gpio:
+gpio-463 (                    |io-ext-reset        ) out lo
+gpio-464 (                    |scl                 ) out lo
+gpio-465 (                    |sda                 ) in  lo
+gpio-466 (                    |scl                 ) out lo
+gpio-467 (                    |sda                 ) in  lo
+gpio-468 (                    |scl                 ) out lo
+gpio-469 (                    |sda                 ) in  lo
+gpio-470 (                    |scl                 ) out lo
+gpio-471 (                    |sda                 ) in  lo
+gpio-472 (                    |scl                 ) out lo
+gpio-473 (                    |sda                 ) in  lo
 
 gpiochip1: GPIOs 474-479, parent: platform/39500000.gpio, 39500000.gpio:
 
 gpiochip0: GPIOs 480-511, parent: platform/394f0000.gpio, 394f0000.gpio:
-gpio-481 (                    |sysfs               ) out hi ACTIVE LOW
-gpio-491 (                    |sysfs               ) in  hi
-gpio-495 (                    |sysfs               ) in  hi
-gpio-496 (                    |sysfs               ) in  hi
-gpio-498 (                    |sysfs               ) in  hi
-gpio-503 (                    |io-ext-reset        ) out lo
+gpio-505 (                    |reset               ) out hi
 root@ubuntu:~#
 ```
 
-### Determining gpio-index
+</DocScope>
+<DocScope products="RDK S600">
 
-kernel_index = base + offset, base is obtained via "/sys/class/gpio" or "/sys/kernel/debug/gpio", offset is obtained via dts.
+```bash
+root@drobot:~# cat /sys/kernel/debug/gpio
+gpiochip7: GPIOs 362-377, parent: i2c/9-0027, tpt29555a, can sleep:
+gpio-362 (DES0_POC_EN         )
+gpio-363 (DES1_POC_EN         )
+gpio-364 (DES2_POC_EN         )
+gpio-365 (DES3_POC_EN         )
+gpio-366 (NC_4                )
+gpio-367 (NC_5                )
+gpio-368 (AMS3042_PORSTN2     |ep-ponrst           ) out hi ACTIVE LOW
+gpio-369 (MAIN_CAN_STB        |sysfs               ) out hi
+gpio-370 (DES3_POC_INT        )
+gpio-371 (DES2_POC_INT        )
+gpio-372 (ALERT               )
+gpio-373 (DES1_POC_INT        )
+gpio-374 (DES0_POC_INT        )
+gpio-375 (UPE_CLKREQ3         )
+gpio-376 (ASM2806_PCIE_RST    |switch-perst        ) out hi ACTIVE LOW
+gpio-377 (ASM3042_PCIE_RSTN0  |ep-perst            ) out hi ACTIVE LOW
 
-Taking pin sensor8_err as an example: By checking drobot-s100-pinctrl.dtsi, you can know that the gpio chip corresponding to sensor8_err is video_port0: gpio\@360b0000, and the corresponding offset is 13.
-Check /sys/kernel/debug/gpio, you can see that the base corresponding to "video_port0: gpio\@360b0000" is 439. Then the gpio kernel index corresponding to sensor8_err is: 439+13 = 452
+gpiochip6: GPIOs 378-393, parent: i2c/9-0024, tpt29555a, can sleep:
+gpio-378 (88X3520_P0_RESET    )
+gpio-379 (88X3520_P1_RESET    )
+gpio-380 (M2.E_PCIE_RST       |ep-perst            ) out hi ACTIVE LOW
+gpio-381 (M2.E_WIFI_REG       |ep-ponrst           ) out hi ACTIVE LOW
+gpio-382 (M2.E_BT_REG         )
+gpio-383 (M2.E_SDIO_RST       )
+gpio-384 (M2.E_BT_DEVICE_WAKE )
+gpio-385 (RTL8211_PHY3_PHYRSTB|reset               ) out hi ACTIVE LOW
+gpio-386 (RTL8211_PHY2_PHYRSTB|reset               ) out hi ACTIVE LOW
+gpio-387 (NC_11               )
+gpio-388 (NC_12               )
+gpio-389 (NC_13               )
+gpio-390 (NC_14               )
+gpio-391 (NC_15               )
+gpio-392 (NC_16               )
+gpio-393 (NC_17               )
 
-### Check drobot-s100-pinctrl.dtsi to get offset and base
+gpiochip5: GPIOs 394-401, parent: i2c/9-0020, tpt29554a, can sleep:
+gpio-394 (ASM3042_PORSTN0     |ep-ponrst           ) out hi ACTIVE LOW
+gpio-395 (SL6243A_RESET       )
+gpio-396 (M.2M_PCIE_CLKREQ    )
+gpio-397 (M.2M_PCIE_RST       |ep-perst            ) out hi ACTIVE LOW
+gpio-398 (ASM3042_PCIE_RSTN2  |ep-perst            ) out hi ACTIVE LOW
+gpio-399 (ASM3042_PCIE_RSTN1  |ep-perst            ) out hi ACTIVE LOW
+gpio-400 (M2.M_ALERT          )
+gpio-401 (ASM3042_PORSTN1     |ep-ponrst           ) out hi ACTIVE LOW
 
-From the device tree below, we can see that sensor8_err corresponds to video_sensor8_err, and the corresponding gpio chip is "video_port0: gpio\@360b0000".
-The offset of video_gnss_int is 0, incrementing by count, so the offset of video_sensor8_err is 13.
+gpiochip4: GPIOs 402-428, parent: platform/390b0000.gpio, 390b0000.gpio:
 
-``` {.shell}
+gpiochip3: GPIOs 429-444, parent: platform/37130000.gpio, 37130000.gpio:
+
+gpiochip2: GPIOs 445-447, parent: platform/33818000.gpio, 33818000.gpio:
+
+gpiochip1: GPIOs 448-479, parent: platform/33814000.gpio, 33814000.gpio:
+gpio-448 (                    |scl                 ) out lo
+gpio-449 (                    |sda                 ) in  lo
+gpio-450 (                    |scl                 ) out lo
+gpio-451 (                    |sda                 ) in  lo
+gpio-479 (                    |reset               ) out hi
+
+gpiochip0: GPIOs 480-511, parent: platform/33810000.gpio, 33810000.gpio:
+gpio-496 (                    |scl                 ) out lo
+gpio-497 (                    |sda                 ) in  lo
+gpio-498 (                    |scl                 ) out lo
+gpio-499 (                    |sda                 ) in  lo
+gpio-500 (                    |scl                 ) out lo
+gpio-501 (                    |sda                 ) in  lo
+gpio-502 (                    |scl                 ) out lo
+gpio-503 (                    |sda                 ) in  lo
+gpio-504 (                    |scl                 ) out lo
+gpio-505 (                    |sda                 ) in  lo
+gpio-506 (                    |scl                 ) out lo
+gpio-507 (                    |sda                 ) in  lo
+gpio-510 (                    |scl                 ) out lo
+gpio-511 (                    |sda                 ) in  lo
+root@drobot:~#
+```
+
+</DocScope>
+
+### Calculating gpio-index
+
+kernel_index = base + offset; offset is obtained from the device tree, and base is obtained from `/sys/kernel/debug/gpio`.
+
+<DocScope products="RDK S100">
+
+Taking pin `sensor8_err` as an example. Checking `drobot-s100-pinctrl.dtsi` shows that its corresponding controller is `video_port0: gpio@360b0000` with offset 13. Checking `/sys/kernel/debug/gpio` again, the base corresponding to this controller is 439. Therefore the gpio-index of this pin is: 439 + 13 = 452.
+
+</DocScope>
+<DocScope products="RDK S600">
+
+Taking pin `cam_sensor0_err` as an example. Checking `drobot-s600-pinctrl.dtsi` shows that its corresponding controller is `cam_port0: gpio@37130000` with offset 8. Checking `/sys/kernel/debug/gpio` again, the base corresponding to this controller is 429. Therefore the gpio-index of this pin is: 429 + 8 = 437.
+
+</DocScope>
+
+### Obtaining offset from the Device Tree
+
+In the controller's GPIO function pin list, the pin's sequence number is its position in the list (counting from 0).
+
+<DocScope products="RDK S100">
+
+`video_sensor8_err` corresponds to the `video_port0: gpio@360b0000` controller. In the pins list of `video_gpio`, counting from 0 it is the 13th (the 14th item in the list), so the offset is 13. The first item in the list, `video_gnss_int`, has an offset of 0, and subsequent items increase in order.
+
+```bash
 pinctrl_video: pinctrl@36090000 {
    compatible = "drobot,s100-pinctrl";
    reg = <0x0 0x36090000 0x0 0x1000>,
@@ -302,56 +507,13 @@ pinctrl_video: pinctrl@36090000 {
 }
 ```
 
-For example this line: gpiochip3: GPIOs 439-455, parent: platform/360b0000.gpio, 360b0000.gpio: "GPIOs 439-455" means the base is 439
-
-``` {.shell}
-cat /sys/kernel/debug/gpio
-```
-
-``` {.shell}
-root@ubuntu:~# cat /sys/kernel/debug/gpio
-gpiochip4: GPIOs 423-438, parent: i2c/3-0076, 3-0076, can sleep:
-gpio-423 (                    |io-ser-reset0       ) out hi
-gpio-424 (                    |io-ser-reset1       ) out hi
-gpio-425 (                    |io-ser-reset2       ) out hi
-gpio-426 (                    |io-ser-reset3       ) out hi
-
-gpiochip3: GPIOs 439-455, parent: platform/360b0000.gpio, 360b0000.gpio:
-
-gpiochip2: GPIOs 456-473, parent: platform/370f5000.gpio, 370f5000.gpio:
-gpio-464 (                    |scl                 ) out lo
-gpio-465 (                    |sda                 ) in  lo
-gpio-466 (                    |scl                 ) out lo
-gpio-467 (                    |sda                 ) in  lo
-gpio-468 (                    |scl                 ) out lo
-gpio-469 (                    |sda                 ) in  lo
-gpio-470 (                    |scl                 ) out lo
-gpio-471 (                    |sda                 ) in  lo
-gpio-472 (                    |scl                 ) out lo
-gpio-473 (                    |sda                 ) in  lo
-
-gpiochip1: GPIOs 474-479, parent: platform/39500000.gpio, 39500000.gpio:
-
-gpiochip0: GPIOs 480-511, parent: platform/394f0000.gpio, 394f0000.gpio:
-gpio-495 (                    |scl                 ) out lo
-gpio-496 (                    |sda                 ) in  lo
-gpio-503 (                    |io-ext-reset        ) out lo
-```
 </DocScope>
+
 <DocScope products="RDK S600">
-## S600 GPIO Debugging
 
-### Determining gpio-index
+`cam_sensor0_err` uses the `cam_lpwm2_dout0` pin and corresponds to the `cam_port0: gpio@37130000` controller. In the pins list of `cam_gpio`, counting from 0 it is the 8th (the 9th item in the list), so the offset is 8.
 
-Taking pin cam_sensor0_err as an example: By checking drobot-s600-pinctrl.dtsi, you can know that the gpio chip corresponding to cam_sensor0_err is cam_port0: gpio\@37130000, and the corresponding offset is 8 (the position of cam_lpwm2_dout0 in the cam_gpio list).
-Check /sys/kernel/debug/gpio, you can see the base corresponding to "cam_gpio0: gpio\@37130000". Then the gpio kernel index corresponding to cam_sensor0_err is: base + 8
-
-### Check drobot-s600-pinctrl.dtsi to get offset and base
-
-From the device tree below, we can see that cam_sensor0_err uses the cam_lpwm2_dout0 pin, and the corresponding gpio chip is "cam_port0: gpio\@37130000".
-The position of cam_lpwm2_dout0 in the cam_gpio list is the 9th (counting from 0 as 8).
-
-``` {.shell}
+```bash
 pinctrl_cam: pinctrl@37121000 {
    compatible = "drobot,s600-pinctrl";
    reg = <0x0 0x37121000 0x0 0x1000>,
@@ -394,23 +556,19 @@ pinctrl_cam: pinctrl@37121000 {
    };
 }
 ```
+
 </DocScope>
 
 ## FAQ
 
 ### GPIO output level does not match expectations
 
-**Cause**: The direction is not set to `out`, the pin muxing is not switched to the GPIO function, or the calculated `gpio-index` is incorrect.
+**Cause**: The direction is not set to `out`, the pin multiplexing is not switched to the GPIO function, or the calculated `gpio-index` is incorrect.
 
-**Solution**: Run `cat /sys/kernel/debug/gpio` to check the current usage status, set the direction with `echo out > direction`, and recheck the index using `kernel_index = base + offset` per "Determining gpio-index".
+**Solution**: Use `cat /sys/kernel/debug/gpio` to view the current usage status, and `echo out > direction` to set the direction. Then recheck the index using `kernel_index = base + offset` as described in "Calculating gpio-index".
 
-### The GPIO value read never changes
+### Reading GPIO value never changes
 
-**Cause**: The direction is still `out` (in output mode, what is read is the output level), or the actual pin level is indeed fixed.
+**Cause**: The direction is still `out` (reading in output state reads the output level), or the actual pin level is indeed fixed.
 
-**Solution**: Switch to input with `echo in > direction` and then read `value`; if it still does not change, use a multimeter to measure the actual pin level.
-
-## Related Documentation
-
-- [Expansion Pin Usage](../../03_Demos/01_peripheral/01_40pin/01_s100/01_40pin_define.md)
-- [Pinctrl Debugging Guide](./05_driver_pinctrl_dev.md)
+**Solution**: Use `echo in > direction` to switch to input, then read `value`; if it still does not change, use a multimeter to measure the actual pin level.

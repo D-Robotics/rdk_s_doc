@@ -95,16 +95,3 @@ MCU
 1. **Environment setup**: Prepare the host compilation environment according to the [MCU Quick Start Guide](./01_basic_information.md).
 2. **Compilation**: Compile the MCU1 firmware according to the [MCU System Description](./02_MCU_build_system.md).
 3. **Run**: Load the compilation output to the MCU and run it; see the [MCU1 Development Guide](./03_FreeRTOS_development.md) for details.
-
-## Debugging
-
-<!-- TODO(Sx): pending board verification -->
-
-## FAQ
-
-<!-- TODO(Sx): pending board verification -->
-
-## Related Documentation
-
-- [MCU Quick Start Guide](./01_basic_information.md)
-- [MCU1 Development Guide](./03_FreeRTOS_development.md)

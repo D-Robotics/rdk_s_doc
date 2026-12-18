@@ -32,7 +32,7 @@ MCU0 是板子启动的开始，也是重中之重。因为 MCU0 负责启动 Ac
 MCU1 通过 Linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0 发送通知，从而控制 MCU1 的启动和关闭。同时在 RDK S100 的休眠模式下，也是通知 Acore 通知 MCU0 从而操作 MCU1，实现低功耗休眠功能。
 </DocScope>
 <DocScope products="RDK S600">
-MCU0 是板子启动的开始，也是重中之重。因为 MCU0 负责启动 Acore、MCU1 以及电源管理等功能。Acore 所运行的 Linux 操作系统是客户开发功能的重要载体，而 MCU1 运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
+MCU0 是开发板启动的开始，也是重中之重。因为 MCU0 负责启动 Acore、MCU1 以及电源管理等功能。Acore 所运行的 Linux 操作系统是客户开发功能的重要载体，而 MCU1 运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
 MCU1 通过 Linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0 发送通知，从而控制 MCU1 的启动和关闭。同时在 RDK S600 的休眠模式下，也是通知 Acore 通知 MCU0 从而操作 MCU1，实现低功耗休眠功能。
 </DocScope>
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_frame.png" alt="MCU 框架示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -417,7 +417,7 @@ remoteproc 相关节点：
 
 #### 非空板烧录
 
-1. 打开板子，板端 Acore 串口长按 `enter` 键进入 U-Boot（一定要一直按）
+1. 打开开发板，板端 Acore 串口长按 `enter` 键进入 U-Boot（一定要一直按）
 ```c
 fastboot 0
 ```

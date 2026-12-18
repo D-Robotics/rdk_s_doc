@@ -1,5 +1,7 @@
 ---
 sidebar_position: 13
+title: "Low Power Mode Debugging Guide"
+description: "Low Power Mode Debugging Guide"
 ---
 
 # Low Power Mode Debugging Guide
@@ -30,13 +32,17 @@ flowchart TD
     D --> E[DDR chips<br/>self-refresh during Deep/Light sleep]
 ```
 
-## Chip Power Domains
-There are three internal power domains: AON, MCU, and Main. The AON is a power domain that must remain powered at all times as it cannot be powered off. The MCU power domain supplies power to the Hsm, MCU, and their internal IPs. The Main domain supplies power to the other parts.
+## Hardware Support
 
-## Power State List
-Five power states are currently implemented: Off, MCU only, Working, Deep sleep, and Light sleep. Detailed descriptions are as follows:
+The development board is internally divided into three power domains: AON, MCU and Main:
 
-| Power State  |       Description                             |  AON  |  MCU  |  Main  |  DDR chip  |
+- **AON domain**: not powered off; must remain powered at all times
+- **MCU domain**: supplies power to the HSM, MCU and their internal IPs
+- **Main domain**: supplies power to the remaining parts
+
+Based on different combinations of these three power domains and the DDR chips, five power states are currently implemented: Off, MCU only, Working, Deep sleep, and Light sleep:
+
+| Power State  |       Description                             |  AON  |  MCU  |  Main  |  DDR Chip  |
 | --------     | ---------------------------------------| ----  | ----- | -----  | ---------- |
 | Off          | Chip completely powered off               | Off   |   Off |   Off  |   Off      |
 | MCU only     | MCU Rcore working normally                | On    |   On  |   Off  |   Off      |
@@ -44,31 +50,34 @@ Five power states are currently implemented: Off, MCU only, Working, Deep sleep,
 | Working      | Normal working mode                       | On    |   On  |   On   |   On       |
 | Light sleep  | MCU working normally, Main only supplies DDR self-refresh | On   |   On   |   Off  |   Self-refresh |
 
-## Sleep and Wakeup
+## Development and Usage
 
-:::warning
-**Note: The wakeup source APIs and commands described below, as well as the wakeup APIs and commands for Light sleep mode, can only be called within MCU0.**
+:::warning Prerequisite
+The following wakeup source command (`wakeupsource`), as well as the wakeup commands and APIs for Light sleep mode, are provided by **MCU0** and can only be invoked within MCU0.
+
+MCU0 and MCU1 are two independently running MCUs with different functions. When the terminal is connected to MCU1, executing `wakeupsource` will prompt `Command not Found`.
 :::
 
-### Setting Sleep Mode
+### Configure Sleep Mode
+
 The default sleep mode is Deep sleep mode.
 
 #### Display Currently Supported Sleep Modes
-```Shell
+```shell
 root@ubuntu:~# cat /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode
 light deep
 ```
 
-Currently supported sleep modes are deep and light, with deep being the default.
+The currently supported sleep modes are deep and light, with deep as the default.
 
-#### Display Current Sleep Mode
-```Shell
+#### Display the Current Sleep Mode
+```shell
 root@ubuntu:~# cat /sys/devices/platform/suspend-mode/suspend_mode/current_suspend_mode
 deep
 ```
 
 #### Switch Sleep Mode
-```Shell
+```shell
 root@ubuntu:~# cat /sys/devices/platform/suspend-mode/suspend_mode/current_suspend_mode
 deep
 root@ubuntu:~# echo light > /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode
@@ -76,7 +85,7 @@ root@ubuntu:~# cat /sys/devices/platform/suspend-mode/suspend_mode/current_suspe
 light
 ```
 
-### Setting Wakeup Source
+### Configure Wakeup Source
 
 <DocScope products="RDK S100">
 The default wakeup source is RTC, with a time of 15 seconds.
@@ -85,9 +94,9 @@ The default wakeup source is RTC, with a time of 15 seconds.
 The default wakeup source is RTC, with a time of 10 seconds.
 </DocScope>
 
-#### Setting Wakeup Source via MCU Command
+#### Set Wakeup Source via MCU Command
 
-```Shell
+```shell
 D-Robotics:/$ wakeupsource
 [01504.149120 0]WakeupSource Usage:
 [01504.149349 0]    WakeupSource rtc <time(seconds)>
@@ -99,7 +108,7 @@ D-Robotics:/$ wakeupsource
 Currently, only RTC and GPIO are supported as wakeup sources. Examples are as follows:
 
 - Set RTC as the wakeup source with a time of 60 seconds
-```Shell
+```shell
 D-Robotics:/$ wakeupsource rtc 60
 [01620.452562 0]rtc init alarm time 60.
 Return: 0, 0x00000000
@@ -108,7 +117,7 @@ Return: 0, 0x00000000
 <DocScope products="RDK S100">
 
 - Set GPIO as the wakeup source, AON GPIO 11, active low
-```Shell
+```shell
 D-Robotics:/$ wakeupsource gpio 11 0 0
 [01680.254419 0]set gpio wakeup source with index 11 type 0 level 0.
 Return: 0, 0x00000000
@@ -118,7 +127,7 @@ Return: 0, 0x00000000
 <DocScope products="RDK S600">
 
 - Set GPIO as the wakeup source, AON GPIO 8, active low
-```Shell
+```shell
 D-Robotics:/$ wakeupsource gpio 8 0 0
 [01680.254419 0]set gpio wakeup source with index 8 type 0 level 0.
 Return: 0, 0x00000000
@@ -126,9 +135,11 @@ Return: 0, 0x00000000
 
 </DocScope>
 
-#### Setting Wakeup Source via MCU API
+#### Set Wakeup Source via MCU API
 
-#### RTC Wakeup Time Setting
+The MCU side provides the following APIs for setting wakeup sources:
+
+##### RTC Wakeup Time Setting
 
 **SysPower_RtcWakeupSet**
 
@@ -145,9 +156,9 @@ Return: 0, 0x00000000
 | Description | Set rtc wakeup time |
 | Available via | as extern function |
 
-**After setting the RTC wakeup time, timing begins only when the MCU actually initiates the sleep action; i.e., after SysPower_Suspend is called, core0 enters sleep and then timing starts.**
+**After the RTC wakeup time is set, timing only starts when the MCU actually begins the sleep action; that is, timing starts after SysPower_Suspend is called and core0 enters sleep.**
 
-#### GPIO Wakeup Source Setting
+##### GPIO Wakeup Source Setting
 
 **SysPower_GpioWakeupSet**
 
@@ -165,43 +176,38 @@ Return: 0, 0x00000000
 | Available via | as extern function |
 
 #### GPIO Index Definition
+
 <DocScope products="RDK S100">
-
-```Shell
-AON GPIO0 ~ GPIO11
-```
+The AON GPIO numbers that can be used as wakeup sources range from `0~11`.
 </DocScope>
+
 <DocScope products="RDK S600">
-
-```Shell
-AON GPIO0 ~ GPIO20
-```
-
+The AON GPIO numbers that can be used as wakeup sources range from `0~28`.
 </DocScope>
 
-**RTC can be set as the sole wakeup source. GPIO cannot be set as the sole wakeup source. When setting GPIO as a wakeup source, RTC must also be set as a wakeup source.**
+**RTC can be set as the wakeup source on its own, but GPIO cannot. When setting GPIO as a wakeup source, RTC must also be set as a wakeup source.**
 
-### Sleep Command
+### Enter Sleep
 
 - Sleep via button (WAKE button) (short press)
-- Acore enters `systemctl suspend`
+- On Acore, enter `systemctl suspend`
 
-### Wakeup Command
+### Wake Up
 
 - In Deep sleep mode, automatic wakeup is possible when RTC is set as the wakeup source.
 
-- In Deep sleep mode, if GPIO is set as the wakeup source, short pressing the button (WAKE button) after sleep can wake the system.
+- In Deep sleep mode, if GPIO is set as the wakeup source, short pressing the button (WAKE button) after sleep wakes the system.
 
-- In Light sleep mode, wakeup can only be achieved by executing a command on the MCU or calling an API interface.
+- In Light sleep mode, wakeup is only possible by executing a command on the MCU or calling an API interface.
 
-#### Light sleep mode wakeup command
-```Shell
+#### Light Sleep Mode Wakeup Command
+```shell
 D-Robotics:/$ wakefromll
 D-Robotics:/$ [0544.238961 0] main on start
 ...
 ```
 
-#### Light sleep mode wakeup interface
+#### Light Sleep Mode Wakeup Interface
 
 <DocScope products="RDK S100">
 
@@ -222,8 +228,8 @@ Interface definition:
 | Description | main domain power on or resume, and main domain peripherals |
 | Available via | Pmu.h |
 
-Example of waking Acore or powering on Acore:
-```C
+The following is an example of waking Acore or powering on Acore:
+```c
 int wakefromll(void)
 {
     return Pmu_PerformMainDomainOn();
@@ -266,11 +272,11 @@ Interface definition:
 | Available via | Power_Manager_Cust.h |
 
 :::warning
-The hb_PM_RequestSt interface does not support multiple consecutive calls. A new state request can only be initiated after the current power state transition is complete. After calling hb_PM_RequestSt, you can query the current power state using the hb_PM_GetCurrSt interface to determine if the state transition is complete.
+The hb_PM_RequestSt interface does not support multiple consecutive calls. A new state request is allowed only after the current power state transition is complete. After calling hb_PM_RequestSt, you can query the current power state via the hb_PM_GetCurrSt interface to determine whether the state transition has completed.
 :::
 
 State definition:
-```C
+```c
 typedef enum {
     MAINSTATE_INIT_ST = 0U,
     MAINSTATE_ON_ST,
@@ -289,25 +295,25 @@ typedef enum {
 } PowerManagerState_Type;
 ```
 
-Example of waking Acore or powering on Acore:
-```C
+The following is an example of waking Acore or powering on Acore:
+```c
 int wakefromll(void)
 {
     return hb_PM_RequestSt(MAINSTATE_ON_ST);
 }
 ```
 
-The sample for calling the above sleep/wakeup APIs is located in ```Service/Cmd_Utility/power_sample_cmd/src/PowerControl.c```
+The sample for calling the above sleep/wakeup APIs is located in `Service/Cmd_Utility/power_sample_cmd/src/PowerControl.c`.
 
 </DocScope>
 
-### Acore Sleep/Wakeup Callback
+### Sleep/Wakeup Callback
 
-systemd is used for system service management. Related shutdown or sleep/wakeup callbacks can be used in the form supported by systemd.
+systemd is used for system service management. Related shutdown or sleep/wakeup callbacks can all be used in the form supported by systemd.
 
-- Sleep: When Acore receives a sleep command (systemctl suspend), it calls systemd's suspend interface, which sends signals to all services and waits for them to exit, then calls the kernel's suspend interface to complete the sleep process.
+- Sleep: when Acore receives a sleep command (`systemctl suspend`), it calls systemd's suspend interface, which sends signals to all services and waits for them to exit, then calls the kernel's suspend interface to complete the sleep process.
 
-When the system enters or exits sleep, all executable programs in the /usr/lib/systemd/system-sleep/ directory will run. The system passes two parameters to these executable programs. All scripts in the directory are processed in parallel. The system will proceed with subsequent actions only after all programs have completed execution.
+When the system enters or exits sleep, all executable programs in the `/usr/lib/systemd/system-sleep/` directory will run. The system passes two parameters to these executable programs. All scripts in the directory are processed in parallel; the system proceeds with subsequent actions only after all programs have finished executing.
 
 | Parameter Type | Value Range               | Explanation       |
 |----------|------------------------|-------------------|
@@ -318,8 +324,8 @@ When the system enters or exits sleep, all executable programs in the /usr/lib/s
 |           | hybrid-sleep            | Not supported     |
 |           | suspend-then-hibernate  | Not supported     |
 
-If you need to stop a service before sleep/wakeup and start it afterward, you can add the control logic to /usr/lib/systemd/system-sleep/example.sh
-```Shell
+If you need to stop a service before sleep/wakeup and start it after wakeup, you can add the control logic to /usr/lib/systemd/system-sleep/example.sh
+```shell
 #!/bin/bash
 
 PATH=/sbin:/usr/sbin:/bin:/usr/bin
@@ -342,13 +348,13 @@ esac
 exit 0
 ```
 
-Currently, the callback logic for D-Robotics software sleep/wakeup is implemented in the RDK code at source/hobot-configs/debian/usr/lib/systemd/system-sleep/suspend_resume.sh
+The callback logic for D-Robotics software sleep/wakeup is currently implemented in the RDK code at source/hobot-configs/debian/usr/lib/systemd/system-sleep/suspend_resume.sh
 
 :::warning
-All upper-layer services must be stopped before sleep; otherwise, the system may not be able to perform sleep/wakeup correctly.
+All upper-layer services must be stopped before sleep; otherwise, the system may not be able to sleep and wake up normally.
 :::
 
-## Code Location
+## Code Paths
 
 - SDK sleep/wakeup callback script: `source/hobot-configs/debian/usr/lib/systemd/system-sleep/suspend_resume.sh`
 - Example of user-defined service start/stop: `/usr/lib/systemd/system-sleep/example.sh`
@@ -356,13 +362,22 @@ All upper-layer services must be stopped before sleep; otherwise, the system may
 
 ## Debugging
 
-- View the supported sleep modes: `cat /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode` (returns light, deep; default is deep).
-- Switch the sleep mode: `echo light > /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode`, then confirm with `cat .../current_suspend_mode`.
-- Before sleeping, upper-layer services must be stopped; otherwise, sleep/wakeup may fail (the `system-sleep` callback can be used to start/stop services during the pre/post phases).
+- View supported sleep modes: `cat /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode` (returns light, deep; default is deep).
+- Switch sleep mode: `echo light > /sys/devices/platform/suspend-mode/suspend_mode/suspend_mode`, then confirm with `cat .../current_suspend_mode`.
+- Upper-layer services must be stopped before sleep; otherwise, sleep/wakeup may fail (the `system-sleep` callback can be used to start/stop services in the pre/post phases).
 
-<!-- TODO(Sx): pending collection -- FAQ: there are no real "symptom -> cause -> solution" materials for low power yet -->
+<DocScope products="RDK S100, RDK S600" versions=">= 5.3.0">
 
-## Related Documentation
+- Measure board-level voltage and current during light sleep: see [INA228 Current/Voltage Monitoring](15_ina228_monitor.md).
 
-- [Thermal and CPU Frequency Management](../../02_System_configuration/08_frequency_management.md)
-- [Screen Sleep and Power Management](../../02_System_configuration/11_screen_sleep.md)
+</DocScope>
+
+## FAQ
+
+### Unable to Wake Up After Sleep
+
+**Symptom**: After executing `systemctl suspend`, the board does not respond and cannot be woken up.
+
+**Cause**: Upper-layer services were not stopped before sleep, preventing the system from properly entering or exiting the sleep process.
+
+**Solution**: Before sleep, stop services occupying related resources, or place a callback script under `/usr/lib/systemd/system-sleep/` to stop services in the `pre` phase and restore them in the `post` phase. Refer to the example in [Sleep/Wakeup Callback](#sleepwakeup-callback).

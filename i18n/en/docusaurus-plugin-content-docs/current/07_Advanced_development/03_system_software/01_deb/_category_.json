@@ -1,9 +1,9 @@
 {
   "position": 1,
-  "label": "deb 包开发",
+  "label": "deb package development",
   "link": {
     "type": "generated-index",
-    "description": "deb Package Development",
+    "description": "deb package development",
     "slug": "/Advanced_development/system_software/deb"
   }
 }

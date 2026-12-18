@@ -1,9 +1,9 @@
 {
   "position": 6,
-  "label": "自动语音识别",
+  "label": "Automatic speech recognition",
   "link": {
     "type": "generated-index",
-    "description": "自动语音识别",
+    "description": "Automatic speech recognition",
     "slug": "/Demos/algorithm_demo/speech"
   }
 }

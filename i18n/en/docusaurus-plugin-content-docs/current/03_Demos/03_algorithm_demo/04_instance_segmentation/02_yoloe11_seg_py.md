@@ -126,7 +126,7 @@ pip install -r ../../requirements.txt
 
 ## License
     ```license
-    Copyright (C) 2025，XiangshunZhao D-Robotics.
+    Copyright (C) 2025, XiangshunZhao D-Robotics.
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as
@@ -159,9 +159,3 @@ pip install -r ../../requirements.txt
 **Cause**: The specified model path does not exist.
 
 **Solution**: The program downloads the model from the model zoo automatically; no manual action is needed.
-
-## Related Documentation
-
-- [C/C++ version of the YOLOE11 segmentation sample](./02_yoloe11_seg.md)
-- [Model Acquisition and Placement](../../04_demo_support/01_model_files.md)
-- [Python Inference API](../../../04_Simple_API/02_inference_api/02_python_api.md)

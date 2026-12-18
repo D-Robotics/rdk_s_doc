@@ -1,9 +1,9 @@
 {
   "position": 1,
-  "label": "C 语言示例",
+  "label": "C examples",
   "link": {
     "type": "generated-index",
-    "description": "C 语言示例",
+    "description": "C examples",
     "slug": "/Demos/multimedia_demo/cdev"
   }
 }

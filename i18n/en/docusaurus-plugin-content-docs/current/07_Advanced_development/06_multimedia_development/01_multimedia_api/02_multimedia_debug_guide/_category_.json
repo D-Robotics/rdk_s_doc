@@ -1,0 +1,9 @@
+{
+  "label": "Multimedia System Debugging Guide",
+  "position": 1.5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/Advanced_development/multimedia_development/multimedia_api/debug_guide",
+    "description": "System-level debugging nodes, pipeline observation, and fault diagnosis for the multimedia pipeline"
+  }
+}

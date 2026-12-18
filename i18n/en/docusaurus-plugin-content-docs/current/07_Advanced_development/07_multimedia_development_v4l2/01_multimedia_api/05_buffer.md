@@ -10,9 +10,6 @@ description: "Buffer usage in V4L2 mode: mmap, dmabuf export and import, userptr
 
 The buffer allocation mode is set by the `mops` parameter (see [Switching to V4L2 Mode](./02_mode_switch.md)): `ion` supports mmap and dmabuf, `dma` adds userptr. This chapter describes how to use the three methods and how to hand capture buffers to other hardware or processes without copying.
 
-
-The buffer allocation mode is set by the `mops` parameter (see [Switching to V4L2 Mode](./02_mode_switch.md)): `ion` supports mmap and dmabuf, `dma` adds userptr. This chapter describes how to use the three methods and how to hand capture buffers to other hardware or processes without copying.
-
 ## Three usage modes
 
 | Mode | Requirement | Buffer source | Typical use |

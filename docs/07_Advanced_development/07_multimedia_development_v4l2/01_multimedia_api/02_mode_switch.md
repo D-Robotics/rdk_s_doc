@@ -157,7 +157,7 @@ modprobe vid_v4l2 scene=0
 
 </DocScope>
 
-`scene` 决定创建哪些设备节点，取值为 0~21。命令行不指定 `scene` 与 `scene_table`、且镜像未预置 `vid_table.conf` 时，不创建采集节点。场景的选择与自定义方法见[选择场景与定位设备节点](./03_scene_and_nodes.md)。
+`scene` 决定创建哪些设备节点，取值为 0~21。命令行不指定 `scene` 与 `scene_table`、且镜像未预置 `vid_table.conf` 时，不创建采集节点。场景的选择与自定义方法见 [选择场景与定位设备节点](./03_scene_and_nodes.md)。
 
 :::note 检查默认场景配置
 部分镜像在 `/etc/modprobe.d/vid_table.conf` 里预置了 `scene_table`，加载 `vid_v4l2` 时会自动带上。先确认该文件是否存在：

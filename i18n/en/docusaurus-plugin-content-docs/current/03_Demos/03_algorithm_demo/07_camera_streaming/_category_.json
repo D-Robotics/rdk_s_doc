@@ -1,9 +1,9 @@
 {
   "position": 7,
-  "label": "摄像头+推理",
+  "label": "Camera + inference",
   "link": {
     "type": "generated-index",
-    "description": "摄像头+推理",
+    "description": "Camera + inference",
     "slug": "/Demos/algorithm_demo/camera_streaming"
   }
 }

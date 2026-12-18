@@ -118,11 +118,3 @@ Driver functional unit testing aims to cover the following core objectives:
 - **Compatibility testing**: Verify driver compatibility across different hardware configurations or software versions.
 
 Detailed test methods, procedures, and pass/fail criteria for each test item are given in the corresponding section.
-
-## Related Documentation
-
-- [AutoTest Usage](./02_auto_test.md)
-- [CPU-BPU-DDR Stress Test](./03_bpu_cpu_ddr_stress.md)
-- [CPU Performance Test](./09_cpu_performance.md)
-- [DDR Bandwidth Test](./10_ddr_bandwidth.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)

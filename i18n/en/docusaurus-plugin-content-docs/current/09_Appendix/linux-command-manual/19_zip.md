@@ -76,7 +76,3 @@ Delete the file `a.c` from the compressed file `cp.zip`:
 ```
 zip -dv cp.zip a.c
 ```
-
-## Related Documentation
-
-- [tar](./17_tar.md)
