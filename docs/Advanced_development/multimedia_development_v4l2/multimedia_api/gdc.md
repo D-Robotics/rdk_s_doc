@@ -147,6 +147,34 @@ int gdc_set_attr(int fd, hb_mem_common_buf_t *bin,
 
 `VIDIOC_S_FMT` 与下发的宽高不一致时，驱动按下发值重设 GDC 格式；输入输出队列格式的行宽仍以 `VIDIOC_G_FMT` 上报为准。
 
+## 用镜头畸变表生成 config bin
+
+镜头厂给出的「畸变表」通常是设计数据：视场角 θ → 实际像高（mm）与参考像高（mm），参考像高 = f·tanθ。把它转成 GDC 的 custom 采样点网格，即可得到把这颗镜头校正回透视相机的 config bin：
+
+1. 像元尺寸（µm）从 sensor 数据手册取，把 mm 换成像素。
+2. 对每个输出像素：半径 r_out（mm）→ 由参考像高曲线反解视场角 θ → 实际像高曲线给出源半径 r_src → 写成 `Y:X` 源坐标。
+3. 用 `sample_gdc/2-generate_bin/generate_bin` 由网格生成 `.bin`，命名 `res/gdc/<sensor>_<W>x<H>.bin`。
+
+`multimedia_samples_v4l2/res/gdc/` 下提供了三颗镜头的 bin 与生成脚本（`tools/make_custom_config.py`、原始畸变表）。`sample_capture_gdc_display` 按 `/dev/videoN` 的 media 拓扑识别 sensor、按节点帧尺寸拼出文件名并下发，不需要命令行指定 mesh。
+
+<DocScope versions=">=5.3.0" products="RDK S100">
+
+RDK S100 实测（sc233hgs / isx031 / og05d1s 分别接 mipi4 link0 / link1 / link2，T2 gdc 场景，`sample_capture_gdc_display --save` 保存的 NV12 帧）：
+
+| sensor | 分辨率 | 帧率 | 校正后 | 校正前 |
+| --- | --- | --- | --- | --- |
+| sc233hgs | 1920x1080 | 30 fps | ![sc233hgs 校正后](/img/gdc/sc233hgs_1920x1080_gdc.png) | ![sc233hgs 校正前](/img/gdc/sc233hgs_1920x1080_raw.png) |
+| isx031 | 1920x1536 | 30 fps | ![isx031 校正后](/img/gdc/isx031_1920x1536_gdc.png) | 本轮模组输出全黑，见下文说明 |
+| og05d1s | 2592x1944 | 27 fps | ![og05d1s 校正后](/img/gdc/og05d1s_2592x1944_gdc.png) | ![og05d1s 校正前](/img/gdc/og05d1s_2592x1944_raw.png) |
+
+校正效果以 sc233hgs 为例（左：校正前；右：校正后）：
+
+![sc233hgs 校正前后对比](/img/gdc/sc233hgs_gdc_compare.png)
+
+校正前画面中部与边缘的像素密度差异明显（桶形畸变把边缘内容压缩），校正后中心行几乎不动（位移 −1 px），顶部/底部行带被拉开（局部细节 ×1.39，角点位移 24–60 px），直线物体在边缘处恢复为直线。isx031 本轮采集到的帧为全黑（Y=16/UV=128，不经 GDC 直出同样全黑，CIM/MIPI 无错误计数），属于模组侧无图像，校正链路本身在该节点上工作正常（帧率 30 fps、文件正常落盘）。
+
+</DocScope>
+
 ## M2M 离线处理流程
 
 `video-m2m` 节点有 OUTPUT 与 CAPTURE 两个队列：
@@ -164,6 +192,7 @@ OUTPUT 与 CAPTURE 队列的缓冲区在完成时由驱动各自写入时间戳�
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
+| 在线采集节点下发参数返回 `Invalid argument` | 场景表没有让采集节点的直接上游是 GDC 实体：视频节点只把扩展控制转发给直接相连的上游子设备 | 链路以 `gdc` 实体接到 `video` 收尾（如 `{cim4-1,1,gdc0-0,0,1}{gdc0-0,0,video,0,1}`），带 GDC 的内置链路表与 mesh 自动选择见 [sample_capture_gdc_display 使用说明](../multimedia_sample/sample_v4l2_gdc_bpu_drm.md) |
 | 下发参数返回 `Invalid argument` | `config_addr` 或 `config_size` 为 0 | 确认 bin 缓冲区已分配并填充 |
 | 校正结果整体错位或边缘彩色条纹 | 输入或输出 stride 与实际链路不符 | 从 `VIDIOC_G_FMT` 读取行宽并重新下发 |
 | 输出图像几何与预期不符 | 下发宽高与队列格式不一致 | 以下发宽高为准重设格式，或修改下发值与格式一致 |

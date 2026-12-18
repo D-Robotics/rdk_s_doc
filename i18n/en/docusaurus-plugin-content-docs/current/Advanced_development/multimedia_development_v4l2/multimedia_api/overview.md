@@ -26,7 +26,7 @@ This guide consists of two parts:
 - GDC distortion correction: pipeline setup and parameter download
 - Troubleshooting, localized by driver, node, link and data layers
 
-**Multimedia Application Development** covers the sample code: the sample code introduction, per-sample user guides, and hardware codec verification.
+**Multimedia Application Development** covers the sample code: the sample code introduction and the per-sample user guides, with FFmpeg and GStreamer hardware encoding each on their own page.
 
 ### Reading path
 
@@ -55,7 +55,7 @@ The V4L2 interface covers camera input and image processing:
 
 For hardware block diagrams and module specifications see the [multimedia system overview](/Advanced_development/multimedia_development/multimedia_api); for sensor driver development see the [V4L2 camera bring-up overview](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/v4l2).
 
-Not available through this camera V4L2 device: STITCH and display output. Codec is provided by the VPU through a separate V4L2 M2M device, independent of the camera pipeline; its verification is covered in "Hardware Codec Verification" under Multimedia Application Development. These functions coexist with V4L2 mode.
+Not available through this camera V4L2 device: STITCH and display output. Codec is provided by the VPU, separate from the camera pipeline: in the `v4l2m2m` device tree mode it is the `wave5` V4L2 M2M device used by FFmpeg and GStreamer; in `mediacodec` mode it goes through the vendor MediaCodec interface. The two modes are mutually exclusive; for switching and samples see the sample_ffmpeg, sample_gstreamer and sample_capture_encode User Guides under Multimedia Application Development. These functions coexist with V4L2 mode.
 
 ## Environment check
 

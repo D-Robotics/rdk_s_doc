@@ -1,114 +1,135 @@
 ---
 sidebar_position: 5
-title: "sample_v4l2_drm 使用说明"
-description: "显示示例：采集一个或多个视频节点铺到 DRM 平面显示，端到端零拷贝并叠加 OSD 信息"
+title: "sample_capture_display 使用说明"
+description: "显示示例：单路采集铺到一个 DRM 平面，尺寸匹配时零拷贝，不匹配时 CPU 缩放后送显"
 ---
 
-# sample_v4l2_drm 使用说明
+# sample_capture_display 使用说明
 
 ## 功能概述
 
-`sample_v4l2_drm` 采集一个或多个视频节点，铺到 DRM 视频平面显示。显示侧直接扫描出相机写入的缓冲，CPU 不读帧数据；`--hbmem` 时缓冲以 hbmem dmabuf 入队，端到端零拷贝。画面上叠加 OSD 信息（每路帧率与当前 CSC），检测框等绘制类需求可参考独立的 OSD overlay 平面用法。
+`sample_capture_display` 采集一路 V4L2 节点，铺到 DRM（Direct Rendering Manager）的一个视频平面上显示。相机输出尺寸与显示模式一致时零拷贝：相机缓冲的 dma-buf fd 直接交给平面扫描，CPU 不读帧数据。尺寸不一致时每帧由 CPU（NEON 指令加 OpenMP 并行，`common/resize.cpp`）缩放到显示模式，写入 3 个 hbmem 缓冲组成的环形队列，平面的 fd 指向这组缓冲。走 CPU 缩放是因为 `hobot-drm` 驱动的 IDU 硬件显示层不能缩小、内核拒绝宽度超过 2880 的帧缓冲，4K 或非标准尺寸的相机只有缩放后才能铺满 1080p 屏幕。程序启动时把平面的 `COLOR_ENCODING` 固定为 BT.601 limited，避免驱动默认值越界导致 NV12 偏色。
 
 ```mermaid
 flowchart LR
-    A[Camera Sensor] --> B[v4l2 采集节点]
-    B --> C[帧缓冲]
-    C --> D[DRM 视频平面<br/>直接扫描输出]
-    E[OSD overlay 平面<br/>ARGB] --> F[显示器]
-    D --> F
+    A[Camera Sensor] --> B[v4l2 采集节点<br/>mmap 缓冲]
+    B -->|尺寸与显示模式一致| D[DRM 视频平面<br/>dma-buf fd 直接扫描]
+    B -->|尺寸不一致| C[CPU 缩放<br/>3 个 hbmem 缓冲]
+    C --> D
+    D --> E[显示器]
 ```
 
 ## 代码位置及目录结构
 
-示例源码路径为 `/app/multimedia_v4l2/sample_v4l2_drm`，代码结构如下：
+示例源码路径为 `/app/multimedia_samples_v4l2/sample_capture_display`，代码结构如下：
 
 ```shell
-── sample_v4l2_drm
-   ├── v4l2_drm.c   # 示例主程序
-   ├── v4l2_drm     # 预编译产物
-   └── Makefile
+── sample_capture_display
+   ├── sample_capture_display.c   # 示例主程序
+   ├── Makefile                   # 编译主程序与 ../common 下的采集、缩放、DRM 显示模块，链接 libhbmem、libdrm
+   ├── *.o                        # make 留下的目标文件：sample_capture_display.o、v4l2_video_capture.o、drm_display.o、resize.o
+   └── sample_capture_display     # make 生成的可执行文件
 ```
 
-DRM 显示封装复用 `sample_pipeline` 的 `drm_display.c`（Makefile 自动引用）。
+DRM 显示封装在 `../common/drm_display.c`，复制自镜像内 `/app/multimedia_samples/sample_pipeline/common/` 的厂商显示库，接口为 `drm_display_open()`、`drm_display_setup()`、`drm_display_present()` 与 `drm_display_close()`。
 
 ## 编译
 
 在源码路径下执行 `make` 命令即可完成编译：
 
 ```shell
-cd /app/multimedia_v4l2/sample_v4l2_drm
+cd /app/multimedia_samples_v4l2/sample_capture_display
 make
 ```
 
 ## 运行
 
+### 运行前准备
+
+#### 示例验证环境
+
+本页的节点编号与运行输出来自以下验证环境，硬件连接、场景与节点编号的总体说明见 [示例运行环境](./overview.md#示例运行环境)。
+
+验证时在 `/app/multimedia_samples_v4l2` 下以 root 依次执行以下脚本。首次使用 KANKAN 相机模组时先执行 `sh script/install_dtb_overlay.sh`，让 U-Boot 加载本板的相机 dtbo（已配置时不做改动，改动后自动重启）。各脚本的作用见 [板端配置脚本](./overview.md#板端配置脚本)，手工步骤见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md)。
+
+```shell
+cd /app/multimedia_samples_v4l2
+sh script/switch_hbn_to_v4l2.sh                         # 卸载 HBN 驱动、加载 V4L2 驱动并启动 isp_service
+sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # 加载 KANKAN 模组的解串器、串行器与 sensor 驱动
+sh script/scene_preset.sh gdc_disable                   # 加载不含 GDC 的场景表 T1
+sh script/desktop.sh stop                               # 释放 DRM master，跑完执行 sh script/desktop.sh start 恢复桌面
+```
+
+#### 更换验证环境
+
+- 根据自己的实际情况接线：GMSL 解串器端口与 MIPI 接口的对应关系、Sensor 模组的接法见 [硬件使用指南](./overview.md#硬件使用指南)。
+- 切换到 V4L2 模式：卸载 HBN 驱动、加载 V4L2 驱动并启动 `isp_service` 的步骤见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md)。
 ### 程序运行方法
 
-```bash
-cd /app/multimedia_v4l2/sample_v4l2_drm
-./v4l2_drm --dev /dev/video0 --dev /dev/video2 --seconds 0
+```shell
+cd /app/multimedia_samples_v4l2/sample_capture_display
+./sample_capture_display -l              # 列出显示器支持的模式，不打开相机
+./sample_capture_display -d 4            # 相机铺满显示器首选模式（默认 1920x1080）
+./sample_capture_display -d 4 -m 1280x720
 ```
 
-先运行 `./v4l2_drm --list` 可列出当前场景下全部可用采集节点。
-
-:::note 桌面环境占用 DRM master
-运行 GNOME 等桌面时 DRM master 被占用，示例会初始化失败。先切到多用户目标释放，跑完再恢复：
-
-```bash
-systemctl isolate multi-user.target   # 释放 DRM master
-systemctl isolate graphical.target    # 恢复桌面
-```
-:::
+程序持续显示，Ctrl-C 停止后打印统计。
 
 ### 程序参数选项说明
 
 | 参数 | 含义 |
 | --- | --- |
-| `--dev` | 采集节点，可多次指定；不指定时自动使用当前场景的全部采集节点 |
-| `--buffers` | 每路缓冲区数量，默认 4 |
-| `--seconds` | 运行秒数，`0` 表示持续运行 |
-| `--no-osd` | 关闭 OSD 叠加 |
-| `--hbmem` | 使用 hbmem dmabuf 缓冲（默认为驱动分配 mmap 模式） |
-| `--list` | 列出可用节点后退出 |
+| `-d N` | 采集节点 `/dev/videoN` 的编号；不指定时取 sysfs 中第一个带采集能力且名字不含 `-meta` 的节点 |
+| `-m WxH` | 显示模式，必须是 `-l` 列出的分辨率之一；默认取显示器 EDID（Extended Display Identification Data）的首选模式，读不到时回退 1920x1080 |
+| `-l` | 列出显示模式后退出，不打开相机、不占用 DRM master |
+
+退出码：拿不到 DRM master、模式不在 EDID 列表或没有一帧上屏时为 1，否则为 0。
 
 ### 运行效果
 
-双路 og05d1s（2592 x 1944 @ 30 fps）显示 12 秒：
+RDK S100 接 1080p 显示器，og05d1s 双目模组（2592 x 1944 @ 30 fps），相机尺寸大于显示模式，走 CPU 缩放路径，运行 12 s 后 Ctrl-C（2026-12-15 运行记录）：
 
 ```shell
-root@ubuntu:/app/multimedia_v4l2/sample_v4l2_drm# ./v4l2_drm --dev /dev/video0 --dev /dev/video2 --seconds 12
-/dev/video0: NV12 2592x1944 size=7558272 bufs=4 mode=MMAP(driver) share_id=-1..-1 phys=0x404ac0000
-/dev/video2: NV12 2592x1944 size=7558272 bufs=4 mode=MMAP(driver) share_id=-1..-1 phys=0x408e40000
-DRM: using /dev/dri/card0 (hobot-drm)
-DRM: crtc 31, 6 planes; video 35, spare video 44 71 80, overlay 62 53
-DRM: 4 video plane(s), 3 spare layer(s) available
+/dev/video6: NV12 2592x1944 stride=2592 size=7558272 bufs=4 phys=0x404dc0000
 Connector 161 modes:
-  1920x1080 @ 60Hz
-  ...（省略，显示器支持的分辨率列表）
-DRM display initialized ok: connector 161, crtc 31, plane 35, 1920x1080
-DRM plane geometry: src 1920x1080 -> dst 1920x1080 @ (0,0) within 1920x1080 output (letterbox: remainder is black)
-/dev/video0: 2592x1944 shown as its centre 960x1024 crop at 1:1 (the display layers do not scale down)
-/dev/video2: 2592x1944 shown as its centre 960x1024 crop at 1:1 (the display layers do not scale down)
-DRM overlay ok: 640x56 @ (0,0) on plane 62
-P0: fps=30.0
-P1: fps=30.0
-presented 659 frames, 0 failures
-DRM overlay off (plane 62)
-DRM display deinit ok
+scaling 2592x1944 -> 1920x1080 on the CPU, 3 output buffers
+fps=29.0, presented 364 frames, 0 failures
 ```
 
-- 启动时打印每路的格式、缓冲模式与物理地址，以及 DRM 平面、连接器与模式信息。
-- 相机分辨率大于显示输出且显示层不支持缩放时，自动居中裁剪 1:1 显示（本例 2592 x 1944 显示为中心 960 x 1024 裁剪区域）。
-- `P0:` / `P1:` 为每路实测帧率；结束时 `presented 659 frames, 0 failures` 表示提交零失败。
-- 首行可能出现的 `present_planes drmModeAtomicCommit: Numerical result out of range` 是启动探测阶段的单次原子提交探测日志，不影响后续显示。
-- `--hbmem` 模式下每路显示 `mode=DMABUF(hbmem)` 并携带 `share_id`，需要 `mops=dma`（见 [缓冲区管理与零拷贝](../multimedia_api/buffer.md)）。
+相机尺寸与显示模式一致时走零拷贝路径，没有 `scaling` 行：
+
+```shell
+/dev/video0: NV12 1920x1080 stride=1920 size=3110400 bufs=4 phys=0x404dc0000
+Connector 161 modes:
+fps=30.0, presented 373 frames, 0 failures
+```
+
+- 首行是采集节点的协商格式、缓冲数与首块缓冲的物理地址；`scaling WxH -> WxH on the CPU, 3 output buffers` 表示启用了 CPU 缩放。
+- DRM 库在初始化阶段依次打印 `DRM: using /dev/dri/card0 (hobot-drm)`、CRTC 与平面分配、`Connector 161 modes:` 下的模式列表、`DRM display initialized ok: connector 161, crtc 31, plane 35, 1920x1080` 与 `DRM plane geometry: src ... -> dst ... @ ... within ... output (letterbox: remainder is black)`，退出时打印 `DRM display deinit ok`。
+- 末行 `fps` 是最近一秒的采集帧率，`presented` 是成功提交的帧数。2592 x 1944 缩放到 1080p 占用 CPU，帧率略低于 30 fps 属正常；零拷贝路径稳定在 30 fps。
+- 缩放结果写入带缓存的 hbmem 映射，同样的缩放在不带缓存的映射上约需 64 ms，带缓存约 1.6 ms。
+
+未接显示器时 `-l` 仍可运行，但列表为空；带相机运行会失败：
+
+```shell
+root@drobot:/app/multimedia_samples_v4l2/sample_capture_display# ./sample_capture_display -l
+DRM: using /dev/dri/card0 (hobot-drm)
+display modes (0 EDID entries, distinct sizes/refreshes listed):
+root@drobot:/app/multimedia_samples_v4l2/sample_capture_display# ./sample_capture_display -d 6
+No connected HDMI connector found on hobot-drm.
+mode 1920x1080 not in the EDID list; run ./sample_capture_display/sample_capture_display -l
+/dev/video6: NV12 2592x1944 stride=2592 size=7558272 bufs=4 phys=0x404eb0000
+DRM: using /dev/dri/card0 (hobot-drm)
+```
+
+程序在相机与 DRM 都初始化完成后才报错退出，退出码为 1。错误行与采集行交错是标准输出经管道缓冲所致。
 
 ## 常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| DRM 初始化失败 | 桌面环境占用 DRM master | 先 `systemctl isolate multi-user.target` 释放，跑完恢复 |
-| 画面只显示图像中心区域 | 显示层不支持缩小，超大分辨率自动居中裁剪 | 属预期行为；需要全画幅时可先经 GDC 缩放（见 [sample_v4l2_gdc_bpu_drm](./sample_v4l2_gdc_bpu_drm.md)） |
-| `--hbmem` 模式入队失败 | `mops` 为 `ion` | 切换 `mops=dma` 后重载驱动，见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md) |
-| 显示黑屏 | HDMI 未连接或模式协商失败 | 检查 `cat /sys/class/drm/card0-HDMI-A-1/status` 应为 `connected` |
+| `drmSetMaster failed: stop the desktop first (./toggle_desktop.sh, or: systemctl isolate multi-user.target): Device or resource busy` | 桌面环境占用 DRM master | 执行 `sh script/desktop.sh stop` 释放，跑完 `desktop.sh start` 恢复；提示中的 `toggle_desktop.sh` 是旧脚本名，已由 `desktop.sh` 取代 |
+| `No connected HDMI connector found on hobot-drm.` | HDMI 未接显示器或线缆未识别 | 检查 `cat /sys/class/drm/card0-HDMI-A-1/status`，应为 `connected` |
+| `mode WxH not in the EDID list; run ... -l` | `-m` 指定的分辨率显示器不支持，或没有 EDID | 用 `-l` 列出可用模式后从中选择 |
+| `outputs 'BG12', not NV12; route it through an ISP or configure the sensor for YUV` | 节点是 RAW sensor 的 CIM 直出，不是 NV12 | 换用经 ISP 输出的场景，见 [示例代码介绍](./overview.md#场景指定) |
+| 缩放路径帧率低于 30 fps | CPU 缩放大尺寸帧的耗时 | 属预期；需要满帧率时换 1080p 相机走零拷贝路径 |

@@ -13,7 +13,6 @@ import DocScope from '@site/src/components/DocScope';
 Using GDC has two parts: putting GDC into the pipeline (online correction or M2M offline processing), and downloading the correction parameters to the node where GDC sits. The parameters consist of a config bin plus input and output geometry, delivered with `VIDIOC_S_EXT_CTRLS`. For the GDC principle and specifications see the [GDC overview](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_overview).
 
 
-Using GDC has two parts: putting GDC into the pipeline (online correction or M2M offline processing), and downloading the correction parameters to the node where GDC sits. The parameters consist of a config bin plus input and output geometry, delivered with `VIDIOC_S_EXT_CTRLS`. For the GDC principle and specifications see the [GDC overview](/Advanced_development/multimedia_development/multimedia_api/gdc/gdc_overview).
 
 ## Two usage modes
 
@@ -168,6 +167,7 @@ Buffers of the OUTPUT and CAPTURE queues get their timestamp and sequence writte
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
+| Parameter download on an online capture node returns `Invalid argument` | The scene table does not make a GDC entity the direct upstream of the capture node: the video node only forwards extended controls to the directly connected upstream sub-device | End the link chain with a `gdc` entity connected to `video` (for example `{cim4-1,1,gdc0-0,0,1}{gdc0-0,0,video,0,1}`); for built-in link tables with GDC and automatic mesh selection see [sample_capture_gdc_display User Guide](../multimedia_sample/sample_v4l2_gdc_bpu_drm.md) |
 | Parameter download returns `Invalid argument` | `config_addr` or `config_size` is 0 | Confirm the bin buffer is allocated and filled |
 | Corrected image shifted or striped at the edges | Input or output stride does not match the pipeline | Read the line widths from `VIDIOC_G_FMT` and download again |
 | Output geometry differs from expectation | Downloaded dimensions disagree with the queue formats | Either let the driver reset the format to the downloaded values, or align the download to the formats |

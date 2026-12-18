@@ -62,14 +62,9 @@ lsmod | grep -E "^hobot_(isp|cim|mipicsi|pym_jplus|gdc|ynr|vin_vnode|vin_vcon|st
 
 无输出即卸载完成。`hobot_camsys_adapter`、`hobot_camsys` 等公共模块仍保留，属正常。
 
-## 步骤 3：选择 buffer 分配方式（可选）
+## 步骤 3：选择缓冲区分配方式（可选）
 
-默认使用 `ion`。需要使用 `userptr` 或自行管理 DMA 内存时改为 `dma`。
-
-| 取值 | 支持的取帧方式 |
-| --- | --- |
-| `ion`（默认） | mmap、dmabuf |
-| `dma` | mmap、dmabuf、userptr |
+默认使用 `ion`。只有需要 `userptr` 时才改为 `dma`：`dma` 下导出的 dmabuf 不能被 JPU 等依赖 ION 导入的模块使用，编码链路会失败。两种分配方式的差别与选型见 [缓冲区管理与零拷贝](./buffer.md)。
 
 ```bash
 # 必须在加载 vid_v4l2 之前设置，否则报 -EBUSY
@@ -101,6 +96,8 @@ modprobe gdc_v4l_drv
 modprobe pym_v4l_drv
 modprobe vid_v4l2 scene=0
 ```
+
+使用 KANKAN 相机模组（sc233hgs、isx031、og05d1s）时，解串器与串行器对应 `max96712`、`max96717f`（sc233hgs、isx031）与 `max9295d`（og05d1s），sensor 驱动为 `sc233hgs`、`isx031`、`og05d1s`，加载顺序同上；示例目录的 `script/switch_hbn_to_v4l2.sh` 与 `script/install_sensor_sc233hgs_isx031_og05d1s.sh` 封装了步骤 2 与本步，`script/scene_preset.sh` 封装了场景加载，见 [示例代码介绍](../multimedia_sample/overview.md#板端配置脚本)。
 
 </DocScope>
 
@@ -245,7 +242,7 @@ rmmod vid_v4l2
 modprobe vid_v4l2 scene=5          # 或 scene_table="{...}"
 ```
 
-前提是没有进程占用 `/dev/video*`。不带参数执行 `modprobe vid_v4l2` 时，会应用 `/etc/modprobe.d/vid_table.conf` 中的默认场景。
+前提是没有进程占用 `/dev/video*`。不带参数执行 `modprobe vid_v4l2` 时，会应用 `/etc/modprobe.d/vid_table.conf` 中的默认场景。示例目录的 `script/switch_scene.sh -s <编号> | -t <链路表>` 封装了上述卸载与加载，并在 `isp_service` 未运行时启动它，见 [示例代码介绍](../multimedia_sample/overview.md#板端配置脚本)。
 
 ## 切回 HBN 模式
 
@@ -254,8 +251,8 @@ modprobe vid_v4l2 scene=5          # 或 scene_table="{...}"
 ```bash
 for m in vid_v4l2 v4l2_cim v4l_mipicsi hobot_ynr_v4l2 gdc_v4l_drv \
          pym_v4l_drv hobot_isp_v4l2 v4l2-mem2mem videobuf2-dma-contig \
-         isx031 sc233hgs ar0820 d457 g300 imx219 \
-         max96717f max9295a max96712; do
+         isx031 sc233hgs og05d1s ar0820 d457 g300 imx219 \
+         max96717f max9295d max9295a max96712; do
     rmmod $m 2>/dev/null
 done
 for m in hobot_sensor hobot_deserial hobot_isp hobot_cim hobot_mipicsi \

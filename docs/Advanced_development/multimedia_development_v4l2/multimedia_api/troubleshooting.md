@@ -29,6 +29,7 @@ description: "V4L2 模式的故障定位：驱动、节点、链路、数据四�
 | 加载后没有 `/dev/video*` | 驱动层 | 前端模块未加载或顺序不对；`vid_v4l2` 必须最后加载 |
 | 节点在，链路计数为 0 | 链路层 | 未指定 `scene`/`scene_table`，或实体名写错 |
 | `--get-fmt-video` 报 `Invalid argument` | 数据层 | 未接模组或 sensor 驱动未加载，格式未建立 |
+| `STREAMON` 返回 `Remote I/O error` | 链路层 | sensor 起流失败：`dmesg` 看该 sensor 的 `s_stream` 日志与 serdes 读寄存器错误（如 `max96717f_read_reg: error`、`serdes wiring failed`），核对模组供电与 GMSL 链路 |
 | `DQBUF` 一直阻塞 | 链路层 | 上游无帧：核对 sensor 供电、MIPI 链路、`isp_service` 是否运行；I2C 与 MIPI 层面的排查见 [Camera Sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
 | 图像全黑或全绿 | 数据层 | 曝光未收敛（增大 `--stream-skip`）、镜头遮挡、sensor 初始化失败 |
 | 图像错位、撕裂或边缘彩色条纹 | 数据层 | 解码行宽与上报的 `Bytes per Line` 不一致 |

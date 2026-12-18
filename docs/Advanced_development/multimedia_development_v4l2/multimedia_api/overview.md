@@ -26,7 +26,7 @@ V4L2 是相机子系统的标准 Linux 接口。系统默认以 HBN 模式运行
 - 使用 GDC 畸变校正：链路配置与参数下发
 - 排障：按驱动、节点、链路、数据四层定位
 
-**多媒体应用开发**介绍示例代码：示例代码介绍、各示例使用说明与硬编解码验证。
+**多媒体应用开发**介绍示例代码：示例代码介绍与各示例使用说明，其中 FFmpeg 与 GStreamer 硬件编码各有一页。
 
 ### 如何使用文档
 
@@ -55,7 +55,7 @@ V4L2 接口覆盖相机接入与图像处理链路：
 
 各模块的硬件框图与规格见 [多媒体系统概述](/Advanced_development/multimedia_development/multimedia_api)；sensor 驱动编写见 [V4L2 Camera 调试总览](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/v4l2)。
 
-不通过本相机 V4L2 设备提供的能力：STITCH 拼接、显示输出。编解码由 VPU 的独立 V4L2 M2M 设备提供，与相机链路分开，验证方法见「多媒体应用开发」的「硬编解码验证」。这些功能与 V4L2 模式并存。
+不通过本相机 V4L2 设备提供的能力：STITCH 拼接、显示输出。编解码由 VPU 提供，与相机链路分开：设备树 `v4l2m2m` 模式下是 `wave5` 的 V4L2 M2M 设备，供 FFmpeg 与 GStreamer 使用；`mediacodec` 模式下走厂商 MediaCodec 接口。两种模式互斥，切换方法与示例见「多媒体应用开发」的 sample_ffmpeg、sample_gstreamer 与 sample_capture_encode 使用说明。这些功能与 V4L2 模式并存。
 
 ## 环境检查
 

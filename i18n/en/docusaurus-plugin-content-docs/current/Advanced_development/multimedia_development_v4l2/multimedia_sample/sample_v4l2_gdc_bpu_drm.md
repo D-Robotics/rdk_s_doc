@@ -1,139 +1,156 @@
 ---
 sidebar_position: 7
-title: "sample_v4l2_gdc_bpu_drm User Guide"
-description: "Full-chain sample: GDC correction, BPU inference and DRM display with a zero-copy frame path"
+title: "sample_capture_gdc_display User Guide"
+description: "GDC display sample: the camera is captured and displayed after correction by the GDC entity against a mesh; the mesh is selected automatically by sensor, and the CPU scales when the sizes do not match"
 ---
 
-# sample_v4l2_gdc_bpu_drm User Guide
+# sample_capture_gdc_display User Guide
 
 ## Overview
 
-`sample_v4l2_gdc_bpu_drm` demonstrates a zero-copy inference-and-display chain: GDC hardware crops and scales the camera input to 672 x 672 per the mesh, so the capture node outputs the model input size directly; the same capture buffer serves both as the BPU input (sysMem alias of its physical address) and as the DRM scanout surface — no CPU copy anywhere in the frame path. Detection boxes are drawn on a separate ARGB OSD plane, never into the video buffer.
+`sample_capture_gdc_display` adds GDC (Geometric Distortion Correction) on top of [sample_capture_display User Guide](./sample_v4l2_drm.md): when the capture node is opened, the mesh file is passed down to the GDC entity in the link through `V4L2_CID_DR_GDC_ATTR`; camera frames enter the capture node after GDC correction and are then sent to the DRM plane either zero copy or scaled on the CPU, following the rules of the display sample. The mesh is 1:1: both the GDC input and output sizes equal the frame size of the capture node, and the correction only changes pixel positions, with no cropping or scaling.
 
 ```mermaid
 flowchart LR
-    A[Camera Sensor] --> B[GDC<br/>mesh crop+scale to 672x672]
-    B --> C[v4l2 capture node]
-    C --> D[BPU inference YOLOv5x]
-    C --> E[DRM video plane]
-    F[OSD overlay<br/>boxes in ARGB] --> G[Monitor]
-    D -.boxes.-> F
-    E --> G
+    A[Camera Sensor] --> B[ISP]
+    B --> C[GDC entity<br/>corrected against the mesh]
+    C --> D[v4l2 capture node]
+    D -->|size equals display mode| F[DRM video plane]
+    D -->|size differs from display mode| E[CPU scaling]
+    E --> F
+    F --> G[Monitor]
 ```
+
+The mesh file does not need to be given on the command line: the program follows the enabled links of the media controller upstream to find the entity of type sensor, and the first field of the entity name `"<driver> <bus>-<address>"` is the sensor driver name. The program then builds the file name `../res/gdc/<driver>_<width>x<height>.bin` from the discrete frame size of the node; the path is resolved relative to the directory of the executable, so the sample can run from any working directory. The only mesh shipped with the repository is `sc233hgs_1920x1080.bin`; other sensors require a self-generated mesh passed with `--gdc-file`.
 
 ## Source code and directory layout
 
-The sample sources are at `/app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm`:
+The sample sources are at `/app/multimedia_samples_v4l2/sample_capture_gdc_display`, laid out as follows:
 
 ```shell
-── sample_v4l2_gdc_bpu_drm
-   ├── v4l2_gdc_bpu_drm.c   # sample main program
-   ├── v4l2_gdc_bpu_drm     # prebuilt binary
-   ├── drm_display.o        # vendor DRM wrapper objects
-   ├── drm_osd.o
-   └── Makefile
+── sample_capture_gdc_display
+   ├── sample_capture_gdc_display.c   # sample main program: sensor lookup, mesh delivery, display
+   ├── Makefile                       # same as sample_capture_display; links libhbmem and libdrm
+   ├── *.o                            # object files left by make
+   └── sample_capture_gdc_display     # executable produced by make
+── res
+   └── gdc
+       └── sc233hgs_1920x1080.bin     # bundled mesh: <sensor driver>_<width>x<height>.bin
 ```
-
-The GDC mesh JSON configs and notes live under `../sample_v4l2_bpu/mesh/`.
-
-## Prerequisites
-
-### 1. The scene table must route through a GDC entity
-
-The mesh is delivered with `V4L2_CID_DR_GDC_ATTR` on the capture node, and a video node forwards extended controls only to its directly upstream subdevice — so the `vid_v4l2` scene table must route the camera through a GDC entity, for example:
-
-```bash
-# RAW sensor (through the ISP): cim -> isp -> gdc -> video
-modprobe vid_v4l2 'scene_table={cim4-0,1,isp0-4,0,1}{isp0-4,0,gdc0-0,0,1}{gdc0-0,0,video,0,1}'
-# YUV sensor (direct): cim -> gdc -> video
-modprobe vid_v4l2 'scene_table={cim4-2,1,gdc0-2,0,1}{gdc0-2,0,video,0,1}'
-```
-
-Without GDC in the scene, the sample fails at `S_EXT_CTRLS(GDC_ATTR)` with `Invalid argument`. See [Switching to V4L2 Mode](../multimedia_api/mode_switch.md) for loading and changing scene tables.
-
-### 2. Generate the mesh binary
-
-`mesh/` provides JSON configs for common cameras:
-
-| Config | Input size | Camera |
-| --- | --- | --- |
-| `gdc_672_crop_1080p.json` | 1920 x 1080 | sc233hgs |
-| `gdc_672_crop_1536p.json` | 1920 x 1536 | isx031 |
-| `gdc_672_crop_5mp.json` | 2592 x 1944 | og05d1s |
-
-The image ships the generator sources; build it and produce the bin from a JSON:
-
-```bash
-cd /app/multimedia_samples/sample_gdc/2-generate_bin
-gcc -O0 -o generate_bin generate_bin.c gdc_json_parser.c \
-    -I/usr/hobot/include -I/usr/include/cjson/ -L/usr/hobot/lib -lvpf -lvio -lcam -lhbmem
-./generate_bin -c /app/multimedia_v4l2/sample_v4l2_bpu/mesh/gdc_672_crop_5mp.json -o gdc672_5mp.bin
-```
-
-### 3. Release the DRM master
-
-If a desktop session is running, first `systemctl isolate multi-user.target` (see [sample_v4l2_drm](./sample_v4l2_drm.md)).
 
 ## Build
 
+Run `make` in the source directory to build the sample:
+
 ```shell
-cd /app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm
+cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 make
 ```
 
 ## Running
 
-### How to run
+### Preparations before running
 
-```bash
-cd /app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm
-./v4l2_gdc_bpu_drm -d /dev/video0 --gdc-mesh gdc672_5mp.bin --gdc-in 2592x1944 --seconds 15
+#### Verified environment
+
+The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#示例运行环境).
+
+Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#板端配置脚本); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+
+```shell
+cd /app/multimedia_samples_v4l2
+sh script/switch_hbn_to_v4l2.sh                         # Unload the HBN drivers, load the V4L2 drivers and start isp_service
+sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # Load the deserializer, serializers and sensor drivers of the KANKAN modules
+sh script/scene_preset.sh gdc_enable                    # Load scene table T2, which includes GDC
+sh script/desktop.sh stop                               # Release the DRM master; run sh script/desktop.sh start after the run to restore the desktop
 ```
 
-`--gdc-mesh` is required; `--gdc-in` must match the actual camera output.
+#### Changing the environment
+
+- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#硬件使用指南).
+- Switch to V4L2 mode: the steps to unload the HBN drivers, load the V4L2 drivers and start `isp_service` are in [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+### Scene table must include a GDC entity
+
+A video node forwards extended controls only to the subdevice directly connected upstream, so the scene table must end the camera link with a GDC entity: `cim -> isp -> gdc -> video` for a RAW sensor and `cim -> gdc -> video` for a YUV sensor. Use the script to switch to the built-in scene table with GDC (the T2 table of `scene_preset.sh` on RDK S100):
+
+```shell
+sh /app/multimedia_samples_v4l2/script/scene_preset.sh gdc_enable
+```
+
+When the scene table has no GDC entity, the program fails while opening the capture node with the message `the scene must route the camera through a GDC entity`; `scene_preset.sh gdc` in the message corresponds to the script argument `gdc_enable`.
+
+### Preparing the mesh file
+
+| Sensor | Node frame size | Mesh file |
+| --- | --- | --- |
+| sc233hgs | 1920 x 1080 | Bundled `res/gdc/sc233hgs_1920x1080.bin` |
+| Other sensors | Determined by the node | Specify with `--gdc-file`; the file contents must match the node frame size |
+
+The mesh is generated from a JSON configuration by the tool in `/app/multimedia_samples/sample_gdc/2-generate_bin/` shipped with the image: run `make` in that directory to build `generate_bin`, then run `./generate_bin -c <config>.json -o <output>.bin`; set both `inputRes` and `outputRes` in the JSON to the node frame size. `gdc_bin_custom_config.json` in the same directory is a configuration example. This verification covered only the bundled sc233hgs mesh.
+
+### Other requirements
+
+A monitor connected to HDMI, the DRM master released and the camera link ready, the same as the prerequisites in [sample_capture_display User Guide](./sample_v4l2_drm.md). `--no-display` mode neither claims the DRM master nor needs a monitor.
+
+### Running the sample
+
+```shell
+cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
+./sample_capture_gdc_display -d 0                              # mesh selected automatically, with display
+./sample_capture_gdc_display -d 0 -m 1280x720                  # specify the display mode, CPU scaling
+./sample_capture_gdc_display -d 6 --gdc-file /path/to/mesh.bin # specify the mesh
+./sample_capture_gdc_display -d 0 --no-display --save /tmp/first.nv12   # capture only, save the first frame
+./sample_capture_gdc_display -l                                # list the display modes
+```
 
 ### Options
 
 | Option | Meaning |
 | --- | --- |
-| `-d` | Capture node |
-| `--gdc-mesh` | GDC mesh bin file, required |
-| `--gdc-in` | GDC input size in `WxH` form, matching the camera output |
-| `-m` / `-l` | Model file and label file, same defaults as [sample_v4l2_bpu](./sample_v4l2_bpu.md) |
-| `--frames` / `--seconds` | Frame count or run time |
-| `--score` / `--nms` | Detection score threshold and NMS threshold |
-| `--no-osd` | Disable the OSD overlay |
+| `-d N` | Number of the capture node `/dev/videoN`; the first capture node is used when omitted |
+| `-m WxH` | Display mode; must be among the resolutions listed by `-l`. Defaults to the preferred mode of the monitor's EDID (Extended Display Identification Data) |
+| `--gdc-file BIN` | Mesh used instead of the automatically selected one; its size must match the node frame size |
+| `--no-display` | Capture without display; does not claim the DRM master |
+| `--save FILE` | Save the first frame as raw NV12 (Y plane followed by the UV plane, stride padding preserved) |
+| `-l` | List the display modes and exit |
 
-### Sample output
+Exit code: 1 when the mesh is not found or fails to be delivered, the DRM master cannot be acquired, the mode is not in the EDID list or no frame is captured; otherwise 0.
 
-og05d1s module (2592 x 1944 @ 30 fps), GDC scene table `cim4-0 -> isp0-4 -> gdc0-0 -> video`, running 15 seconds:
+### Expected output
+
+RDK S100 connected to a 1080p monitor, sc233hgs module (1920 x 1080 @ 30 fps). In the `gdc_enable` scene the link is `cim4-0 -> isp1-5 -> gdc0-1 -> /dev/video0`; stopped with Ctrl-C after 10 s (run recorded on 2026-12-16, when the directory was named `/app/multimedia_v4l2`; it is now `/app/multimedia_samples_v4l2`, so the mesh path is now `/app/multimedia_samples_v4l2/sample_capture_gdc_display/../res/gdc/sc233hgs_1920x1080.bin`):
 
 ```shell
-root@ubuntu:/app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm# ./v4l2_gdc_bpu_drm -d /dev/video0 --gdc-mesh gdc672_5mp.bin --gdc-in 2592x1944 --seconds 15
-capture: /dev/video0 zero-copy NV12 672x672 (mesh gdc672_5mp.bin, in 2592x1944)
-DRM: using /dev/dri/card0 (hobot-drm)
-DRM: crtc 31, 6 planes; video 35, spare video 44 71 80, overlay 62 53
-...(DRM connector and mode info)
+/dev/video0: GDC mesh /app/multimedia_v4l2/res/gdc/sc233hgs_1920x1080.bin (1920x1080 in, 1920x1080 out)
+/dev/video0: NV12 1920x1080 stride=1920 size=3110400 bufs=4 phys=0x406980000 sensor=sc233hgs
 DRM display initialized ok: connector 161, crtc 31, plane 35, 1920x1080
-drm: 1920x1080, video 1080x1080 at (420,0) scale 1.607
-DRM plane geometry: src 672x672 -> dst 1080x1080 @ (420,0) within 1920x1080 output (letterbox: remainder is black)
-DRM overlay ok: 1920x1080 @ (0,0) on plane 62
-...(detection output)
-frame 450: 30.0 fps display, 449 inferred, 0 dets
-summary: 450 displayed, 29.98 fps display, 450 inferred, 33.4 ms/frame (GDC->BPU->DRM, zero-copy)
-DRM display deinit ok
+fps=30.0, 222 frames captured, 222 presented, 0 failures
 ```
 
-- The `capture:` line confirms the node now outputs the GDC-processed 672 x 672 with a 2592 x 1944 mesh input.
-- The 672 x 672 video is scaled up to 1080 x 1080 and centred; the side bars are letterbox.
-- The `summary` reports both the display rate (29.98 fps, following the 30 fps camera) and the per-frame inference time (including the zero-copy path feeding the GDC output straight to the BPU).
-- Boxes are drawn on the OSD overlay plane (plane 62); the video buffer is never written.
+- The `GDC mesh` line gives the selected mesh and its input and output sizes, both equal to the node frame size; `sensor=` is the sensor driver name identified from the media topology.
+- The camera size matches the display mode, there is no `scaling` line, and the zero-copy path is taken.
+- The last line gives the frame rate of the most recent second, the cumulative number of captured frames, the number of frames presented successfully and the number of failures.
+
+With `-m 1280x720` the CPU scaling path is taken:
+
+```shell
+DRM display initialized ok: connector 161, crtc 31, plane 35, 1280x720
+scaling 1920x1080 -> 1280x720 on the CPU, 3 output buffers
+fps=30.0, 130 frames captured, 130 presented, 0 failures
+```
+
+`--no-display --save /tmp/first.nv12` only captures; the stream keeps running after the first frame is written to disk, and no presentation statistics are printed on exit:
+
+```shell
+saved /tmp/first.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+fps=30.0, 118 frames captured
+```
 
 ## Troubleshooting
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
-| `S_EXT_CTRLS(GDC_ATTR)` returns `Invalid argument` | The scene table has no GDC entity | Reload a `scene_table` with GDC per the prerequisites |
-| Wrong aspect ratio | The mesh JSON input size does not match the camera | Pick the matching mesh config and pass `--gdc-in` accordingly |
-| DRM initialization fails | Desktop holds the DRM master | `systemctl isolate multi-user.target` and retry |
-| Node format anomalies after switching from this sample | With a GDC scene table the node no longer enumerates discrete NV12 frame sizes | Reload the scene table without GDC for samples relying on format enumeration (such as stitch) |
+| `cannot read GDC mesh .../<driver>_<width>x<height>.bin: No such file or directory` | `res/gdc/` has no mesh for this sensor and resolution (the repository ships only the sc233hgs 1080p one) | Generate the mesh as described in the prerequisites and pass it with `--gdc-file`, or place the file in `res/gdc/` following the naming rule |
+| `no sensor found in the media graph; pass --gdc-file` | No sensor entity found in the media topology | Pass the mesh with `--gdc-file` |
+| `the scene must route the camera through a GDC entity` | The current scene table has no GDC entity, so the mesh cannot be delivered | Run `sh script/scene_preset.sh gdc_enable` and retry |
+| Display-related errors and picture problems | Same as the display sample | See Troubleshooting in [sample_capture_display User Guide](./sample_v4l2_drm.md) |

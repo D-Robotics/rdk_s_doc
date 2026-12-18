@@ -31,6 +31,7 @@ Switching between HBN and V4L2 is all-or-nothing: when a half-switched state app
 | No `/dev/video*` after loading | Driver | Front-end modules missing or wrong order; `vid_v4l2` must be last |
 | Nodes present, link count is 0 | Link | No `scene`/`scene_table` passed, or an entity name is wrong |
 | `--get-fmt-video` returns `Invalid argument` | Data | No module connected or sensor driver not loaded; format not established |
+| `STREAMON` returns `Remote I/O error` | Link | Sensor failed to start streaming: check `dmesg` for that sensor's `s_stream` log and serdes register read errors (such as `max96717f_read_reg: error`, `serdes wiring failed`), and verify module power and the GMSL link |
 | `DQBUF` blocks forever | Link | No frames upstream: check sensor power, MIPI link and whether `isp_service` runs; for I2C and MIPI level debugging see the [camera sensor FAQ](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/camera_faq) |
 | Image entirely black or green | Data | Exposure not converged (increase `--stream-skip`), lens covered, or sensor init failed |
 | Image shifted, torn or striped at the edges | Data | Decoding with a line width other than the reported `Bytes per Line` |

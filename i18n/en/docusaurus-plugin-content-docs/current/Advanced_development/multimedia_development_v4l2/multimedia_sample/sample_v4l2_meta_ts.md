@@ -1,99 +1,122 @@
 ---
 sidebar_position: 3
-title: "sample_v4l2_meta_ts User Guide"
-description: "Metadata sample: reads the metadata node paired with a capture node and prints frame id, camera id and timestamps"
+title: "sample_capture_metadata User Guide"
+description: "Metadata reading sample: streams the capture node and its paired meta node at the same time and prints the vb2 timestamp and HBTS hardware timestamp frame by frame"
 ---
 
-# sample_v4l2_meta_ts User Guide
+# sample_capture_metadata User Guide
 
 ## Overview
 
-Every capture node has a paired metadata node (sysfs name `<capture node name>-meta`) that yields one HBTS record per video frame. `sample_v4l2_meta_ts` opens the capture node and its paired metadata node at the same time, prints the frame id, camera id and hardware timestamps from each HBTS record side by side with the software (vb2) timestamp of the video frame, and is used to verify multi-camera time-sync accuracy.
+Every video capture node in the V4L2 camera stack has a paired metadata node (sysfs name `<capture node name>-meta`), and one HBTS metadata record is produced in step with each frame while the video node is streaming. `sample_capture_metadata` opens the capture node and the paired meta node at the same time, prints the vb2 sequence number and software timestamp of each video frame together with the hardware timestamps in the HBTS record, and after stopping reports the frame rate and the interval between adjacent records; it is used to verify the accuracy of multi-camera time synchronization.
 
 ```mermaid
 flowchart LR
-    A[Camera Sensor] --> B[v4l2 capture node]
-    B --> C[Video frames<br/>vb2 software timestamps]
-    B --> D[Paired meta node<br/>HBTS hardware timestamps]
-    C --> E[Side-by-side print and stats]
-    D --> E
+    A[Camera Sensor] --> B[v4l2 capture node<br/>vb2 sequence number and software timestamp]
+    B --> C[Paired meta node<br/>HBTS hardware timestamps]
+    B --> D[Per-frame printing and statistics]
+    C --> D
 ```
+
+All timestamps in an HBTS record are in nanoseconds: `ts` is the monotonic clock (CLOCK_MONOTONIC) reading at the frame-start interrupt, `sys` is the realtime clock reading at the same instant, `trig` is the time of the most recent lpwm trigger pulse, `fs` is the frame-start latch time and `fe` is the frame-end sample time. Multi-camera alignment is based on these hardware timestamps; the vb2 timestamp is the software time recorded by the driver at dequeue and is for reference only.
 
 ## Source code and directory layout
 
-The sample sources are at `/app/multimedia_v4l2/sample_v4l2_meta_ts`:
+The sample sources are at `/app/multimedia_samples_v4l2/sample_capture_metadata`, with the following layout:
 
 ```shell
-── sample_v4l2_meta_ts
-   ├── v4l2_meta_ts.c   # sample main program
-   ├── v4l2_meta_ts     # prebuilt binary
-   └── Makefile
+── sample_capture_metadata
+   ├── sample_capture_metadata.c   # Sample main program
+   ├── Makefile
+   └── sample_capture_metadata     # Executable produced by make
 ```
 
-The paired metadata node is located automatically from the capture node passed with `-d` by looking up the sysfs name; no manual wiring is needed.
+The paired meta node is found automatically by `v4l2_meta_capture_find_node()` in the shared wrapper `../common/v4l2_meta_capture.c` from the sysfs name of the capture node; no manual specification is needed.
 
 ## Build
 
+Run `make` in the source directory to build the sample:
+
 ```shell
-cd /app/multimedia_v4l2/sample_v4l2_meta_ts
+cd /app/multimedia_samples_v4l2/sample_capture_metadata
 make
 ```
 
 ## Running
 
-### How to run
+### Preparations before running
 
-```bash
-cd /app/multimedia_v4l2/sample_v4l2_meta_ts
-./v4l2_meta_ts -d /dev/video0 --frames 20
+#### Verified environment
+
+The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#示例运行环境).
+
+Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#板端配置脚本); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+
+```shell
+cd /app/multimedia_samples_v4l2
+sh script/switch_hbn_to_v4l2.sh                         # Unload the HBN drivers, load the V4L2 drivers and start isp_service
+sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # Load the deserializer, serializers and sensor drivers of the KANKAN modules
+sh script/scene_preset.sh gdc_disable                   # Load scene table T1, which has no GDC
 ```
+
+#### Changing the environment
+
+- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#硬件使用指南).
+- Switch to V4L2 mode: the steps to unload the HBN drivers, load the V4L2 drivers and start `isp_service` are in [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+### Running the sample
+
+```shell
+cd /app/multimedia_samples_v4l2/sample_capture_metadata
+./sample_capture_metadata -d /dev/video6
+```
+
+The program runs continuously; stop it with Ctrl-C or SIGTERM.
 
 ### Options
 
 | Option | Meaning |
 | --- | --- |
-| `-d` | Capture node; the paired metadata node is found automatically |
-| `--frames` | Frame count, default 90 |
+| `-d /dev/videoN` | Device path of the capture node, required; the program locates its paired meta node automatically |
 
-### Sample output
+### Expected output
 
-og05d1s module (2592 x 1944 @ 30 fps), 20 frames:
+og05d1s stereo module (2592 x 1944 @ 30 fps), Ctrl-C after running for 5 s:
 
 ```shell
-root@ubuntu:/app/multimedia_v4l2/sample_v4l2_meta_ts# ./v4l2_meta_ts -d /dev/video0 --frames 20
-video: /dev/video0 NV12 2592x1944 bufs=4 mode=MMAP(driver)
-meta node: /dev/video1
-meta format: 'HBTS' buffer size 72
-f1   v2 rtc+valid fid=274   cam=0 mono=9627752367500 sys=1796915924133056175 trig=9644133269728 fs=9644154358246 fe=9644181610800 dt=0.000ms vb2=9627784384000
-f2   v2 rtc+valid fid=275   cam=0 mono=9627785698500 sys=1796915924166387425 trig=9644166595384 fs=9644187739794 fe=9644214991356 dt=33.327ms vb2=9627817717000
-...
-f20  v2 rtc+valid fid=293   cam=0 mono=9628285767825 sys=1796915925166449025 trig=9644666665710 fs=9644687753648 fe=9644715006222 dt=33.349ms vb2=9628317772000
-video: 20 frames, 30.00 fps (vb2 timestamps)
-summary: 20 hbts records, hw dt mean 33.333 ms, max 33.349 ms
+root@drobot:/app/multimedia_samples_v4l2/sample_capture_metadata# ./sample_capture_metadata -d /dev/video6
+video: /dev/video6 NV12 2592x1944 bufs=4 mode=MMAP(driver)
+meta: /dev/video7 HBTS bufs=8
+[video] /dev/video6 58 135721644481000
+[meta] /dev/video7 58 ts=135722370054475 sys=1797567826062903120 trig=135737033325656 fs=135737037720248 fe=135737064972822
+[video] /dev/video6 59 135721677810000
+[meta] /dev/video7 59 ts=135722403383075 sys=1797567826096231619 trig=135737066651312 fs=135737071076422 fe=135737098298478
+... (omitted)
+video: 134 frames, 30.00 fps (vb2 timestamps)
+summary: 134 hbts records, hw dt mean 33.333 ms, max 33.458 ms
 ```
 
-Field description:
+Output fields:
 
 | Field | Meaning |
 | --- | --- |
-| `f` | Video frame number (program counter) |
-| `v` | HBTS record version |
-| `rtc+valid` | Timestamp domain (rtc) with the metadata-valid bit set |
-| `fid` | Hardware frame id, incremented per sensor frame |
-| `cam` | Camera id, distinguishing sources in a multi-camera system |
-| `mono` | Timestamp in the mono time domain (ns) |
-| `sys` | Timestamp in the system time domain (ns) |
-| `trig` / `fs` / `fe` | Trigger, frame-start and frame-end timestamps in the global time domain (ns); multi-camera alignment keys on `fs` |
-| `dt` | `mono` gap between adjacent HBTS records; staying near the frame period means steady streaming |
-| `vb2` | Software timestamp of the video frame at dequeue (ns), printed next to `mono` for comparison |
+| Columns 2 and 3 of the `[video]` line | vb2 sequence number (the driver's frame count) and vb2 timestamp (ns) |
+| Column 2 of the `[meta]` line | Frame number of the HBTS record (hardware frame count) |
+| `ts` | Monotonic clock timestamp at the frame-start interrupt (ns) |
+| `sys` | Realtime clock timestamp at the same instant (ns) |
+| `trig` | Timestamp of the most recent lpwm trigger pulse (ns) |
+| `fs` / `fe` | Timestamps of the frame-start latch and the frame-end sample (ns) |
+| `dt` | Interval between the `ts` of adjacent HBTS records; the `summary` line gives the mean and the maximum |
 
-- The `video:` line reports the fps from vb2 timestamps; the `summary:` line reports the HBTS record count plus the mean and max gap. For a 30 fps camera the mean `dt` should be about 33.3 ms.
-- In this example the paired metadata node of `/dev/video0` is `/dev/video1`. Node numbers shift with the set of video devices in the system — trust the `meta node:` line the program prints.
+- The `meta:` line is the paired node found automatically by the program; in this example `/dev/video6` is paired with `/dev/video7`. Node numbers change with the scene and the video devices in the system, so rely on this line.
+- For a 30 fps camera the mean `dt` should be about 33.3 ms; a maximum close to the mean indicates that frames are produced evenly.
+- The `summary` line reports interval statistics only when there are at least 3 records; otherwise it prints only `summary: N hbts records`.
+- Capture nodes routed directly from CIM (bypassing the ISP) also have a paired meta node and HBTS records; this was verified on `/dev/video4` of the isx031 (paired with `/dev/video5`).
 
 ## Troubleshooting
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
-| `no paired meta node for /dev/videoN` | A metadata node or non-capture node was passed | Confirm with `v4l2-ctl -d /dev/videoN --all` that the Card type is a `vs-video` capture node |
-| `meta format` is not `HBTS` | The image lacks HBTS metadata support | Confirm the image is 5.3.0 or newer |
-| `dt` jitter grows over a long run | High system load or power-saving policies | Reduce load and retry; check the CPU frequency policy if needed |
+| `S_FMT: Invalid argument` | `-d` was given a meta node or another non-capture node | Pass a `vs-videoN` video node instead; meta node names carry the `-meta` suffix |
+| `unexpected meta payload ... this module reads HBTS` | The node's metadata format is not HBTS | Confirm the image is 5.3.0 or later |
+| `no paired meta node for /dev/videoN` | There is no `<node name>-meta` in sysfs | Confirm the scene is loaded and the node is a `vs-videoN` capture node |
+| The `dt` maximum deviates noticeably from the mean | The streaming interval jitters when the system load is high | Reduce the load and retry |

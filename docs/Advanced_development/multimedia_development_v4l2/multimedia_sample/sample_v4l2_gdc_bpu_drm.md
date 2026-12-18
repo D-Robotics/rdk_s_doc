@@ -1,141 +1,156 @@
 ---
 sidebar_position: 7
-title: "sample_v4l2_gdc_bpu_drm 使用说明"
-description: "全链路示例：GDC 校正、BPU 推理与 DRM 显示，帧路径零拷贝，检测框绘制在独立 OSD 平面"
+title: "sample_capture_gdc_display 使用说明"
+description: "GDC 显示示例：相机经 GDC 实体按 mesh 校正后采集显示，mesh 按 sensor 自动选择，尺寸不匹配时 CPU 缩放"
 ---
 
-# sample_v4l2_gdc_bpu_drm 使用说明
+# sample_capture_gdc_display 使用说明
 
 ## 功能概述
 
-`sample_v4l2_gdc_bpu_drm` 演示零拷贝的推理显示全链路：GDC 硬件按 mesh 把相机输入裁剪缩放到 672 x 672，采集节点直接输出模型输入尺寸；同一块采集缓冲既作为 BPU 输入（sysMem 别名其物理地址），又作为 DRM 扫描输出，帧路径全程无 CPU 拷贝。检测框绘制在独立的 ARGB OSD 平面，不写视频缓冲。
+`sample_capture_gdc_display` 在 [sample_capture_display 使用说明](./sample_v4l2_drm.md) 的基础上加入 GDC（Geometric Distortion Correction）：打开采集节点时把 mesh 文件通过 `V4L2_CID_DR_GDC_ATTR` 下发给链路中的 GDC 实体，相机帧经 GDC 校正后进入采集节点，再按显示示例的规则零拷贝或 CPU 缩放后送 DRM 平面。mesh 是 1:1 的，GDC 的输入与输出尺寸都等于采集节点的帧尺寸，校正只改变像素位置，不裁剪也不缩放。
 
 ```mermaid
 flowchart LR
-    A[Camera Sensor] --> B[GDC<br/>mesh 裁剪缩放 672x672]
-    B --> C[v4l2 采集节点]
-    C --> D[BPU 推理 YOLOv5x]
-    C --> E[DRM 视频平面]
-    F[OSD overlay<br/>检测框 ARGB] --> G[显示器]
-    D -.检测框.-> F
-    E --> G
+    A[Camera Sensor] --> B[ISP]
+    B --> C[GDC 实体<br/>按 mesh 校正]
+    C --> D[v4l2 采集节点]
+    D -->|尺寸与显示模式一致| F[DRM 视频平面]
+    D -->|尺寸不一致| E[CPU 缩放]
+    E --> F
+    F --> G[显示器]
 ```
+
+mesh 文件不需要在命令行指定：程序沿 media controller 的已启用链路向上游找到类型为 sensor 的实体，实体名 `"<驱动名> <总线>-<地址>"` 的第一段就是 sensor 驱动名。程序再用节点的离散帧尺寸拼出文件名 `../res/gdc/<驱动名>_<宽>x<高>.bin`，路径相对于可执行文件所在目录解析，因此可以在任意工作目录运行。仓库自带的 mesh 只有 `sc233hgs_1920x1080.bin`，其他 sensor 需要用 `--gdc-file` 指定自行生成的 mesh。
 
 ## 代码位置及目录结构
 
-示例源码路径为 `/app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm`，代码结构如下：
+示例源码路径为 `/app/multimedia_samples_v4l2/sample_capture_gdc_display`，代码结构如下：
 
 ```shell
-── sample_v4l2_gdc_bpu_drm
-   ├── v4l2_gdc_bpu_drm.c   # 示例主程序
-   ├── v4l2_gdc_bpu_drm     # 预编译产物
-   ├── drm_display.o        # vendor DRM 封装的目标文件
-   ├── drm_osd.o
-   └── Makefile
+── sample_capture_gdc_display
+   ├── sample_capture_gdc_display.c   # 示例主程序：sensor 查找、mesh 下发、显示
+   ├── Makefile                       # 与 sample_capture_display 相同，链接 libhbmem、libdrm
+   ├── *.o                            # make 留下的目标文件
+   └── sample_capture_gdc_display     # make 生成的可执行文件
+── res
+   └── gdc
+       └── sc233hgs_1920x1080.bin     # 自带 mesh：<sensor 驱动名>_<宽>x<高>.bin
 ```
-
-GDC mesh 的 JSON 配置与说明在 `../sample_v4l2_bpu/mesh/` 目录。
-
-## 前置条件
-
-### 场景表须经过 GDC 实体
-
-mesh 通过 `V4L2_CID_DR_GDC_ATTR` 下发给采集节点，而视频节点只把扩展控制转发给直接相连的上游子设备，因此加载 `vid_v4l2` 时场景表必须让相机链路经过一个 GDC 实体，例如：
-
-```bash
-# RAW sensor（经 ISP）：cim -> isp -> gdc -> video
-modprobe vid_v4l2 'scene_table={cim4-0,1,isp0-4,0,1}{isp0-4,0,gdc0-0,0,1}{gdc0-0,0,video,0,1}'
-# YUV sensor（直出）：cim -> gdc -> video
-modprobe vid_v4l2 'scene_table={cim4-2,1,gdc0-2,0,1}{gdc0-2,0,video,0,1}'
-```
-
-场景不带 GDC 时，示例在 `S_EXT_CTRLS(GDC_ATTR)` 处返回 `Invalid argument`。场景表的加载与更换方法见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md)。
-
-### 生成 mesh 二进制
-
-`mesh/` 目录提供对应常用相机的 JSON 配置：
-
-| 配置 | 输入尺寸 | 相机 |
-| --- | --- | --- |
-| `gdc_672_crop_1080p.json` | 1920 x 1080 | sc233hgs |
-| `gdc_672_crop_1536p.json` | 1920 x 1536 | isx031 |
-| `gdc_672_crop_5mp.json` | 2592 x 1944 | og05d1s |
-
-镜像内含生成工具源码，编译后按 JSON 生成 bin：
-
-```bash
-cd /app/multimedia_samples/sample_gdc/2-generate_bin
-gcc -O0 -o generate_bin generate_bin.c gdc_json_parser.c \
-    -I/usr/hobot/include -I/usr/include/cjson/ -L/usr/hobot/lib -lvpf -lvio -lcam -lhbmem
-./generate_bin -c /app/multimedia_v4l2/sample_v4l2_bpu/mesh/gdc_672_crop_5mp.json -o gdc672_5mp.bin
-```
-
-### 释放 DRM master
-
-桌面环境运行时先执行 `systemctl isolate multi-user.target`（见 [sample_v4l2_drm](./sample_v4l2_drm.md)）。
 
 ## 编译
 
 在源码路径下执行 `make` 命令即可完成编译：
 
 ```shell
-cd /app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm
+cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 make
 ```
 
 ## 运行
 
-### 程序运行方法
+### 运行前准备
 
-```bash
-cd /app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm
-./v4l2_gdc_bpu_drm -d /dev/video0 --gdc-mesh gdc672_5mp.bin --gdc-in 2592x1944 --seconds 15
+#### 示例验证环境
+
+本页的节点编号与运行输出来自以下验证环境，硬件连接、场景与节点编号的总体说明见 [示例运行环境](./overview.md#示例运行环境)。
+
+验证时在 `/app/multimedia_samples_v4l2` 下以 root 依次执行以下脚本。首次使用 KANKAN 相机模组时先执行 `sh script/install_dtb_overlay.sh`，让 U-Boot 加载本板的相机 dtbo（已配置时不做改动，改动后自动重启）。各脚本的作用见 [板端配置脚本](./overview.md#板端配置脚本)，手工步骤见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md)。
+
+```shell
+cd /app/multimedia_samples_v4l2
+sh script/switch_hbn_to_v4l2.sh                         # 卸载 HBN 驱动、加载 V4L2 驱动并启动 isp_service
+sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # 加载 KANKAN 模组的解串器、串行器与 sensor 驱动
+sh script/scene_preset.sh gdc_enable                    # 加载含 GDC 的场景表 T2
+sh script/desktop.sh stop                               # 释放 DRM master，跑完执行 sh script/desktop.sh start 恢复桌面
 ```
 
-`--gdc-mesh` 为必填参数；`--gdc-in` 须与相机实际输出一致。
+#### 更换验证环境
+
+- 根据自己的实际情况接线：GMSL 解串器端口与 MIPI 接口的对应关系、Sensor 模组的接法见 [硬件使用指南](./overview.md#硬件使用指南)。
+- 切换到 V4L2 模式：卸载 HBN 驱动、加载 V4L2 驱动并启动 `isp_service` 的步骤见 [切换到 V4L2 模式](../multimedia_api/mode_switch.md)。
+### 场景表经过 GDC 实体
+
+视频节点只把扩展控制转发给直接相连的上游子设备，场景表必须让相机链路以 GDC 实体收尾：RAW sensor 为 `cim -> isp -> gdc -> video`，YUV sensor 为 `cim -> gdc -> video`。用脚本切换到带 GDC 的内置场景表（RDK S100 上为 `scene_preset.sh` 的 T2 表）：
+
+```shell
+sh /app/multimedia_samples_v4l2/script/scene_preset.sh gdc_enable
+```
+
+场景表不带 GDC 实体时，程序在打开采集节点阶段失败并提示 `the scene must route the camera through a GDC entity`，提示中的 `scene_preset.sh gdc` 对应脚本参数 `gdc_enable`。
+
+### 准备 mesh 文件
+
+| sensor | 节点帧尺寸 | mesh 文件 |
+| --- | --- | --- |
+| sc233hgs | 1920 x 1080 | 自带 `res/gdc/sc233hgs_1920x1080.bin` |
+| 其他 sensor | 由节点决定 | 用 `--gdc-file` 指定，文件内容须与节点帧尺寸一致 |
+
+mesh 由镜像自带的 `/app/multimedia_samples/sample_gdc/2-generate_bin/` 工具从 JSON 配置生成：在该目录执行 `make` 编译出 `generate_bin`，再执行 `./generate_bin -c <配置>.json -o <输出>.bin`，JSON 的 `inputRes` 与 `outputRes` 都填节点的帧尺寸，同目录的 `gdc_bin_custom_config.json` 是配置示例。本次验证只覆盖了自带的 sc233hgs mesh。
+
+### 其他条件
+
+显示器接到 HDMI、释放 DRM master、相机链路就绪，与 [sample_capture_display 使用说明](./sample_v4l2_drm.md) 的前置条件相同。`--no-display` 模式不占用 DRM master，也不需要显示器。
+
+### 程序运行方法
+
+```shell
+cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
+./sample_capture_gdc_display -d 0                              # 自动选 mesh，显示
+./sample_capture_gdc_display -d 0 -m 1280x720                  # 指定显示模式，CPU 缩放
+./sample_capture_gdc_display -d 6 --gdc-file /path/to/mesh.bin # 指定 mesh
+./sample_capture_gdc_display -d 0 --no-display --save /tmp/first.nv12   # 只采集，保存首帧
+./sample_capture_gdc_display -l                                # 列出显示模式
+```
 
 ### 程序参数选项说明
 
 | 参数 | 含义 |
 | --- | --- |
-| `-d` | 采集节点 |
-| `--gdc-mesh` | GDC mesh bin 文件，必填 |
-| `--gdc-in` | GDC 输入尺寸，`WxH` 形式，与相机输出一致 |
-| `-m` / `-l` | 模型文件、标签文件，默认同 [sample_v4l2_bpu](./sample_v4l2_bpu.md) |
-| `--frames` / `--seconds` | 帧数或运行秒数 |
-| `--score` / `--nms` | 检测分数阈值、NMS 阈值 |
-| `--no-osd` | 关闭 OSD 叠加 |
+| `-d N` | 采集节点 `/dev/videoN` 的编号；不指定时取第一个采集节点 |
+| `-m WxH` | 显示模式，须在 `-l` 列出的分辨率之中；默认显示器 EDID（Extended Display Identification Data）的首选模式 |
+| `--gdc-file BIN` | 替代自动选择的 mesh，尺寸须与节点帧尺寸一致 |
+| `--no-display` | 只采集不显示，不占用 DRM master |
+| `--save FILE` | 把第一帧保存为裸 NV12（Y 平面后接 UV 平面，保留 stride 填充） |
+| `-l` | 列出显示模式后退出 |
+
+退出码：mesh 找不到或下发失败、拿不到 DRM master、模式不在 EDID 列表或没有采到帧时为 1，否则为 0。
 
 ### 运行效果
 
-og05d1s 模组（2592 x 1944 @ 30 fps），GDC 场景表 `cim4-0 → isp0-4 → gdc0-0 → video`，运行 15 秒：
+RDK S100 接 1080p 显示器，sc233hgs 模组（1920 x 1080 @ 30 fps），`gdc_enable` 场景下链路为 `cim4-0 -> isp1-5 -> gdc0-1 -> /dev/video0`，运行 10 s 后 Ctrl-C（2026-12-16 运行记录，当时目录名为 `/app/multimedia_v4l2`，现为 `/app/multimedia_samples_v4l2`，mesh 路径随之变为 `/app/multimedia_samples_v4l2/sample_capture_gdc_display/../res/gdc/sc233hgs_1920x1080.bin`）：
 
 ```shell
-root@ubuntu:/app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm# ./v4l2_gdc_bpu_drm -d /dev/video0 --gdc-mesh gdc672_5mp.bin --gdc-in 2592x1944 --seconds 15
-capture: /dev/video0 zero-copy NV12 672x672 (mesh gdc672_5mp.bin, in 2592x1944)
-DRM: using /dev/dri/card0 (hobot-drm)
-DRM: crtc 31, 6 planes; video 35, spare video 44 71 80, overlay 62 53
-...（省略，DRM 连接器与模式信息）
+/dev/video0: GDC mesh /app/multimedia_v4l2/res/gdc/sc233hgs_1920x1080.bin (1920x1080 in, 1920x1080 out)
+/dev/video0: NV12 1920x1080 stride=1920 size=3110400 bufs=4 phys=0x406980000 sensor=sc233hgs
 DRM display initialized ok: connector 161, crtc 31, plane 35, 1920x1080
-drm: 1920x1080, video 1080x1080 at (420,0) scale 1.607
-DRM plane geometry: src 672x672 -> dst 1080x1080 @ (420,0) within 1920x1080 output (letterbox: remainder is black)
-DRM overlay ok: 1920x1080 @ (0,0) on plane 62
-...（省略，检测输出）
-frame 450: 30.0 fps display, 449 inferred, 0 dets
-summary: 450 displayed, 29.98 fps display, 450 inferred, 33.4 ms/frame (GDC->BPU->DRM, zero-copy)
-DRM display deinit ok
+fps=30.0, 222 frames captured, 222 presented, 0 failures
 ```
 
-- `capture:` 行确认节点输出已是 GDC 后的 672 x 672，mesh 输入为 2592 x 1944。
-- 672 x 672 视频按显示能力放大到 1080 x 1080 居中显示，两侧黑边为 letterbox。
-- `summary` 同时给出显示帧率（29.98 fps，跟随相机 30 fps）与单帧推理耗时（含 GDC 输出直供 BPU 的零拷贝路径）。
-- 检测框画在 OSD overlay 平面（plane 62），视频缓冲不被写入。
+- `GDC mesh` 行给出选中的 mesh 与它的输入、输出尺寸，两者都等于节点帧尺寸；`sensor=` 是从 media 拓扑识别到的 sensor 驱动名。
+- 相机尺寸与显示模式一致，没有 `scaling` 行，走零拷贝路径。
+- 末行给出最近一秒的帧率、累计采集帧数、成功上屏帧数与失败次数。
+
+指定 `-m 1280x720` 时走 CPU 缩放路径：
+
+```shell
+DRM display initialized ok: connector 161, crtc 31, plane 35, 1280x720
+scaling 1920x1080 -> 1280x720 on the CPU, 3 output buffers
+fps=30.0, 130 frames captured, 130 presented, 0 failures
+```
+
+`--no-display --save /tmp/first.nv12` 只采集，首帧落盘后持续出流，停止时不打印上屏统计：
+
+```shell
+saved /tmp/first.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+fps=30.0, 118 frames captured
+```
 
 ## 常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `S_EXT_CTRLS(GDC_ATTR)` 返回 `Invalid argument` | 场景表未经过 GDC 实体 | 按"前置条件"重载带 GDC 的 `scene_table` |
-| 画面比例异常 | mesh JSON 的输入尺寸与相机实际输出不一致 | 选用对应分辨率的 mesh 配置并如实传 `--gdc-in` |
-| DRM 初始化失败 | 桌面占用 DRM master | `systemctl isolate multi-user.target` 后重试 |
-| 与拼接示例切换后节点格式异常 | GDC 场景表下节点不再枚举离散 NV12 帧尺寸 | 换回不带 GDC 的场景表再跑依赖格式枚举的示例（如拼接） |
+| `cannot read GDC mesh .../<驱动名>_<宽>x<高>.bin: No such file or directory` | `res/gdc/` 下没有该 sensor 与分辨率的 mesh（仓库只带 sc233hgs 1080p） | 按前置条件生成 mesh 后用 `--gdc-file` 指定，或把文件按命名规则放到 `res/gdc/` |
+| `no sensor found in the media graph; pass --gdc-file` | media 拓扑中找不到 sensor 实体 | 用 `--gdc-file` 指定 mesh |
+| `the scene must route the camera through a GDC entity` | 当前场景表不含 GDC 实体，mesh 无法下发 | 执行 `sh script/scene_preset.sh gdc_enable` 后重试 |
+| 显示相关的报错与画面问题 | 与显示示例相同 | 见 [sample_capture_display 使用说明](./sample_v4l2_drm.md) 的常见问题 |

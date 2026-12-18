@@ -13,7 +13,6 @@ import DocScope from '@site/src/components/DocScope';
 The system runs in HBN mode by default. Switching to V4L2 mode takes five steps: stop programs that use the camera, unload the HBN drivers, load the V4L2 drivers in order, start `isp_service`, and check readiness. The two driver stacks are mutually exclusive; only one can be bound to the camera hardware at a time.
 
 
-The system runs in HBN mode by default. Switching to V4L2 mode takes five steps: stop programs that use the camera, unload the HBN drivers, load the V4L2 drivers in order, start `isp_service`, and check readiness. The two driver stacks are mutually exclusive; only one can be bound to the camera hardware at a time.
 
 :::warning The switch interrupts the camera
 The camera pipeline restarts during the switch. Running capture or streaming programs fail. Stop them before starting.
@@ -105,6 +104,8 @@ modprobe gdc_v4l_drv
 modprobe pym_v4l_drv
 modprobe vid_v4l2 scene=0
 ```
+
+For KANKAN camera modules (sc233hgs, isx031 and og05d1s), the deserializer and serializers are `max96712`, `max96717f` (sc233hgs, isx031) and `max9295d` (og05d1s), the sensor drivers are `sc233hgs`, `isx031` and `og05d1s`, and the load order is the same as above. In the sample directory, `script/switch_hbn_to_v4l2.sh` and `script/install_sensor_sc233hgs_isx031_og05d1s.sh` wrap step 2 and this step, and `script/scene_preset.sh` wraps scene loading; see [Example Code Introduction](../multimedia_sample/overview.md#板端配置脚本).
 
 </DocScope>
 
@@ -249,7 +250,7 @@ rmmod vid_v4l2
 modprobe vid_v4l2 scene=5          # or scene_table="{...}"
 ```
 
-No process may hold `/dev/video*`. Running `modprobe vid_v4l2` without arguments applies the default scene from `/etc/modprobe.d/vid_table.conf`.
+No process may hold `/dev/video*`. Running `modprobe vid_v4l2` without arguments applies the default scene from `/etc/modprobe.d/vid_table.conf`. In the sample directory, `script/switch_scene.sh -s <number> | -t <link table>` wraps the unload and load above and starts `isp_service` when it is not running; see [Example Code Introduction](../multimedia_sample/overview.md#板端配置脚本).
 
 ## Switching back to HBN mode
 
@@ -258,8 +259,8 @@ No process may hold `/dev/video*`. Running `modprobe vid_v4l2` without arguments
 ```bash
 for m in vid_v4l2 v4l2_cim v4l_mipicsi hobot_ynr_v4l2 gdc_v4l_drv \
          pym_v4l_drv hobot_isp_v4l2 v4l2-mem2mem videobuf2-dma-contig \
-         isx031 sc233hgs ar0820 d457 g300 imx219 \
-         max96717f max9295a max96712; do
+         isx031 sc233hgs og05d1s ar0820 d457 g300 imx219 \
+         max96717f max9295d max9295a max96712; do
     rmmod $m 2>/dev/null
 done
 for m in hobot_sensor hobot_deserial hobot_isp hobot_cim hobot_mipicsi \
