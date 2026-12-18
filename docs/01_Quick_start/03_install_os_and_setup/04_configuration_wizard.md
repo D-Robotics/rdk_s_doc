@@ -173,19 +173,19 @@ sudo srpi-config
 ```
 2. 选择 `Interface Options`。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-1.png" alt="srpi-config 配置 SSH 示意图 1" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-1.png" alt="srpi-config 配置 SSH 示意图 1" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 3. 选择 `I1 SSH`。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-2.png" alt="srpi-config 配置 SSH 示意图 2" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-2.png" alt="srpi-config 配置 SSH 示意图 2" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 4. 开启 SSH：选择 `Yes`。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-3.png" alt="srpi-config 配置 SSH 示意图 3" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-3.png" alt="srpi-config 配置 SSH 示意图 3" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 5. 关闭 SSH：选择 `No`。
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-5.png" alt="srpi-config 配置 SSH 示意图 4" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/ssh-server-5.png" alt="srpi-config 配置 SSH 示意图 4" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
 
 </TabItem>

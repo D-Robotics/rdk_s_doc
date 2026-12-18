@@ -457,9 +457,3 @@ fstrim -v / && dd if=/dev/zero of=/tmp/t.bin bs=1M count=512 oflag=direct
 :::tip Troubleshooting order
 After a board has been in use for a long time, a low write speed can have several causes. Run `fstrim -v /` and re-test first: if the speed returns to normal, the cause was filesystem garbage collection and the board does not need to be replaced.
 :::
-
-## Related Documentation
-
-- [Driver Functional Unit Test](./01_overview.md)
-- [AutoTest Usage](./02_auto_test.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)

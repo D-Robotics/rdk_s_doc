@@ -636,8 +636,3 @@ On the S600, the **read bandwidth is significantly lower than the write bandwidt
 **Cause**: The cross-compilation toolchain does not match the target architecture, or execute permission was not granted after pushing the file.
 
 **Solution**: Recompile `lmbench` with an aarch64 cross toolchain, run `chmod +x` after pushing, and then execute it.
-## Related Documentation
-
-- [Driver Functional Unit Test](./01_overview.md)
-- [CPU-BPU-DDR Stress Test](./03_bpu_cpu_ddr_stress.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)

@@ -40,9 +40,3 @@ description: "Introduction and download of the RDK Studio integrated development
 ## Verification
 
 - After downloading and installing, launching RDK Studio successfully means the installation succeeded. For specific operations such as connecting to the board, compiling, and debugging, see the [RDK Studio User Manual](https://developer.d-robotics.cc/rdk_studio_doc/category/1-product-intro).
-
-## Related Documentation
-
-- [Using TogetheROS.Bot](./02_trosb.md)
-- [Development Environment and Compilation](../../07_Advanced_development/06_environment_build/01_environment_build.md)
-- [Algorithm Toolchain Development Guide](../../07_Advanced_development/10_algorithm_toolchain/01_algorithm_toolchain/01_overview.md)

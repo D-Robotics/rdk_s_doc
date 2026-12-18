@@ -93,12 +93,3 @@ See [DECODER API](../../../04_Simple_API/01_multimedia_api/cdev/03_decoder_api.m
 **Cause**: The input bitstream file does not exist, or `-w` / `-h` does not match the actual resolution of the bitstream.
 
 **Solution**: Confirm the file path is correct and the width/height parameters match the bitstream.
-
-## Related Documentation
-
-- [Python Multimedia Examples](../02_pydev/01_pydev_multimedia.md)
-- [Capture→Encode](./03_vio2encoder.md) (generates the bitstream file)
-- [RTSP→Display](./06_rtsp2display.md)
-- [DECODER (Decoder Module) API](../../../04_Simple_API/01_multimedia_api/cdev/03_decoder_api.md)
-- [DISPLAY (Display Module) API](../../../04_Simple_API/01_multimedia_api/cdev/04_display_api.md)
-- [C/C++ Demo Programming Guide](../../04_demo_support/02_c_cpp_build.md)

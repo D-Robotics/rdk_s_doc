@@ -77,8 +77,3 @@ The config.txt parsing source code is located in the U-Boot source tree of the B
 **Cause**: It was only written at the environment variable layer, and no consuming logic was added in `drobot_fdt_runtime_conf()` of `drobot_fdt_runtime_config.c`.
 
 **Solution**: Add the corresponding consuming logic to that function and rebuild U-Boot.
-
-## Related Documentation
-
-- [config.txt Configuration Guide](./00_overview.md)
-- [Development Environment and Compilation](../../07_Advanced_development/06_environment_build/01_environment_build.md)

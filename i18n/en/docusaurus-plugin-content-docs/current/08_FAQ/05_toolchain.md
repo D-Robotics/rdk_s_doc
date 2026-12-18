@@ -12,6 +12,8 @@ For toolchain issues, we recommend using the latest version first. For related d
 
 This section answers common questions about intelligent model deployment, algorithm development, and toolchain usage on D-Robotics RDK platforms.
 
+## FAQ
+
 ### Q1: What information should I provide when reporting a toolchain issue?
 **A:** When you encounter an issue with the D-Robotics algorithm toolchain and need technical support, please provide the following complete information to help us locate the problem quickly:
 1.  **Target RDK hardware platform and processor architecture:** For example, RDK S100 (BPU Nash-e), Super100P (BPU Nash-m).
@@ -272,7 +274,7 @@ Strictly follow steps 1–5 in the diagram below for model accuracy validation, 
 
 **Before troubleshooting, confirm the Docker image or conversion environment version used for the current model conversion, and keep the version information**
 
-##### 1. Verify floating-point ONNX model inference results
+#### 1. Verify floating-point ONNX model inference results
 
 In the model conversion environment, test single-image results of the floating-point ONNX model (specifically the ONNX model exported from a DL framework). Results at this step should exactly match inference results of the trained model (except for NV12 format, which may introduce slight differences).
 
@@ -312,7 +314,7 @@ Refer to the sample code steps below to confirm that inference steps, data prepr
 
 ```
 
-##### 2. Verify yaml configuration file and pre/post-processing code
+#### 2. Verify yaml configuration file and pre/post-processing code
 
 Test single-image results of the `original_float.onnx` model; they should exactly match floating-point ONNX model inference results (except for NV12 format, which may introduce slight differences due to NV12 data loss).
 
@@ -361,7 +363,7 @@ Refer to the sample code steps below to confirm that inference steps, data prepr
 
 ```
 
-##### 3. Verify that graph optimization did not introduce accuracy errors
+#### 3. Verify that graph optimization did not introduce accuracy errors
 
 Test single-image results of the optimize_float.onnx model; they should exactly match original_float.onnx inference results.
 
@@ -406,7 +408,7 @@ Refer to the sample code steps below to confirm inference steps, data preprocess
 
 ```
 
-##### 4. Verify whether quantization accuracy meets expectations
+#### 4. Verify whether quantization accuracy meets expectations
 
 Test accuracy metrics of quantized.onnx.
 
@@ -451,7 +453,7 @@ Refer to the sample code steps below to confirm inference steps, data preprocess
 
 ```
 
-##### 5. Ensure model compilation is correct and board-side inference code is correct
+#### 5. Ensure model compilation is correct and board-side inference code is correct
 
 Use the ``hb_model_verifier`` tool to verify consistency between quantized.onnx and `.bin`. Model outputs should align to at least 2–3 decimal places.
 

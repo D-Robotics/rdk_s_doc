@@ -483,11 +483,3 @@ gcc -o inference_demo demo.c \
     -I/usr/hobot/include \
     -L/usr/hobot/lib -lbpu
 ```
-
-## Related Documentation
-
-- [Python Inference API](../../../04_Simple_API/02_inference_api/02_python_api.md)
-- [Algorithm Examples](../../../03_Demos/03_algorithm_demo/01_summary.md)
-- [Model Acquisition and Placement](../../../03_Demos/04_demo_support/01_model_files.md)
-- [Use Your Own Model](../../../03_Demos/04_demo_support/04_custom_model.md)
-- [BPU/CPU/DDR Stress Test](../../04_driver_development/06_hardware_unit_test/03_bpu_cpu_ddr_stress.md)

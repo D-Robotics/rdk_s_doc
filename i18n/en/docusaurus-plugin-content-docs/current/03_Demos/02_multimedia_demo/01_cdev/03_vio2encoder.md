@@ -73,11 +73,3 @@ See [VIO API](../../../04_Simple_API/01_multimedia_api/cdev/01_vio_api.md) and [
 **Cause**: No MIPI camera is connected, or sensor initialization failed.
 
 **Solution**: Power off the board, reconnect the camera, and retry after confirming that the sensor model is supported.
-
-## Related Documentation
-
-- [Python Multimedia Examples](../02_pydev/01_pydev_multimedia.md)
-- [Video Capture](./01_vio_capture.md)
-- [VIO (Video Input) API](../../../04_Simple_API/01_multimedia_api/cdev/01_vio_api.md)
-- [ENCODER (Encoder Module) API](../../../04_Simple_API/01_multimedia_api/cdev/02_encoder_api.md)
-- [C/C++ Demo Programming Guide](../../04_demo_support/02_c_cpp_build.md)

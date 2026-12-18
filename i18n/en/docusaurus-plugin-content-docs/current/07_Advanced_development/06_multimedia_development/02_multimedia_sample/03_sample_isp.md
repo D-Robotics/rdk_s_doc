@@ -32,6 +32,10 @@ flowchart LR
 
 ## get_isp_data
 
+### Function Overview
+
+The `get_isp_data` example acquires YUV video frames from the ISP module for a single sensor: it initializes the Camera Sensor, MIPI CSI, CIM, and ISP modules, then obtains single or multiple frames interactively and saves them to files.
+
 ### Code Location and Directory Structure
 
 The source code for `get_isp_data` is located at `/app/multimedia_samples/sample_isp/get_isp_data`, with the following structure:
@@ -319,6 +323,10 @@ Pipeline 2: handle 362341 isp dump yuv 1920x1080(stride:1920), buffer size: 2073
 
 ## isp_feedback
 
+### Function Overview
+
+The `isp_feedback` example implements ISP loopback: it feeds a RAW image back into the ISP through a dummy sensor, tunes it with the corresponding ISP tuning library, and outputs the calibrated YUV image.
+
 ### Code Location and Directory Structure
 
 The source code for `isp_feedback` is located at `/app/multimedia_samples/sample_isp/isp_feedback`, with the following structure:
@@ -420,8 +428,3 @@ The program starts running and saves the following calibrated YUV images in the 
 ### Common Issues with isp_feedback
 
 - If the specified image resolution or format parameters do not match the actual loopback image, it may cause image anomalies.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

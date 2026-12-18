@@ -236,9 +236,3 @@ free(img);
 **Cause**: When `stream_file` of `sp_start_decode` is set to a file name, that file is decoded; when it is an empty string, the data must be fed manually.
 
 **Solution**: Pass an empty string as `stream_file` of `sp_start_decode`, then feed the stream data via `sp_decoder_set_image`.
-
-## Related Documentation
-
-- [ENCODER API](./02_encoder_api.md)
-- [DISPLAY API](./04_display_api.md)
-- [Decode→Display](../../../03_Demos/02_multimedia_demo/01_cdev/05_decode2display.md)

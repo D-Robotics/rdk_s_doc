@@ -49,7 +49,7 @@ modprobe vid_v4l2 'scene_table={cim4-0,1,isp0-4,0,1}{isp0-4,0,gdc0-0,0,1}{gdc0-0
 modprobe vid_v4l2 'scene_table={cim4-2,1,gdc0-2,0,1}{gdc0-2,0,video,0,1}'
 ```
 
-场景不带 GDC 时，示例在 `S_EXT_CTRLS(GDC_ATTR)` 处返回 `Invalid argument`。场景表的加载与更换方法见[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)。
+场景不带 GDC 时，示例在 `S_EXT_CTRLS(GDC_ATTR)` 处返回 `Invalid argument`。场景表的加载与更换方法见 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)。
 
 ### 2. 生成 mesh 二进制
 
@@ -108,7 +108,7 @@ cd /app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm
 
 ### 运行效果
 
-og05d1s 模组（2592 x 1944 @ 30fps），GDC 场景表 `cim4-0 → isp0-4 → gdc0-0 → video`，运行 15 秒：
+og05d1s 模组（2592 x 1944 @ 30 fps），GDC 场景表 `cim4-0 → isp0-4 → gdc0-0 → video`，运行 15 秒：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_gdc_bpu_drm# ./v4l2_gdc_bpu_drm -d /dev/video0 --gdc-mesh gdc672_5mp.bin --gdc-in 2592x1944 --seconds 15
@@ -128,7 +128,7 @@ DRM display deinit ok
 
 - `capture:` 行确认节点输出已是 GDC 后的 672 x 672，mesh 输入为 2592 x 1944。
 - 672 x 672 视频按显示能力放大到 1080 x 1080 居中显示，两侧黑边为 letterbox。
-- `summary` 同时给出显示帧率（29.98 fps，跟随相机 30fps）与单帧推理耗时（含 GDC 输出直供 BPU 的零拷贝路径）。
+- `summary` 同时给出显示帧率（29.98 fps，跟随相机 30 fps）与单帧推理耗时（含 GDC 输出直供 BPU 的零拷贝路径）。
 - 检测框画在 OSD overlay 平面（plane 62），视频缓冲不被写入。
 
 ## 常见问题

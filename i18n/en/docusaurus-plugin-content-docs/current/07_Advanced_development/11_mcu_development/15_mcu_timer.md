@@ -1,5 +1,7 @@
 ---
 sidebar_position: 15
+title: "TIMER User Guide"
+description: "TIMER User Guide"
 ---
 # TIMER User Guide
 
@@ -9,12 +11,12 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Overview
 
-This document describes the use of the MCU-side TIMER (GPT) driver, including hardware support, software architecture, configuration, and usage examples.
+This document describes the use of the MCU-side TIMER (GPT) driver, including hardware support, software architecture, configuration instructions, and usage examples.
 
-- **Positioning**: Helps users use timers on the MCU for timing, interrupt, and other functions.
-- **Target audience**: Advanced customization developers who need to develop timing functions.
-- **Prerequisites**: Understand the basic MCU framework; see [MCU Quick Start Guide](./01_basic_information.md).
-- **Relationship with other modules**: Each timer Channel can trigger an interrupt; the interrupt number and mapping are described in the Hardware Support section below.
+- **Positioning**: Help users use timers on the MCU to implement timing, interrupts, and other functions.
+- **Target audience**: Advanced customization developers who need to develop timing/counting functions.
+- **Prerequisites**: Understand the basic MCU framework; see [MCU Quick Start Guide](01_basic_information.md).
+- **Relationship with other modules**: Each Channel of the timer can trigger an interrupt; for interrupt numbers and mappings, see Hardware Support below.
 
 The default TIMER configuration is as follows:
 
@@ -40,18 +42,18 @@ The default TIMER configuration is as follows:
 ## Hardware Support
 
 <DocScope products="RDK S100">
-RDK S100 currently has 6 Instances. Each Instance has 4 Channels with 32-bit counters. Each Channel is a timer that can be used for timing and other functions.
+RDK S100 currently has 6 Instances. Each Instance has 4 Channels with 32-bit counters, and each Channel is a timer that can be used for timing and other functions.
 </DocScope>
 <DocScope products="RDK S600">
-RDK S600 currently has 10 Instances. Each Instance has 4 Channels with 32-bit counters. Each Channel is a timer that can be used for timing and other functions.
+RDK S600 currently has 10 Instances. Each Instance has 4 Channels with 32-bit counters, and each Channel is a timer that can be used for timing and other functions.
 </DocScope>
 
-Timer configuration is defined in the following macros:
+The specific configuration information of the timer is defined in the following macros:
 
 ```c
-// Path: mcu/McalCdd/Gpt/inc/Gpt_Lld.h
+//路径: mcu/McalCdd/Gpt/inc/Gpt_Lld.h
 
-/* Number of instances */
+/* instance的数量 */
 #if ((SOC_TYPE_S100 == SOC_TYPE) || (SOC_TYPE_S100P == SOC_TYPE))
 #define GPT_LLD_INSTANCE_NUM                  (6U)
 #endif
@@ -59,16 +61,16 @@ Timer configuration is defined in the following macros:
 #define GPT_LLD_INSTANCE_NUM                  (10U)
 #endif
 
-/* Number of channels per instance */
+/* 每个instance的channel数量 */
 #define GPT_LLD_CHANNEL_NUM_PER_INSTANCE      (4U)
 
-/* Size of each channel */
+/* 每个channel的大小 */
 #define GPT_LLD_CHANNEL_SIZE                  (0x14U)
 
-/* Size of each instance */
+/* 每个instance的大小 */
 #define GPT_LLD_INSTANCE_SIZE                 (0x10000U)
 
-/* Register base address of each instance */
+/* 每个instance的寄存器基地址 */
 #if ((SOC_TYPE_S100 == SOC_TYPE) || (SOC_TYPE_S100P == SOC_TYPE))
 #define GPT_LLD_BASE_OFFSET(n)                ((0X22310000U) + (GPT_LLD_INSTANCE_SIZE) * (n))
 #endif
@@ -76,11 +78,11 @@ Timer configuration is defined in the following macros:
 #define GPT_LLD_BASE_OFFSET(n)                ((0X23570000U) + (GPT_LLD_INSTANCE_SIZE) * (n))
 #endif
 
-/* Start address of each channel */
+/* 每个channel的起始地址 */
 #define GPT_LLD_CHANNEL_OFFEST(n, m)          ((GPT_LLD_BASE_OFFSET(n)) + (GPT_LLD_CHANNEL_SIZE) * (m))
 ```
 
-Each Channel of the timer can trigger an interrupt. The interrupt numbers for each Channel are shown below:
+Each Channel of the timer can trigger an interrupt. The interrupt numbers corresponding to the Channels are as follows:
 
 <DocScope products="RDK S100">
 
@@ -159,7 +161,7 @@ Each Channel of the timer can trigger an interrupt. The interrupt numbers for ea
 
 </DocScope>
 
-## Software Driver
+## Software Architecture
 
 The TIMER driver uses a layered design: the application layer calls the driver through the Gpt API, the low-level LLD directly operates hardware registers, and the configuration is provided by PBCfg.
 
@@ -171,61 +173,60 @@ flowchart LR
     Drv --> PB["Configuration layer<br/>Gpt_PBcfg / Gpt_Cfg"]
 ```
 
-Code paths:
+## Code Location
 
-- McalCdd/Gpt/src/Gpt_Lld.c
-- McalCdd/Gpt/inc/Gpt_Lld.h
-- McalCdd/Gpt/inc/Gpt_Types.h
-- McalCdd/Gpt/inc/Gpt.h
-- McalCdd/Gpt/src/Gpt.c
-- Config/McalCdd/gen_xxx/Gpt/inc/Gpt_Cfg.h
-- Config/McalCdd/gen_xxx/Gpt/inc/Gpt_PBcfg.h
-- Config/McalCdd/gen_xxx/Gpt/src/Gpt_PBcfg.c
+- `McalCdd/Gpt/src/Gpt.c`: Upper-layer driver logic implementation, encapsulating API interfaces
+- `McalCdd/Gpt/src/Gpt_Lld.c`: Low-level driver implementation, directly operating hardware registers
+- `McalCdd/Gpt/inc/Gpt.h`: Main header file, declaring high-level APIs
+- `McalCdd/Gpt/inc/Gpt_Lld.h`: Low-level driver header file, declaring low-level function prototypes
+- `McalCdd/Gpt/inc/Gpt_Types.h`: Defines common data types and structures
+- `Config/McalCdd/gen_xxx/Gpt/inc/Gpt_Cfg.h`: Configuration header file
+- `Config/McalCdd/gen_xxx/Gpt/inc/Gpt_PBcfg.h`: PB configuration header file
+- `Config/McalCdd/gen_xxx/Gpt/src/Gpt_PBcfg.c`: PB configuration source file
 
-
-## Application Sample
+## Development and Usage
 
 <DocScope products="RDK S100">
-The sample program uses Timer2 Channel2 by default. The timer input clock on S100 is configured to 200 MHz by default.
+The sample program uses Timer 2 Channel 2 (Timer2 Channel2) by default. The timer input clock on S100 is configured to 200MHz by default.
 </DocScope>
 <DocScope products="RDK S600">
-The sample program uses Timer2 Channel2 by default. The timer input clock on S600 is configured to 40 MHz by default.
+The sample program uses Timer 2 Channel 2 (Timer2 Channel2) by default. The timer input clock on S600 is configured to 40MHz by default.
 </DocScope>
-The timer supports down-counting only and does not support hardware compare-match functionality. It works in Continuous mode by default, meaning the count value is automatically reloaded each time. For One-Shot behavior, stop the Timer in the interrupt handler and reconfigure the count value as needed. The maximum supported count value is 2^width - 1, where width is the timer bit width. The timer supports 8-, 16-, and 32-bit widths; 32-bit is used by default.
+The timer only supports down-counting and does not support the hardware feature of setting a comparison value and counting for comparison. It works in Continue mode by default, that is, the count value is automatically reloaded each time. If One-Shot behavior is needed, stop the Timer in the interrupt function and then reconfigure the count value as needed. The maximum count value supported by the timer is 2^width-1, where width indicates the bit width of the timer. The timer supports three bit widths: 16, 24, and 32bit, with 32bit used by default.
 
 ### Configuration
 
-1. The sample code runs on MCU1. Configure the `Gpt_ConfigType` structure first for module initialization:
+1. The sample code runs on MCU1. First configure the `Gpt_ConfigType` structure for module initialization:
 
 ```c
 Config/McalCdd/gen_xxx/Gpt/src/Gpt_PBcfg.c
 ```
 
-Related structure definitions:
+Related structure definitions are as follows:
 
 ```c
-/* Channel configuration structure */
+/* 通道配置结构体 */
 typedef struct
 {
-    Gpt_ChannelType u8ChannelTotalNum; /* Total number of channels */
-    Gpt_PerChanneInfoType (*pChannelCfg)[]; /* Channel configuration array */
-    const uint8 (*pChannelId2IdxMap)[]; /* Channel ID to array index mapping (starting from 0) */
+    Gpt_ChannelType u8ChannelTotalNum; /* 通道总数  */
+    Gpt_PerChanneInfoType (*pChannelCfg)[]; /* 通道配置信息数组 */
+    const uint8 (*pChannelId2IdxMap)[]; /* 通道 ID 到数组下标的映射（从 0 开始） */
 } Gpt_ConfigType;
 
-/* Channel configuration type */
+/* 通道配置类型 */
 typedef struct
 {
-    Gpt_NotificationType pfChNotification; /* Callback function pointer */
-    Gpt_ValueType u32ChMaxTickVal; /* Maximum tick value supported by the channel */
-    Gpt_ChannelModeType eChMode; /* Channel mode (CONTINUOUS / ONESHOT) */
+    Gpt_NotificationType pfChNotification; /* 回调函数指针 */
+    Gpt_ValueType u32ChMaxTickVal; /* 通道支持的最大 tick 值 */
+    Gpt_ChannelModeType eChMode; /* 通道模式（CONTINUOUS / ONESHOT） */
     uint8 u8HwInstance; /* Instance ID */
     uint8 u8HwChannel; /* Channel ID */
 } Gpt_PerChanneInfoType;
 
 ```
 
-2. The sample uses Timer2_Channel2. Add the channel configuration to the `pChannelCfg` array; add the Channel ID → index mapping in `pChannelId2IdxMap`; increment the `GPT_CHANNEL_TOTAL_NUM` macro by 1 to reflect the new channel count.
-3. Configure the callback for the corresponding channel. When a timer interrupt occurs, the driver automatically calls the callback registered in `Gpt_PerChanneInfoType` based on Instance ID and Channel ID. Configuration example:
+2. The timer used by the sample is Timer2_Channel2. Add the configuration information of this channel to the `pChannelCfg` array; add the Channel ID -> index mapping in `pChannelId2IdxMap`; and increment the macro `GPT_CHANNEL_TOTAL_NUM` by 1 to reflect the added number of channels.
+3. Configure the callback function for the corresponding channel. When the timer interrupt is triggered, the driver automatically calls the callback function registered in `Gpt_PerChanneInfoType` according to the Instance ID and Channel ID. The configuration is as follows:
 
 ```c
 
@@ -247,193 +248,337 @@ Gpt_PerChanneInfoType Gpt_ChannelConfig[GPT_CHANNEL_TOTAL_NUM] =
 };
 ```
 
-### Application Programming Interface
+### Application Programming Interfaces
 
-- Gpt_Init
+#### Gpt_Init
 
-```c
-/**
- * @brief   Initializes the GPT driver.
- *
- * @param[in] ConfigPtr: Pointer to a selected Gpt configuration.
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_Init(const Gpt_ConfigType * ConfigPtr)
-```
-
-- Gpt_StartTimer
+**Function Prototype**
 
 ```c
-/**
- * @brief  Starts a timer channel.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[in] Value: Target time in number of ticks
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_StartTimer(Gpt_ChannelType Channel, Gpt_ValueType Value)
+void Gpt_Init(const Gpt_ConfigType *ConfigPtr);
 ```
 
-- Gpt_DeInit
+**Description**
+
+Initialize the GPT driver. According to the configuration structure pointed to by `ConfigPtr`, initialize internal data such as channel states and callback functions. The application layer must call this function to complete initialization before calling other GPT APIs.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| ConfigPtr | `const Gpt_ConfigType *` | Yes | — | Pointer to the GPT configuration structure, containing the total number of channels, channel configuration array, and ID mapping table |
+
+**Return Value**
+
+None.
+
+#### Gpt_DeInit
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Deinitializes the GPT driver.
- *
- * @param[in] None
- * @param[out] None
- *
- * @retval None
- * @design
- */
-void Gpt_DeInit(void)
+void Gpt_DeInit(void);
 ```
 
-- Gpt_StartTimer_S
+**Description**
+
+Deinitialize the GPT driver and restore all timer channels to the reset state.
+
+**Parameters**
+
+None.
+
+**Return Value**
+
+None.
+
+#### Gpt_StartTimer
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Starts a timer channel.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[in] Value: Target time in number of seconds
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_StartTimer_S(Gpt_ChannelType Channel, Gpt_ValueType Seconds)
+void Gpt_StartTimer(Gpt_ChannelType Channel, Gpt_ValueType Value);
 ```
 
-- Gpt_StartTimer_MS
+**Description**
+
+Start the specified timer channel in units of ticks and set the target count value. The timer only supports down-counting; when the count value decrements to 0, an interrupt is triggered (if notification is enabled).
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+| Value | `Gpt_ValueType` (uint32) | Yes | — | Target time, in timer ticks |
+
+**Return Value**
+
+None.
+
+#### Gpt_StartTimer_S
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Starts a timer channel.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[in] Value: Target time in number of milliseconds
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_StartTimer_MS(Gpt_ChannelType Channel, Gpt_ValueType Milliseconds)
+void Gpt_StartTimer_S(Gpt_ChannelType Channel, Gpt_ValueType Seconds);
 ```
 
-- Gpt_StartTimer_US
+**Description**
+
+Start the specified timer channel in units of seconds. The driver internally converts seconds to ticks according to the input clock frequency.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+| Seconds | `Gpt_ValueType` (uint32) | Yes | — | Target time, in seconds |
+
+**Return Value**
+
+None.
+
+#### Gpt_StartTimer_MS
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Starts a timer channel.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[in] Value: Target time in number of microseconds
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_StartTimer_US(Gpt_ChannelType Channel, Gpt_ValueType Microseconds)
+void Gpt_StartTimer_MS(Gpt_ChannelType Channel, Gpt_ValueType Milliseconds);
 ```
 
-- Gpt_StopTimer
+**Description**
+
+Start the specified timer channel in units of milliseconds. The driver internally converts milliseconds to ticks according to the input clock frequency.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+| Milliseconds | `Gpt_ValueType` (uint32) | Yes | — | Target time, in milliseconds |
+
+**Return Value**
+
+None.
+
+#### Gpt_StartTimer_US
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Stops a timer channel.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_StopTimer(Gpt_ChannelType Channel)
+void Gpt_StartTimer_US(Gpt_ChannelType Channel, Gpt_ValueType Microseconds);
 ```
 
-- Gpt_EnableNotification
+**Description**
+
+Start the specified timer channel in units of microseconds. The driver internally converts microseconds to ticks according to the input clock frequency.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+| Microseconds | `Gpt_ValueType` (uint32) | Yes | — | Target time, in microseconds |
+
+**Return Value**
+
+None.
+
+#### Gpt_StopTimer
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Enables the interrupt notification for a channel (relevant in normal mode).
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_EnableNotification(Gpt_ChannelType Channel)
+void Gpt_StopTimer(Gpt_ChannelType Channel);
 ```
 
-- Gpt_DisableNotification
+**Description**
+
+Stop counting on the specified timer channel.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+
+**Return Value**
+
+None.
+
+#### Gpt_EnableNotification
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Disables the interrupt notification for a channel (relevant in normal mode).
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[out] None
- *
- * @retval None
- */
-void Gpt_DisableNotification(Gpt_ChannelType Channel)
+void Gpt_EnableNotification(Gpt_ChannelType Channel);
 ```
 
-- Gpt_GetTimeRemaining
+**Description**
+
+Enable interrupt notification for the specified timer channel. When the channel count reaches the target value, an interrupt is triggered and the callback function registered in the configuration is called.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+
+**Return Value**
+
+None.
+
+#### Gpt_DisableNotification
+
+**Function Prototype**
 
 ```c
-/**
- * @brief   Returns the time remaining until the target time is reached.
- *
- * @param[in] Channel: Numeric identifier of the GPT channel
- * @param[out] None
- *
- * @retval Gpt_ValueType: The remaining time in the configured timer ticks.
- */
-/*coverity[misra_c_2012_rule_8_7_violation:SUPPRESS] ## violation reason SYSSW_V_8.7_01*/
-Gpt_ValueType Gpt_GetTimeRemaining(Gpt_ChannelType Channel)
+void Gpt_DisableNotification(Gpt_ChannelType Channel);
 ```
+
+**Description**
+
+Disable interrupt notification for the specified timer channel.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+
+**Return Value**
+
+None.
+
+#### Gpt_GetTimeRemaining
+
+**Function Prototype**
+
+```c
+Gpt_ValueType Gpt_GetTimeRemaining(Gpt_ChannelType Channel);
+```
+
+**Description**
+
+Return the remaining time until the target time is reached for the specified timer channel.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+
+**Return Value**
+
+Returns `Gpt_ValueType`(uint32), the remaining time, in the configured timer ticks.
+
+#### Gpt_GetTimeElapsed
+
+**Function Prototype**
+
+```c
+Gpt_ValueType Gpt_GetTimeElapsed(Gpt_ChannelType Channel);
+```
+
+**Description**
+
+Return the time elapsed since the specified timer channel started.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Channel | `Gpt_ChannelType` (uint8) | Yes | — | GPT channel ID |
+
+**Return Value**
+
+Returns `Gpt_ValueType`(uint32), the elapsed time, in the configured timer ticks.
+
+#### Gpt_SetMode
+
+**Function Prototype**
+
+```c
+void Gpt_SetMode(Gpt_ModeType Mode);
+```
+
+**Description**
+
+Set the working mode of the GPT driver (normal mode or sleep mode).
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| Mode | `Gpt_ModeType` | Yes | — | Working mode: `GPT_MODE_NORMAL` normal mode / `GPT_MODE_SLEEP` sleep mode (wake-up capable) |
+
+**Return Value**
+
+None.
+
+#### Gpt_GetVersionInfo
+
+**Function Prototype**
+
+```c
+void Gpt_GetVersionInfo(Std_VersionInfoType *VersionInfoPtr);
+```
+
+**Description**
+
+Return the version information of the GPT driver module.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| VersionInfoPtr | `Std_VersionInfoType *` | Yes | — | Output parameter, pointer to the variable that stores version information |
+
+**Return Value**
+
+None (version information is returned through the `VersionInfoPtr` output parameter).
 
 ### Usage Example
 
 Command syntax:
 
 ```shell
-timer_interrupt <operation> <load/type> [irq]
+timer_interrupt on <load> <irq>
+timer_interrupt off
+timer_interrupt gettime <type>
 ```
 
-- operation: Specifies the operation to perform
-    - on - Start the timer channel
-    - off - Stop the timer channel
-    - gettime - Read the current remaining count value
-- load: Timer reload value (initial count), valid only for the on operation
+- operation: specifies the operation to perform
+    - on - start the timer channel
+    - off - close the timer channel
+    - gettime - read the current remaining timer count value
+- load: timer load value (initial count value), valid only for the on operation
     <DocScope products="RDK S100">
-    On S100, the default clock frequency is 200 MHz. The relationship between clock frequency and load value is:
+    On S100, the default clock frequency is 200MHz. The relationship between the clock frequency and the load value is as follows:
     </DocScope>
     <DocScope products="RDK S600">
-    On S600, the default clock frequency is 40 MHz. The relationship between clock frequency and load value is:
+    On S600, the default clock frequency is 40MHz. The relationship between the clock frequency and the load value is as follows:
     </DocScope>
     ```c
     load_value = timer_clk(Hz) × period(s)
-    ```
+```
     <DocScope products="RDK S100">
-    For example: when timer_clk = 200 MHz, a 1 s period corresponds to load_value = 200000000.
+    For example: when timer_clk = 200MHz, the load_value corresponding to a 1s period is 200000000.
     </DocScope>
     <DocScope products="RDK S600">
-    For example: when timer_clk = 40 MHz, a 1 s period corresponds to load_value = 40000000.
+    For example: when timer_clk = 40MHz, the load_value corresponding to a 1s period is 40000000.
     </DocScope>
     In addition, load also supports time input in seconds/milliseconds/microseconds.
-- type: Read remaining time, valid only for the gettime operation
-    - 0 - Read the register reload value
-    - 1 - Read remaining time in seconds
-    - 2 - Read remaining time in milliseconds
-    - 3 - Read remaining time in microseconds
-- irq:
-    - 0 - Disable timer interrupt
-    - 1 - Enable timer interrupt
+- type: read remaining time, valid only for the gettime operation
+    - 0 - read remaining time in ticks
+    - 1 - read remaining time in seconds
+    - 2 - read remaining time in milliseconds
+    - 3 - read remaining time in microseconds
+- irq: timer interrupt switch, required for the on operation (missing causes an error and exit)
+    - 0 - disable timer interrupt
+    - 1 - start timer interrupt
 
-**Example 1**: Start the timer with a 1 s periodic interrupt
+**Example 1**: Start the timer and set a periodic timer interrupt with a period of 1s
 
 ```shell
 timer_interrupt on 1s 1
@@ -441,9 +586,9 @@ timer_interrupt on 1s 1
 
 Output:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case1.png" alt="MCU Timer Case 1" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case1.png" alt="Usage Example Diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-**Example 2**: Start the timer with a 100 us periodic interrupt
+**Example 2**: Start the timer and set a periodic timer interrupt with a period of 100us
 
 ```shell
 timer_interrupt on 100us 1
@@ -451,17 +596,17 @@ timer_interrupt on 100us 1
 
 Output:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case2.png" alt="MCU Timer Case 2" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case2.png" alt="Usage Example Diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-**Example 3**: Start the timer and read the current remaining count value
+**Example 3**: Start the timer and get the current remaining count value
 
-Set the count period to 20 seconds:
+Set the count period to 20 seconds
 
 ```shell
 timer_interrupt on 20s 0
 ```
 
-Read remaining time with different types:
+Read the remaining time according to different types
 
 ```shell
 timer_interrupt gettime 0
@@ -475,19 +620,14 @@ timer_interrupt gettime 3
 
 Output:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case3.png" alt="MCU Timer Case 3" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_timer_case3.png" alt="Usage Example Diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ## Debugging
 
-- **Timing verification**: Use `timer_interrupt on <period>` to start the timer, and use `timer_interrupt gettime <type>` to read the remaining count value.
+- **Timing verification**: Use `timer_interrupt on <周期> <irq>` to start the timer, and use `timer_interrupt gettime <type>` to read the remaining count value.
 - **Clock check**: Verify that the input clock (200MHz on S100, 40MHz on S600) and the load value calculation are consistent.
-- **Interrupt verification**: Use `timer_interrupt on <period> 1` to start the timer interrupt and verify that the interrupt triggers at the set period.
+- **Interrupt verification**: Use `timer_interrupt on <周期> 1` to start the timer interrupt and verify whether the interrupt triggers at the set period.
 
 ## FAQ
 
-<!-- TODO(Sx): pending board verification -->
-
-## Related Documentation
-
-- [MCU Quick Start Guide](./01_basic_information.md)
-- [Time Synchronization Scheme](../03_system_software/11_driver_timesync.md)
+<!-- TODO(Sx): pending collection -->

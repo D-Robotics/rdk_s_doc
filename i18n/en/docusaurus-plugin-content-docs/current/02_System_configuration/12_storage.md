@@ -4,15 +4,27 @@ sidebar_position: 12
 description: "Viewing storage, rootfs usage, and mounts on RDK OS"
 ---
 
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
+```
+
 # Storage and Disk Management
 
 View the storage devices, rootfs usage, and mount status on the board.
+
+**Target readers**: Mode 1 users — developers who need to check board storage usage, mount peripherals, or expand the rootfs.
+
+**Prerequisites**: You have logged in to the board via SSH or serial port and have `sudo` permission.
+
+**Relation to other modules**: For troubleshooting log space usage, see [System Log Viewing](./15_system_log.md); for system upgrade methods, see [System Upgrade Methods](./03_system_update/01_upgrade_methods.md).
 
 ## Check Disk Usage
 
 ```bash
 df -h /
 ```
+
+<DocScope products="RDK S600">
 
 Measured on RDK S600 (rootfs on the SSD partition):
 
@@ -21,13 +33,19 @@ Filesystem                                              Size  Used Avail Use% Mo
 /dev/disk/by-partuuid/1993ccc4-e089-b84e-b2d5-193a1bc4b7f3  45G  9.8G  33G  23% /
 ```
 
-The rootfs is 45G with 9.8G used (23%) and 33G remaining. When usage is high, clean up the apt cache (`apt clean`) or logs (`journalctl --vacuum-size=100M`).
+The rootfs is 45G with 9.8G used (23%) and 33G remaining.
+
+</DocScope>
+
+When usage is high, clean up the apt cache (`apt clean`) or logs (`journalctl --vacuum-size=100M`).
 
 ## Check Block Devices
 
 ```bash
 lsblk
 ```
+
+<DocScope products="RDK S600">
 
 Measured on RDK S600 (SSD `sda`, 59.6G):
 
@@ -53,7 +71,13 @@ sda       8:0    0 59.6G  0 disk
 `-sda17 259:1    0 45.3G  0 part /
 ```
 
+</DocScope>
+
+<DocScope products="RDK S600">
+
 The RDK S600 boots from an SSD (`sda`). Its partitions include boot (sda1~sda4), kernel/DTB (sda5~sda13), `/boot`, `/ota` (OTA partition), `/log` (log partition), `/userdata` (user data), and the rootfs (`/`). `sdb`/`sdc` are the onboard 4M storage.
+
+</DocScope>
 
 ## Mount and Unmount
 
@@ -74,11 +98,11 @@ sudo umount /mnt
 
 ```bash
 # Expand the ext4 file system to the partition limit
-sudo resize2fs /dev/<rootfs_partition>
+sudo resize2fs /dev/<rootfs分区>
 
 # If there is unallocated space after the partition, grow the partition first, then the file system
-sudo growpart /dev/sda <partition_number>
-sudo resize2fs /dev/<rootfs_partition>
+sudo growpart /dev/sda <分区号>
+sudo resize2fs /dev/<rootfs分区>
 ```
 
 :::warning
@@ -110,9 +134,3 @@ Partition operations carry a risk of data loss. First use `df`/`lsblk` to confir
 **Cause**: There is no unallocated space after the rootfs partition (the onboard rootfs is the last partition).
 
 **Solution**: `growpart` can only be used when there is unallocated space after the partition; otherwise, mount another storage device and migrate data.
-
-## Related Documentation
-
-- [Package Management apt](./03_system_update/01_apt_usage.md)
-- [System Log Viewing](./15_system_log.md)
-- [Linux Command: mount](../09_Appendix/linux-command-manual/09_mount.md)

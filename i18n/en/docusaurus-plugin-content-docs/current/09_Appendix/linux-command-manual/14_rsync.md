@@ -1,5 +1,7 @@
 ---
 sidebar_position: 14
+title: "rsync"
+description: "Usage of the Linux command rsync"
 ---
 
 # rsync
@@ -25,7 +27,7 @@ to an rsync daemon, and require SRC or DEST to start with a module name.
 
 Simplified syntax:
 
-```
+```text
 rsync [OPTION...] SRC... [DEST]
 ```
 
@@ -97,7 +99,8 @@ rsync [OPTION...] SRC... [DEST]
   - --ignore-missing-args: Ignore missing source arguments without error
   - --delete-missing-args: Remove missing source arguments from destination
   - --ignore-errors: Continue deleting even if there are I/O errors
-  - --force: Forcefully delete directories even if not empty- --max-delete=NUM: Delete at most NUM files
+  - --force: Forcefully delete directories even if not empty
+  - --max-delete=NUM: Delete at most NUM files
   - --max-size=SIZE: Do not transfer files larger than SIZE
   - --min-size=SIZE: Do not transfer files smaller than SIZE
   - --partial: Keep partially transferred files
@@ -146,7 +149,8 @@ rsync [OPTION...] SRC... [DEST]
   - --out-format=FORMAT: Output updates using the specified FORMAT
   - --log-file=FILE: Log operations to the specified FILE
   - --log-file-format=FMT: Log updates using the specified FMT
-  - --password-file=FILE: Read daemon access password from FILE- --list-only: List files without copying them
+  - --password-file=FILE: Read daemon access password from FILE
+  - --list-only: List files without copying them
   - --bwlimit=RATE: Limit socket I/O bandwidth
   - --stop-at=y-m-dTh:m\: Stop rsync at year-month-dayThour:minute
   - --time-limit=MINS: Stop rsync after MINS minutes
@@ -167,7 +171,7 @@ rsync [OPTION...] SRC... [DEST]
 
 - Copy local files: Copy files from /app directory to /userdata directory
 
-```
+```text
 rsync -avSH /app/ /userdata/
 ```
 
@@ -184,34 +188,35 @@ total size is 4  speedup is 0.02
 
 - Copy local machine content to remote machine
 
-```
+```text
 rsync -av /app 192.168.1.12:/app
 ```
 
 - Copy remote machine content to local machine
 
-```
+```text
 rsync -av 192.168.1.12:/app /app
 ```
 
 - Copy files from remote rsync server (running rsync in daemon mode) to local machine
 
-```
+```text
 rsync -av root@192.168.1.12::www /userdata
 ```
 
-- Copy local machine files to remote rsync server (running rsync in daemon mode). Activate this mode when the DST path information contains the "::" separator.
+- Copy local machine files to remote rsync server (running rsync in daemon mode). Activate this mode when the DST path information contains the `::` separator.
 
-```
+```text
 rsync -av /userdata root@192.168.1.12::www
 ```
 
-- Display file list of remote machine. This is similar to rsync transfer, but omitting the local machine information in the command.```
+- Display file list of remote machine. This is similar to rsync transfer, but just omit the local machine information in the command.
+```text
 rsync -v rsync://192.168.1.12/app
 ```
 
 - Specify the password storage file, no need to enter the password, and directly execute rsync transfer.
 
-```
+```text
 rsync -rvzP --password-file=/etc/rsync.password rsync@192.168.1.12::app/ /app
 ```

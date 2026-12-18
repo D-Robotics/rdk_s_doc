@@ -1,5 +1,7 @@
 ---
 sidebar_position: 2
+title: "EtherCAT"
+description: "EtherCAT master usage guide for RDK S100/S600: IgH software stack, Native/Generic drivers, master NIC configuration, and slave debugging"
 ---
 
 # EtherCAT
@@ -9,7 +11,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 :::warning
-⚠️ **Note:** Using the EtherCAT protocol requires system version V4.0.4 or higher.
+Using the EtherCAT protocol requires system version V4.0.4 or later.
 :::
 
 ## Overview
@@ -17,119 +19,195 @@ import DocScope from '@site/src/components/DocScope';
 EtherCAT is a real-time industrial Ethernet protocol based on standard Ethernet. The RDK platform supports two EtherCAT driver modes, Native (hobot) and Generic, and supports using eth0 or eth1 as the EtherCAT master.
 
 <DocScope products="RDK S100">
-RDK S100 V4.0.7 and above use the Native (hobot) EtherCAT driver by default, not the Generic driver.
+RDK S100 V4.0.7 and later versions use the Native (hobot) EtherCAT driver by default, rather than the Generic driver.
 </DocScope>
 
 <DocScope products="RDK S600">
-RDK S600 V5.1.0 and above use the Native (hobot) EtherCAT driver by default, not the Generic driver.
+RDK S600 V5.1.0 and later versions use the Native (hobot) EtherCAT driver by default, rather than the Generic driver.
 </DocScope>
 
-**Target Audience**: Mode 3 deep-customization developers (business customers / deep teams) — BSP/driver engineers who need to deploy the EtherCAT master, switch driver modes, or debug slaves.
+**Intended audience**: Mode 3 deeply customized developers (commercial customers/deep teams) — BSP/driver engineers who need to deploy an EtherCAT master, switch driver modes, or debug slaves.
 
-**Prerequisites**: A system version that supports EtherCAT has been flashed and the board can be logged into; familiarity with the EtherCAT master (igh) and the fundamentals of network configuration.
+**Prerequisites**: A system version that supports EtherCAT has been flashed and you can log in to the board; you understand the basics of the EtherCAT master (igh) and network configuration.
 
-**Relationships with Other Modules**: This driver depends on the Ethernet controller; see [Ethernet](./01_ethernet.md). For the MCU-side master, see "EtherCAT User Manual (MCU Side)". Using the EtherCAT protocol requires system version V4.0.4 or above.
+**Relationship with other modules**: This driver depends on the Ethernet controller, see "[Ethernet](./01_ethernet.md)"; for the MCU-side master, see "EtherCAT User Manual (MCU Side)"; using the EtherCAT protocol requires system version V4.0.4 or later.
 
-## Native Driver vs. Generic Driver
+## Terminology
+
+| Abbreviation | Full English Name | Description |
+| ------ | -------- | -------- |
+| EtherCAT | Ethernet for Control Automation Technology | Real-time industrial Ethernet protocol based on standard Ethernet |
+| MainDevice / Master | EtherCAT Main Device | Master station, responsible for network setup, state machine, and cyclic data transmission/reception |
+| SubDevice / Slave | EtherCAT Sub Device | Slave station, such as servo, IO, and encoder devices |
+| ESC | EtherCAT Slave Controller | Slave controller, hardware-implements real-time frame reading and writing |
+| PDO | Process Data Object | Process data object, cyclic real-time data |
+| SDO | Service Data Object | Service data object, acyclic parameter reading and writing |
+| CoE | CANopen over EtherCAT | Mailbox protocol based on the CANopen object dictionary |
+| FoE | File over EtherCAT | File transfer protocol over EtherCAT |
+| EoE | Ethernet over EtherCAT | Ethernet tunnel over EtherCAT |
+| DC | Distributed Clocks | Distributed clocks, used for time synchronization between master and slaves |
+| SII | Slave Information Interface | Slave information interface, stores slave configuration (EEPROM) |
+| ESI | EtherCAT Slave Information | Slave description file (XML), provided by the slave vendor |
+| IgH | IgH EtherCAT Master | Open-source EtherCAT master software stack used by RDK |
+
+## EtherCAT Protocol Basics
+
+The EtherCAT master encapsulates process data in standard Ethernet frames (EtherType `0x88A4`), and the slave controller (ESC) performs data reading and writing while the frame "passes through" it (processing on the fly). Therefore, one frame can traverse all slaves on the bus in one cycle, which is the source of EtherCAT real-time performance.
+
+```mermaid
+flowchart LR
+    Master["EtherCAT Master<br/>MainDevice"]
+    S1["Slave 1<br/>ESC"]
+    S2["Slave 2<br/>ESC"]
+    Sn["Slave N<br/>ESC"]
+    Master -->|"downlink frame"| S1
+    S1 -->|"forward while reading/writing"| S2
+    S2 -->|"forward while reading/writing"| Sn
+    Sn -->|"uplink frame (data updated)"| Master
+```
+
+- **Cyclic process data**: Transmitted via PDO. A slave starts cyclic transmission and reception after entering the `OP` state; the cycle time is set by the master.
+- **Acyclic data**: Transmitted via mailbox, including CoE/SDO parameter read/write, FoE firmware upgrade, and EoE Ethernet tunnel.
+- **Distributed clocks (DC)**: Used to align the clocks of each slave and the master, achieving synchronous sampling and synchronous output.
+- **Slave state machine**: A slave passes through `INIT` → `PREOP` → `SAFEOP` → `OP` in sequence; only the `OP` state allows cyclic process data exchange; the `ethercat slaves` output's `PREOP` and `OP` are the current states of this state machine.
+
+## RDK EtherCAT Software Stack
+
+RDK uses the open-source **IgH EtherCAT Master**, with master software stack version **1.5.3**.
+
+| Layer | Component | Description |
+| ---- | ---- | ---- |
+| User-layer command | `ethercat` | Master and slave debugging command line, see "Quick Reference for Key Commands" |
+| User-layer service | `ethercatctl`, `ethercat.service` | Reads `/etc/ethercat.conf`, loads kernel modules and binds NICs |
+| Master kernel module | `ec_master` | IgH master core: state machine, mailbox, and cyclic frame transmission |
+| Device driver module | `ec_hobot` (Native) / `ec_generic` (Generic) | Selected by the `/etc/ethercat.conf` `DEVICE_MODULES` setting |
+| Hardware | Ethernet controller (GMAC/XGMAC) | Sends and receives EtherCAT frames, see [Ethernet](./01_ethernet.md) |
+
+```mermaid
+flowchart TB
+    Ctl["ethercatctl / ethercat.service<br/>Read /etc/ethercat.conf, load modules and bind NIC"]
+    Tool["User layer: ethercat command / IgH application"]
+    Master["Master kernel module: ec_master"]
+    Dev["Device driver module: ec_hobot (Native) / ec_generic (Generic)"]
+    Hw["Hardware: Ethernet controller (GMAC / XGMAC)"]
+    Ctl -->|"modprobe ec_master"| Master
+    Ctl -->|"modprobe ec_hobot / ec_generic"| Dev
+    Tool --> Master
+    Master --> Dev
+    Dev --> Hw
+```
+
+The actual actions of `ethercatctl start` are as follows (source code: `ethercat-igh/script/ethercatctl.in`):
+
+1. Read `/etc/ethercat.conf` and resolve `MASTER0_DEVICE` (MAC address or NIC name) to a MAC address;
+2. Run `modprobe ec_master main_devices="<MAC>"` to load the master;
+3. Iterate over `DEVICE_MODULES` to load the corresponding `ec_<模块名>` (for example `hobot` → `ec_hobot`); when the module name is not `generic`/`ccat`, first run `rmmod` on the normal NIC driver with the same function; the default mapping is specified by `DEVICE_MODULE_MAP="hobot:hobot_eth_super"`;
+4. `ethercatctl stop` performs the reverse: after unloading `ec_hobot` and `ec_master`, run `modprobe hobot_eth_super` again.
+
+Therefore, the three phenomena — "Native driver is mutually exclusive with `hobot_eth_super`", "the taken-over NIC disappears from `ip a`", and "after stopping the service all NICs return to normal network mode" — are all determined by the above flow. Also, precisely because the taken-over NIC no longer appears in `ip a`, `ethercatctl` can no longer resolve the MAC backward through the NIC name, so in Native mode `MASTER0_DEVICE` must be filled with the MAC address directly.
+
+### Quick Reference for Key Commands
+
+| Command | Function |
+| ---- | ---- |
+| `ethercat master` | View master and Ethernet device information (bound NIC, frame transmit/receive statistics) |
+| `ethercat slaves` | List slaves on the bus and their state machine states |
+| `ethercat config` | View slave configuration |
+| `ethercat pdos` | List SyncManager, PDO assignment, and mapping |
+| `ethercat sdos` | List the SDO object dictionary |
+| `ethercat upload` / `ethercat download` | Read / write an SDO entry |
+| `ethercat states` | View or request the application-layer state |
+| `ethercat domains` | View configured domains |
+| `ethercat rescan` | Rescan the bus |
+| `ethercat xml` | Export slave information XML |
+| `ethercatctl start` / `stop` / `restart` / `status` | Load / unload master and device modules, bind or unbind NICs |
+
+
+## Native Driver and Generic Driver
 
 ### Version Notes
 
 <DocScope products="RDK S100">
-**RDK S100 V4.0.7 and above use the Native (hobot) EtherCAT driver by default**, not the Generic driver.
+**RDK S100 V4.0.7 and later versions use the Native (hobot) EtherCAT driver by default**, rather than the Generic driver.
 
 :::warning
-⚠️ **Note:** The EtherCAT usage methods described in subsequent sections of this document ("[Network Configuration Before Use](#network-configuration-before-use)", "[EtherCAT Usage Guide](#ethercat-usage-guide)", etc.) are **based on the Generic driver mode**. If you are using the **V4.0.7 default image**, the system is pre-configured for Native driver mode. Please refer to the Native driver usage instructions in this section first.
+The EtherCAT usage described in subsequent sections of this document ("[Network Configuration Before Use](#network-configuration-before-use)", "[EtherCAT Usage Guide](#ethercat-usage-guide)", etc.) is **based on Generic driver mode**. If you are using the **V4.0.7 default image**, the system is preconfigured for Native driver mode; refer to the Native driver usage instructions in this section first.
 :::
 </DocScope>
 
 <DocScope products="RDK S600">
-**RDK S600 V5.1.0 and above use the Native (hobot) EtherCAT driver by default**, not the Generic driver.
+**RDK S600 V5.1.0 and later versions use the Native (hobot) EtherCAT driver by default**, rather than the Generic driver.
 
 :::warning
-⚠️ **Note:** The EtherCAT usage methods described in subsequent sections of this document ("[Network Configuration Before Use](#network-configuration-before-use)", "[EtherCAT Usage Guide](#ethercat-usage-guide)", etc.) are **based on the Generic driver mode**. If you are using the **V5.1.0 default image**, the system is pre-configured for Native driver mode. Please refer to the Native driver usage instructions in this section first.
+The EtherCAT usage described in subsequent sections of this document ("[Network Configuration Before Use](#network-configuration-before-use)", "[EtherCAT Usage Guide](#ethercat-usage-guide)", etc.) is **based on Generic driver mode**. If you are using the **V5.1.0 default image**, the system is preconfigured for Native driver mode; refer to the Native driver usage instructions in this section first.
 :::
 </DocScope>
 
-### Differences Between Native Driver and Generic Driver
+
+### Differences Between Native and Generic Drivers
 
 | Feature | Native Driver (`ec_hobot`) | Generic Driver (`ec_generic`) |
-|---------|---------------------------|-------------------------------|
-| Driver Module | `ec_hobot` | `ec_generic` |
-| Network Performance | Better (direct hardware operation, bypasses Linux network stack) | Standard Linux network stack |
-| Compatibility with gmac driver | **Mutually exclusive**, requires unloading `hobot_eth_super` | **Compatible**, can coexist |
-| Network Port Configuration | **Must use MAC address** | Supports interface name or MAC address |
-| Visibility of Network Port in System | After being taken over by Native driver, the port with corresponding MAC **disappears from `ip a`** | Port always visible |
+|------|--------------------------|---------------------------|
+| Driver module | `ec_hobot` | `ec_generic` |
+| Network performance | Better (directly operates hardware, bypassing the Linux network stack) | Standard Linux network stack |
+| Compatibility with gmac driver | **Mutually exclusive**; must unload `hobot_eth_super` | **Compatible**; can coexist |
+| NIC configuration method | **Must use MAC address** | Supports NIC name or MAC address |
+| NIC visibility in the system | After being taken over by the Native driver, the NIC with the corresponding MAC **disappears from `ip a`** | NIC is always visible |
 
 ## Native Driver Usage Steps
 
-### Network Port MAC Address Reference
+### NIC MAC Address Reference
 
 The following are four example Ethernet port MAC addresses for S100/S600:
 
-| Port | MAC Address |
-|------|-------------|
+| NIC | MAC Address |
+|------|----------|
 | eth0 | `xx:xx:xx:xx:01:18` |
 | eth1 | `xx:xx:xx:xx:01:19` |
 | eth2 | `xx:xx:xx:xx:01:1a` |
 | eth3 | `xx:xx:xx:xx:01:1b` |
 
 :::tip
-Actual MAC addresses may vary slightly depending on the hardware version. Please refer to the output of the `ip link show` command on your device.
+Actual MAC addresses may differ slightly due to hardware versions. Rely on the `ip link show` command output on the device.
 :::
 
 ### Native Driver Configuration Steps
 
-**Step 1: Verify the configuration file**
+**Step 1: Confirm the configuration file**
 
-In the default image, `/etc/ethercat.conf` is pre-configured for Native mode. To switch the EtherCAT network port, modify `MASTER0_DEVICE` to the MAC address of the corresponding port:
+In the default image, `/etc/ethercat.conf` is preconfigured for Native mode. To switch the NIC used by EtherCAT, change `MASTER0_DEVICE` to the MAC address of the corresponding NIC:
 
-```
+:::warning
+**The Native driver only supports configuration using MAC addresses**. The default MASTER0_DEVICE value is ff:ff:ff:ff:ff:ff, which uses the eth0 NIC by default when enabled; change it as needed.
+:::
+
+```ini
 MASTER0_DEVICE="xx:xx:xx:xx:01:18"  # MAC address of eth0
 DEVICE_MODULES="hobot"
 ```
 
-To use eth1 as the EtherCAT port:
-```
+If you need to use eth1 as the EtherCAT NIC:
+```ini
 MASTER0_DEVICE="xx:xx:xx:xx:01:19"  # MAC address of eth1
 DEVICE_MODULES="hobot"
 ```
 
-**Step 2: Configure systemd drop-in (required)**
-
-Since the Native driver and the gmac driver are mutually exclusive, you need to configure a systemd drop-in to automatically handle driver unloading and reloading. Execute the following commands on the device to:
-- Automatically unload `hobot_eth_super` before starting EtherCAT
-- Automatically reload `hobot_eth_super` after stopping EtherCAT to restore network functionality
-
-```shell
-sudo mkdir -p /etc/systemd/system/ethercat.service.d
-
-sudo tee /etc/systemd/system/ethercat.service.d/prestart.conf << 'EOF'
-[Service]
-ExecStartPre=-/sbin/rmmod hobot_eth_super
-ExecStopPost=-/sbin/modprobe hobot_eth_super
-EOF
-
-sudo systemctl daemon-reload
-```
-
-:::info
-- `ExecStartPre=-`:Automatically unloads `hobot_eth_super` before starting (the prefix `-` means execution continues even if this command fails)
-- `ExecStopPost=-`:Automatically reloads `hobot_eth_super` after stopping to restore normal network functionality
+:::warning[SSH Connection Notes]
+If you connect to the development board remotely via SSH and use systemctl or ethercatctl to manage the ethercat service, because the gmac driver is unloaded/reloaded, **the network is briefly interrupted for a few seconds** (ping shows `Destination Host Unreachable`), and the SSH client usually reconnects automatically. This is normal and requires no manual intervention.
 :::
 
-:::warning
-⚠️ **SSH Connection Note:** If you are connected to the development board via SSH, when you execute `systemctl start ethercat` or `systemctl stop ethercat`, the network will experience a brief interruption of a few seconds (ping will show `Destination Host Unreachable`) due to the unloading/reloading of the gmac driver. The SSH client will typically reconnect automatically. This is normal and does not require manual intervention.
-:::
+**Step 2: Start EtherCAT**
 
-**Step 3: Start EtherCAT**
-
-```shell
+```bash
 sudo systemctl start ethercat
 sudo systemctl status ethercat
+# 5.4.13.2 EtherCAT
+sudo ethercatctl start
+sudo ethercatctl status
 ```
 
-Example of normal output:
-```
+Normal output example:
+```console
 ● ethercat.service - EtherCAT Master Kernel Modules
      Loaded: loaded (/usr/lib/systemd/system/ethercat.service; disabled; preset: enabled)
     Drop-In: /etc/systemd/system/ethercat.service.d
@@ -140,23 +218,23 @@ Example of normal output:
    Main PID: 6504 (code=exited, status=0/SUCCESS)
 ```
 
-**Step 4: Verification**
+**Step 3: Verify**
 
-After starting, check `ip a`. You will see that the MAC address of the network port bound to EtherCAT has disappeared from the kernel protocol stack (no longer appears in the list):
+After startup, check `ip a` and you can see that the MAC address of the NIC bound by EtherCAT has disappeared from the kernel protocol stack (no longer in the list):
 
-```shell
+```bash
 $ ip a
 1: lo: <LOOPBACK,UP,LOWER_UP> ...
 6: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...
-7: eth0: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is for an unbound port
-8: eth1: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is for an unbound port
-9: eth2: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is for an unbound port
-# Note: eth0 with MAC xx:xx:xx:xx:01:18 is no longer in the list (taken over by Native driver)
+7: eth0: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is an unbound NIC
+8: eth1: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is an unbound NIC
+9: eth2: <NO-CARRIER,BROADCAST,MULTICAST,UP> ...    # MAC is an unbound NIC
+# Note: eth0 with MAC xx:xx:xx:xx:01:18 is no longer in the list (taken over by the Native driver)
 ```
 
-Check EtherCAT master status:
+Check the EtherCAT master status:
 
-```shell
+```bash
 $ sudo ethercat master
 Master0
   Phase: Idle
@@ -171,134 +249,130 @@ $ sudo ethercat slaves
 0  0:0  PREOP  +  SSC-Device
 ```
 
-**Step 5: Stop EtherCAT (switch back to normal network mode)**
+**Step 4: Stop EtherCAT (switch back to normal network mode)**
 
-After stopping the EtherCAT service, `ExecStopPost` will automatically load `hobot_eth_super`, and all network ports will revert to normal network mode:
+After stopping the EtherCAT service, `hobot_eth_super` is automatically loaded and all NICs return to normal network mode:
 
-```shell
+```bash
 sudo systemctl stop ethercat
 ```
 
-### Switching the Network Port Used by the Native Driver
+### Switching the NIC Used by the Native Driver
 
-To switch the network port used by EtherCAT, simply modify `MASTER0_DEVICE` in `/etc/ethercat.conf` to the MAC address of the corresponding port, then restart the EtherCAT service:
+To switch the NIC used by EtherCAT, simply modify `/etc/ethercat.conf` and change `MASTER0_DEVICE` to the MAC address of the corresponding NIC, and then restart the EtherCAT service:
 
-1. Modify the configuration (e.g., switch from eth0 to eth1):
-   ```
-   MASTER0_DEVICE="xx:xx:xx:xx:01:19"  # Change to MAC of eth1
+1. Modify the configuration (for example, switch from eth0 to eth1):
+   ```ini
+   MASTER0_DEVICE="xx:xx:xx:xx:01:19"  # Change to the MAC of eth1
    DEVICE_MODULES="hobot"
    ```
 
 2. Restart the service:
-   ```shell
+   ```bash
    sudo systemctl restart ethercat
    ```
 
-3. Verify that the new port is active:
-   ```shell
+3. Verify the new NIC is in effect:
+   ```bash
    sudo ethercat master
-   # Should display the new MAC address: Main: xx:xx:xx:xx:01:19 (attached)
+   # Should show the new MAC address: Main: xx:xx:xx:xx:01:19 (attached)
    ```
 
 ### Risks and Impacts of the Native Driver
 
-:::warning
-⚠️ **Important:** Because the Native driver and the gmac driver are mutually exclusive, it is **strongly recommended to use `systemctl` to manage the EtherCAT service** (with the systemd drop-in to automatically handle driver unloading/reloading). **Do not use the `ethercatctl` command directly.** Using `ethercatctl start` directly requires manually unloading `hobot_eth_super` with `rmmod`, and improper operation (e.g., forgetting to unload the gmac driver) will cause EtherCAT to fail to start. Furthermore, in remote SSH connection scenarios, manual operation could lead to network loss that cannot be recovered.
+:::warning[Important]
+Because the Native driver and gmac driver are mutually exclusive, this involves unloading and loading the NIC driver. When switching between the Native driver and generic driver, **you must first modify the configuration file and then reboot the system to complete the driver switch**, otherwise network interruption may occur.
 :::
 
-#### 1. Conflict with gmac driver
+#### Conflict with gmac Driver
 
-The Native driver `ec_hobot` is **mutually exclusive** with the system's `hobot_eth_super` (xgmac) driver; the two cannot be loaded simultaneously. `hobot_eth_super` must be unloaded before starting EtherCAT, otherwise the EtherCAT service will not start correctly.
+The Native driver `ec_hobot` is **mutually exclusive** with the system's `hobot_eth_super` (xgmac) driver; both cannot be loaded at the same time. Before starting EtherCAT, `hobot_eth_super` must be unloaded; otherwise the EtherCAT service cannot start normally.
 
-**Impact**: After unloading `hobot_eth_super`, the network port bound to the EtherCAT master is taken over by the Native driver. **The remaining Ethernet ports can still be used normally** (they can be configured with IPs, used for SSH connections, etc.). However, at the moment of `rmmod`/`modprobe hobot_eth_super`, all Ethernet ports will briefly interrupt for a few seconds and then automatically recover. The SSH connection will typically reconnect automatically.
+**Impact**: After `hobot_eth_super` is unloaded, the NIC bound by the EtherCAT master is taken over by the Native driver, and **the other Ethernet ports remain usable** (they can be configured with IPs, used for SSH connections, etc.). However, at the instant of `rmmod`/`modprobe hobot_eth_super`, all Ethernet ports are briefly interrupted for a few seconds and then recover automatically; SSH connections usually reconnect automatically.
 
-**Recovery Method**: After stopping EtherCAT, `ExecStopPost` will automatically reload `hobot_eth_super`, and all Ethernet ports will return to normal network functionality.
+#### NIC Exclusively Occupied by Native Driver
 
-#### 2. Network port is exclusive to the Native driver
+After the Native driver starts, the NIC corresponding to the MAC address bound by `MASTER0_DEVICE` in the configuration file **disappears** from the Linux kernel protocol stack (the NIC is no longer shown in `ip a`) and is completely exclusively occupied by EtherCAT. The remaining unbound NICs are still visible and usable.
 
-When the Native driver starts, the network port corresponding to the MAC address bound to `MASTER0_DEVICE` in the configuration file will **disappear** from the Linux kernel protocol stack (it will no longer be shown in `ip a`) and will be exclusively used by EtherCAT. The other, unbound ports will remain visible and usable.
+#### MAC Address Configuration Requirements
 
-#### 3. MAC address configuration requirement
-
-In Native driver mode, `MASTER0_DEVICE` in `/etc/ethercat.conf` **must be configured with the actual MAC address of the corresponding network port** (e.g., `"xx:xx:xx:xx:01:18"`). The broadcast address `ff:ff:ff:ff:ff:ff` or an interface name (e.g., `"eth0"`) cannot be used, as the driver will not be able to bind correctly.
+In Native driver mode, in `/etc/ethercat.conf`, `MASTER0_DEVICE` **must be configured as the actual MAC address of the corresponding NIC** (such as `"xx:xx:xx:xx:01:18"`), and cannot use a NIC name (such as `"eth0"`); otherwise the driver cannot bind correctly.
 
 ### Notes on deb Package Upgrades
 
-When upgrading EtherCAT-related deb packages, **versions must be consistent**. Upgrade the following two packages synchronously:
+When upgrading EtherCAT-related deb packages, **the versions must be consistent**; upgrade the following two packages together:
 
-```shell
-# Both packages must be upgraded synchronously, and version numbers must match
+```bash
+# Both packages must be upgraded together, and their version numbers must match
 dpkg -i hobot-ethercat_5.1.0-20260525160326_arm64.deb
 dpkg -i linux-image-rdk-s600_6.1.158-rt58-DR-5.1.0-2605251554-g369e4b-gf8e87c-29_arm64.deb
 ```
 
-If you upgrade only `hobot-ethercat` without upgrading `linux-image`, the kernel module version mismatch may prevent the driver from loading.
+If only `hobot-ethercat` is upgraded without upgrading `linux-image`, the driver may fail to load due to a kernel module version mismatch.
 
 ### Switching to Generic Driver Mode
 
-If you need to use Generic driver mode (supports multiple ports eth0/eth1, can coexist with gmac driver, can stop the service normally), modify `/etc/ethercat.conf`:
+If you need to use Generic driver mode (supports multiple NICs eth0/eth1, can coexist with the gmac driver, and the service can be stopped normally), modify `/etc/ethercat.conf`:
 
-```shell
-# Switch to Generic driver configuration
+```bash
+# Change to Generic driver configuration
 sudo sed -i 's/DEVICE_MODULES="hobot"/DEVICE_MODULES="generic"/' /etc/ethercat.conf
 sudo sed -i 's/MASTER0_DEVICE=".*"/MASTER0_DEVICE="eth0"/' /etc/ethercat.conf
 ```
 
-After modification, restart the device or the EtherCAT service. For detailed usage in Generic mode, please refer to the subsequent sections (starting with "Network Configuration Before Use").
-
----
+After modification, restart the device for it to take effect. For detailed usage in Generic mode, refer to subsequent sections (starting from "Network Configuration Before Use").
 
 ## Network Configuration Before Use
 
 <DocScope products="RDK S100">
 :::warning
-⚠️ **Note:** The following content applies to **Generic driver mode**. If you are using the V4.0.7 default Native driver mode, please refer to the "[Native Driver Usage Steps](#native-driver-usage-steps)" section above.
+The following content applies to **Generic driver mode**. If you are using the V4.0.7 default Native driver mode, refer to "[Native Driver Usage Steps](#native-driver-usage-steps)" above.
 
-The EtherCAT protocol is mutually exclusive with the Ethernet protocol and **cannot coexist**. **The development board uses eth0 as the DHCP management interface by default**. If you want to use eth0 as the EtherCAT network interface, you can use one of the following network configuration schemes. **[Click here to see using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)**.
+The EtherCAT protocol and the Ethernet protocol are mutually exclusive and **cannot coexist**. **The development board uses eth0 as the DHCP management interface by default**. If you want to use eth0 as the EtherCAT network interface, you can use the following solutions for network configuration. **[Click here to view using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)**.
 
-**Special note: The RDK S100 uses eth0 as the DHCP port by default. If you originally used eth0 as the primary mode for SSH connection to the development board, after using eth0 as the EtherCAT master, you need to configure eth1 for DHCP, or configure a fixed IP usable on your local network for SSH connection, and move the connected network cable to the eth1 port. [Click here to see the eth1 network configuration scheme when using eth0 as the master](#eth1-network-configuration-scheme-when-using-eth0-as-the-master)**.
+**Special note: RDK S100 uses eth0 as the DHCP port by default. If you originally used eth0 as the main mode for SSH connection to the development board, after using eth0 as the EtherCAT master, you need to configure eth1 as DHCP, or configure a fixed IP available in your local network as the SSH connection method, and change the connected network cable to the eth1 port. [Click here to view the eth1 network configuration scheme when using eth0 as the master](#eth1-network-configuration-when-using-eth0-as-the-master)**.
 :::
 </DocScope>
 
 <DocScope products="RDK S600">
 :::warning
-⚠️ **Note:** The following content applies to **Generic driver mode**. If you are using the V5.1.0 default Native driver mode, please refer to the "[Native Driver Usage Steps](#native-driver-usage-steps)" section above.
+The following content applies to **Generic driver mode**. If you are using the V5.1.0 default Native driver mode, refer to "[Native Driver Usage Steps](#native-driver-usage-steps)" above.
 
-The EtherCAT protocol is mutually exclusive with the Ethernet protocol and **cannot coexist**. **The development board uses eth0 as the DHCP management interface by default**. If you want to use eth0 as the EtherCAT network interface, you can use one of the following network configuration schemes. **[Click here to see using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)**.
+The EtherCAT protocol and the Ethernet protocol are mutually exclusive and **cannot coexist**. **The development board uses eth0 as the DHCP management interface by default**. If you want to use eth0 as the EtherCAT network interface, you can use the following solutions for network configuration. **[Click here to view using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)**.
 
-**Special note: The RDK S600 uses eth0 as the DHCP port by default. If you originally used eth0 as the primary mode for SSH connection to the development board, after using eth0 as the EtherCAT master, you need to configure eth1 for DHCP, or configure a fixed IP usable on your local network for SSH connection, and move the connected network cable to the eth1 port. [Click here to see the eth1 network configuration scheme when using eth0 as the master](#eth1-network-configuration-scheme-when-using-eth0-as-the-master)**.
+**Special note: RDK S600 uses eth0 as the DHCP port by default. If you originally used eth0 as the main mode for SSH connection to the development board, after using eth0 as the EtherCAT master, you need to configure eth1 as DHCP, or configure a fixed IP available in your local network as the SSH connection method, and change the connected network cable to the eth1 port. [Click here to view the eth1 network configuration scheme when using eth0 as the master](#eth1-network-configuration-when-using-eth0-as-the-master)**.
 :::
 </DocScope>
 
 ## EtherCAT Usage Guide
 
 :::info
-This section applies to **Generic driver mode**. If you are using Native driver mode, please refer to the "[Native Driver Usage Steps](#native-driver-usage-steps)" section above.
+This section applies to **Generic driver mode**. If you are using Native driver mode, refer to "[Native Driver Usage Steps](#native-driver-usage-steps)" above.
 :::
 
-1. Ensure hardware connection:
+1. Confirm the hardware connection:
     - The slave is powered on.
-    - The network cable is connected to the master port you selected (`eth0` or `eth1`).
-2. Select the master port (before selecting the master port, please carefully read the **notes in [Network Configuration Before Use](#network-configuration-before-use)**):
-    - Using `eth0` as master: See **[Using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)**.
-    - Using `eth1` as master: See **[Using eth1 as the EtherCAT master](#using-eth1-as-the-ethercat-master)**.
+    - The network cable is connected to the master NIC you selected (`eth0` or `eth1`).
+2. Select the master NIC (before selecting the master port, carefully read the **notes in [Network Configuration Before Use](#network-configuration-before-use)**):
+    - Using `eth0` as the master: see **[Using eth0 as the EtherCAT Master](#using-eth0-as-the-ethercat-master)**.
+    - Using `eth1` as the master: see **[Using eth1 as the EtherCAT Master](#using-eth1-as-the-ethercat-master)**.
 3. Start the EtherCAT master (using ethercatctl):
-    ```shell
+    ```bash
     sudo ethercatctl start
     ```
 <DocScope products="RDK S100">
-4. If using IgH 1.5.x (default firmware version for S100) and NetworkManager is configured not to manage the master port, you need to manually bring up the port before use:
+4. If using IgH 1.5.x (the default version in S100 firmware), and NetworkManager is configured not to manage the master NIC, you must manually enable the NIC before use:
 </DocScope>
 <DocScope products="RDK S600">
-4. If using IgH 1.5.x (default firmware version for S600) and NetworkManager is configured not to manage the master port, you need to manually bring up the port before use:
+4. If using IgH 1.5.x (the default version in S600 firmware), and NetworkManager is configured not to manage the master NIC, you must manually enable the NIC before use:
 </DocScope>
 
-    ```shell
+    ```bash
     sudo ip link set dev eth0 up
-    # If the master port is eth1, replace with eth1
+    # If the master NIC is eth1, replace with eth1
     ```
-5. Check the master using user-space commands:
-    ```shell
+5. Check the master using user-layer commands:
+    ```bash
     sudo ethercat master
     # Sample output:
     sunrise@ubuntu:~$ sudo ethercat master
@@ -335,15 +409,15 @@ This section applies to **Generic driver mode**. If you are using Native driver 
       DC reference time: 0
       Application time:  0
     ```
-6. Configure IgH service to start automatically:
-    ```shell
+6. Configure the IgH service to start automatically:
+    ```bash
     sudo systemctl enable ethercat
     ```
 
 ## EtherCAT Development Guide
 
 ### Software Stack
-The D-Robotics RDK S100 provides the EtherCAT-IgH 1.5 software stack by default (this section uses S100 as an example; the same applies to S600). The [EtherCAT-IgH software stack](https://docs.etherlab.org/ethercat/1.5/pdf/ethercat_doc.pdf) is currently the mainstream open-source EtherCAT master protocol.
+RDK S100 provides the EtherCAT-IgH 1.5 software stack by default (this section uses S100 as an example; S600 is similar). [EtherCAT-IgH software stack](https://docs.etherlab.org/ethercat/1.5/pdf/ethercat_doc.pdf) is currently a mainstream open-source EtherCAT master protocol.
 
 EtherCAT official website: [EtherLab | EtherCAT](https://etherlab.org/en_GB/ethercat)
 EtherCAT open-source code repository: [Gitlab | EtherLab - EtherCAT](https://gitlab.com/etherlab.org/ethercat)
@@ -351,20 +425,20 @@ EtherCAT open-source code repository: [Gitlab | EtherLab - EtherCAT](https://git
 ### Compilation and Deployment
 <DocScope products="RDK S100">
 :::info
-V4.0.7 uses the Native driver (`ec_hobot`) by default, which is pre-compiled in the system image. The following Host-side and board-side build instructions apply to scenarios where you need to compile the EtherCAT software stack yourself.
+V4.0.7 uses the Native driver (`ec_hobot`) by default, and this driver is precompiled in the system image. The following Host-side and board-side build instructions apply to the scenario of compiling the EtherCAT software stack yourself.
 :::
 </DocScope>
 
 <DocScope products="RDK S600">
 :::info
-V5.1.0 uses the Native driver (`ec_hobot`) by default, which is pre-compiled in the system image. The following Host-side and board-side build instructions apply to scenarios where you need to compile the EtherCAT software stack yourself.
+V5.1.0 uses the Native driver (`ec_hobot`) by default, and this driver is precompiled in the system image. The following Host-side and board-side build instructions apply to the scenario of compiling the EtherCAT software stack yourself.
 :::
 </DocScope>
 
-#### Host-side Build
-Host-side build supports two methods:
-1. Compile the debian package separately and deploy it
-   ```shell
+#### Host-Side Build
+Host-side build supports two build methods:
+1. Build the debian package separately and deploy
+   ```bash
    # Construct debian package
    ./mk_debs.sh hobot-ethercat
 
@@ -374,22 +448,22 @@ Host-side build supports two methods:
    dpkg -i /userdata/hobot-ethercat_4.0.4-20250827135836_arm64.deb
    ```
 
-   The build of hobot-ethercat includes two major modules: kernel module + user-space application. The kernel module build depends on the kernel outputs built locally by the user. If the user has not built the kernel locally, the kernel module build will be skipped automatically.
+   The hobot-ethercat build includes two major parts: kernel modules and user-layer applications. The kernel module build depends on the kernel output built locally by the user. If the user has not built the kernel locally, the kernel module build is automatically skipped.
 
    :::info
-   The `hobot-ethercat` debian package contains both the Native driver (`ec_hobot`) and the Generic driver (`ec_generic`), switched via the `DEVICE_MODULES` configuration in `/etc/ethercat.conf`.
+   The `hobot-ethercat` debian package contains both the Native driver (`ec_hobot`) and the Generic driver (`ec_generic`), switched via the `/etc/ethercat.conf` `DEVICE_MODULES` setting.
    :::
 
 2. Full build \
-   By default, the rdk-gen build system integrates the hobot-ethercat debian package into the built disk image, which includes the kernel module and user-space applications.
+   After the default rdk-gen build system builds the full disk image, the image integrates the hobot-ethercat debian package by default, including kernel modules and user-layer applications.
 
-#### Board-side Build
+#### Board-Side Build
 1. Download the source code:
-   ```shell
+   ```bash
    git clone https://gitlab.com/etherlab.org/ethercat.git -b stable-1.5
    ```
 2. Build
-   ```shell
+   ```bash
    # Install build dependencies
    sudo apt install automake libtool m4 autoconf
 
@@ -410,101 +484,99 @@ Host-side build supports two methods:
    sudo make modules_install
    ```
 3. Edit `/usr/local/etc/ethercat.conf` and add the following content:
-   ```
-   MASTER0_DEVICE="eth0" // Device or MAC
+   ```ini
+   MASTER0_DEVICE="eth0" # Device or MAC
    DEVICE_MODULES="generic"
    ```
 
----
-
 ## Using eth0 as the EtherCAT Master
 
-### Modify EtherCAT Configuration File to Use eth0 as the EtherCAT Master
+### Modify the EtherCAT Configuration File to Use eth0 as the EtherCAT Master
 
-First, modify the `/etc/ethercat.conf` file to use eth0 as the EtherCAT master.
+First modify the `/etc/ethercat.conf` file to use eth0 as the EtherCAT master.
 
-    ```shell
-    ...
-    # Main Ethernet devices.
-    #
-    # The MASTER<X>_DEVICE variable specifies the Ethernet device for a master
-    # with index 'X'.
-    #
-    # Specify the MAC address (hexadecimal with colons) of the Ethernet device to
-    # use. Example: "00:00:08:44:ab:66"
-    #
-    # Alternatively, a network interface name can be specified. The interface
-    # name will be resolved to a MAC address using the 'ip' command.
-    # Example: "eth0"
-    #
-    # The broadcast address "ff:ff:ff:ff:ff:ff" has a special meaning: It tells
-    # the master to accept the first device offered by any Ethernet driver.
-    #
-    # The MASTER<X>_DEVICE variables also determine, how many masters will be
-    # created: A non-empty variable MASTER0_DEVICE will create one master, adding a
-    # non-empty variable MASTER1_DEVICE will create a second master, and so on.
-    #
-    # Examples:
-    # MASTER0_DEVICE="00:00:08:44:ab:66"
-    # MASTER0_DEVICE="eth0"
-    #
-    MASTER0_DEVICE="eth0"
-    #MASTER1_DEVICE=""
-    ...
-    ```
+```bash
+...
+# Main Ethernet devices.
+#
+# The MASTER<X>_DEVICE variable specifies the Ethernet device for a master
+# with index 'X'.
+#
+# Specify the MAC address (hexadecimal with colons) of the Ethernet device to
+# use. Example: "00:00:08:44:ab:66"
+#
+# Alternatively, a network interface name can be specified. The interface
+# name will be resolved to a MAC address using the 'ip' command.
+# Example: "eth0"
+#
+# The broadcast address "ff:ff:ff:ff:ff:ff" has a special meaning: It tells
+# the master to accept the first device offered by any Ethernet driver.
+#
+# The MASTER<X>_DEVICE variables also determine, how many masters will be
+# created: A non-empty variable MASTER0_DEVICE will create one master, adding a
+# non-empty variable MASTER1_DEVICE will create a second master, and so on.
+#
+# Examples:
+# MASTER0_DEVICE="00:00:08:44:ab:66"
+# MASTER0_DEVICE="eth0"
+#
+MASTER0_DEVICE="eth0"
+#MASTER1_DEVICE=""
+...
+```
 
-Choose the appropriate network interface configuration scheme for eth0 based on your usage scenario:
+According to your usage scenario, select an appropriate eth0 network interface configuration solution:
 
-### Scheme Overview
+### Solution Overview
 
-**[Scheme 1: Configure NetworkManager not to manage the eth0 interface (Recommended)](#scheme-1-configure-networkmanager-not-to-manage-the-eth0-interface-recommended)**
-- **Use case**: You need NetworkManager to manage other network interfaces but do not want eth0 to be managed.
-- **Prerequisite**: Keep the NetworkManager service running.
-- **Advantage**: Allows you to keep the NetworkManager service while avoiding interference with the interface used by EtherCAT.
-- **Note**: After configuring NetworkManager not to manage the eth0 interface, the corresponding port will not be automatically brought up when the system starts. Please refer to the notes and configuration method below for usage.
-:::warning **Note**
-The pre-installed version on the board is igh 1.5.x, which does not support automatic network port up/down by default. You need to manually enable the **eth0** network card used by EtherCAT. igh versions 1.6.4 and later support configuring automatic network port up/down in the configuration file. For details, refer to [Automatic network card start/stop (supported in EtherCAT igh master version 1.6.4 and later)](#automatic-network-card-startstop-supported-in-ethercat-igh-master-version-164-and-later).
-:::
-
-**[Scheme 2: Use netplan to configure eth0 with a static IP address](#scheme-2-use-netplan-to-configure-eth0-with-a-static-ip-address)**
-
-**[Scheme 3: Use netplan to configure eth0 for link-local addressing](#scheme-3-use-netplan-to-configure-eth0-for-link-local-addressing)**: Keep the NetworkManager service running, configure eth0 via netplan.
-- **Use case**: You need NetworkManager to manage other network interfaces.
-- **Prerequisite**: Keep NetworkManager's control over eth0.
-- **Hint**: Special configuration of the network interface used by EtherCAT via netplan is required as described in the schemes below.
-
+**[Solution 1: Configure NetworkManager Not to Manage the eth0 Interface (Recommended)](#solution-1-configure-networkmanager-not-to-manage-the-eth0-interface-recommended)**
+- **Applicable scenario**: Need NetworkManager to manage other network interfaces, but do not want eth0 to be managed
+- **Prerequisite**: Keep the NetworkManager service running
+- **Advantage**: Retains the NetworkManager service while avoiding interference with the interface used by EtherCAT
+- **Note**: After configuring NetworkManager not to manage the eth0 interface, the corresponding NIC will not automatically come up at system boot. Refer to the note information and configuration method below when using it.
 :::warning
-⚠️ **Special Note:** Do not disable NetworkManager's automatic startup, otherwise the system will not be able to automatically bring UP all network interfaces after reboot!!! There is a risk of losing device connectivity!!!
+Currently the board has igh 1.5.x pre-installed, which by default cannot automatically bring the NIC up/down; you need to manually enable the **eth0** NIC used by EtherCAT. igh 1.6.4 and later versions support configuring automatic NIC up/down in the configuration file; for details, see: [Automatic NIC Start/Stop](#automatic-nic-startstop-supported-after-ethercat-igh-master-164)
 :::
 
-### Scheme 1: Configure NetworkManager not to manage the eth0 interface (Recommended)
+**[Solution 2: Use netplan to Configure eth0 with a Static IP Address](#solution-2-use-netplan-to-configure-eth0-with-a-static-ip-address)**
 
-1. Create a NetworkManager configuration file to set eth0 as unmanaged:
+**[Solution 3: Use netplan to Configure eth0 as a Local Link](#solution-3-use-netplan-to-configure-eth0-as-a-local-link)**: Keep the NetworkManager service running and configure eth0 through netplan
+- **Applicable scenario**: Need NetworkManager to manage other network interfaces
+- **Prerequisite**: Retain NetworkManager's control permission for eth0
+- **Tip**: Use netplan to specially configure the network interface used by EtherCAT according to the solution below
+
+:::warning[Special Note]
+Do not disable NetworkManager auto-start; otherwise, after reboot the system cannot automatically bring up all network interfaces!!! There is a risk of the device becoming unreachable!!!
+:::
+
+### Solution 1: Configure NetworkManager Not to Manage the eth0 Interface (Recommended)
+
+1. Create a NetworkManager configuration file and set eth0 to the unmanaged state:
 
     :::info
     **Important**: The section name in the configuration file must start with `device-`.
     :::
-    Example (user can modify according to their needs):
-    ```shell
+    Example (change according to your tool's own requirements):
+    ```bash
     vim /etc/NetworkManager/conf.d/99-unmanaged-devices.conf
     ```
-    Change the content to:
-    ```
+    Change it to the following content:
+    ```ini
     [device-eth0-unmanaged]
     match-device=interface-name:eth0
     managed=0
     ```
-2. Reboot the system to clear NetworkManager's device state cache:
-    ```shell
+2. Reboot the system to clear the NetworkManager device state cache:
+    ```bash
     sudo reboot
     ```
 
     :::info
-    Rebooting clears the state in the `/run/NetworkManager/devices/` directory. This prevents NetworkManager from using existing connections in that directory for devices set as unmanaged.
+    Rebooting clears the state in the `/run/NetworkManager/devices/` directory. This prevents NetworkManager from using existing connections in that directory for devices set to unmanaged.
     :::
 3. Verify the configuration (after reboot):
-    Check the network interface status. You should see that eth0 is now unmanaged:
-    ```shell
+    Check the network interface status; you can see that eth0 is now unmanaged:
+    ```bash
     sunrise@ubuntu:~$ sudo nmcli device status
     DEVICE         TYPE      STATE                   CONNECTION
     eth1           ethernet  connected               netplan-eth1
@@ -515,8 +587,8 @@ The pre-installed version on the board is igh 1.5.x, which does not support auto
     eth3           ethernet  unavailable             --
     eth0           ethernet  unmanaged               --
     ```
-    Check IP addresses. You should see that eth0 is DOWN:
-    ```shell
+    At this point, check the IP address; you can see that eth0 is in DOWN state:
+    ```bash
     sunrise@ubuntu:~$ sudo ip a
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
         link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
@@ -538,16 +610,16 @@ The pre-installed version on the board is igh 1.5.x, which does not support auto
     ```
 4. Start the IgH EtherCAT master:
 
-    ```shell
+    ```bash
     # Start the EtherCAT service
     sudo ethercatctl start
 
-    # Check service status
+    # Check the service status
     sudo ethercatctl status
     ```
 
     Example output:
-    ```shell
+    ```bash
     sudo ethercatctl status
     # sample output
     Checking for EtherCAT master 1.5.3
@@ -590,18 +662,18 @@ The pre-installed version on the board is igh 1.5.x, which does not support auto
                            2000-01-01 00:00:00.000000000
 
     sunrise@ubuntu:~$ sudo ethercat slaves
-    # No slaves detected at this point
+    # No slave detected at this time
     ```
 
-5. Manually bring up the eth0 network card (required for IgH 1.5.x):
+5. Manually enable the eth0 NIC (required by IgH 1.5.x):
 
-    ```shell
+    ```bash
     sudo ip link set dev eth0 up
     ```
 
-    Check again after bringing it up. EtherCAT should now be working normally:
+    After enabling, check again; EtherCAT works normally now:
 
-    ```shell
+    ```bash
     sunrise@ubuntu:~$ sudo ip a
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
         link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
@@ -663,17 +735,16 @@ The pre-installed version on the board is igh 1.5.x, which does not support auto
     ```
 
     :::tip
-    You can now see `Link: UP`, `Slaves: 1`, indicating the EtherCAT slave has been successfully recognized and is working normally.
+    You can now see `Link: UP` and `Slaves: 1`; the EtherCAT slave has been successfully identified and works normally.
     :::
 
-If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [Automatic network card start/stop (supported in EtherCAT igh master version 1.6.4 and later)](#automatic-network-card-startstop-supported-in-ethercat-igh-master-version-164-and-later) for configuration.
+If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [Automatic NIC Start/Stop (Supported After EtherCAT igh Master 1.6.4)](#automatic-nic-startstop-supported-after-ethercat-igh-master-164) for configuration.
 
-### Scheme 2: Use netplan to configure eth0 with a static IP address
+### Solution 2: Use netplan to Configure eth0 with a Static IP Address
 <details>
     <summary>Click here to expand more content</summary>
-1. Modify the configuration file `/etc/netplan/01-hobot-net.yaml` as follows (the following configuration is an example; users should configure according to their needs):
+1. Modify the configuration file `/etc/netplan/01-hobot-net.yaml` as follows (the following configuration is an example; configure as needed):
     ```yaml
-    root@ubuntu:/etc/netplan# cat 01-hobot-net.yaml
     network:
       version: 2
       renderer: NetworkManager
@@ -697,13 +768,13 @@ If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [A
               - 8.8.4.4
           macaddress: "xx:xx:xx:xx:xx:xx"
     ```
-2. Apply the configuration
-    ```shell
+2. Apply the configuration file
+    ```bash
     netplan generate
     netplan apply
     ```
-3. Check IP address information
-    ```shell
+3. View IP address information
+    ```bash
     root@ubuntu:/etc/netplan# ip a
     # Sample output:
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
@@ -723,12 +794,11 @@ If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [A
     ```
 </details>
 
-### Scheme 3: Use netplan to configure eth0 for link-local addressing
+### Solution 3: Use netplan to Configure eth0 as a Local Link
 <details>
     <summary>Click here to expand more content</summary>
-1. Modify the configuration file `/etc/netplan/01-hobot-net.yaml` as follows: (the following configuration is an example; users should configure according to their needs):
+1. Modify the configuration file `/etc/netplan/01-hobot-net.yaml` as follows: (the following configuration is an example; configure as needed):
     ```yaml
-    root@ubuntu:/etc/netplan# cat 01-hobot-net.yaml
     network:
       version: 2
       renderer: NetworkManager
@@ -752,13 +822,13 @@ If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [A
               - 8.8.4.4
           macaddress: "xx:xx:xx:xx:xx:xx"
     ```
-2. Apply the configuration
-    ```shell
+2. Apply the configuration file
+    ```bash
     netplan generate
     netplan apply
     ```
-3. Check IP address information
-    ```shell
+3. View IP address information
+    ```bash
     root@ubuntu:/etc/netplan# ip a
     # Sample output:
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
@@ -778,11 +848,12 @@ If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [A
     ```
 </details>
 
-### eth1 Network Configuration Scheme When Using eth0 as the Master
 
-The following network configurations only provide configuration for eth1. For eth0 configuration, please refer to **[Using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master)** above.
+### eth1 Network Configuration When Using eth0 as the Master
 
-#### Configure eth1 for DHCP
+The network configuration below only provides the configuration for eth1; for eth0 configuration, refer to **[Using eth0 as the EtherCAT Master](#using-eth0-as-the-ethercat-master)** above.
+
+#### Configure eth1 as DHCP
 <details>
     <summary>Click here to expand more content</summary>
 
@@ -792,7 +863,7 @@ The following network configurations only provide configuration for eth1. For et
       renderer: NetworkManager
       ethernets:
         eth0:
-          # Refer to configuration above
+          # Refer to the above for configuration
         eth1:
           nameservers:
             addresses:
@@ -805,7 +876,7 @@ The following network configurations only provide configuration for eth1. For et
     ```
 </details>
 
-#### Configure eth1 with a static IP
+#### Configure eth1 with a Static IP
 <details>
     <summary>Click here to expand more content</summary>
 
@@ -815,7 +886,7 @@ The following network configurations only provide configuration for eth1. For et
       renderer: NetworkManager
       ethernets:
         eth0:
-          # Refer to configuration above
+          # Refer to the above for configuration
         eth1:
           addresses:
             - "192.168.127.11/24"
@@ -833,76 +904,76 @@ The following network configurations only provide configuration for eth1. For et
 
 ## Using eth1 as the EtherCAT Master
 
-The network configuration for using eth1 as the EtherCAT master is similar to the above section [Using eth0 as the EtherCAT master](#using-eth0-as-the-ethercat-master). Only the recommended scheme is shown below.
+The network configuration for using eth1 as the EtherCAT master is similar to [Using eth0 as the EtherCAT Master](#using-eth0-as-the-ethercat-master) above; only the recommended solution is shown below.
 
-### Modify EtherCAT Configuration File to Use eth1 as the EtherCAT Master
+### Modify the EtherCAT Configuration File to Use eth1 as the EtherCAT Master
 
-First, modify `/etc/ethercat.conf` to use eth1 as the EtherCAT master.
+First modify `/etc/ethercat.conf` to use eth1 as the EtherCAT master
 
-    ```shell
-    ...
-    # Main Ethernet devices.
-    #
-    # The MASTER<X>_DEVICE variable specifies the Ethernet device for a master
-    # with index 'X'.
-    #
-    # Example: "eth1"
-    #
-    # The broadcast address "ff:ff:ff:ff:ff:ff" has a special meaning: It tells
-    # the master to accept the first device offered by any Ethernet driver.
-    #
-    # The MASTER<X>_DEVICE variables also determine, how many masters will be
-    # created: A non-empty variable MASTER0_DEVICE will create one master, adding a
-    # non-empty variable MASTER1_DEVICE will create a second master, and so on.
-    #
-    # Examples:
-    # MASTER0_DEVICE="00:00:08:44:ab:66"
-    # MASTER0_DEVICE="eth1"
-    #
-    MASTER0_DEVICE="eth1"
-    #MASTER1_DEVICE=""
-    ...
-    ```
+```bash
+...
+# Main Ethernet devices.
+#
+# The MASTER<X>_DEVICE variable specifies the Ethernet device for a master
+# with index 'X'.
+#
+# Example: "eth1"
+#
+# The broadcast address "ff:ff:ff:ff:ff:ff" has a special meaning: It tells
+# the master to accept the first device offered by any Ethernet driver.
+#
+# The MASTER<X>_DEVICE variables also determine, how many masters will be
+# created: A non-empty variable MASTER0_DEVICE will create one master, adding a
+# non-empty variable MASTER1_DEVICE will create a second master, and so on.
+#
+# Examples:
+# MASTER0_DEVICE="00:00:08:44:ab:66"
+# MASTER0_DEVICE="eth1"
+#
+MASTER0_DEVICE="eth1"
+#MASTER1_DEVICE=""
+...
+```
 
 <DocScope products="RDK S100">
 :::warning
-Note: The RDK S100 uses eth0 as the DHCP port by default, and eth1 is configured with a static IP. Users can directly follow the steps below to configure NetworkManager not to manage the eth1 interface (recommended).
+RDK S100 uses eth0 as the DHCP port by default, and eth1 is configured with a static IP. Users can directly follow the steps below to configure NetworkManager not to manage the eth1 interface (recommended)
 :::
 </DocScope>
 <DocScope products="RDK S600">
 :::warning
-Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured with a static IP. Users can directly follow the steps below to configure NetworkManager not to manage the eth1 interface (recommended).
+RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured with a static IP. Users can directly follow the steps below to configure NetworkManager not to manage the eth1 interface (recommended)
 :::
 </DocScope>
 
-### Configure NetworkManager not to manage the eth1 interface (Recommended)
+### Configure NetworkManager Not to Manage the eth1 Interface (Recommended)
 
-1. Create a NetworkManager configuration file to set eth1 as unmanaged:
+1. Create a NetworkManager configuration file and set eth1 to the unmanaged state:
 
     :::info
     **Important**: The section name in the configuration file must start with `device-`.
     :::
-    Example (user can modify according to their needs):
-    ```shell
+    Example (change according to your tool's own requirements):
+    ```bash
     vim /etc/NetworkManager/conf.d/99-unmanaged-devices.conf
     ```
-    Change the content to:
-    ```
+    Change it to the following content:
+    ```ini
     [device-eth1-unmanaged]
     match-device=interface-name:eth1
     managed=0
     ```
-2. Reboot the system to clear NetworkManager's device state cache:
-    ```shell
+2. Reboot the system to clear the NetworkManager device state cache:
+    ```bash
     sudo reboot
     ```
 
     :::info
-    Rebooting clears the state in the `/run/NetworkManager/devices/` directory. This prevents NetworkManager from using existing connections in that directory for devices set as unmanaged.
+    Rebooting clears the state in the `/run/NetworkManager/devices/` directory. This prevents NetworkManager from using existing connections in that directory for devices set to unmanaged.
     :::
 3. Verify the configuration (after reboot):
-    Check the network interface status. You should see that eth1 is now unmanaged:
-    ```shell
+    Check the network interface status; you can see that eth1 is now unmanaged:
+    ```bash
     sunrise@ubuntu:~$ sudo nmcli device status
     nmcli device status
     DEVICE         TYPE      STATE                   CONNECTION
@@ -914,8 +985,8 @@ Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured
     eth3           ethernet  unavailable             --
     eth1           ethernet  unmanaged               --
     ```
-    Check IP addresses. You should see that eth1 is DOWN:
-    ```shell
+    At this point, check the IP address; you can see that eth1 is in DOWN state:
+    ```bash
     sunrise@ubuntu:~$ sudo ip a
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
         link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
@@ -933,16 +1004,16 @@ Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured
     ```
 4. Start the IgH EtherCAT master:
 
-    ```shell
+    ```bash
     # Start the EtherCAT service
     sudo ethercatctl start
 
-    # Check service status
+    # Check the service status
     sudo ethercatctl status
     ```
 
     Example output:
-    ```shell
+    ```bash
     sunrise@ubuntu:~$ sudo ethercatctl start
     [  458.587518] ec_generic: Binding socket to interface 3 (eth1).
 
@@ -986,18 +1057,18 @@ Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured
                         2000-01-01 00:00:00.000000000
 
     sunrise@ubuntu:~$ sudo ethercat slaves
-    # No slaves detected at this point
+    # No slave detected at this time
     ```
 
-5. Manually bring up the eth1 network card (required for IgH 1.5.x):
+5. Manually enable the eth1 NIC (required by IgH 1.5.x):
 
-    ```shell
+    ```bash
     sudo ip link set dev eth1 up
     ```
 
-    Check again after bringing it up. EtherCAT should now be working normally:
+    After enabling, check again; EtherCAT works normally now:
 
-    ```shell
+    ```bash
     sunrise@ubuntu:~$ sudo ip a
     1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
         link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
@@ -1055,31 +1126,31 @@ Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured
     ```
 
     :::tip
-    You can now see `Link: UP`, `Slaves: 1`, indicating the EtherCAT slave has been successfully recognized and is working normally.
+    You can now see `Link: UP` and `Slaves: 1`; the EtherCAT slave has been successfully identified and works normally.
     :::
 
-If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [Automatic network card start/stop (supported in EtherCAT igh master version 1.6.4 and later)](#automatic-network-card-startstop-supported-in-ethercat-igh-master-version-164-and-later) for configuration.
+If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [Automatic NIC Start/Stop (Supported After EtherCAT igh Master 1.6.4)](#automatic-nic-startstop-supported-after-ethercat-igh-master-164) for configuration.
 
 ## FAQ
 
-### All EtherCAT frames time out in Generic driver mode (frame time out)
+### Generic Driver Mode: All EtherCAT Frames Time Out (frame time out)
 
-**Cause**: The corresponding network port was not activated before the master started (no `ip link set up`), or the port was not added to `UPDOWN_INTERFACES`.
+**Cause**: Before the master starts, the corresponding NIC is not activated (not `ip link set up`), or the NIC is not added to `UPDOWN_INTERFACES`.
 
-**Solution**: Write the network port into `UPDOWN_INTERFACES` in `/etc/ethercat.conf`, or manually run `ip link set dev eth0 up` before starting the master.
+**Solution**: Write the NIC into the `/etc/ethercat.conf` `UPDOWN_INTERFACES`, or manually run `ip link set dev eth0 up` before starting the master.
 
-### Master does not work after switching between Native and Generic
+### Master Does Not Work After Switching Between Native and Generic
 
-**Cause**: After switching driver modes, the network port was not re-configured according to the section for the corresponding mode, or the `deb` package versions do not match.
+**Cause**: After switching driver modes, the NIC is not reconfigured according to the chapter for the corresponding mode, or the `deb` package versions do not match.
 
-**Solution**: Re-configure by referring to "Switching the Network Port Used by the Native Driver" and "Network Configuration Before Use"; when upgrading via `deb`, ensure the version numbers of the two EtherCAT packages match.
+**Solution**: Refer to "Switching the NIC Used by the Native Driver" and "Network Configuration Before Use" to reconfigure; when upgrading via `deb`, ensure the two EtherCAT packages have matching version numbers.
 
-### Automatic network card start/stop (supported in EtherCAT igh master version 1.6.4 and later)
+### Automatic NIC Start/Stop (Supported After EtherCAT igh Master 1.6.4)
 
 :::info
-**New version support**: Newer versions of the EtherCAT igh master (version 1.6.4 and later) configuration and startup scripts support automatically bringing up the port (the `ip link set dev eth0 up` command is added to the startup script). If your version does not support automatic enabling, you can manually execute the command above.
+**New version support**: Newer versions of the EtherCAT igh master (after version 1.6.4) have configuration and startup scripts that support automatically bringing up ports (the command `ip link set dev eth0 up` was added to the startup script). If your version does not support automatic enabling, you can manually execute the above command.
 :::
-1. Modify `/etc/ethercat.conf` and add the corresponding network port to the `UPDOWN_INTERFACES` variable. For example, add the eth0 interface. This will automatically bring up/down the corresponding network interface when executing `ethercatctl start` or `ethercatctl stop`.
+1. Modify `/etc/ethercat.conf` to add the corresponding NIC to the `UPDOWN_INTERFACES` variable. For example, add the eth0 interface so that when running `ethercatctl start` or `ethercatctl stop`, the corresponding network interface is automatically brought UP/DOWN.
     ```bash
     #
     # List of interfaces to bring up and down automatically.
@@ -1094,8 +1165,3 @@ If you are using EtherCAT igh master version 1.6.4 or later, you can refer to [A
     #
     UPDOWN_INTERFACES="eth0"
     ```
-
-## Related Documentation
-
-- [Ethernet](./01_ethernet.md)
-- [EtherCAT User Manual (MCU Side)](../../11_mcu_development/17_mcu_ethercat.md)

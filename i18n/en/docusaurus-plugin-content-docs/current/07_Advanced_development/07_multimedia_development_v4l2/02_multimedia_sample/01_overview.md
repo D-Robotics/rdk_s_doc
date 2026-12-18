@@ -28,7 +28,7 @@ All samples are installed on the board at `/app/multimedia_v4l2`, named by funct
 └── sample_v4l2_stitch_drm # multi-channel capture stitched through HBN STITCH and displayed
 ```
 
-The `mesh/` subdirectory under `sample_v4l2_bpu` holds the GDC mesh configs used by [sample_v4l2_gdc_bpu_drm](./07_sample_v4l2_gdc_bpu_drm.md).
+Under `sample_v4l2_bpu`, the `mesh/` subdirectory holds the GDC mesh configs used by [sample_v4l2_gdc_bpu_drm](./07_sample_v4l2_gdc_bpu_drm.md).
 
 ## Usage guide
 
@@ -57,7 +57,7 @@ Most samples accept `--hbmem` to switch the buffer allocation mode: the default 
 | --- | --- | --- |
 | Build fails | Missing headers or library mismatch on the board | Confirm the image is 5.3.0; retry after `make clean` |
 | `--hbmem` mode fails to queue | `mops` is `ion` | Switch `mops=dma` and reload, see [Switching to V4L2 Mode](../01_multimedia_api/02_mode_switch.md) |
-| Codec scripts take the software path | No `wave5-enc` node | Check the device tree mode and node per [Hardware Codec Verification](./09_sample_codec_verify.md) |
+| Codec scripts take the software path | No `wave5-enc` node | Confirm the device tree mode and node per hardware codec verification |
 | Stitch sample has no output | One channel produces no frames | Verify each node single-channel first, then combine |
 | Camera node numbers differ from the examples | Node numbers shift with the set of video devices (e.g. wave5 takes the first two numbers in v4l2m2m mode) | Confirm node identities with `cat /sys/class/video4linux/videoN/name` |
 | DRM display samples fail to initialize | Desktop session holds the DRM master | `systemctl isolate multi-user.target` first, restore `graphical.target` afterwards |

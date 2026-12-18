@@ -175,10 +175,3 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s100/ultralytics_
 **Cause**: The specified model path does not exist.
 
 **Solution**: The program downloads the model automatically, or you can download it manually with `wget` to the default path.
-
-## Related Documentation
-
-- [Python version of the YOLOE11 segmentation sample](./02_yoloe11_seg_py.md)
-- [C/C++ Demo Build Guide](../../04_demo_support/02_c_cpp_build.md)
-- [Model Acquisition and Placement](../../04_demo_support/01_model_files.md)
-- [C Inference API](../../../04_Simple_API/02_inference_api/01_c_api.md)

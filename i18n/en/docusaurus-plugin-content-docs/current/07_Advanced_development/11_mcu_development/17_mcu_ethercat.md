@@ -1,8 +1,10 @@
 ---
 sidebar_position: 17
+title: "EtherCAT User Manual"
+description: "User manual for the SOEM-based EtherCAT master on the MCU side: software architecture, API reference, ec_sample/slaveinfo examples, and Shell commands"
 ---
 
-# EtherCAT User Guide
+# EtherCAT User Manual
 
 ```mdx-code-block
 
@@ -13,115 +15,151 @@ import DocScope from '@site/src/components/DocScope';
 ## Overview
 
 <DocScope products="RDK S100">
-This module is based on the open-source **SOEM** (Simple Open EtherCAT Master) library, ported and adapted for the embedded MCU platform (S100) running **FreeRTOS**. Main features:
+This module is based on the open-source **SOEM** (Simple Open EtherCAT Master) library and has been ported and adapted for the embedded MCU platform (S100) running **FreeRTOS**. Main features are as follows:
 </DocScope>
 <DocScope products="RDK S600">
-This module is based on the open-source **SOEM** (Simple Open EtherCAT Master) library, ported and adapted for the embedded MCU platform (S600) running **FreeRTOS**. Main features:
+This module is based on the open-source **SOEM** (Simple Open EtherCAT Master) library and has been ported and adapted for the embedded MCU platform (S600) running **FreeRTOS**. Main features are as follows:
 </DocScope>
 
 | Feature | Description |
 |------|------|
-| EtherCAT master | Implements full EtherCAT MainDevice (master) functionality |
-| Real-time scheduling | Periodic process data send/receive via FreeRTOS tasks |
-| Hardware adaptation | Low-level Ethernet TX/RX through McalCdd/Ethernet (`Eth.h`) |
+| EtherCAT master | Implements complete EtherCAT MainDevice (master) functionality |
+| Real-time scheduling | Periodic process data send/receive through FreeRTOS tasks |
+| Hardware adaptation | Low-level Ethernet send/receive through McalCdd/Ethernet (`Eth.h`) |
 | Mailbox protocols | Supports CoE, FoE, EoE, SoE, and AoE mailbox protocols |
-| Distributed clock | DC synchronization supported, with a PI controller for clock alignment |
-| Slave diagnostics | Slave state detection, automatic recovery, and reconfiguration |
-| Shell interface | Interactive command-line test entry points |
+| Distributed clock | Supports DC synchronization and provides a PI controller for clock alignment |
+| Slave diagnostics | Supports slave state detection, automatic recovery, and reconfiguration |
+| Shell interface | Provides an interactive command-line test entry |
 
----
+**Target audience**: BSP/application engineers who need to deploy an EtherCAT master on MCU1, or perform secondary development based on SOEM (adding slave adaptation, adjusting PDO mapping).
+
+**Prerequisites**: MCU firmware with EtherCAT support has been flashed; you understand basic EtherCAT concepts and the FreeRTOS task model; the board serial Shell is available.
+
+**Relationship with other modules**: The lower layer depends on McalCdd/Ethernet; see [Eth User Guide](./11_mcu_eth.md). The Acore/Linux side has a separate IgH master implementation; see [EtherCAT (Linux Side)](../04_driver_development/16_driver_ethernet/02_ethercat.md).
+
+## Terminology
+
+| Abbreviation | Full English Name | Description |
+| ------ | -------- | -------- |
+| SOEM | Simple Open EtherCAT Master | Open-source EtherCAT master **library** for embedded real-time scenarios |
+| MainDevice / Master | EtherCAT Main Device | Master; the main functionality implemented by this module |
+| SubDevice / Slave | EtherCAT Sub Device | Slave, such as servo, IO, and encoder devices |
+| ESC | EtherCAT Slave Controller | Slave controller; hardware that reads and writes frames in real time |
+| PDO | Process Data Object | Process data object; periodic real-time data |
+| SDO | Service Data Object | Service data object; aperiodic parameter read/write |
+| CoE | CANopen over EtherCAT | Mailbox protocol based on the CANopen object dictionary |
+| FoE | File over EtherCAT | File transfer protocol over EtherCAT (firmware update) |
+| EoE | Ethernet over EtherCAT | Ethernet tunneling over EtherCAT |
+| SoE | Servo over EtherCAT | Parameter access protocol for servo drives |
+| DC | Distributed Clocks | Distributed clocks, used for time synchronization between master and slaves |
+| ESM | EtherCAT State Machine | Slave state machine: INIT / PRE_OP / SAFE_OP / OPERATIONAL |
+| WKC | Working Counter | Working counter, used to determine whether the cycle's data was processed correctly by slaves |
+| SM / FMMU | SyncManager / Fieldbus Memory Management Unit | Hardware units in the slave used for mailbox and process data mapping |
+
+## SOEM and the MCU-Side Master
+
+SOEM (Simple Open EtherCAT Master) is an open-source software **library** for developing an EtherCAT MainDevice. It is designed for embedded real-time scenarios with a lightweight architecture, so it is suitable for running in resource-constrained environments such as FreeRTOS (for the upstream description, see `McalCdd/EtherCAT/README.md`; for official documentation, see [SOEM Documentation](https://docs.rt-labs.com/soem)).
+
+There are two independent EtherCAT master implementations on the RDK platform:
+
+| Location | Implementation | Runtime Environment | Documentation |
+| ---- | ---- | -------- | ---- |
+| MCU side | SOEM | FreeRTOS tasks, directly calling McalCdd/Ethernet for send/receive | This document |
+| Acore side | IgH EtherCAT Master | Linux kernel module + `ethercat` userspace tool | [EtherCAT (Linux Side)](../04_driver_development/16_driver_ethernet/02_ethercat.md) |
+
+The network binding of the MCU-side master is currently fixed:
+
+- It always uses Ethernet **controller 0** (`ETH_CONTROLLER_IDX`, see `oshw/src/nicdrv.c`); the `ecx_init` parameter `ifname` is not used in the current implementation (and is also marked as deprecated in the example);
+- At startup, the example opens the controller through `Eth_Init` + `Eth_SetControllerMode(0, ETH_MODE_ACTIVE)`, and switches back to `ETH_MODE_DOWN` on close;
+- Send/receive uses `Eth_ProvideTxBuffer` + `Eth_Transmit(..., ETH_FRAME_TYPE_ECAT, ...)` and `Eth_Receive_ethercat`, with a receive polling timeout of 10 ms.
 
 ## Software Architecture
 
 ```mermaid
 flowchart TB
-    App["Application layer<br/>ec_sample / slaveinfo"] --> SOEM["SOEM core layer<br/>ec_main / ec_config / ec_coe / ec_dc / ec_foe"]
+    App["User application layer<br/>ec_sample / slaveinfo"] --> SOEM["SOEM core layer<br/>ec_main / ec_config / ec_coe / ec_dc / ec_foe"]
     SOEM --> OSAL["OSAL abstraction layer<br/>osal.c (FreeRTOS adaptation)"]
     SOEM --> NIC["OSHW / NIC layer<br/>nicdrv.c / oshw.c"]
     NIC --> HW["Hardware layer<br/>Ethernet controller (ETH 0x88A4)"]
 ```
 
-| Layer | Module / file | Description | Public interface |
+| Layer | Module / File | Description | Public Interface |
 |------|------------|------|---------|
-| **Application** | `ec_sample/src/ec_sample.c` | Full EtherCAT sample: real-time task, check task, and startup flow | `EtherCAT_Sample_Start()` / Shell `Ec_Sample_Test` |
-| **Application** | `slaveinfo/src/slaveinfo.c` | Slave scan, SDO read/write utilities | `EtherCAT_SlaveInfo_Start()` / Shell `Ec_SlaveInfo`, `Ec_SlaveOP` |
-| **SOEM core** | `core/src/ec_main.c` | Master init, state machine, mailbox, EEPROM read/write | `ecx_init` / `ecx_readstate` / `ecx_writestate`, etc. |
-| **SOEM core** | `core/src/ec_config.c` | Auto slave enumeration and PDO mapping | `ecx_config_init` / `ecx_config_map_group` |
-| **SOEM core** | `core/src/ec_coe.c` | CoE (CANopen over EtherCAT) SDO read/write, object dictionary queries | `ecx_SDOread` / `ecx_SDOwrite` / `ecx_readODlist` |
-| **SOEM core** | `core/src/ec_dc.c` | Distributed clock (DC) configuration and sync | `ecx_configdc` |
-| **SOEM core** | `core/src/ec_foe.c` | FoE (File over EtherCAT) file transfer | `ecx_FOEread` / `ecx_FOEwrite` |
-| **SOEM core** | `core/src/ec_eoe.c` | EoE (Ethernet over EtherCAT) Ethernet tunneling | `ecx_EOEsend` / `ecx_EOErecv` |
-| **SOEM core** | `core/src/ec_soe.c` | SoE (Servo over EtherCAT) servo parameter access | `ecx_SoEread` / `ecx_SoEwrite` |
-| **SOEM core** | `core/src/ec_base.c` | Low-level EtherCAT frame build/send/receive | `ecx_send_processdata` / `ecx_receive_processdata` |
-| **SOEM core** | `core/src/ec_print.c` | Error/status codes to human-readable strings | `ec_ALstatuscode2string` / `ecx_elist2string` |
-| **OSAL** | `osal/src/osal.c` | FreeRTOS adaptation for OS time, tasks, mutex | `osal_usleep` / `osal_mutex_lock`, etc. |
-| **OSHW / NIC** | `oshw/src/nicdrv.c` | Network I/O: maps SOEM frame ops to McalCdd/Ethernet API | `ecx_setupnic` / `ecx_outframe` / `ecx_inframe` |
-| **OSHW / NIC** | `oshw/src/oshw.c` | Byte order helpers (endian conversion) | `oshw_htons` / `oshw_ntohs` |
-| **Hardware** | Ethernet controller 0 | Physical port, EtherCAT frames (EtherType `0x88A4`) | McalCdd `Eth_Transmit` / `Eth_Receive_ethercat` |
+| **User application layer** | `ec_sample/src/ec_sample.c` | Complete EtherCAT running example, including the real-time task, check task, and startup flow | `EtherCAT_Sample_Start()` / Shell `Ec_Sample_Test` |
+| **User application layer** | `slaveinfo/src/slaveinfo.c` | Slave information scan and SDO read/write utility | `EtherCAT_SlaveInfo_Start()` / Shell `Ec_SlaveInfo`, `Ec_SlaveOP` |
+| **SOEM core layer** | `core/src/ec_main.c` | Master initialization, state machine, mailbox send/receive, EEPROM read/write | `ecx_init` / `ecx_readstate` / `ecx_writestate`, etc. |
+| **SOEM core layer** | `core/src/ec_config.c` | Automatic slave enumeration and PDO mapping configuration | `ecx_config_init` / `ecx_config_map_group` |
+| **SOEM core layer** | `core/src/ec_coe.c` | CoE (CANopen over EtherCAT) SDO read/write and object dictionary queries | `ecx_SDOread` / `ecx_SDOwrite` / `ecx_readODlist` |
+| **SOEM core layer** | `core/src/ec_dc.c` | Distributed clock (DC) configuration and synchronization | `ecx_configdc` |
+| **SOEM core layer** | `core/src/ec_foe.c` | FoE (File over EtherCAT) file transfer | `ecx_FOEread` / `ecx_FOEwrite` |
+| **SOEM core layer** | `core/src/ec_eoe.c` | EoE (Ethernet over EtherCAT) Ethernet tunneling | `ecx_EOEsend` / `ecx_EOErecv` |
+| **SOEM core layer** | `core/src/ec_soe.c` | SoE (Servo over EtherCAT) servo parameter access | `ecx_SoEread` / `ecx_SoEwrite` |
+| **SOEM core layer** | `core/src/ec_base.c` | Low-level EtherCAT frame construction and send/receive | `ecx_send_processdata` / `ecx_receive_processdata` |
+| **SOEM core layer** | `core/src/ec_print.c` | Convert error codes and status codes to readable strings | `ec_ALstatuscode2string` / `ecx_elist2string` |
+| **OSAL abstraction layer** | `osal/src/osal.c` | FreeRTOS adaptation of OS time, tasks, and mutexes | `osal_usleep` / `osal_mutex_lock`, etc. |
+| **OSHW/NIC layer** | `oshw/src/nicdrv.c` | Network send/receive adaptation, mapping SOEM frame operations to McalCdd/Ethernet APIs | `ecx_setupnic` / `ecx_outframe` / `ecx_inframe` |
+| **OSHW/NIC layer** | `oshw/src/oshw.c` | Byte order conversion utilities (big/little endian conversion) | `oshw_htons` / `oshw_ntohs` |
+| **Hardware layer** | Ethernet controller Controller 0 | Physical network port; sends/receives EtherCAT frames (ETH type `0x88A4`) | McalCdd `Eth_Transmit` / `Eth_Receive_ethercat` |
 
----
+## Directory Layout
 
-## Directory layout
-
-```
+```text
 McalCdd/EtherCAT/
-├── SConscript                  # Top-level build script
-├── README.md                   # Original notes
-├── core/                       # SOEM core sources
+├── SConscript                  # 顶层构建脚本
+├── README.md                   # 原始说明
+├── core/                       # SOEM 核心源码
 │   ├── SConscript
 │   ├── src/
-│   │   ├── ec_main.c           # Main: init, state machine, mailbox
-│   │   ├── ec_config.c         # Auto slave config (PDO mapping)
-│   │   ├── ec_coe.c            # CoE (CANopen over EtherCAT) SDO ops
-│   │   ├── ec_dc.c             # Distributed clock (DC) config
-│   │   ├── ec_eoe.c            # EoE (Ethernet over EtherCAT)
-│   │   ├── ec_foe.c            # FoE (File over EtherCAT)
-│   │   ├── ec_soe.c            # SoE (Servo over EtherCAT)
-│   │   ├── ec_base.c           # Low-level frame operations
-│   │   └── ec_print.c          # Debug print helpers
+│   │   ├── ec_main.c           # 主功能：初始化、状态机、邮箱
+│   │   ├── ec_config.c         # 从站自动配置（PDO 映射）
+│   │   ├── ec_coe.c            # CoE（CANopen over EtherCAT）SDO 操作
+│   │   ├── ec_dc.c             # 分布式时钟（DC）配置
+│   │   ├── ec_eoe.c            # EoE（Ethernet over EtherCAT）
+│   │   ├── ec_foe.c            # FoE（File over EtherCAT）
+│   │   ├── ec_soe.c            # SoE（Servo over EtherCAT）
+│   │   ├── ec_base.c           # 底层帧操作
+│   │   └── ec_print.c          # 调试打印工具
 │   └── inc/
-│       ├── nicdrv.h            # NIC driver interface
-│       ├── osal.h              # OSAL interface
-│       ├── osal_defs.h         # OSAL type definitions
-│       ├── oshw.h              # OS/HW utility interface
+│       ├── nicdrv.h            # NIC 驱动接口
+│       ├── osal.h              # OSAL 接口
+│       ├── osal_defs.h         # OSAL 类型定义
+│       ├── oshw.h              # OS/HW 工具接口
 │       └── soem/
-│           ├── soem.h          # Umbrella header (include-all)
-│           ├── ec_main.h       # Data structures and main API
-│           ├── ec_type.h       # Basic types, enums, macros
-│           ├── ec_options.h    # Compile-time options
-│           ├── ec_coe.h        # CoE API declarations
-│           ├── ec_config.h     # Config API declarations
-│           ├── ec_dc.h         # DC API declarations
-│           ├── ec_eoe.h        # EoE API declarations
-│           ├── ec_foe.h        # FoE API declarations
-│           ├── ec_soe.h        # SoE API declarations
-│           └── ec_print.h      # Print helper declarations
-├── osal/                       # FreeRTOS OSAL implementation
+│           ├── soem.h          # 总头文件（一键包含）
+│           ├── ec_main.h       # 数据结构与主 API 声明
+│           ├── ec_type.h       # 基本类型、枚举、宏
+│           ├── ec_options.h    # 编译期配置参数
+│           ├── ec_coe.h        # CoE API 声明
+│           ├── ec_config.h     # 配置 API 声明
+│           ├── ec_dc.h         # DC API 声明
+│           ├── ec_eoe.h        # EoE API 声明
+│           ├── ec_foe.h        # FoE API 声明
+│           ├── ec_soe.h        # SoE API 声明
+│           └── ec_print.h      # 打印工具声明
+├── osal/                       # FreeRTOS OSAL 实现
 │   ├── SConscript
 │   └── src/osal.c
-└── oshw/                       # Hardware driver adaptation
+└── oshw/                       # 硬件驱动适配
     ├── SConscript
     └── src/
-        ├── nicdrv.c            # McalCdd/Ethernet NIC driver
-        └── oshw.c              # Byte-order utilities
+        ├── nicdrv.c            # McalCdd/Ethernet NIC 驱动
+        └── oshw.c              # 字节序工具
 
 samples/EtherCAT/
 ├── SConscript
 ├── ec_sample/
 │   ├── SConscript
-│   └── src/ec_sample.c        # Basic run sample
+│   └── src/ec_sample.c        # 基本运行示例
 └── slaveinfo/
     ├── SConscript
-    └── src/slaveinfo.c        # Slave info scan sample
+    └── src/slaveinfo.c        # 从站信息扫描示例
 ```
 
----
+## Key Data Structures
 
-## Key data structures
+### ecx_contextt — Master Context
 
-### ecx_contextt — Master context
-
-All SOEM APIs take a pointer to this structure as the first argument. The application should declare one static instance:
+All SOEM APIs take a pointer to this structure as their first parameter. The application layer needs to declare a static variable of this type:
 
 ```c
 static ecx_contextt ctx;
@@ -131,51 +169,49 @@ Main members:
 
 | Member | Type | Description |
 |------|------|------|
-| `port` | `ecx_portt` | Network port (frame buffers, mutex) |
-| `slavelist[]` | `ec_slavet[EC_MAXSLAVE]` | Slave list; index 0 is the broadcast logical slave |
-| `slavecount` | `int` | Number of slaves discovered |
-| `grouplist[]` | `ec_groupt[EC_MAXGROUP]` | Per-group slave information |
-| `ecaterror` | `boolean` | Whether an EtherCAT error is pending |
+| `port` | `ecx_portt` | Network port (including frame buffers and mutex) |
+| `slavelist[]` | `ec_slavet[EC_MAXSLAVE]` | Slave list; index 0 is the broadcast virtual slave |
+| `slavecount` | `int` | Number of slaves actually discovered |
+| `grouplist[]` | `ec_groupt[EC_MAXGROUP]` | Slave group information |
+| `ecaterror` | `boolean` | Whether an EtherCAT error exists |
 | `DCtime` | `int64` | Slave DC time (ns) |
 | `ENI` | `ec_enit *` | EtherCAT Network Information (optional) |
 | `FOEhook` | Function pointer | FoE data callback hook |
 | `EOEhook` | Function pointer | EoE data callback hook |
-| `manualstatechange` | `int` | 0 = automatic state transitions, 1 = manual |
-| `overlappedMode` | `boolean` | Overlapped mode (for TI ESC) |
+| `manualstatechange` | `int` | 0 = automatic state transition, 1 = manual control |
+| `overlappedMode` | `boolean` | Overlapped mode (applicable to TI ESC) |
 | `packedMode` | `boolean` | Compact PDO mapping mode |
 
-### ec_slavet — Slave information
+### ec_slavet — Slave Information
 
 | Member | Description |
 |------|------|
-| `state` | Current slave state (`ec_state` enum) |
-| `ALstatuscode` | AL status code; gives the reason when in error |
-| `configadr` | Configured station address |
-| `eep_man` / `eep_id` / `eep_rev` | Vendor / product / revision from EEPROM |
-| `Obytes` / `Ibytes` | Output / input byte counts |
-| `outputs` / `inputs` | Pointers into the IOmap regions |
-| `hasdc` | Whether distributed clock is supported |
+| `state` | Current slave state (value of the `ec_state` enumeration) |
+| `ALstatuscode` | AL status code; provides the specific reason on error |
+| `configadr` | Configured address (station address) |
+| `eep_man` / `eep_id` / `eep_rev` | Vendor/product/revision information in EEPROM |
+| `Obytes` / `Ibytes` | Number of output/input bytes |
+| `outputs` / `inputs` | Pointers to the corresponding regions in the IOmap |
+| `hasdc` | Whether distributed clocks are supported |
 | `CoEdetails` | CoE capability flags |
 | `mbx_proto` | Bitmask of supported mailbox protocols |
-| `islost` | Whether the slave is considered lost |
-| `name` | Human-readable slave name string |
+| `islost` | Whether the slave has lost its connection |
+| `name` | Readable slave name string |
 
-### ec_groupt — Slave group
+### ec_groupt — Slave Group
 
 | Member | Description |
 |------|------|
-| `Obytes` / `Ibytes` | Total output / input bytes for the group |
+| `Obytes` / `Ibytes` | Total output/input bytes of the group |
 | `outputsWKC` / `inputsWKC` | Expected working counter values |
-| `docheckstate` | Flag to run state checking |
-| `hasdc` | Whether any slave in the group has DC |
+| `docheckstate` | Flag indicating that a state check needs to be performed |
+| `hasdc` | Whether there is a DC slave in the group |
 
----
+## Slave State Machine
 
-## Slave state machine
+EtherCAT slaves follow the state machine (ESM) below:
 
-EtherCAT slaves follow this state machine (ESM):
-
-```
+```text
   INIT (0x01)
      │
      ▼  I→P
@@ -188,232 +224,366 @@ EtherCAT slaves follow this state machine (ESM):
   OPERATIONAL (0x08)
 ```
 
-Enum values:
+Enum values corresponding to each state:
 
-| Enum | Value | Description |
+| Enum Value | Numeric Value | Description |
 |--------|------|------|
-| `EC_STATE_NONE` | 0x00 | Invalid |
-| `EC_STATE_INIT` | 0x01 | Init |
+| `EC_STATE_NONE` | 0x00 | Invalid state |
+| `EC_STATE_INIT` | 0x01 | Initialization |
 | `EC_STATE_PRE_OP` | 0x02 | Pre-operational |
-| `EC_STATE_BOOT` | 0x03 | BOOT (firmware update) |
-| `EC_STATE_SAFE_OP` | 0x04 | Safe-op (input PDO only) |
-| `EC_STATE_OPERATIONAL` | 0x08 | Operational (full PDO) |
-| `EC_STATE_ERROR` | 0x10 | Error / ACK |
+| `EC_STATE_BOOT` | 0x03 | Bootstrap state (firmware update) |
+| `EC_STATE_SAFE_OP` | 0x04 | Safe-operational (read-only PDO) |
+| `EC_STATE_OPERATIONAL` | 0x08 | Operational (full-duplex PDO) |
+| `EC_STATE_ERROR` | 0x10 | Error/ACK |
 
-Write-state example:
+State writing example:
 
 ```c
-/* Request all slaves to enter OPERATIONAL */
+/* 请求所有从站进入 OPERATIONAL */
 ctx.slavelist[0].state = EC_STATE_OPERATIONAL;
 ecx_writestate(&ctx, 0);
-/* Wait for acknowledgment (2 s timeout) */
+/* 等待确认（超时 2s） */
 ecx_statecheck(&ctx, 0, EC_STATE_OPERATIONAL, EC_TIMEOUTSTATE);
 ```
 
----
+## API Reference
 
-## API reference
+The interface declarations in this section are in header files under `core/inc/soem/` and can be included all at once through `soem.h`.
 
-### Init and shutdown
+### Initialization and Shutdown
 
-#### `ecx_init`
+#### ecx_init
 
-```c
-int ecx_init(ecx_contextt *context, const char *ifname);
-```
+**Function Prototype**
 
-Initializes the EtherCAT master and opens the low-level network interface.
+`int ecx_init(ecx_contextt *context, const char *ifname)`
 
-| Parameter | Description |
-|------|------|
-| `context` | Master context pointer |
-| `ifname` | Interface name (use `NULL` on this embedded platform; controller 0 is default) |
+**Description**
 
-**Return value:** Non-zero on success, 0 on failure.
+Initialize the EtherCAT master and open the underlying network interface. Internally it calls `ecx_setupnic` to complete NIC initialization. This is a prerequisite for using other interfaces and should be called once after the MCU-side Ethernet driver is ready.
 
 ```c
 int rv = ecx_init(&ctx, NULL);
 if (rv == 0) {
-    /* Initialization failed */
+    /* 初始化失败 */
 }
 ```
 
-#### `ecx_close`
+**Parameters**
 
-```c
-void ecx_close(ecx_contextt *context);
-```
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer, shared by all subsequent interfaces |
+| `ifname` | `const char *` | No | `NULL` | Network interface name. The MCU-side implementation ignores this parameter and always uses Ethernet controller 0; pass `NULL` |
 
-Shuts down the master and releases low-level network resources.
+**Return Value**
 
----
+`int`. Returns a non-zero value on success (the working counter of `ecx_setupnic`), and returns 0 on failure.
 
-### Slave configuration
+#### ecx_close
 
-#### `ecx_config_init`
+**Function Prototype**
 
-```c
-int ecx_config_init(ecx_contextt *context);
-```
+`void ecx_close(ecx_contextt *context)`
 
-Scans the bus, configures all slaves to PRE_OP, and fills `ctx.slavelist[]` and `ctx.slavecount`.
+**Description**
 
-**Return value:** Number of slaves found.
+Close the EtherCAT master and release underlying network resources. Used in pairs with `ecx_init`.
 
-#### `ecx_config_map_group`
+**Parameters**
 
-```c
-int ecx_config_map_group(ecx_contextt *context, void *pIOmap, uint8 group);
-```
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
 
-Configures PDO mapping for all slaves in a group and maps inputs/outputs into `pIOmap`.
+**Return Value**
 
-| Parameter | Description |
-|------|------|
-| `context` | Master context |
-| `pIOmap` | IOmap buffer (4096 bytes recommended) |
-| `group` | Group index (0 = default group) |
+No return value (`void`).
 
-**Return value:** Total mapped IO bytes on success.
+### Slave Configuration
+
+#### ecx_config_init
+
+**Function Prototype**
+
+`int ecx_config_init(ecx_contextt *context)`
+
+**Description**
+
+Scan all slaves on the bus, configure them to the PRE_OP state, and populate `ctx.slavelist[]` and `ctx.slavecount`. Must be called after `ecx_init` and before `ecx_config_map_group`.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+
+**Return Value**
+
+`int`. Returns the number of discovered slaves (internal working counter `wkc`); 0 means no slaves were found.
+
+#### ecx_config_map_group
+
+**Function Prototype**
+
+`int ecx_config_map_group(ecx_contextt *context, void *pIOmap, uint8 group)`
+
+**Description**
+
+Configure PDO mapping for all slaves in the specified group and map the input/output regions to the `pIOmap` buffer; afterward, process data can be accessed through `ctx.slavelist[i].inputs` / `outputs`.
 
 ```c
 static uint8 IOmap[4096];
 int map_result = ecx_config_map_group(&ctx, IOmap, 0);
-```
 
-After mapping, compute the expected working counter:
-
-```c
+/* 配置完成后可获取期望工作计数器 */
 ec_groupt *group = &ctx.grouplist[0];
 int expectedWKC = (group->outputsWKC * 2) + group->inputsWKC;
 ```
 
-#### `ecx_reconfig_slave`
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `pIOmap` | `void *` | Yes | — | IO mapping buffer provided by the application (the example uses 4096 bytes) |
+| `group` | `uint8` | Yes | — | Group number; 0 indicates the default group |
+
+**Return Value**
+
+`int`. Returns the total number of successfully mapped IO bytes; 0 indicates mapping failure.
+
+#### ecx_reconfig_slave
+
+**Function Prototype**
+
+`int ecx_reconfig_slave(ecx_contextt *context, uint16 slave, int timeout)`
+
+**Description**
+
+Reconfigure the specified slave, used to restore its PDO configuration after a brief disconnection.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number (starting from 1; 0 indicates all slaves) |
+| `timeout` | `int` | Yes | — | Timeout (µs); `EC_TIMEOUTSTATE` can be used |
+
+**Return Value**
+
+`int`. Returns 0 on failure; on success returns the current state value of the slave (≥ `EC_STATE_PRE_OP`, i.e. 0x02).
+
+#### ecx_recover_slave
+
+**Function Prototype**
+
+`int ecx_recover_slave(ecx_contextt *context, uint16 slave, int timeout)`
+
+**Description**
+
+Recover a slave whose connection was lost: first re-identify the slave using a temporary node address, verify the alias and EEPROM information, then write back the original configured address.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number (starting from 1) |
+| `timeout` | `int` | Yes | — | Timeout (µs); `EC_TIMEOUTSTATE` can be used |
+
+**Return Value**
+
+`int`. Returns 1 if the slave is still online; returns 0 if the slave does not respond; otherwise returns the working counter for writing back the configured address (> 0 indicates success).
+
+### State Management
+
+#### ecx_readstate
+
+**Function Prototype**
+
+`int ecx_readstate(ecx_contextt *context)`
+
+**Description**
+
+Read the current states of all slaves and update `ctx.slavelist[i].state`.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+
+**Return Value**
+
+`int`. Returns the lowest-priority state value among all slaves.
+
+#### ecx_writestate
+
+**Function Prototype**
+
+`int ecx_writestate(ecx_contextt *context, uint16 slave)`
+
+**Description**
+
+Write the target state set in `ctx.slavelist[slave].state` to the slave's AL control register, used to drive slave state machine transitions.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number; 0 means broadcast to all slaves |
+
+**Return Value**
+
+`int`. Returns the working counter for writing the AL control register; 0 indicates write failure.
+
+#### ecx_statecheck
+
+**Function Prototype**
+
+`uint16 ecx_statecheck(ecx_contextt *context, uint16 slave, uint16 reqstate, int timeout)`
+
+**Description**
+
+Poll and wait for the slave to reach the target state until it succeeds or times out; usually called immediately after `ecx_writestate`.
 
 ```c
-int ecx_reconfig_slave(ecx_contextt *context, uint16 slave, int timeout);
+/* 请求所有从站进入 OPERATIONAL */
+ctx.slavelist[0].state = EC_STATE_OPERATIONAL;
+ecx_writestate(&ctx, 0);
+/* 等待确认（超时 2s） */
+ecx_statecheck(&ctx, 0, EC_STATE_OPERATIONAL, EC_TIMEOUTSTATE);
 ```
 
-Reconfigures one slave (fault recovery). Success returns a value greater than or equal to `EC_STATE_PRE_OP`.
+**Parameters**
 
-#### `ecx_recover_slave`
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number; 0 indicates all slaves |
+| `reqstate` | `uint16` | Yes | — | Expected target state, such as `EC_STATE_OPERATIONAL` |
+| `timeout` | `int` | Yes | — | Timeout (µs); using `EC_TIMEOUTSTATE` (2 s) is recommended |
 
-```c
-int ecx_recover_slave(ecx_contextt *context, uint16 slave, int timeout);
-```
+**Return Value**
 
-Recovers a slave that was marked lost.
+`uint16`. Returns the actual state of the slave when waiting ends; returns 0 on timeout.
 
----
+### Process Data (PDO)
 
-### State management
+PDO communication is the core of EtherCAT real-time data exchange and must be called periodically in a dedicated real-time task.
 
-#### `ecx_readstate`
+#### ecx_send_processdata
 
-```c
-int ecx_readstate(ecx_contextt *context);
-```
+**Function Prototype**
 
-Reads current state for all slaves and updates `ctx.slavelist[i].state`.
+`int ecx_send_processdata(ecx_contextt *context)`
 
-**Return value:** State of the lowest-priority slave.
+**Description**
 
-#### `ecx_writestate`
+Send the process data frame of the default group (group 0), sending the contents of the `outputs` region to the slaves; equivalent to `ecx_send_processdata_group(context, 0)`.
 
-```c
-int ecx_writestate(ecx_contextt *context, uint16 slave);
-```
+**Parameters**
 
-Writes the target state from `ctx.slavelist[slave].state` to the slave. `slave == 0` broadcasts to all.
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
 
-#### `ecx_statecheck`
+**Return Value**
 
-```c
-uint16 ecx_statecheck(ecx_contextt *context, uint16 slave, uint16 reqstate, int timeout);
-```
+`int`. Returns the working counter of the sent frame; 0 indicates send failure.
 
-Polls until the slave reaches `reqstate` or times out.
+#### ecx_receive_processdata
 
-| Parameter | Description |
-|------|------|
-| `slave` | Slave index; 0 = all |
-| `reqstate` | Target state |
-| `timeout` | Timeout in microseconds; `EC_TIMEOUTSTATE` (2 s) is typical |
+**Function Prototype**
 
-**Return value:** State actually reached.
+`int ecx_receive_processdata(ecx_contextt *context, int timeout)`
 
----
+**Description**
 
-### Process data (PDO)
+Receive the process data response frame and update slave inputs into the `inputs` region; equivalent to `ecx_receive_processdata_group(context, 0, timeout)`.
 
-PDO traffic is the core of real-time EtherCAT exchange; call send/receive periodically from a dedicated real-time task.
+**Parameters**
 
-#### `ecx_send_processdata`
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `timeout` | `int` | Yes | — | Receive timeout (µs); `EC_TIMEOUTRET` can be used |
 
-```c
-int ecx_send_processdata(ecx_contextt *context);
-```
+**Return Value**
 
-Sends process-data frames for all groups (master outputs to slaves).
+`int`. Returns the working counter (WKC), which should be compared with `expectedWKC` to detect communication anomalies; returns `EC_NOFRAME` (-1) if no frame is received.
 
-#### `ecx_receive_processdata`
+#### ecx_send_processdata_group
 
-```c
-int ecx_receive_processdata(ecx_contextt *context, int timeout);
-```
+**Function Prototype**
 
-Receives process-data responses (slave inputs into the `inputs` regions).
+`int ecx_send_processdata_group(ecx_contextt *context, uint8 group)`
 
-**Return value:** Working counter (WKC). Compare with `expectedWKC` to detect communication issues.
+**Description**
 
-#### `ecx_send_processdata_group` / `ecx_receive_processdata_group`
+Send the process data frame of the specified group, used in multi-group scenarios.
 
-Per-group variants:
+**Parameters**
 
-```c
-int ecx_send_processdata_group(ecx_contextt *context, uint8 group);
-int ecx_receive_processdata_group(ecx_contextt *context, uint8 group, int timeout);
-```
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `group` | `uint8` | Yes | — | Group number; 0 indicates the default group |
 
-#### Accessing PDO data
+**Return Value**
 
-After mapping, use the pointers in `ec_slavet`:
+`int`. Returns the working counter of the sent frame; 0 indicates send failure.
+
+#### ecx_receive_processdata_group
+
+**Function Prototype**
+
+`int ecx_receive_processdata_group(ecx_contextt *context, uint8 group, int timeout)`
+
+**Description**
+
+Receive the process data response frame of the specified group.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `group` | `uint8` | Yes | — | Group number; 0 indicates the default group |
+| `timeout` | `int` | Yes | — | Receive timeout (µs); `EC_TIMEOUTRET` can be used |
+
+**Return Value**
+
+`int`. Returns the working counter (WKC); returns `EC_NOFRAME` (-1) if no frame is received.
+
+#### PDO Data Access
+
+After configuration mapping is complete, PDO data can be read and written directly through pointers in `ec_slavet`:
 
 ```c
 ec_slavet *slave = &ctx.slavelist[1];
 
-/* Write outputs (master → slave) */
+/* 写输出数据（主站 → 从站） */
 memcpy(slave->outputs, &my_output, slave->Obytes);
 
-/* Read inputs (slave → master) */
+/* 读输入数据（从站 → 主站） */
 memcpy(&my_input, slave->inputs, slave->Ibytes);
 ```
 
----
+### Mailbox Protocols (CoE / SDO)
 
-### Mailbox protocols (CoE / SDO)
+#### ecx_SDOread
 
-#### SDO read
+**Function Prototype**
 
-```c
-int ecx_SDOread(ecx_contextt *context,
-                uint16 slave, uint16 index, uint8 subindex,
-                boolean CA, int *psize, void *p, int timeout);
-```
+`int ecx_SDOread(ecx_contextt *context, uint16 slave, uint16 index, uint8 subindex, boolean CA, int *psize, void *p, int timeout)`
 
-Reads one SDO object from a slave.
+**Description**
 
-| Parameter | Description |
-|------|------|
-| `slave` | Slave index (starts at 1) |
-| `index` | Object dictionary index |
-| `subindex` | Subindex |
-| `CA` | Complete Access |
-| `psize` | In: buffer size; out: bytes read |
-| `p` | Data buffer |
-| `timeout` | Timeout (µs); `EC_TIMEOUTRXM` (700 ms) is typical |
-
-**Return value:** WKC (greater than 0 means success).
+Read an SDO object from the specified slave; this is aperiodic mailbox communication.
 
 ```c
 uint32_t vendor_id = 0;
@@ -421,70 +591,217 @@ int size = sizeof(vendor_id);
 int wkc = ecx_SDOread(&ctx, 1, 0x1018, 0x01, FALSE, &size, &vendor_id, EC_TIMEOUTRXM);
 ```
 
-#### SDO write
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number (starting from 1) |
+| `index` | `uint16` | Yes | — | Object dictionary index |
+| `subindex` | `uint8` | Yes | — | Subindex |
+| `CA` | `boolean` | Yes | — | Whether to use Complete Access; fill `FALSE` for single-object reads |
+| `psize` | `int *` | Yes | — | Pass in the buffer size; returns the actual number of bytes read |
+| `p` | `void *` | Yes | — | Data buffer pointer |
+| `timeout` | `int` | Yes | — | Timeout (µs); `EC_TIMEOUTRXM` (700 ms) is recommended |
+
+**Return Value**
+
+`int`. Returns the working counter; > 0 indicates successful read.
+
+#### ecx_SDOwrite
+
+**Function Prototype**
+
+`int ecx_SDOwrite(ecx_contextt *context, uint16 Slave, uint16 Index, uint8 SubIndex, boolean CA, int psize, const void *p, int Timeout)`
+
+**Description**
+
+Write an SDO object to the specified slave.
 
 ```c
-int ecx_SDOwrite(ecx_contextt *context,
-                 uint16 Slave, uint16 Index, uint8 SubIndex,
-                 boolean CA, int psize, const void *p, int Timeout);
-```
-
-Writes one SDO object to a slave.
-
-```c
-uint16_t mode = 0x0008; /* e.g. set operation mode */
+uint16_t mode = 0x0008; /* 例如：设置运行模式 */
 ecx_SDOwrite(&ctx, 1, 0x6060, 0x00, FALSE, sizeof(mode), &mode, EC_TIMEOUTRXM);
 ```
 
-#### Mailbox handler task
+**Parameters**
 
-For CoE-capable slaves, call the mailbox handler regularly from a loop:
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `Slave` | `uint16` | Yes | — | Slave number (starting from 1) |
+| `Index` | `uint16` | Yes | — | Object dictionary index |
+| `SubIndex` | `uint8` | Yes | — | Subindex |
+| `CA` | `boolean` | Yes | — | Whether to use Complete Access; fill `FALSE` for single-object writes |
+| `psize` | `int` | Yes | — | Number of bytes of data to write |
+| `p` | `const void *` | Yes | — | Pointer to the buffer of data to write |
+| `Timeout` | `int` | Yes | — | Timeout (µs); `EC_TIMEOUTRXM` (700 ms) is recommended |
+
+**Return Value**
+
+`int`. Returns the working counter; > 0 indicates successful write.
+
+#### ecx_mbxhandler
+
+**Function Prototype**
+
+`int ecx_mbxhandler(ecx_contextt *context, uint8 group, int limit)`
+
+**Description**
+
+Process the mailbox send/receive queue of the specified group. For slaves that support CoE, it must be called periodically in a cyclic task.
 
 ```c
-ecx_mbxhandler(&ctx, 0, 4);  /* Group 0, up to 4 messages */
+ecx_mbxhandler(&ctx, 0, 4);  /* 处理分组 0，最多 4 条消息 */
 ```
 
-Register a slave for cyclic mailbox handling:
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `group` | `uint8` | Yes | — | Group number; 0 indicates the default group |
+| `limit` | `int` | Yes | — | Maximum number of messages processed in this call |
+
+**Return Value**
+
+`int`. Returns the working counter of mailbox send processing.
+
+#### ecx_slavembxcyclic
+
+**Function Prototype**
+
+`int ecx_slavembxcyclic(ecx_contextt *context, uint16 slave)`
+
+**Description**
+
+Add the specified slave to the cyclic mailbox processing flow.
 
 ```c
 ecx_slavembxcyclic(&ctx, slave_index);
 ```
 
-#### CoE object dictionary listing
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `slave` | `uint16` | Yes | — | Slave number (starting from 1) |
+
+**Return Value**
+
+`int`. Returns 1 on success and 0 on failure.
+
+#### ecx_readODlist
+
+**Function Prototype**
+
+`int ecx_readODlist(ecx_contextt *context, uint16 Slave, ec_ODlistt *pODlist)`
+
+**Description**
+
+Read the object dictionary list of the specified slave, used to enumerate CoE objects.
 
 ```c
-/* Read object dictionary list */
 ec_ODlistt ODlist;
 ecx_readODlist(&ctx, slave, &ODlist);
+```
 
-/* Read object description */
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `Slave` | `uint16` | Yes | — | Slave number (starting from 1) |
+| `pODlist` | `ec_ODlistt *` | Yes | — | Output parameter; returns the object dictionary list |
+
+**Return Value**
+
+`int`. Returns the working counter; > 0 indicates successful read.
+
+#### ecx_readODdescription
+
+**Function Prototype**
+
+`int ecx_readODdescription(ecx_contextt *context, uint16 Item, ec_ODlistt *pODlist)`
+
+**Description**
+
+Read the description information of the specified entry in the object dictionary.
+
+```c
 ecx_readODdescription(&ctx, item, &ODlist);
+```
 
-/* Read object entry information */
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `Item` | `uint16` | Yes | — | Object dictionary entry index (selected from the list returned by `ecx_readODlist`) |
+| `pODlist` | `ec_ODlistt *` | Yes | — | List populated by `ecx_readODlist` |
+
+**Return Value**
+
+`int`. Returns the working counter; > 0 indicates successful read.
+
+#### ecx_readOE
+
+**Function Prototype**
+
+`int ecx_readOE(ecx_contextt *context, uint16 Item, ec_ODlistt *pODlist, ec_OElistt *pOElist)`
+
+**Description**
+
+Read the entry information (object entry list) of the specified object entry.
+
+```c
 ec_OElistt OElist;
 ecx_readOE(&ctx, item, &ODlist, &OElist);
 ```
 
----
+**Parameters**
 
-### Distributed clock (DC)
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `Item` | `uint16` | Yes | — | Object dictionary entry index |
+| `pODlist` | `ec_ODlistt *` | Yes | — | List populated by `ecx_readODlist` |
+| `pOElist` | `ec_OElistt *` | Yes | — | Output parameter; returns the object entry list |
 
-#### `ecx_configdc`
+**Return Value**
 
-```c
-int ecx_configdc(ecx_contextt *context);
-```
+`int`. Returns the working counter; > 0 indicates successful read.
 
-Configures DC for all DC-capable slaves, aligned to the first DC slave. Call after `ecx_config_map_group`.
+### Distributed Clocks (DC)
 
-#### DC time sync (PI controller)
+#### ecx_configdc
 
-Applications often align the local clock to DC time with a PI loop; see `ec_sample.c`:
+**Function Prototype**
+
+`boolean ecx_configdc(ecx_contextt *context)`
+
+**Description**
+
+Configure the distributed clocks of all DC-capable slaves so that they synchronize with the first DC slave. Should be called after `ecx_config_map_group`.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+
+**Return Value**
+
+`boolean`. Returns `TRUE` if DC slaves exist on the bus and configuration is complete, otherwise returns `FALSE`.
+
+#### DC Time Synchronization (PI Controller)
+
+The application layer usually uses a PI controller to align the local system clock with DC time; see `ec_sample.c` for an example:
 
 ```c
 static float pgain = 0.01f;
 static float igain = 0.00002f;
-static int64 syncoffset = 500000; /* 500 µs offset */
+static int64 syncoffset = 500000; /* 500µs 偏移 */
 
 void ec_sync(int64 reftime, int64 cycletime, int64 *offsettime)
 {
@@ -496,7 +813,7 @@ void ec_sync(int64 reftime, int64 cycletime, int64 *offsettime)
 }
 ```
 
-Use from the real-time task:
+Used in the real-time task:
 
 ```c
 if (ctx.slavelist[0].hasdc && (wkc > 0))
@@ -505,33 +822,64 @@ if (ctx.slavelist[0].hasdc && (wkc > 0))
 }
 ```
 
----
+### Error Handling
 
-### Error handling
+#### ecx_iserror
 
-#### Error stack
+**Function Prototype**
 
-```c
-/* Check for pending errors */
-boolean ecx_iserror(ecx_contextt *context);
+`boolean ecx_iserror(ecx_contextt *context)`
 
-/* Pop one error from the stack */
-boolean ecx_poperror(ecx_contextt *context, ec_errort *Ec);
-```
+**Description**
 
-`ec_errort` members:
+Check whether there are unread errors in the error stack.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+
+**Return Value**
+
+`boolean`. Returns `TRUE` if the error stack is non-empty, otherwise `FALSE`.
+
+#### ecx_poperror
+
+**Function Prototype**
+
+`boolean ecx_poperror(ecx_contextt *context, ec_errort *Ec)`
+
+**Description**
+
+Pop an error from the error stack; usually called in a loop while polling until `ecx_iserror` returns `TRUE`.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|------|------|------|------|------|
+| `context` | `ecx_contextt *` | Yes | — | Master context pointer |
+| `Ec` | `ec_errort *` | Yes | — | Output parameter; returns the popped error information |
+
+**Return Value**
+
+`boolean`. Returns `TRUE` if an error was popped successfully; returns `FALSE` if the error stack is empty.
+
+#### Error Information Structure and Types
+
+`ec_errort` structure:
 
 | Member | Description |
 |------|------|
-| `Time` | Time of the error |
-| `Slave` | Slave index |
-| `Index` / `SubIdx` | CoE object index / subindex |
-| `Etype` | Error type (`ec_err_type`) |
-| `AbortCode` | SDO abort code (when CoE-related) |
+| `Time` | Error occurrence time |
+| `Slave` | Slave number that generated the error |
+| `Index` / `SubIdx` | CoE object index/subindex |
+| `Etype` | Error type (`ec_err_type` enumeration) |
+| `AbortCode` | SDO abort code (valid for CoE errors) |
 
-Error type enum:
+Error type enumeration:
 
-| Enum | Description |
+| Enum Value | Description |
 |--------|------|
 | `EC_ERR_TYPE_SDO_ERROR` | SDO error |
 | `EC_ERR_TYPE_EMERGENCY` | Emergency message |
@@ -540,19 +888,18 @@ Error type enum:
 | `EC_ERR_TYPE_SOE_ERROR` | SoE error |
 | `EC_ERR_TYPE_MBX_ERROR` | Mailbox error |
 
----
 
-## Quick start: ec_sample
+## Quick Start: ec_sample
 
-`samples/EtherCAT/ec_sample/src/ec_sample.c` is a full EtherCAT master sample from init through run to shutdown.
+`samples/EtherCAT/ec_sample/src/ec_sample.c` provides a complete EtherCAT master running example, demonstrating the full flow from initialization to running to shutdown.
 
-### Overall flow
+### Overall Flow
 
-```
+```text
 EtherCAT_Sample_Start(cycle_time_us)
        │
-       ├─ xTaskCreate("ECAT_RT", ecatthread, ...)      ← Highest priority
-       ├─ xTaskCreate("ECAT_CHK", ecatcheck, ...)      ← Low priority
+       ├─ xTaskCreate("ECAT_RT", ecatthread, ...)      ← 最高优先级
+       ├─ xTaskCreate("ECAT_CHK", ecatcheck, ...)      ← 低优先级
        └─ xTaskCreate("ECAT_BRINGUP", EtherCAT_Bringup_Task, ...)
                 │
                 └─ ecatbringup()
@@ -560,39 +907,39 @@ EtherCAT_Sample_Start(cycle_time_us)
                         ├─ ecx_config_init(&ctx)
                         ├─ ecx_config_map_group(&ctx, IOmap, 0)
                         ├─ ecx_configdc(&ctx)
-                        ├─ ecx_slavembxcyclic()        ← Register CoE slaves
+                        ├─ ecx_slavembxcyclic()        ← 注册 CoE 从站
                         ├─ ecx_writestate() → OPERATIONAL
-                        ├─ [Run loop 500×20 ms]
+                        ├─ [运行循环 500×20ms]
                         └─ ecx_writestate() → SAFE_OP → INIT
 ```
 
-### Start function
+### Start Function
 
 ```c
 /**
- * Start EtherCAT sample
- * @param cycle_time_us  Cycle time in microseconds; 0 uses default 1000 µs
- * @return 0 on success
+ * 启动 EtherCAT 示例
+ * @param cycle_time_us  周期时间（微秒），传 0 则使用默认 1000µs
+ * @return 0 = 成功
  */
 int EtherCAT_Sample_Start(int cycle_time_us);
 ```
 
-### Real-time task (ecatthread)
+### Real-Time Task (ecatthread)
 
 Runs at the highest FreeRTOS priority and executes periodically:
 
 ```c
 void ecatthread(void *pvParameters)
 {
-    /* Wait until mapping completes */
+    /* 等待映射完成 */
     while (!mappingdone) osal_usleep(100);
 
-    /* Initial time base */
+    /* 获取初始时间基准 */
     osal_get_monotonic_time(&ts);
 
     while (1)
     {
-        /* Compute and wait for next cycle start */
+        /* 计算并等待下一周期开始时刻 */
         add_time_ns(&ts, cycletime + toff);
         osal_monotonic_sleep(&ts);
 
@@ -600,11 +947,11 @@ void ecatthread(void *pvParameters)
         {
             wkc = ecx_receive_processdata(&ctx, EC_TIMEOUTRET);
 
-            /* DC time sync */
+            /* DC 时间同步 */
             if (ctx.slavelist[0].hasdc && (wkc > 0))
                 ec_sync(ctx.DCtime, cycletime, &toff);
 
-            /* Mailbox handling */
+            /* 邮箱处理 */
             ecx_mbxhandler(&ctx, 0, 4);
 
             ecx_send_processdata(&ctx);
@@ -615,9 +962,9 @@ void ecatthread(void *pvParameters)
 }
 ```
 
-### Fault-check task (ecatcheck)
+### Fault Detection Task (ecatcheck)
 
-Runs at low priority (every 10 ms), monitors and recovers misbehaving slaves:
+Runs at low priority (executes once every 10ms) and is responsible for monitoring and recovering abnormal slaves:
 
 ```c
 void ecatcheck(void *pvParameters)
@@ -630,13 +977,13 @@ void ecatcheck(void *pvParameters)
             for (int i = 1; i <= ctx.slavecount; i++)
             {
                 if (slave->state == (EC_STATE_SAFE_OP + EC_STATE_ERROR))
-                    /* Clear error ACK */
+                    /* 清除错误 ACK */
                 else if (slave->state == EC_STATE_SAFE_OP)
-                    /* Push back to OPERATIONAL */
+                    /* 推回 OPERATIONAL */
                 else if (slave->state > EC_STATE_NONE)
-                    ecx_reconfig_slave(...);  /* Reconfigure */
+                    ecx_reconfig_slave(...);  /* 重配 */
                 else if (slave->islost)
-                    ecx_recover_slave(...);   /* Recover */
+                    ecx_recover_slave(...);   /* 恢复 */
             }
         }
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -644,291 +991,263 @@ void ecatcheck(void *pvParameters)
 }
 ```
 
-### FreeRTOS task parameters
+### FreeRTOS Task Parameters Summary
 
-| Task name | Function | Stack size | Priority |
+| Task Name | Function | Stack Size | Priority |
 |--------|------|--------|--------|
 | `ECAT_RT` | `ecatthread` | `configMINIMAL_STACK_SIZE × 8` | `configMAX_PRIORITIES - 1` (highest) |
 | `ECAT_CHK` | `ecatcheck` | `configMINIMAL_STACK_SIZE × 8` | `tskIDLE_PRIORITY + 1` |
 | `ECAT_BRINGUP` | `EtherCAT_Bringup_Task` | `configMINIMAL_STACK_SIZE × 10` | `configMAX_PRIORITIES - 2` |
 
-> **Note:** `ecx_config_map_group` uses significant stack; the bring-up task uses a larger stack for that reason.
+:::warning
+`ecx_config_map_group` consumes a relatively large amount of stack space, so the Bringup task uses a larger stack.
+:::
 
----
+## Slave Information Query: slaveinfo
 
-## Slave info: slaveinfo
+`samples/EtherCAT/slaveinfo/src/slaveinfo.c` provides a tool that scans and prints detailed information about all slaves on the bus.
 
-`samples/EtherCAT/slaveinfo/src/slaveinfo.c` scans the bus and prints detailed information for each slave.
-
-### Start function
+### Start Function
 
 ```c
 /**
- * Start slave information scan
- * @param sdo_flag  Print SDO object dictionary
- * @param map_flag  Print PDO mapping
+ * 启动从站信息扫描
+ * @param sdo_flag  是否打印 SDO 对象字典信息
+ * @param map_flag  是否打印 PDO 映射信息
  */
-void EtherCAT_SlaveInfo_Start(boolean sdo_flag, boolean map_flag);
+int EtherCAT_SlaveInfo_Start(boolean sdo_flag, boolean map_flag);
 ```
 
-### Printed content
+### Output Content
 
-After the scan, each slave prints:
+After the scan completes, the following information is printed for each slave one by one:
 
-- Slave index and name
-- Vendor ID, product code, revision, serial
-- Output / input byte counts
+- Slave number and name
+- Vendor ID, product code, revision number, and serial number
+- Number of output/input bytes
 - Supported mailbox protocols (CoE / FoE / EoE / SoE / AoE)
-- SM (sync manager) configuration
+- SM (SyncManager) configuration
 - FMMU configuration
 - DC support and parameters
-- PDO mapping details (`-map`)
-- Object dictionary entries (`-sdo`)
+- PDO mapping details (`-map` flag)
+- Object dictionary entries (`-sdo` flag)
 
-### SDO shell command
+### SDO Operation Command
+
+SDO read/write can be executed directly through Shell commands:
 
 ```c
 /**
- * @param slave    Slave index
- * @param index    Object index (hex)
- * @param subindex Subindex
- * @param value    Write value (ignored for read)
- * @param action   1 = read, 2 = write
+ * @param slave    从站编号
+ * @param index    对象索引（十六进制）
+ * @param subindex 子索引
+ * @param value    写入值（读操作时忽略）
+ * @param action   1=读, 2=写
  */
 int Ec_SlaveOP(uint16 slave, uint16 index, uint8 subindex, uint8 value, uint16 action);
 ```
 
----
+## Shell Command Interface
 
-## Shell commands
-
-Both samples register commands with `SHELL_EXPORT_CMD`:
+Both example programs register commands with the Shell system through the `SHELL_EXPORT_CMD` macro, which can be called directly at runtime:
 
 ### `Ec_Sample_Test`
 
-```
+```text
 Ec_Sample_Test [ifname] [cyc_time_us]
 ```
 
-Runs the EtherCAT sample (`ifname` is deprecated; `cyc_time_us == 0` selects the default 1 ms cycle).
+Start the EtherCAT example (`ifname` parameter is deprecated; `cyc_time_us=0` uses the default 1ms cycle).
 
-Examples:
+Example:
 
-```
-Ec_Sample_Test "" 2000    # 2 ms cycle
-Ec_Sample_Test "" 0       # Default 1 ms cycle
+```bash
+Ec_Sample_Test "" 2000    # 2ms 周期运行
+Ec_Sample_Test "" 0       # 默认 1ms 周期
 ```
 
 ### `Ec_SlaveInfo`
 
-```
+```text
 Ec_SlaveInfo [-sdo] [-map]
 ```
 
-Scans and prints slave information. Options:
-
-- `-sdo`: include SDO object dictionary
-- `-map`: include PDO mapping
+Scan and print slave information. Optional parameters:
+- `-sdo`: also print the SDO object dictionary
+- `-map`: also print the PDO mapping
 
 ### `Ec_SlaveOP`
 
-```
+```text
 Ec_SlaveOP <upload|download> <slave> <index> <subindex> [value]
 ```
 
-Direct SDO read (`upload`) or write (`download`); the write operation additionally requires the `value` argument.
+Directly perform an SDO read (`upload`) or write (`download`) operation on the slave; the write operation requires an additional `value` parameter.
 
----
+## Platform Adaptation Layer
 
-## Platform adaptation
+### OSAL (Operating System Abstraction Layer)
 
-### OSAL
+**File**: `osal/src/osal.c`
 
-**File:** `osal/src/osal.c`
+Abstracts SOEM's operating system dependencies into a unified interface; the current implementation is based on **FreeRTOS**.
 
-Abstracts OS services for SOEM; current port uses **FreeRTOS**.
-
-| OSAL function | FreeRTOS implementation | Description |
+| OSAL Function | FreeRTOS Implementation | Description |
 |-----------|--------------|------|
-| `osal_usleep(usec)` | `vTaskDelay(pdMS_TO_TICKS(...))` | Microsecond sleep |
-| `osal_get_monotonic_time(ts)` | `xTaskGetTickCount()` | Monotonic time |
-| `osal_monotonic_sleep(ts)` | `vTaskDelay(target_ticks - now)` | Absolute sleep |
-| `osal_timer_start(t, us)` | Computes deadline | Start timer |
-| `osal_timer_is_expired(t)` | Compare to now | Timeout check |
+| `osal_usleep(usec)` | `vTaskDelay(pdMS_TO_TICKS(...))` | Microsecond-level sleep |
+| `osal_get_monotonic_time(ts)` | `xTaskGetTickCount()` | Get monotonic time |
+| `osal_monotonic_sleep(ts)` | `vTaskDelay(target_ticks - now)` | Absolute-time sleep |
+| `osal_timer_start(t, us)` | Calculate the deadline | Start timer |
+| `osal_timer_is_expired(t)` | Compare with the current time | Check timeout |
 | `osal_mutex_create()` | `xSemaphoreCreateMutex()` | Create mutex |
 | `osal_mutex_lock(m)` | `xSemaphoreTake(portMAX_DELAY)` | Lock |
 | `osal_mutex_unlock(m)` | `xSemaphoreGive()` | Unlock |
-| `osal_thread_create(...)` | `xTaskCreate(..., tskIDLE_PRIORITY+1)` | Normal thread |
-| `osal_thread_create_rt(...)` | `xTaskCreate(..., MAX_PRIORITIES-1)` | RT thread |
-| `osal_malloc(size)` | `pvPortMalloc(size)` | Allocate |
-| `osal_free(ptr)` | `vPortFree(ptr)` | Free |
+| `osal_thread_create(...)` | `xTaskCreate(..., tskIDLE_PRIORITY+1)` | Create normal thread |
+| `osal_thread_create_rt(...)` | `xTaskCreate(..., MAX_PRIORITIES-1)` | Create real-time thread |
+| `osal_malloc(size)` | `pvPortMalloc(size)` | Memory allocation |
+| `osal_free(ptr)` | `vPortFree(ptr)` | Memory free |
 
-### OSHW / NIC
+### OSHW / NIC Driver Layer
 
-**File:** `oshw/src/nicdrv.c`
+**File**: `oshw/src/nicdrv.c`
 
-Maps SOEM NIC operations onto McalCdd/Ethernet (`Eth.h`).
+Adapts SOEM's network hardware dependencies to the McalCdd/Ethernet driver (`Eth.h`).
 
-#### Platform hooks
+#### Low-Level Platform Interfaces
 
 | Function | Description |
 |------|------|
-| `ec_plat_init(ifname)` | Init Eth controller (`Eth_Init` + `Eth_SetControllerMode(ACTIVE)`) |
-| `ec_plat_close()` | Shutdown (`Eth_SetControllerMode(DOWN)`) |
-| `ec_plat_send(frame, len)` | Transmit (`Eth_ProvideTxBuffer` + `Eth_Transmit`) |
-| `ec_plat_recv(frame, maxlen)` | Receive (`Eth_Receive_ethercat`, 10 ms timeout) |
+| `ec_plat_init(ifname)` | Initialize the Eth controller (call `Eth_Init` + `Eth_SetControllerMode(ACTIVE)`) |
+| `ec_plat_close()` | Close the Eth controller (`Eth_SetControllerMode(DOWN)`) |
+| `ec_plat_send(frame, len)` | Send a frame (`Eth_ProvideTxBuffer` + `Eth_Transmit`) |
+| `ec_plat_recv(frame, maxlen)` | Receive a frame (`Eth_Receive_ethercat`, timeout 10ms) |
 
-#### Key macros
+#### Key Configuration
 
 ```c
-#define ETH_FRAME_TYPE_ECAT  0x88A4U  /* EtherCAT EtherType */
-#define ETH_CONTROLLER_IDX   0U       /* Use controller 0 */
-#define ETH_TX_PRIORITY      0U       /* TX priority */
-#define ETH_RX_BUFFER_SIZE   1536U    /* RX buffer size */
+#define ETH_FRAME_TYPE_ECAT  0x88A4U  /* EtherCAT 帧类型 */
+#define ETH_CONTROLLER_IDX   0U       /* 使用控制器 0 */
+#define ETH_TX_PRIORITY      0U       /* 发送优先级 */
+#define ETH_RX_BUFFER_SIZE   1536U    /* 接收缓冲区大小 */
 ```
 
-#### SOEM NIC API (upper layer)
+#### SOEM NIC Interfaces (Upper-Layer Calls)
 
 | Function | Description |
 |------|------|
-| `ecx_setupnic(port, ifname, secondary)` | Init port, mutex, frame buffers |
-| `ecx_closenic(port)` | Close port |
-| `ecx_outframe(port, idx, stacknumber)` | Send frame at index |
-| `ecx_inframe(port, idx, stacknumber)` | Receive/parse frame at index |
-| `ecx_waitinframe(port, idx, timeout)` | Wait for frame with timeout |
-| `ecx_srconfirm(port, idx, timeout)` | Send with confirmation (retries) |
+| `ecx_setupnic(port, ifname, secondary)` | Initialize the port, create the mutex, and set frame buffers |
+| `ecx_closenic(port)` | Close the port |
+| `ecx_outframe(port, idx, stacknumber)` | Send the frame with the specified index |
+| `ecx_inframe(port, idx, stacknumber)` | Receive and parse the frame with the specified index |
+| `ecx_waitinframe(port, idx, timeout)` | Wait for the frame with the specified index; supports timeout |
+| `ecx_srconfirm(port, idx, timeout)` | Send and confirm (with retries) |
 
----
+## Configuration Macro Reference
 
-## Configuration macros
+All configuration macros are defined in `core/inc/soem/ec_options.h`:
+
+| Macro Name | Default Value | Description |
+|------|--------|------|
+| `EC_MAXSLAVE` | 200 | Maximum number of slaves |
+| `EC_MAXGROUP` | 2 | Maximum number of groups |
+| `EC_MAXBUF` | 16 | Number of frame buffers per channel |
+| `EC_MAXMBX` | 1486 | Maximum mailbox bytes |
+| `EC_MBXPOOLSIZE` | 32 | Mailbox pool size |
+| `EC_MAXEEPDO` | 0x200 | Maximum number of EEPROM PDO entries |
+| `EC_MAXSM` | 8 | Maximum number of SMs per slave |
+| `EC_MAXFMMU` | 4 | Maximum number of FMMUs per slave |
+| `EC_MAXNAME` | 40 | Maximum readable name length |
+| `EC_MAXODLIST` | 1024 | Maximum object dictionary list entries |
+| `EC_MAXOELIST` | 256 | Maximum object entry list entries |
+| `EC_MAX_MAPT` | 1 | Number of mapping concurrent threads |
+| `EC_LOGGROUPOFFSET` | 16 | Group logical address offset (2^16) |
+| `EC_MAXELIST` | 64 | Maximum error list entries |
+| `EC_MAXIOSEGMENTS` | 64 | Maximum IO segments per group |
+
+## Timeout Constant Reference
 
 Defined in `core/inc/soem/ec_options.h`:
 
-| Macro | Default | Description |
-|------|--------|------|
-| `EC_MAXSLAVE` | 200 | Maximum slaves |
-| `EC_MAXGROUP` | 2 | Maximum groups |
-| `EC_MAXBUF` | 16 | Frame buffers per channel |
-| `EC_MAXMBX` | 1486 | Max mailbox size (bytes) |
-| `EC_MBXPOOLSIZE` | 32 | Mailbox pool size |
-| `EC_MAXEEPDO` | 0x200 | Max EEPROM PDO entries |
-| `EC_MAXSM` | 8 | Max sync managers per slave |
-| `EC_MAXFMMU` | 4 | Max FMMUs per slave |
-| `EC_MAXNAME` | 40 | Max readable name length |
-| `EC_MAXODLIST` | 1024 | Max OD list entries |
-| `EC_MAXOELIST` | 256 | Max OE list entries |
-| `EC_MAX_MAPT` | 1 | Concurrent mapping threads |
-| `EC_LOGGROUPOFFSET` | 16 | Group logical address offset (2^16) |
-| `EC_MAXELIST` | 64 | Max error list entries |
-| `EC_MAXIOSEGMENTS` | 64 | Max IO segments per group |
-
----
-
-## Timeout constants
-
-From `core/inc/soem/ec_options.h`:
-
-| Constant | Value (µs) | Typical use |
+| Constant | Value (µs) | Applicable Scenario |
 |------|---------|---------|
-| `EC_TIMEOUTRET` | 2,000 | Normal frame I/O |
-| `EC_TIMEOUTRET3` | 6,000 | Triple-retry timeout |
+| `EC_TIMEOUTRET` | 2,000 | Normal frame send/receive timeout |
+| `EC_TIMEOUTRET3` | 6,000 | Triple retry timeout |
 | `EC_TIMEOUTSAFE` | 20,000 | Safe transmission (wireless, etc.) |
-| `EC_TIMEOUTEEP` | 20,000 | EEPROM access |
-| `EC_TIMEOUTTXM` | 20,000 | Mailbox transmit |
-| `EC_TIMEOUTRXM` | 700,000 | Mailbox receive (SDO, etc.) |
-| `EC_TIMEOUTSTATE` | 2,000,000 | State transition |
+| `EC_TIMEOUTEEP` | 20,000 | EEPROM read/write timeout |
+| `EC_TIMEOUTTXM` | 20,000 | Mailbox send timeout |
+| `EC_TIMEOUTRXM` | 700,000 | Mailbox receive timeout (SDO, etc.) |
+| `EC_TIMEOUTSTATE` | 2,000,000 | State transition timeout |
 
----
+## FAQ and Troubleshooting
 
-## FAQ and troubleshooting
+### Q1: `ecx_init` returns 0, initialization failed
 
-### Q1: `ecx_init` returns 0
+**Possible Causes**:
+- The `Eth_Init` or `Eth_SetControllerMode` call failed
+- Controller 0 is not correctly configured or is not powered
+- The MCU network port speed and the slave network port speed are inconsistent
 
-**Possible causes:**
+**Troubleshooting**:
+1. Confirm that the McalCdd/Ethernet module is correctly initialized (`Eth_Platform_Inited` flag)
+2. Check the hardware connection and Ethernet controller configuration
+3. Check whether the MCU port speed and the slave speed are consistent
 
-- `Eth_Init` or `Eth_SetControllerMode` failed
-- Controller 0 not configured or not powered
-- MCU and slave Ethernet speeds do not match
+### Q2: `ecx_config_init` returns 0, no slaves found
 
-**Checks:**
+**Possible Causes**:
+- Network cable not connected or slave not powered
+- Ethernet frame type mismatch (should be `0x88A4`)
+- Receive filter does not pass EtherCAT frames
+- MCU network port speed and slave network port speed are inconsistent
 
-1. Confirm McalCdd/Ethernet initialized (`Eth_Platform_Inited`)
-2. Check cabling and controller configuration
-3. Match MCU port speed to the slave
+**Troubleshooting**:
+1. Confirm that the physical connection is normal
+2. Check whether the `ETH_FRAME_TYPE_ECAT` macro is `0x88A4`
+3. Check whether `Eth_Receive_ethercat` is correctly implemented and can receive EtherCAT frames
+4. Check whether the MCU port speed and the slave speed are consistent
 
----
+### Q3: WKC persistently does not match expectedWKC
 
-### Q2: `ecx_config_init` returns 0 (no slaves)
+**Possible Causes**:
+- Slave communication interrupted (disconnected/reset)
+- Cycle time is too short for the slave to respond in time
+- IOmap mapping is inconsistent
 
-**Possible causes:**
+**Troubleshooting**:
+1. Check the `ecatcheck` task log to confirm whether there is a `slave lost` warning
+2. Appropriately increase `cycletime` (for example, from 1ms to 2ms)
+3. Call `ecx_readstate` to check each slave's `state` and `ALstatuscode`
 
-- Cable unplugged or slave off
-- Wrong EtherType (must be `0x88A4`)
-- RX filter blocking EtherCAT frames
-- Speed mismatch
+### Q4: Slave stuck in SAFE_OP, cannot enter OPERATIONAL
 
-**Checks:**
+**Possible Causes**:
+- PDO mapping error (`map_result` is 0 or abnormal)
+- Slave `ALstatuscode` reports an error
 
-1. Verify physical link
-2. Confirm `ETH_FRAME_TYPE_ECAT` is `0x88A4`
-3. Confirm `Eth_Receive_ethercat` receives frames
-4. Match port speeds
+**Troubleshooting**:
+1. Print `map_result` and `expectedWKC`
+2. After executing `ecx_readstate`, print each slave's `ALstatuscode`
+3. Common ALstatuscode values:
+   - `0x001B`: SyncManager watchdog timeout; the slave did not receive periodic process data within the agreed time
+   - `0x001D`: Invalid output configuration; SM2 / RxPDO related configuration, address, or mapping is invalid
+   - `0x001E`: Invalid input configuration; SM3 / TxPDO related configuration, address, or mapping is invalid
 
----
+### Q5: Stack Overflow
 
-### Q3: WKC does not match `expectedWKC`
+`ecx_config_map_group` recursively processes slave EEPROM data and consumes a relatively large amount of stack space.
 
-**Possible causes:**
+**Solution**:
+- Ensure the Bringup task uses a sufficiently large stack: `configMINIMAL_STACK_SIZE * 10` or larger
+- Call `uxTaskGetStackHighWaterMark` before and after task execution to monitor stack usage
 
-- Slave link lost / reset
-- Cycle time too short
-- IOmap inconsistent
+### Q6: How to read/write SDO at runtime
 
-**Checks:**
-
-1. Watch `ecatcheck` logs for `slave lost`
-2. Increase `cycletime` (e.g. 1 ms → 2 ms)
-3. Call `ecx_readstate` and inspect `state` / `ALstatuscode` per slave
-
----
-
-### Q4: Stuck in SAFE_OP, cannot reach OPERATIONAL
-
-**Possible causes:**
-
-- PDO mapping error (`map_result` zero or wrong)
-- `ALstatuscode` reports an error
-
-**Checks:**
-
-1. Log `map_result` and `expectedWKC`
-2. After `ecx_readstate`, print each slave `ALstatuscode`
-3. Common codes:
-   - `0x001B`: Invalid mailbox configuration
-   - `0x001D`: Invalid SM configuration
-   - `0x001E`: Invalid SM3 configuration (outputs)
-
----
-
-### Q5: Stack overflow
-
-`ecx_config_map_group` walks slave EEPROM recursively and needs a large stack.
-
-**Mitigation:**
-
-- Give the bring-up task enough stack: `configMINIMAL_STACK_SIZE * 10` or more
-- Use `uxTaskGetStackHighWaterMark` before/after tasks run
-
----
-
-### Q6: Reading/writing SDO at runtime
-
-SDO calls may run from any task (not real-time safe—avoid inside `ecatthread`):
+SDO operations can be called in any task (not real-time safe; should not be called in `ecatthread`):
 
 ```c
 uint32_t value = 0;
 int size = sizeof(value);
-/* Read slave 1, object 0x1018 sub 0x02 (revision) */
+/* 读取从站 1，对象 0x1018 子索引 0x02（修订号） */
 int wkc = ecx_SDOread(&ctx, 1, 0x1018, 0x02, FALSE, &size, &value, EC_TIMEOUTRXM);
 if (wkc > 0)
 {
@@ -936,11 +1255,9 @@ if (wkc > 0)
 }
 ```
 
----
+### Q7: How to update slave firmware via FoE
 
-### Q7: FoE firmware update
-
-1. Move the slave to BOOT:
+1. Switch the slave to the BOOT state:
 
    ```c
    ctx.slavelist[slave].state = EC_STATE_BOOT;
@@ -948,77 +1265,76 @@ if (wkc > 0)
    ecx_statecheck(&ctx, slave, EC_STATE_BOOT, EC_TIMEOUTSTATE);
    ```
 
-2. Call FoE write APIs (see `ec_foe.h`)
-3. Return the slave through INIT → PRE_OP → SAFE_OP → OPERATIONAL
+2. Call the FoE write interface (see `ec_foe.h`)
+3. After completion, switch the slave back: INIT → PRE_OP → SAFE_OP → OPERATIONAL
 
----
+## Test Cases
 
-## Test cases
+This chapter only describes how to use the **3 commands** registered through Shell under the `samples/EtherCAT/` directory. All operations are performed in the serial Shell interactive interface without modifying code.
 
-This section covers the **three** Shell-registered commands under `samples/EtherCAT/`. All steps use the serial Shell; no code changes are required.
+:::note[General Prerequisites]
+Applies to all test cases:
 
-> **Common prerequisites** (all tests):
-> - Board powered, serial Shell responsive
-> - At least one EtherCAT slave cabled to the board Ethernet port (controller 0)
-> - Firmware built with `USE_SHELL_CMD` enabled
+- The target board is powered on and the serial Shell can interact normally
+- At least one EtherCAT slave is connected to the board Ethernet port (controller 0) through a network cable
+- The `USE_SHELL_CMD` macro was enabled when the project was built
+:::
 
----
+### Shell Command Quick Reference
 
-### Shell command cheat sheet
-
-| Command | Source file | Purpose |
+| Command | Source File | Function |
 |------|---------|------|
-| `Ec_SlaveInfo` | `slaveinfo/src/slaveinfo.c` | Scan slaves; optional `-sdo` / `-map` |
-| `Ec_SlaveOP` | `slaveinfo/src/slaveinfo.c` | SDO upload / download |
-| `Ec_Sample_Test` | `ec_sample/src/ec_sample.c` | Full EtherCAT sample |
+| `Ec_SlaveInfo` | `slaveinfo/src/slaveinfo.c` | Scan slave information; can append `-sdo` / `-map` options |
+| `Ec_SlaveOP` | `slaveinfo/src/slaveinfo.c` | SDO read (upload) / write (download) |
+| `Ec_Sample_Test` | `ec_sample/src/ec_sample.c` | Start the complete EtherCAT running example |
 
----
+### Ec_SlaveInfo: Basic Slave Information Scan
 
-### Ec_SlaveInfo: basic slave scan
+**Test Purpose**: Scan the bus and print basic hardware information for all slaves.
 
-**Goal:** Scan the bus and print basic hardware data for each slave.
+**Command Format**:
 
-**Syntax:**
-
-```
+```bash
 Ec_SlaveInfo -sdo
 Ec_SlaveInfo -map
 Ec_SlaveInfo -sdo -map
 ```
 
-> `Ec_SlaveInfo` requires at least one flag (`-sdo` or `-map`); with none, it prints usage and exits.
+:::warning
+`Ec_SlaveInfo` must have at least one parameter (`-sdo` or `-map`); without parameters it prints the usage prompt and exits.
+:::
 
-**Flags:**
+**Parameter Meanings**:
 
-| Flag | Meaning |
+| Parameter | Description |
 |------|------|
-| `-sdo` | Print CoE object dictionary (needs CoE) |
-| `-map` | Print PDO mapping (IO bit/byte layout) |
-| `-sdo -map` | Both |
+| `-sdo` | Print the slave CoE object dictionary (SDO information); the slave must support CoE |
+| `-map` | Print the slave PDO mapping (IO point list) |
+| `-sdo -map` | Print both |
 
-**Steps:**
+**Operation Steps**:
 
-1. Basic info + PDO mapping only (faster, about 2–5 s):
+1. View only basic slave information and PDO mapping (relatively fast, about 2-5 seconds):
 
-   ```
+   ```bash
    Ec_SlaveInfo -map
    ```
 
-2. Object dictionary only (slower, about 10–60 s depending on slave):
+2. View only the object dictionary (takes longer, about 10-60 seconds depending on the slave object count):
 
-   ```
+   ```bash
    Ec_SlaveInfo -sdo
    ```
 
-3. Full (`-map` + `-sdo`):
+3. Full query (including both PDO mapping and object dictionary):
 
-   ```
+   ```bash
    Ec_SlaveInfo -sdo -map
    ```
 
-**Expected log excerpt** (`-map` example):
+**Expected Log Output** (using `-map` as an example):
 
-```
+```console
 D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 [0115.275739 0]INFO: intmbxpool mbxp: mutex:
 [0115.276190 0]INFO: ec_config_init
@@ -1060,19 +1376,19 @@ D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 [0131.041543 0]INFO: Slaveinfo task completed
 ```
 
-**Pass criteria:**
+**Criteria**:
 
-| Check | Pass if |
+| Check Item | Pass Condition |
 |--------|---------|
-| Discovery | Log shows `N slaves found and configured.` (N ≥ 1) |
-| Basics | Each slave prints `Name`, `Output size`, `Input size`, `State` |
-| PDO (`-map`) | `SM2 outputs` or `SM3 inputs` address/index/width lines appear |
-| SDO (`-sdo`) | CoE list includes at least `0x1000`, `0x1018` |
-| Clean exit | `End slaveinfo, close socket` appears |
+| Slave discovery | Log shows `N slaves found and configured.` (N ≥ 1) |
+| Basic information | Each slave prints `Name`, `Output size`, `Input size`, `State` |
+| PDO mapping (`-map`) | Prints the address/index/bit width list of `SM2 outputs` or `SM3 inputs` |
+| Object dictionary (`-sdo`) | Prints the CoE object list, including at least `0x1000`, `0x1018` |
+| Normal exit | Log shows `End slaveinfo, close socket` |
 
-**Usage error** (no arguments):
+**Usage Error Prompt** (when no parameters are given):
 
-```
+```console
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveInfo <-sdo> <-map>
@@ -1084,35 +1400,38 @@ Usage:
   Ec_SlaveInfo -map - print mapping
 ```
 
+### Ec_SlaveOP upload: SDO Read
 
-### Ec_SlaveOP upload: SDO read
+**Test Purpose**: Directly read the current value of a specified SDO object of a slave through a Shell command.
 
-**Goal:** Read the current value of one SDO via Shell.
+**Command Format**:
 
-**Syntax:**
-
-```
+```text
 Ec_SlaveOP upload <slave> <index> <subindex>
 ```
 
-| Argument | Type | Description |
+| Parameter | Type | Description |
 |------|------|------|
-| `upload` | Literal | Read (upload) |
-| `<slave>` | Integer (0-based) | Slave position; **starts at 0** (internally +1 for EtherCAT address) |
-| `<index>` | Hex | Object index, e.g. `0x1018` |
-| `<subindex>` | Integer | Subindex, e.g. `1` |
+| `upload` | Fixed string | Perform a read operation |
+| `<slave>` | Integer (starting from 0) | Slave position number, **starting from 0** (internally +1 to convert to the configured address) |
+| `<index>` | Hexadecimal integer | Object dictionary index, such as `0x1018` |
+| `<subindex>` | Integer | Subindex, such as `1` |
 
-> **Note:** `slave` is **0-based**; internally it maps to physical slave 1 when you pass `0`.
+:::warning
+The `Ec_SlaveOP` parameter `slave` starts from **0**; internally it is automatically +1 to correspond to the first slave.
+:::
 
-**Example:** Read led8 value on the first slave (`0x7010:08`):
+**Operation Steps**:
 
-```
+Read the led8 value of the first slave (`slave=0`) (`0x7010:08`):
+
+```bash
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
-**Expected log:**
+**Expected Log Output**:
 
-```
+```console
 D-Robotics:/$ Ec_SlaveOP upload 0 0x7010 8
 
 D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
@@ -1146,17 +1465,17 @@ D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
 [0238.710159 0]INFO: EtherCAT SDO write task completed
 ```
 
-**Pass criteria:**
+**Criteria**:
 
-| Check | Pass if |
+| Check Item | Pass Condition |
 |--------|---------|
-| Discovery | `N slaves found and configured.` (N ≥ 1) |
-| Read OK | `value == 0xXXXXXXXX` and `SDO read operation successful` |
-| No faults | No `SDO read operation failed` or `timeout` |
+| Slave discovery | Log shows `N slaves found and configured.` (N ≥ 1) |
+| Read success | Log shows `value == 0xXXXXXXXX` and `SDO read operation successful` |
+| No error | No `SDO read operation failed` or `timeout` |
 
-**Usage error** (bad args):
+**Usage Error Prompt** (when parameters are incorrect):
 
-```
+```console
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveCtl <download/upload> <slave> <index> <subindex> <value>
@@ -1169,43 +1488,45 @@ Usage:
   Ec_SlaveCtl download 0 0x7010 0x8 1 - Set subindex 0x8 of 0x7010 to 1.
 ```
 
----
+### Ec_SlaveOP download: SDO Write
 
-### Ec_SlaveOP download: SDO write
+**Test Purpose**: Write a new value to a specified SDO object of a slave through a Shell command, and confirm that the write takes effect by reading it back.
 
-**Goal:** Write a new SDO value and verify by reading back.
+**Command Format**:
 
-**Syntax:**
-
-```
+```text
 Ec_SlaveOP download <slave> <index> <subindex> <value>
 ```
 
-| Argument | Type | Description |
+| Parameter | Type | Description |
 |------|------|------|
-| `download` | Literal | Write (download) |
-| `<slave>` | Integer (0-based) | Slave position, **starts at 0** |
-| `<index>` | Hex | Object index |
+| `download` | Fixed string | Perform a write operation |
+| `<slave>` | Integer (starting from 0) | Slave position number, **starting from 0** |
+| `<index>` | Hexadecimal integer | Object dictionary index |
 | `<subindex>` | Integer | Subindex |
-| `<value>` | Integer | Value in decimal or hex |
+| `<value>` | Integer | Value to write (decimal or hexadecimal) |
 
-> **Note:** The write path moves the slave to SAFE_OP first; when finished the stack calls `ecx_close`.
+:::warning
+The write operation is executed after the slave switches to the SAFE_OP state; after the operation completes, the slave is closed (`ecx_close`).
+:::
 
-**Example 1:** Set output control for slave 1 (`0x7010:08`) to `1`:
+**Operation Steps**:
 
-```
+**Example 1**: Write the output control word (`0x7010:0x08`) of the first slave and set it to `1`:
+
+```bash
 Ec_SlaveOP download 0 0x7010 8 1
 ```
 
-**Verify:**
+**Verification Step**: Immediately read back after writing to confirm:
 
-```
+```bash
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
-**Expected log (write path):**
+**Expected Log Output** (write flow):
 
-```
+```console
 D-Robotics:/$ Ec_SlaveOP download 0 0x7010 8 1
 
 D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
@@ -1261,9 +1582,9 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 [0317.930041 0]INFO: EtherCAT SDO write task completed
 ```
 
-**Expected log (read-back):**
+**Expected Log Output** (read-back verification):
 
-```
+```console
 [0338.976953 0]INFO:     Inputs  startbit 216031242
 [0338.977023 0]INFO:  =Slave 1, MBXSTATUS MAPPING
 [0338.978932 0]INFO: IOmapSize 9
@@ -1276,56 +1597,55 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 [0338.992737 0]INFO: EtherCAT SDO write task completed
 ```
 
-**Pass criteria:**
+**Criteria**:
 
-| Check | Pass if |
+| Check Item | Pass Condition |
 |--------|---------|
-| Write OK | `SDO write operation successful` |
-| Read-back | `upload` returns the same value as `download` |
-| No faults | No `SDO write operation failed` or `Failed to reach SAFE_OP` |
+| Write success | Log shows `SDO write operation successful` |
+| Read-back consistent | The `upload` read-back value is the same as the `download` written value |
+| No error | No `SDO write operation failed` or `Failed to reach SAFE_OP` |
 
-**Common failures:**
+**Common Failure Causes**:
 
-| Symptom | Cause | Action |
+| Symptom | Cause | Handling |
 |------|------|---------|
-| `Failed to reach SAFE_OP state for SDO write` | No slave / init failed | Cable and power |
-| `SDO write operation failed` | Read-only object or out-of-range value | Inspect with `-sdo` |
-| `No slaves found for SDO write` | Empty bus | Physical link |
+| `Failed to reach SAFE_OP state for SDO write` | Slave not connected or initialization failed | Check the network cable and slave power |
+| `SDO write operation failed` | Object is read-only or value is out of range | First use `-sdo` to confirm access permissions and data type range |
+| `No slaves found for SDO write` | No slaves on the bus | Check the physical connection |
 
----
+### Ec_Sample_Test: Default Cycle Operation
 
-### Ec_Sample_Test: default cycle
+**Test Purpose**: Verify the complete EtherCAT master running flow, including initialization, PDO data exchange, and automatic shutdown, using the default 1ms cycle.
 
-**Goal:** Exercise full master flow—init, PDO exchange, auto shutdown—at the default 1 ms cycle.
+**Command Format**:
 
-**Syntax:**
-
-```
+```text
 Ec_Sample_Test <ifname> <cyc_time_us>
 ```
 
-| Argument | Type | Description |
+| Parameter | Type | Description |
 |------|------|------|
-| `<ifname>` | String | Deprecated; pass `""`; driver uses controller 0 |
-| `<cyc_time_us>` | Integer (µs) | PDO period; `0` = default 1000 µs (1 ms) |
+| `<ifname>` | String | Network interface name (deprecated; fill empty string `""`, the driver always uses controller 0) |
+| `<cyc_time_us>` | Integer (µs) | PDO communication cycle; fill `0` to use the default value 1000µs (1ms) |
 
-**Steps — default 1 ms:**
+**Operation Steps**:
 
-```
+Start with the default 1ms cycle:
+
+```bash
 Ec_Sample_Test "" 0
 ```
 
-**Runtime behavior:**
+**Operation Description**:
+- After the command executes, 3 FreeRTOS tasks are created and the Shell returns immediately (tasks run in the background)
+- The `ECAT_BRINGUP` task is responsible for completing initialization and advancing to the OPERATIONAL state
+- The `ECAT_RT` task executes PDO send/receive once every 1ms at the highest priority
+- The `ECAT_CHK` task polls slave health every 10ms at low priority
+- The system runs in the OPERATIONAL state for about **10 seconds** (500 × 20ms loop), then automatically exits to INIT and cleans up tasks
 
-- Command returns immediately after creating three FreeRTOS tasks
-- `ECAT_BRINGUP` runs initialization and reaches OPERATIONAL
-- `ECAT_RT` runs PDO I/O each 1 ms at highest priority
-- `ECAT_CHK` polls slave health every 10 ms
-- After ~**10 s** in OP (500 × 20 ms), the sample drops to INIT and cleans up
+**Expected Log Output (Complete Flow)**:
 
-**Full-flow log example:**
-
-```
+```console
 D-Robotics:/$ Ec_Sample_Test
 [065.290630 0]INFO: SOEM (Simple Open EtherCAT Master) ec_sample
 [065.290708 0]INFO: Starting EtherCAT sample with cycle time: 1000000 us
@@ -1360,28 +1680,21 @@ D-Robotics:/$ [065.302668 0]INFO: ec_config_init wkc == 1
 [078.514252 0]INFO: EtherCAT bringup completed
 ```
 
-**Log field meanings:**
+**Key Log Field Descriptions**:
 
 | Field | Meaning |
 |------|------|
-| `cycle` | PDO cycle counter (one line every 100 cycles) |
-| `Wck` | WKC for the PDO frame; should track `expectedWKC` |
-| `DCtime` | DC reference time (ns) |
-| `dt` | Local vs DC clock error (ns); PI loop drives this toward 0 |
+| `cycle` | Current PDO cycle count (prints one line every 100 cycles) |
+| `Wck` | Working counter (WKC) of this PDO frame; normally should equal `expectedWKC` |
+| `DCtime` | Current timestamp read from the DC reference slave (ns) |
+| `dt` | Error between the local system clock and the DC clock (ns); the PI controller converges it to near 0 |
 
-**Pass criteria:**
+**Criteria**:
 
-| Check | Pass if |
+| Check Item | Pass Condition |
 |--------|---------|
-| Discovery | `N slaves found and configured.` (N ≥ 1) |
-| OP | `EtherCAT OP` appears |
-| WKC | `Wck` stable and non-zero |
-| DC | `dt` shrinks over cycles when DC is present |
-| Shutdown | `EtherCAT to SAFE_OP` → `EtherCAT to INIT` → `EtherCAT bringup completed` |
-
----
-
-## Related Documentation
-
-- [EtherCAT (Linux Side)](../04_driver_development/16_driver_ethernet/02_ethercat.md)
-- [MCU1 Development Guide](./03_FreeRTOS_development.md)
+| Slave discovery | `N slaves found and configured.` (N ≥ 1) |
+| Enter running | `EtherCAT OP` appears |
+| WKC normal | The `Wck` value is stably equal to the expected value and does not remain 0 |
+| DC convergence | The `dt` value gradually decreases with the number of cycles (if the slave supports DC) |
+| Normal exit | `EtherCAT to SAFE_OP` → `EtherCAT to INIT` → `EtherCAT bringup completed` appear in sequence |

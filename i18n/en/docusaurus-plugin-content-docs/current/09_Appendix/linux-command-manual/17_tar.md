@@ -308,7 +308,3 @@ Extract files:
 tar -xzvf test.tar.gz
 a.c
 ```
-
-## Related Documentation
-
-- [zip](./19_zip.md)

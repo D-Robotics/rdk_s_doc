@@ -1,1295 +1,335 @@
 ---
 sidebar_position: 9
-title: "Display Output - DISP"
-description: "RDK S100/S600 5.5.1.9 DISP (display output)"
+title: "Display Output - Display"
+description: "RDK S100/S600 display output subsystem: IDU display controller, MIPI DSI output and HDMI display, based on the standard DRM framework"
 ---
 
-# Display Output - DISP
+# Display Output - Display
 
-> **Level description**: This chapter covers the [Low-level Multimedia API] (board header `hb_disp_interface.h`), the display output module API (X5 Display → RDK DISP). It is intended for advanced development that directly operates on the multimedia pipeline (Mode 3); if you only need to run the encapsulated capture/codec/display functionality, see Chapter 4 [Simple API](../../../04_Simple_API/01_multimedia_api/cdev/01_vio_api.md) (Mode 1).
-
-> **Platform codename note**: Compatibility annotations in this document follow the original wording of the underlying header files. XJ3/J3 and Ultra are earlier-generation upstream platform codenames; X5 denotes the current upstream product line (not these two boards); Super/J6 are the codenames of the architecture family shared by this product line (board-verified: S100/S600 share the same family, with S600 in a multi-core form). An `HW:` list indicates the interface's applicable range across upstream platform generations, where the Super generation corresponds to this product line (inherited from upstream annotations, not verified per-interface on board); `SW` is the upstream software version number — for RDK releases see the Release Notes. Interfaces without codenames are inherited from upstream and not individually verified on RDK.
-
-## Overview
-
-DISP (Display, display output; X5 Display → RDK DISP) is the RDK display output module (board header `hb_disp_interface.h`, functions `hb_disp_*`/`hbn_idu_*`). It encapsulates display channel configuration, video buffer validation, display-done synchronization, and display capture, and corresponds to the IDU/MIPI TX hardware.
-
-## Software Abstraction
-
-- Display channel: `hb_disp_set_channel_cfg`/`get_channel_cfg` configure/query a display channel.
-- Buffer validation: `hb_disp_check_video_bufaddr_valid` validates the video buffer address.
-- Sync: `hb_disp_get_disp_done_sync_id` gets the display-done sync; `hb_disp_get_display_done` queries display completion.
-- Capture: `hb_disp_get_capture_buf_id` gets a display capture frame.
-
-## API Call Flow
-
-1. `hb_disp_set_channel_cfg` configures the display channel.
-2. `hb_disp_check_video_bufaddr_valid` validates the input buffer.
-3. `hb_disp_get_disp_done_sync_id` waits for display-done synchronization.
-4. `hb_disp_get_capture_buf_id` captures a frame (if needed); `hb_disp_close` closes the channel.
-
-## Quick Example
-
-The following example demonstrates the minimal usage sequence of DISP (based on the board header `hb_disp_interface.h`, functions `hb_disp_*`):
-
-```c
-#include "hb_disp_interface.h"
-#include "hbn_idu_cfg.h"
-
-// 1. Initialize the display device (DISP_PRI_1 is defined in hb_disp_interface.h)
-int32_t ret = hb_disp_init_dev_cfg(DISP_PRI_1, "");
-if (ret != 0) {
-    /* handle initialization failure */
-}
-
-// 2. Configure the output (output_cfg_t is defined in hbn_idu_cfg.h) and layer
-output_cfg_t chn_cfg = {0};
-chn_cfg.out_sel = OUTPUT_MIPI;
-hb_disp_set_output_cfg_id(&chn_cfg, DISP_PRI_1);
-
-// Layer config uses 6 scalar parameters (layer_no, width, height, x_pos, y_pos, disp_id)
-hb_disp_set_layer_cfg_id(1, 1920, 1080, 0, 0, DISP_PRI_1);
-
-// 3. Start the display and enable the layer
-hb_disp_start_id(DISP_PRI_1);
-hb_disp_layer_on_id(1, DISP_PRI_1);
-
-// 4. Set the video buffer address (Y/C) and wait for display completion
-void *addr_y = /* Y address of the image */;
-void *addr_c = /* C address of the image */;
-hb_disp_set_video_bufaddr_id(DISP_PRI_1, 1, addr_y, addr_c);
-hb_disp_get_disp_done_sync_id(DISP_PRI_1, 0);   /* rel_seq is the display sequence number */
-
-// 5. Close
-hb_disp_stop_id(DISP_PRI_1);
-hb_disp_close_id(DISP_PRI_1);
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
 ```
 
-> For the display layer numbers, priorities, and output mode enums, see `hb_disp_interface.h`; for structures such as `output_cfg_t`/`disp_timing_t`, see `hbn_idu_cfg.h`; for HDMI display on the board, refer to `sample_pipeline/common/vp_display.c` (DRM/KMS path).
+## Module Description
 
-## API List
+<DocScope products="RDK S100">
 
-| Function | Description |
-| --- | --- |
-| hb_disp_init_dev_cfg | Initialize a display device instance |
-| hb_disp_init_cfg | Initialize all display device |
-| hb_disp_close | Close all display device |
-| hb_disp_close_id | Close a display device instance |
-| hb_disp_start | Start all display device |
-| hb_disp_start_id | Start a display device instance |
-| hb_disp_stop | Stop all display device |
-| hb_disp_stop_id | Stop a display device instance |
-| hb_disp_layer_on | Enable a layer of all display device |
-| hb_disp_layer_on_id | Enable a layer of a display device instance |
-| hb_disp_layer_off | Close a layer of all display device |
-| hb_disp_layer_off_id | Close a layer of a display device instance |
-| hb_disp_set_video_bufaddr | Set video buffer address |
-| hb_disp_set_video_bufaddr_id | Set video buffer address to a display device instance |
-| hb_disp_set_layer_cfg | Set video buffer address |
-| hb_disp_set_layer_cfg_id | Set video buffer address for a display device instance |
-| hb_disp_set_timing | Set display timing |
-| hb_disp_set_timing_id | Set display timing for a display device instance |
-| hb_disp_get_gamma_cfg | Get gamma config value |
-| hb_disp_get_gamma_cfg_id | Get gamma config value for a display device instance |
-| hb_disp_set_gamma_cfg | Set gamma config for a display device instance |
-| hb_disp_set_gamma_cfg_id | Set gamma config |
-| hb_disp_set_output_dynamic_cfg_id | Set output dynamic config |
-| hb_disp_get_output_cfg | Get ouput config |
-| hb_disp_get_output_cfg_id | Get ouput config of a display device instance |
-| hb_disp_set_output_cfg | Set ouput config |
-| hb_disp_set_output_cfg_id | Set ouput config of a display device instance |
-| hb_disp_get_upscaling_cfg | Get upscale config |
-| hb_disp_get_upscaling_cfg_id | Get upscale config of a display device instance |
-| hb_disp_set_upscaling_cfg | Set upscale config of a display device instance |
-| hb_disp_set_upscaling_cfg_id | Set upscale config of a display device instance |
-| hb_disp_get_channel_cfg | Get channel config parameters |
-| hb_disp_get_channel_cfg_id | Get channel config parameters of a display device instance |
-| hb_disp_set_channel_cfg | Set channel config parameters of a display device instance |
-| hb_disp_set_channel_cfg_id | Set channel config parameters of a display device instance |
-| hb_disp_out_upscale | user config up-scale |
-| hb_disp_out_upscale_id | user config up-scale for a display device instance |
-| hb_disp_get_display_done | user get the display done flag |
-| hb_disp_get_display_done_id | user get the display done flag for a display device instance |
-| hb_disp_check_video_bufaddr_valid | user check whether the graphic size matches the channel |
-| hb_disp_check_video_bufaddr_valid_id | user check whether the graphic size matches the channel |
-| hb_disp_get_video_display_done_id | user get layer buffer read done flag |
-| hb_disp_get_video_display_done | user get layer buffer read done flag |
-| hb_disp_get_disp_done_sync_id | user wait display vsync flag |
-| hb_disp_get_capture_buf_id | user get capture buffer |
-| hb_disp_release_capture_buf_id | user release capture buffer |
-| hb_disp_set_disp_oneshot_trigger_id | user trigger display control oneshot output |
+The Display subsystem is the video display engine in the S100 project; its main function is to provide video output at different resolutions for display.
+
+</DocScope>
+<DocScope products="RDK S600">
+
+The Display subsystem is the video display engine in the S600 project; its main function is to provide video output at different resolutions for display.
+
+</DocScope>
+
+### Hardware Architecture
+
+The display hardware of RDK S100/S600 consists of the SoC's internal **IDE** and the **LT9611UXD** bridge chip: the IDE integrates 2 IDUs internally and can output two video streams simultaneously, each supporting two output modes, MIPI DSI and MIPI CSI; the RDK development board outputs via MIPI DSI to an external LT9611UXD bridge chip, which converts the signal to HDMI for HDMI display output.
+
+#### IDE Architecture:
+
+IDE (Image Display Engine) includes the Image Display Unit (IDU) and image data output modules (MIPI CSI-2 Device and MIPI DSI). The IDU reads image data from memory for processing; inside the IDE, pixel format conversion (RGB2YUV) and pixel structure conversion (DPI2IPI) are supported, so that IDU output data can be output via MIPI DSI or MIPI CSI-2 Device; the MIPI DSI and MIPI CSI-2 Device controllers share one MIPI D-PHY.
+
+After layer processing, the IDU sends the pixel stream out through the DPI interface, and finally it is serialized and output by the MIPI D-PHY TX, in two output modes:
+
+- **MIPI DSI output** (see the <span style={{ color: '#4954e6' }}>blue path</span> in the figure below): the DPI interface directly connects to the MIPI DSI TX after RGB2YUV conversion, packets are output as DSI protocol packets, used for displays with a MIPI DSI interface
+- **MIPI CSI output** (see the <span style={{ color: '#3ef61f' }}>green path</span> in the figure below): after DPI2IPI conversion, the DPI interface sends data via the IPI interface to the MIPI CSI TX, packets are output as CSI-2 packets, used for scenarios such as connecting to serial displays via a serializer (**currently not supported by software**)
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/display/disp_ide_framework.png" alt="IDE architecture diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+The modules are described as follows:
+- **IDU**: Image Display Unit; reads layer buffers from memory, performs layer composition and scaling, and outputs a pixel stream according to display timing
+- **DPI**: Display Pixel Interface; the IDU's parallel RGB pixel output interface, feeding MIPI DSI TX
+- **IPI**: Image Pixel Interface; the pixel input of MIPI CSI TX; the IDU's DPI stream is sent in after conversion by the DPI2IPI module
+- **MIPI DSI TX**: packets the IDU output pixel stream into DSI protocol packets
+- **MIPI CSI TX**: the device-side CSI-2 protocol controller, packets the pixel stream from the IPI interface into CSI-2 packets and outputs them
+- **MIPI D-PHY TX**: the MIPI output physical layer, performing high-speed serialization
+
+#### S100/S600 HDMI Output Link
+
+Because the SoC has no native HDMI output interface, the display signal must be sent out using the MIPI DSI protocol; therefore the development board has an external LT9611UXD bridge chip that converts MIPI DSI signals to HDMI signals for HDMI display output. The complete output link is shown in the figure below:
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/display/disp_framework.png" alt="S100/S600 HDMI output link" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+The modules are described as follows:
+- **LT9611UXD**: bridge chip that converts MIPI DSI signals to HDMI 2.0 signals for output
+- **Other modules**: same as the module descriptions in the IDE architecture
+
+:::info[Note]
+
+The current development board implements only one HDMI output; users can extend a second video output according to their own needs.
+
+:::
+
+#### IDU Architecture:
+
+The IDU is internally divided into two regions, AXI IF and Controller: pixel data of 6 layers is read from memory via AXI IF (RDMA → Async FIFO → LBUF), uniformly converted to YUV444 and sent to the Controller, where 6-layer overlay blending and post-processing (brightness/contrast/saturation, Gamma, Dither) are performed, and the pixel stream is finally output via the DPI interface; it also supports converting the composited image to YUV422/YUV420 and writing it back to memory.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/display/disp_idu_framework.png" alt="IDU architecture diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+The modules are described as follows:
+
+- **AXI IF**: AXI bus interface region; reads layer data from DDR and writes back data via RDMA/WDMA
+- **Controller**: core region of the display controller; performs layer overlay blending and display timing generation, and outputs the DPI pixel stream
+- **RDMA / WDMA**: read/write DMA, responsible for reading layer data from memory and writing writeback data back to memory respectively
+- **Async FIFO**: asynchronous FIFO, buffers layer data across clock domains
+- **LBUF**: Line Buffer; buffers layer data line by line
+- **CLUT**: Color Look-Up Table; used for color mapping of 8-bpp palette formats (RGB layers only)
+- **Upscaling**: upsampling module for YUV layers, achieving layer scaling (up to 6×)
+- **LBUF scaling**: scaled line buffer
+- **Overlay & Alpha-Blending**: layer overlay and alpha blending module; composites the 6 layers and the background layer by priority into one video stream
+- **VPG**: Video Pattern Generator, used for debug display when there is no input
+- **Brightness/Contrast/Saturation**: brightness, contrast, and saturation adjustment (Color-Adjust)
+- **Gamma**: Gamma correction
+- **Dither**: dithering, reducing color gradation distortion at low color depths
+- **DPI**: Display Pixel Interface; the IDU's parallel RGB pixel output interface, feeding MIPI DSI TX
+
+### Specifications
+
+#### IDU
+
+- The IDU module supports 6 channels in total: channels 0, 1, 4, and 5 are YUV layer channels; channels 2 and 3 are RGB layer channels
+- Each channel supports a maximum input resolution of 2880x2160
+- All 6 channels support Crop, with configurable crop width/height and crop origin coordinates
+- YUV layers support UYVY Interleaved YUV422, VYUY Interleaved YUV422, YUYV Interleaved YUV422, YVYU Interleaved YUV422, UV Semi-planar YUV422, VU Semi-planar YUV422, UV Semi-planar YUV420, VU Semi-planar YUV420, Planar YUV422(YU YV), Planar YUV422(YV YU), Planar YUV420(YU YV), Planar YUV420(YV YU)
+- RGB layers support 8-bpp (CLUT, palette), RGB565, Unpacked RGB888, Packed RGB888, ARGB, RGBA. Among them, the 8-bpp format has no endian issue; RGB565, Unpacked RGB888, and Packed RGB888 support little-endian only; ARGB and RGBA support little-endian or big-endian
+- Supports overlay & alpha blending and key-color between the 6 layers, the background layer, and the hardware cursor (HW Cursor); alpha values and overlay layer priorities are configurable
+- YUV layers support Up-Scale, with a maximum magnification of 6×
+- Output supports Color-Adjust (contrast, saturation, brightness, hue, gamma, Dithering)
+- Supports writeback; writeback formats include: UYVY, VYUY, YUYV, YVYU, NV12, NV21, Unpacked RGB888
+- Output modes support MIPI CSI TX or MIPI DSI
+<DocScope products="RDK S100">
+
+- IDU output formats: RGB888, RGB565, RGB666, and conversion to YUV422, YCbCr via the RGB2YUV module
+- Maximum pixel rate: 600 MHz; maximum output resolution 3840x2160
+
+</DocScope>
+<DocScope products="RDK S600">
+
+- IDU output formats: RGB888, RGB565, RGB666, YUV444, and conversion to YUV422, YCbCr via the RGB2YUV module
+- Maximum pixel rate: 625 MHz; maximum output resolution 3840x2160
+
+</DocScope>
+
+#### LT9611UXD
+
+- Supported output resolution: 2560x1440@60FPS
+- MIPI input: up to 2-Port, each Port configurable as 1/2/3/4 Lane, up to 2.5 Gbps per Lane; supports DSI V1.3
+- MIPI input supports three transmission modes: Non-Burst Mode with Sync Pulses / Non-Burst Mode with Sync Events / Burst Mode
+- Input data formats: DSI — RGB565, RGB666, RGB8/10/12bpc, Loosely 20bit YCbCr422, 20/24bit YCbCr422, 16bit YCbCr422, 12bit YCbCr420
+- Only supports Video Mode, not Command Mode
+- MIPI Clock supports Continuous Mode and Non-Continuous Mode
+- When input via MIPI DSI, no initialization commands need to be sent via DCS; if the SoC's DSI driver sends DCS commands, LT9611UXD ignores them
+- HDMI output: compatible with CEA/VESA standard resolutions; non-standard resolutions require writing the full video timing via I2C
+- Supports HDCP, CEC, DDC/CI
+- Supports Normal / Standby / Sleep power modes
+
+#### MIPI TX
+
+- The MIPI CSI TX controller is MIPI CSI-2 v2.0
+- IDE has two MIPI TX outputs in total, configurable as CSI or DSI output; the two controllers share one D-PHY
+- MIPI D-PHY supports up to 4 lanes x 2.5Gbps
+
+## Software Description
+
+### DRM Framework Overview
+
+The S100/S600 display subsystem uses the standard Linux **DRM (Direct Rendering Manager)** framework, which consists of the user-space libdrm library and the kernel-space DRM driver (`hobot-drm`).
+
+DRM abstracts the display subsystem into several standard components; their correspondence with the S100/S600 hardware is as follows:
+
+| DRM Concept | Meaning | S100/S600 Hardware Correspondence |
+| ------- | ---- | ------------- |
+| CRTC | Display controller abstraction; reads layers, composites, and generates scan timing | IDU (`hobot-drm`) |
+| Plane | Layer; carries the image buffer to be displayed; supports position/scaling/composition | IDU internal layers |
+| Encoder | Signal conversion between CRTC and Connector | MIPI DSI Host (DSI protocol encapsulation) |
+| Bridge | External protocol conversion chip after the Encoder | LT9611UXD (MIPI DSI → HDMI 2.0) |
+| Connector | Physical output interface abstraction (status/EDID/hotplug) | HDMI interface (connector name `HDMI-A-1`) |
+| Framebuffer / GEM | Display memory object; supports dma-buf zero-copy import | Image buffer (can be shared with PYM output buffer) |
+
+### Correspondence between DRM Debug Information and Hardware
+
+When using DRM, the main components of interest are Planes, CRTC, and Connector. After the system boots, you can use the modetest command to view these resources
+
+#### Running modetest
+
+> Note: the information printed by modetest may appear differently across versions.
+
+Run `modetest -M hobot-drm -a`; typical output is as follows (some properties omitted):
+
+```text
+root@ubuntu:/# modetest -M hobot-drm -a
+Encoders:
+id  crtc    type    possible crtcs  possible clones
+89  0   Virtual 0x00000001  0x00000000
+153 0   Virtual 0x00000002  0x00000000
+156 0   Virtual 0x00000001  0x00000000
+158 0   Virtual 0x00000002  0x00000000
+160 0   DSI     0x00000001  0x00000000
+
+Connectors:
+id  encoder status       name        size (mm)  modes  encoders
+94  0       unknown      Writeback-1 0x0        0      89
+  props:
+    [...]
+155 0       unknown      Writeback-2 0x0        0      153
+  props:
+    [...]
+157 0       disconnected Virtual-1   0x0        0      156
+  props:
+    [...]
+159 0       disconnected Virtual-2   0x0        0      158
+  props:
+    [...]
+161 0       connected    HDMI-A-1    520x320    20     160
+  modes:
+    index name refresh (Hz) hdisp hss hse htot vdisp vss vse vtot
+  #0 1920x1080 60.00 1920 2008 2052 2200 1080 1084 1089 1125 148500 flags: phsync, pvsync; type: preferred, driver
+  #1 1920x1080 60.00 1920 2008 2052 2200 1080 1084 1089 1125 148500 flags: phsync, pvsync; type: driver
+    [...]
+  props:
+    [...]
+
+CRTCs:
+id  fb  pos size
+31  0   (0,0)   (0x0)
+  #0  nan 0 0 0 0 0 0 0 0 0 flags: ; type:
+  props:
+    [...]
+95  0   (0,0)   (0x0)
+  #0  nan 0 0 0 0 0 0 0 0 0 flags: ; type:
+  props:
+    [...]
+
+Planes:
+id  crtc  fb  CRTC x,y  x,y gamma size  possible crtcs
+35  0     0   0,0      0,0 0             0x00000001
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+44  0     0   0,0      0,0 0             0x00000001
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+53  0     0   0,0      0,0 0             0x00000001
+  formats: R8 RG16 XR24 RG24 AR24 RA24
+  props:
+    [...]
+62  0     0   0,0      0,0 0             0x00000001
+  formats: R8 RG16 XR24 RG24 AR24 RA24
+  props:
+    [...]
+71  0     0   0,0      0,0 0             0x00000001
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+80  0     0   0,0      0,0 0             0x00000001
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+99  0     0   0,0      0,0 0             0x00000002
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+108 0     0   0,0      0,0 0             0x00000002
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+117 0     0   0,0      0,0 0             0x00000002
+  formats: R8 RG16 XR24 RG24 AR24 RA24
+  props:
+    8 type:
+        flags: immutable enum
+        enums: Overlay=0 Primary=1 Cursor=2
+        value: 1
+    [...]
+126 0     0   0,0      0,0 0             0x00000002
+  formats: R8 RG16 XR24 RG24 AR24 RA24
+  props:
+    [...]
+135 0     0   0,0      0,0 0             0x00000002
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+144 0     0   0,0      0,0 0             0x00000002
+  formats: UYVY VYUY YUYV YVYU NV16 NV61 NV12 NV21 YU16 YV16 YU12 YV12
+  props:
+    [...]
+
+Frame buffers:
+id  size  pitch
+```
+
+#### Analyzing modetest Information
+
+Taking the measured output above as an example, the correspondence between DRM debug information and hardware is described as follows (specific IDs are subject to actual output):
+
+1、CRTC:
+
+- 31 -> IDU 0
+- 95 -> IDU 1
+
+2、Encoders:
+
+- 160 -> MIPI DSI Host (type DSI, encoder of the HDMI path)
+- 89 -> IDU 0 writeback path (Virtual)
+- 153 -> IDU 1 writeback path (Virtual)
+- 156 -> IDU 0 CSI-TX path (Virtual)
+- 158 -> IDU 1 CSI-TX path (Virtual)
+
+3、Connectors:
+
+- 94 -> Writeback-1 (IDU 0 writeback output)
+- 155 -> Writeback-2 (IDU 1 writeback output)
+- 157 -> Virtual-1 (MIPI CSI-TX output path of IDU 0)
+- 159 -> Virtual-2 (MIPI CSI-TX output path of IDU 1)
+- 161 -> HDMI-A-1 (HDMI interface; link: CRTC 31 -> Encoder 160 -> LT9611UXD bridge -> HDMI)
+
+4、Planes (6 per CRTC, ownership distinguished by possible crtcs):
+
+IDU 0:
+
+- 35 -> yuv layer 0 (Overlay, zpos 0, YUV format, supports scaling + reflect-x/y)
+- 44 -> yuv layer 1 (Overlay, zpos 1, same as above)
+- 53 -> Primary Plane (RGB layer, zpos 2, no scaling/rotation support)
+- 62 -> rgb layer 1 (Overlay, zpos 3, RGB format, supports scaling)
+- 71 -> yuv layer 2 (Overlay, zpos 4)
+- 80 -> yuv layer 3 (Overlay, zpos 5)
+
+IDU 1 (layer layout and capabilities completely identical to IDU 0):
+
+- 99 -> yuv layer 0
+- 108 -> yuv layer 1
+- 117 -> Primary Plane (RGB layer)
+- 126 -> rgb layer 1 (Overlay, RGB format)
+- 135 -> yuv layer 2
+- 144 -> yuv layer 3
+
+### DRM Quick Start
+
+Based on the information obtained from modetest, you can run the following command to test HDMI functionality; before running, connect a monitor that supports 1080P@60Hz mode:
+
+```sh
+modetest -M hobot-drm -a -s 161@31:1920x1080 -P 35@31:1920x1080@NV12
+```
+
+After the command completes, the display should show the SMPTE test color bars ECR-1-1978:
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/display/display_subsystem_smpte_patten.png" alt="SMPTE test color bars" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ## API Reference
 
-### hb_disp_init_dev_cfg
+Refer to the open-source code: [drm lib](https://gitlab.freedesktop.org/mesa/libdrm/-/blob/main/xf86drmMode.h)
 
-**Function Prototype**
+## Interface Reference
 
-```c
-HB_API int32_t hb_disp_init_dev_cfg(uint32_t disp_id, const char *cfg_file);
-```
+Refer to the open-source code: [drm lib](https://gitlab.freedesktop.org/mesa/libdrm/-/blob/main/xf86drmMode.h)
 
-**Description**
+## Data Structures
 
-Initialize a display device instance
+Refer to the open-source code: [drm lib](https://gitlab.freedesktop.org/mesa/libdrm/-/blob/main/xf86drmMode.h)
 
-**Parameters**
+## Return Values
 
-- [IN] uint32_t disp_id: display device id
-- [IN] const char *cfg_file: path of the config json file
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_init_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_init_cfg(const char *cfg_file);
-```
-
-**Description**
-
-Initialize all display device
-
-**Parameters**
-
-- [IN] const char *cfg_file: path of the config json file
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_close
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_close(void);
-```
-
-**Description**
-
-Close all display device
-
-**Parameters**
-
-- [IN] None
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_close_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_close_id(uint32_t disp_id);
-```
-
-**Description**
-
-Close a display device instance
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_start
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_start(void);
-```
-
-**Description**
-
-Start all display device
-
-**Parameters**
-
-- [IN] None
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_start_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_start_id(uint32_t disp_id);
-```
-
-**Description**
-
-Start a display device instance
-
-**Parameters**
-
-<!-- TODO(Sx): 参数待头文件/板端核实 -->
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_stop
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_stop(void);
-```
-
-**Description**
-
-Stop all display device
-
-**Parameters**
-
-- [IN] None
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_stop_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_stop_id(uint32_t disp_id);
-```
-
-**Description**
-
-Stop a display device instance
-
-**Parameters**
-
-<!-- TODO(Sx): 参数待头文件/板端核实 -->
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_layer_on
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_layer_on(uint32_t layer_number);
-```
-
-**Description**
-
-Enable a layer of all display device
-
-**Parameters**
-
-- [IN] uint32_t layer_number: the number of layer
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_layer_on_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_layer_on_id(uint32_t layer_number, uint32_t disp_id);
-```
-
-**Description**
-
-Enable a layer of a display device instance
-
-**Parameters**
-
-- [IN] uint32_t layer_number: layer id
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_layer_off
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_layer_off(uint32_t layer_number);
-```
-
-**Description**
-
-Close a layer of all display device
-
-**Parameters**
-
-- [IN] uint32_t layer_number: layer id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_layer_off_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_layer_off_id(uint32_t layer_number, uint32_t disp_id);
-```
-
-**Description**
-
-Close a layer of a display device instance
-
-**Parameters**
-
-- [IN] uint32_t layer_number: layer id
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_video_bufaddr
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_video_bufaddr(uint32_t layer_no, void *addr_y, void *addr_c);
-```
-
-**Description**
-
-Set video buffer address
-
-**Parameters**
-
-<!-- TODO(Sx): 参数待头文件/板端核实 -->
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_set_video_bufaddr_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_video_bufaddr_id(uint32_t disp_id, uint32_t layer_no, void *addr_y, void *addr_c);
-```
-
-**Description**
-
-Set video buffer address to a display device instance
-
-**Parameters**
-
-<!-- TODO(Sx): 参数待头文件/板端核实 -->
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_set_layer_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_layer_cfg(uint32_t layer_no, uint32_t width, uint32_t height, uint32_t x_pos, uint32_t y_pos);
-```
-
-**Description**
-
-Set video buffer address
-
-**Parameters**
-
-- [IN] uint32_t layer_no: display layer id
-- [IN] uint32_t width: width of the layer
-- [IN] uint32_t height: height of the layer
-- [IN] uint32_t x_pos: x position of the layer
-- [IN] uint32_t y_pos: y position of the layer
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_layer_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_layer_cfg_id(uint32_t layer_no, uint32_t width, uint32_t height, uint32_t x_pos, uint32_t y_pos, uint32_t disp_id);
-```
-
-**Description**
-
-Set video buffer address for a display device instance
-
-**Parameters**
-
-- [IN] uint32_t layer_no: display layer id
-- [IN] uint32_t width: width of the layer
-- [IN] uint32_t height: height of the layer
-- [IN] uint32_t x_pos: x position of the layer
-- [IN] uint32_t y_pos: y position of the layer
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_timing
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_timing(disp_timing_t *user_timing);
-```
-
-**Description**
-
-Set display timing
-
-**Parameters**
-
-- [IN] disp_timing_t *user_timing: the timing parameter user want to set
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_timing_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_timing_id(disp_timing_t *user_timing, uint32_t	    disp_id);
-```
-
-**Description**
-
-Set display timing for a display device instance
-
-**Parameters**
-
-- [IN] disp_timing_t *user_timing: the timing parameter user want to set
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_gamma_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_gamma_cfg(float32_t *gamma_val);
-```
-
-**Description**
-
-Get gamma config value
-
-**Parameters**
-
-- [OUT] float32_t *gamma_val: input gamma value pointer, store result
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_gamma_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_gamma_cfg_id(float32_t *gamma_val, uint32_t disp_id);
-```
-
-**Description**
-
-Get gamma config value for a display device instance
-
-**Parameters**
-
-- [OUT] float32_t *gamma_val: input gamma value pointer, store result
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_gamma_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_gamma_cfg(float32_t gamma_user);
-```
-
-**Description**
-
-Set gamma config for a display device instance
-
-**Parameters**
-
-- [IN] float32_t gamma_user: gamma value user want to set
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_gamma_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_gamma_cfg_id(float32_t gamma_user, uint32_t disp_id);
-```
-
-**Description**
-
-Set gamma config
-
-**Parameters**
-
-- [IN] float32_t gamma_user: gamma value user want to set
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_output_dynamic_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_output_dynamic_cfg_id(output_dynamic_cfg_t *dynamic_cfg, uint32_t disp_id);
-```
-
-**Description**
-
-Set output dynamic config
-
-**Parameters**
-
-- [IN] output_dynamic_cfg_t *dynamic_cfg: output dynamic value user want to set
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_get_output_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_output_cfg(output_cfg_t *cfg);
-```
-
-**Description**
-
-Get ouput config
-
-**Parameters**
-
-- [OUT] output_cfg_t *cfg: the output config parameters struct that user gets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_output_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_output_cfg_id(output_cfg_t *cfg, uint32_t disp_id);
-```
-
-**Description**
-
-Get ouput config of a display device instance
-
-**Parameters**
-
-- [OUT] output_cfg_t *cfg: the output config parameters struct that user gets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_output_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_output_cfg(output_cfg_t *cfg);
-```
-
-**Description**
-
-Set ouput config
-
-**Parameters**
-
-- [IN] output_cfg_t *cfg: the output config parameters struct that user sets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_output_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_output_cfg_id(output_cfg_t *cfg, uint32_t	     disp_id);
-```
-
-**Description**
-
-Set ouput config of a display device instance
-
-**Parameters**
-
-- [IN] output_cfg_t *cfg: the output config parameters struct that user sets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_upscaling_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_upscaling_cfg(upscaling_cfg_t *cfg);
-```
-
-**Description**
-
-Get upscale config
-
-**Parameters**
-
-- [OUT] upscaling_cfg_t *cfg: the up scale config parameters struct that user gets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_upscaling_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_upscaling_cfg_id(upscaling_cfg_t *cfg, uint32_t	     disp_id);
-```
-
-**Description**
-
-Get upscale config of a display device instance
-
-**Parameters**
-
-- [OUT] upscaling_cfg_t *cfg: the up scale config parameters struct that user gets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_upscaling_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_upscaling_cfg(const upscaling_cfg_t *cfg);
-```
-
-**Description**
-
-Set upscale config of a display device instance
-
-**Parameters**
-
-- [IN] const upscaling_cfg_t *cfg: the up scale config parameters struct that user Sets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_upscaling_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_upscaling_cfg_id(const upscaling_cfg_t *cfg, uint32_t		   disp_id);
-```
-
-**Description**
-
-Set upscale config of a display device instance
-
-**Parameters**
-
-- [IN] const upscaling_cfg_t *cfg: the up scale config parameters struct that user Sets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_channel_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_channel_cfg(uint32_t chn, channel_base_cfg_t *cfg);
-```
-
-**Description**
-
-Get channel config parameters
-
-**Parameters**
-
-- [IN] uint32_t chn: the layer number user want to get
-- [OUT] channel_base_cfg_t *cfg: the up scale config parameters struct that user Sets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_channel_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_channel_cfg_id(uint32_t chn, channel_base_cfg_t *cfg, uint32_t disp_id);
-```
-
-**Description**
-
-Get channel config parameters of a display device instance
-
-**Parameters**
-
-- [IN] uint32_t chn: the layer number user want to get
-- [OUT] channel_base_cfg_t *cfg: the channel config parameters struct that user Gets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_channel_cfg
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_channel_cfg(uint32_t			 chn, channel_base_cfg_t *cfg);
-```
-
-**Description**
-
-Set channel config parameters of a display device instance
-
-**Parameters**
-
-- [IN] uint32_t chn: the layer number user want to set
-- [IN] channel_base_cfg_t *cfg: the up scale config parameters struct that user sets
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_set_channel_cfg_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_channel_cfg_id(uint32_t		    chn, channel_base_cfg_t *cfg, uint32_t		    disp_id);
-```
-
-**Description**
-
-Set channel config parameters of a display device instance
-
-**Parameters**
-
-- [IN] uint32_t chn: the layer number user want to set
-- [IN] channel_base_cfg_t *cfg: the up scale config parameters struct that user sets
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_out_upscale
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_out_upscale(uint32_t src_w, uint32_t src_h, uint32_t tag_w, uint32_t tag_h);
-```
-
-**Description**
-
-user config up-scale
-
-**Parameters**
-
-- [IN] uint32_t src_w: width of the source graphic
-- [IN] uint32_t src_h: height of the source graphic
-- [IN] uint32_t tag_w: width of the target graphic
-- [IN] uint32_t tag_h: height of the target graphic
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_out_upscale_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_out_upscale_id(uint32_t src_w, uint32_t src_h, uint32_t tag_w, uint32_t tag_h, uint32_t disp_id);
-```
-
-**Description**
-
-user config up-scale for a display device instance
-
-**Parameters**
-
-- [IN] uint32_t src_w: width of the source graphic
-- [IN] uint32_t src_h: height of the source graphic
-- [IN] uint32_t tag_w: width of the target graphic
-- [IN] uint32_t tag_h: height of the target graphic
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_display_done
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_display_done(void);
-```
-
-**Description**
-
-user get the display done flag
-
-**Parameters**
-
-- [IN] None
-
-**Return Value**
-
-0:not done;1:done
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_display_done_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_display_done_id(uint32_t disp_id);
-```
-
-**Description**
-
-user get the display done flag for a display device instance
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-0:not done;1:done
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_check_video_bufaddr_valid
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_check_video_bufaddr_valid(size_t	  graphic_size, uint32_t disp_layer_no);
-```
-
-**Description**
-
-user check whether the graphic size matches the channel
-
-**Parameters**
-
-- [IN] size_t graphic_size: the graphic size
-- [IN] uint32_t disp_layer_no: layer number of DISP
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_check_video_bufaddr_valid_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_check_video_bufaddr_valid_id(size_t   graphic_size, uint32_t disp_layer_no, uint32_t  disp_id);
-```
-
-**Description**
-
-user check whether the graphic size matches the channel
-
-**Parameters**
-
-- [IN] size_t graphic_size: the graphic size
-- [IN] uint32_t disp_layer_no: layer number of DISP
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_video_display_done_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_video_display_done_id(uint32_t layer, uint32_t disp_id);
-```
-
-**Description**
-
-user get layer buffer read done flag
-
-**Parameters**
-
-- [IN] uint32_t layer: layer id
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_video_display_done
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_video_display_done(uint32_t layer);
-```
-
-**Description**
-
-user get layer buffer read done flag
-
-**Parameters**
-
-- [IN] uint32_t layer: layer id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Ultra/Super; SW: 0.0.1
-
-### hb_disp_get_disp_done_sync_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_disp_done_sync_id(uint32_t disp_id, uint64_t rel_seq);
-```
-
-**Description**
-
-user wait display vsync flag
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-- [IN] uint64_t rel_seq: user request vsync count
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_get_capture_buf_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_get_capture_buf_id(uint32_t disp_id, uint32_t timeout, struct hb_mem_graphic_buf_t *out_buf);
-```
-
-**Description**
-
-user get capture buffer
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-- [IN] uint32_t timeout: wait timeout(ms)
-- [OUT] struct hb_mem_graphic_buf_t *out_buf: user import graphic buffer
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_release_capture_buf_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_release_capture_buf_id(uint32_t disp_id, struct hb_mem_graphic_buf_t *out_buf);
-```
-
-**Description**
-
-user release capture buffer
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-- [OUT] struct hb_mem_graphic_buf_t *out_buf: user import graphic buffer
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-### hb_disp_set_disp_oneshot_trigger_id
-
-**Function Prototype**
-
-```c
-HB_API int32_t hb_disp_set_disp_oneshot_trigger_id(uint32_t disp_id);
-```
-
-**Description**
-
-user trigger display control oneshot output
-
-**Parameters**
-
-- [IN] uint32_t disp_id: display device id
-
-**Return Value**
-
-"= 0" success
-&lt;0 failed
-
-**Compatibility**
-HW: Super; SW: 0.0.1
-
-## Related Documentation
-
-- [DISPLAY API](../../../04_Simple_API/01_multimedia_api/cdev/04_display_api.md)
-- [Display Object](../../../04_Simple_API/01_multimedia_api/pydev/05_object_display.md)
-- [Capture→Display](../../../03_Demos/02_multimedia_demo/01_cdev/02_vio2display.md)
+Refer to the open-source code: [drm lib](https://gitlab.freedesktop.org/mesa/libdrm/-/blob/main/xf86drmMode.h)

@@ -11,7 +11,7 @@ toc_max_heading_level: 4
 
 双目相机从两个位置拍摄同一场景。两颗镜头的间距称为**基线**；同一个物体在左右图像中的横向位置差称为**视差**，按左图横坐标减右图横坐标计算（`d = xL − xR`），物体离相机越近，正视差通常越大。双目深度示例利用视差估计物体的深度，不需要惯性测量单元（IMU）的数据，也不需要主动投射测距光束。浏览器可以显示左右相机画面、用颜色表示远近的深度图，以及从不同角度观察的三维点云。
 
-验证基线是 RDK S100、5.3.0 镜像、[瞰瞰（KK）5MP 双目模组](../../06_multimedia_development/01_multimedia_api/sensor_bringup/03_bringup/02_hbn/02_serdes/03_max_stereo_camera.md)和 S100 版 StereoNet V2.4 模型，本文的命令、性能数据与验收结论均来自这一组合。S600 的模型和相机配置不同，需改用 416×640 模型与 640×416 校正表，这些结果不能直接搬到 S600。
+验证基线是 RDK S100、5.3.0 镜像、[瞰瞰（KK）5MP 双目模组](../../06_multimedia_development/01_multimedia_api/sensor_bringup/03_bringup/02_hbn/02_serdes/03_max_stereo_camera.md) 和 S100 版 StereoNet V2.4 模型，本文的命令、性能数据与验收结论均来自这一组合。S600 的模型和相机配置不同，需改用 416×640 模型与 640×416 校正表，这些结果不能直接搬到 S600。
 
 ## 方案详解
 
@@ -27,7 +27,7 @@ toc_max_heading_level: 4
 
 SerDes 指配对使用的加串器和解串器：模组端的 MAX9295D 将两路图像送上同一条 GMSL2 链路，扩展板上的 MAX96712 解串器接收图像，再通过 MIPI CSI-2 送入开发板的视频输入模块（VIN）。左右图像使用不同的虚拟通道，因此板卡可以在同一条链路上区分左右目。
 
-接线前请按实际扩展板核对接口图：[S100 相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/01_rdk_camera_expansion_board.md)、[S100 十二通道相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/02_rdk_camera_expansion_board_12l.md)或 [S600 相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/03_rdk_s600_camera_expansion_board.md)。示意图只描述信号连接关系，不代表实际端口排布；三种扩展板的 GMSL 接口位置不同，以对应手册为准。
+接线前请按实际扩展板核对接口图：[S100 相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/01_rdk_camera_expansion_board.md)、[S100 十二通道相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/02_rdk_camera_expansion_board_12l.md) 或 [S600 相机扩展板](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/03_rdk_s600_camera_expansion_board.md)。示意图只描述信号连接关系，不代表实际端口排布；三种扩展板的 GMSL 接口位置不同，以对应手册为准。
 
 #### 2.1.2 基于 LPWM 的双目帧同步
 
@@ -35,7 +35,7 @@ SerDes 指配对使用的加串器和解串器：模组端的 MAX9295D 将两路
 
 ![触发路径：与上图同一布局，LPWM 经板级连线、解串器、同轴线和加串器到达两颗传感器的 FSIN](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/08_solutions/02_stereo_depth/stereo-trigger-sync.svg)
 
-触发与图像共用一根同轴线：图像从模组送往板卡，触发脉冲沿相反方向送到模组，由加串器分发给两颗传感器。示例的触发参数与核对方法见[双路图像采集与预处理](#222-采集进程双路图像采集与预处理)。
+触发与图像共用一根同轴线：图像从模组送往板卡，触发脉冲沿相反方向送到模组，由加串器分发给两颗传感器。示例的触发参数与核对方法见 [双路图像采集与预处理](#222-采集进程双路图像采集与预处理)。
 
 ### 2.2 软件方案
 
@@ -154,7 +154,7 @@ Z_mm = 1000 × fx × B_m / (D + doffs)
 └── render_app                    # 编译产物：深度、点云及网页服务
 ```
 
-这是配套示例的部署位置，不是标准镜像的预装清单。若板上没有示例目录，先从示例提供方取得程序或完整源码、网页资源及配套的模型和标定文件；仅下载模型不能运行示例。若拿到的是源码，先按[编译](#2-编译)一节生成可执行文件，再执行下面的启动命令。
+这是配套示例的部署位置，不是标准镜像的预装清单。若板上没有示例目录，先从示例提供方取得程序或完整源码、网页资源及配套的模型和标定文件；仅下载模型不能运行示例。若拿到的是源码，先按 [编译](#2-编译) 一节生成可执行文件，再执行下面的启动命令。
 
 ### 2. 编译
 
@@ -192,7 +192,7 @@ cd /app/stereonet_depth && bash ./run_all.sh
   [ok] render_app
 ```
 
-`[ok]` 表示进程存在。现在到主机浏览器打开 `http://板卡IP:8080/`，按[运行效果](#4-运行效果)对照实机画面。如果出现 `[FAIL]` 或没有图像，先看 `/tmp/cam_app.log`、`/tmp/stereonet_app.log`、`/tmp/render_app.log` 中对应进程的报错。部分验证板另配有 `/app/run_pipeline.sh`，可在板端用 `bash /app/run_pipeline.sh` 启动；两个入口**任选其一**，不要依次执行。
+`[ok]` 表示进程存在。现在到主机浏览器打开 `http://板卡IP:8080/`，按 [运行效果](#4-运行效果) 对照实机画面。如果出现 `[FAIL]` 或没有图像，先看 `/tmp/cam_app.log`、`/tmp/stereonet_app.log`、`/tmp/render_app.log` 中对应进程的报错。部分验证板另配有 `/app/run_pipeline.sh`，可在板端用 `bash /app/run_pipeline.sh` 启动；两个入口**任选其一**，不要依次执行。
 
 <details>
 <summary>首次部署、缺少文件或更换模组：相机、模型与标定参数</summary>
@@ -207,7 +207,7 @@ cd /app/stereonet_depth && bash ./run_all.sh
 |---|---|
 | 这套模组配套的 640×352 映射表和参数 | 直接使用，**跳过标定**。本文启动命令里的数值只适用于验证用的这套模组 |
 | 模组已标定，EEPROM 中有有效内参、畸变和左右外参 | 按模组供应商说明读取参数，核对畸变模型、平移单位、左右顺序，按目标尺寸生成映射表及校正后的内参。不需要再拍标定板；此样例不会因为接上相机就自动完成这一步 |
-| 未标定、参数无效，或左右镜头的相对位置已改变 | 先走[可选的离线标定流程](#可选的离线标定流程)，再回到这里。**从文件运行不要求把结果烧写回 EEPROM** |
+| 未标定、参数无效，或左右镜头的相对位置已改变 | 先走 [可选的离线标定流程](#可选的离线标定流程)，再回到这里。**从文件运行不要求把结果烧录回 EEPROM** |
 
 映射文件的每个输出像素占两个交错排列的小端 `float32`（源图的 `x,y` 坐标）；640×352 时每个文件为 **1,802,240 字节**。这描述的是本示例的文件格式，不是说极线校正算法不能使用其他映射格式。
 
@@ -256,7 +256,7 @@ sleep 3
 ./render_app > /tmp/render_app.log 2>&1 &
 ```
 
-保留此终端，在主机浏览器查看[运行效果](#4-运行效果)。
+保留此终端，在主机浏览器查看 [运行效果](#4-运行效果)。
 
 </details>
 
@@ -380,6 +380,6 @@ print("VP_FX=%g VP_FY=%g VP_CX=%g VP_CY=%g VP_B=%g" %
       (p[0, 0], p[1, 1], p[0, 2], p[1, 2], np.linalg.norm(t) / 1000))
 ```
 
-将两张 `.f32` 表部署到板上，用末行打印的数值替换[运行示例](#3-运行示例)中手动启动命令的 `VP_FX` 至 `VP_B`（基线单位为米）。确认左右表未互换后再启动。
+将两张 `.f32` 表部署到板上，用末行打印的数值替换 [运行示例](#3-运行示例) 中手动启动命令的 `VP_FX` 至 `VP_B`（基线单位为米）。确认左右表未互换后再启动。
 
 </details>

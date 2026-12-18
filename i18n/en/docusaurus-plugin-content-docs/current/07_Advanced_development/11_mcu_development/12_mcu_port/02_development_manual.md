@@ -1,8 +1,12 @@
 ---
 sidebar_position: 2
+title: "Port Development Guide"
+description: "PIN property macros, PinCtrl configuration, and PIN initial state configuration methods for the Port_Func and Port modules"
 ---
 
+```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
+```
 
 # Port Development Guide
 ## Basic Overview
@@ -56,7 +60,7 @@ In the configuration header file, macros are provided to facilitate the definiti
 `Config/McalCdd/gen_s600_md_mcu1/Port/inc/Port_FuncCfg.h`
 </DocScope>
 
-```C
+```c
 #define PORT_FUNC_MCU_PIN(Pin_Idx, Pin_Name, Pin_Func, Schmitt, Input_En, SlewRate, Pull_Type, Drive_Strength) { \
 	(uint8)(Pin_Idx), /**< Pin Id */ \
 	(Pin_Name), /**< Pin name */ \
@@ -115,14 +119,17 @@ The Port module is the underlying PinCtrl module of the D-Robotics MCU. General 
 ### Pin Initial State Configuration
 When MCU0 starts, it schedules the `Port_Init()` interface to configure the initial state of all MCU pins. By default, MCU1 does not call the `Port_Init()` interface again when it starts.
 :::warning
-It is not recommended for users to call the `Port_Init()` interface again on MCU1. Reinitializing the pin state may cause abnormalities in basic functions such as power supply on the S100 SIP.
+It is not recommended for users to call the `Port_Init()` interface again on MCU1. This interface has no reentrancy protection, and calling it repeatedly reconfigures the initial state of all pins.
+<DocScope products="RDK S100">
+Reinitializing the PIN state may cause abnormalities in basic functions such as power supply on the S100 SIP.
+</DocScope>
 :::
 
 The initial state of each pin is defined in `Port_PBcfg.c`, as shown in the example below:
 
 <DocScope products="RDK S100">
 
-`Config/McalCdd/gen_s100_sip_B/Port/src/Port_PBCfg.c`
+`Config/McalCdd/gen_s100_sip_B/Port/src/Port_PBcfg.c`
 
 ```c
 ...
@@ -133,7 +140,7 @@ The initial state of each pin is defined in `Port_PBcfg.c`, as shown in the exam
 </DocScope>
 <DocScope products="RDK S600">
 
-`Config/McalCdd/gen_s600_md_mcu1/Port/src/Port_PBCfg.c`
+`Config/McalCdd/gen_s600_md_mcu1/Port/src/Port_PBcfg.c`
 
 ```c
 ...
@@ -147,7 +154,7 @@ The code consists of two lines:
 - The first line, a "comment line," indicates the meaning of each parameter in the code line;
 - The second line, the "code line," defines the state of each pin. Below are several key configurations:
   - `PinMode`: Defines the specific function of the pin. For function definitions, refer to `Port_PBcfg.h` for the corresponding platform.
-  - `Config Type`: Defines the SlewRate control of the pin. For specific definitions, refer to `Port/Inc/Port_Lld.h` for the commercial version, or `Include/Port_Lld.h` for the community version.
+  - `Config Type`: Defines the SlewRate control of the pin. For specific definitions, refer to `Port/inc/Port_Lld.h` for the commercial version, or `Include/Port_Lld.h` for the community version.
   - `IsUsed`: Defines whether the Port module will configure the pin during initialization;
   - `ModeChange`: Defines whether the pin's function can be modified at runtime when scheduling the Port module API (excluding the Port_Func module);
   - `IsUsedGpio`: Defines whether the Port module will configure the GPIO direction and output for the pin during initialization;
@@ -163,13 +170,12 @@ Customers can define the initial state of pins as needed.
 
 ### Basic functions abnormal after MCU1 calls `Port_Init()` a second time
 
-**Cause**: MCU1 does not call `Port_Init()` again by default at startup. Reinitializing the PIN state may cause abnormalities in basic functions such as power supply on the S100 SIP.
+**Cause**: MCU1 does not call `Port_Init()` again by default at startup, and this interface has no reentrancy protection. Calling it a second time reconfigures the initial state of all pins.
+
+<DocScope products="RDK S100">
+This may cause abnormalities in basic functions such as power supply on the S100 SIP.
+</DocScope>
 
 **Solution**: It is not recommended for users to call the `Port_Init()` interface again on MCU1.
 
-<!-- TODO(Sx): pending board verification (add item 2) -->
-
-## Related Documentation
-
-- [Port Usage Guide](./01_user_manual.md)
-- [MCU1 Development Guide](../03_FreeRTOS_development.md)
+<!-- TODO(Sx): pending collection (add item 2) -->

@@ -6,11 +6,19 @@ description: "srpi-config system configuration tool: System/Interface/Performanc
 
 # srpi-config Tool Configuration
 
+:::note
+`srpi-config` is a cross-platform configuration tool. Features not available in the current version of this platform are not mentioned in this document; however, the corresponding options may still appear in the menu, please ignore them.
+:::
+
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
+```
+
 ## Introduction
 
-`srpi-config` is a system configuration tool. To open the configuration tool, type the following command in the command line:
+`srpi-config` is a system configuration tool. To open the configuration tool, type the following command:
 
-```
+```text
 sudo srpi-config
 ```
 
@@ -33,7 +41,7 @@ The System Options menu allows configuration changes to Wi-Fi network, user pass
 
 - **Wireless LAN**
 
-  Set the `SSID` and `password` of the wireless network.
+  Set the `SSID` and `密码` of the wireless network.
 
 - **Password**
 
@@ -48,42 +56,46 @@ The System Options menu allows configuration changes to Wi-Fi network, user pass
 
   Choose whether to boot to the console or the desktop, and whether to log in automatically. If automatic login is selected, it logs in with the identity of the system default account `sunrise`.
 
-- **Power LED**
-
-  If the RDK model allows it, you can change the behavior of the power LED in this option. The default is off or blinking.
-
 - **Browser**
 
   If you are using a desktop system, you can set the default browser. Without configuration, `firefox` is used by default. Users can install the `chromium` browser with the command `sudo apt install chromium`.
 
-- **Update Miniboot**
+- **Update miniboot**
 
-  If you need to upgrade Miniboot-related partitions, you can do it in this option. For the upgrade principle and the partitions involved in the upgrade, refer to: [miniboot Upgrade](../../07_Advanced_development/03_system_software/07_ota_miniboot.md).
-
-## Display Options
-
-Display options, used to select the display output interface on the board.
-
-- **Display Chose**
-
-  Select DSI or HDMI as the display output.
+  If you need to upgrade miniboot-related partitions, you can do it in this option. For the upgrade principle and the partitions involved in the upgrade, refer to: [miniboot Upgrade](../../07_Advanced_development/03_system_software/07_ota_miniboot.md).
 
 ## Interface Options
 
 The Interface Options menu. The following options can be enabled/disabled: SSH, peripherals and other functions.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/srpi-config-gui-intf_s100.png" alt="srpi-config Interface Options menu" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<!-- 临时 cache-busting：OSS 对象无 Cache-Control，同名覆盖后浏览器命中旧缓存。确认看到新图后必须去掉 ?v= -->
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/srpi-config-gui-intf_s100.png?v=20261201" alt="srpi-config Interface Options menu" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 - **SSH**
 
-  Enable/disable remote login to the `RDK` via SSH. By default the system has the SSH option enabled.
+  Enable/disable remote login to the development board via SSH. By default the system has the SSH option enabled.
 
 - **VNC**
 
-  S100 does not support VNC (please use NoMachine); S600 supports VNC (based on x11vnc).
+  <DocScope products="RDK S100">
 
-- Peripheral configuration
-  It is recommended to refer to [config.txt Configuration Guide](../05_config_txt/00_overview.md) for peripheral configuration;
+  VNC is not supported; please use NoMachine for remote desktop access.
+
+  </DocScope>
+
+  <DocScope products="RDK S600">
+
+  VNC is supported (based on x11vnc).
+
+  </DocScope>
+
+- **Peripheral Configuration**
+
+  It is recommended to refer to [config.txt Configuration Guide](../05_config_txt/00_overview.md) for peripheral configuration.
+
+- **Time Sync**
+
+  Configure the PTP / gPTP time synchronization role and protocol for each network port, and manage the system clock source and NTP service. The service is provided by hobot-timesync in the hobot-configs package and requires hobot-configs and hobot-io 5.3.0 or later. See [PTP / gPTP Time Synchronization](../17_ptp_timesync.md) for details.
 
 
 ## Performance Options
@@ -98,9 +110,9 @@ Performance options, including CPU running mode and fixed-frequency settings, IO
 
 - **ION memory**
 
-  You can configure the commonly used size of the ION memory through this option.
+  The preset size of this menu item is relatively small for the S series. For S100 / S600, use [`hb_switch_ion.sh`](../../09_Appendix/rdk-command-manual/07_hb_switch_ion.md) to adjust the ION memory size instead.
 
-> The ION memory is physical memory space reserved for the BPU and for image and video multimedia features. It consists of three parts: `ion_cma`, `cma_reserved` and `carveout` (measured on the S600 board, they are 1024MB, 2048MB and 2048MB respectively). When running large models or multiple encoding/decoding streams, you can adjust them in this menu as needed.
+> ION memory is physical memory space reserved for the BPU and image/video multimedia functions. It consists of `ion_reserved`, `ion_carveout`, and `ion_cma` (S600 also has `ion_uncache`). When running large models or multiple encoding/decoding streams, you can adjust it as needed.
 
 ## Localisation Options
 
@@ -150,20 +162,20 @@ Selecting this option displays the following information:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/srpi-config-gui-finish_s100.png" alt="Finish button illustration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-After completing your changes, select the `Finish` button. For the system configuration provided by `srpi-config`, options that depend on a reboot to take effect will ask you whether to reboot. If you do not reboot, the configuration will not take effect properly. Please decide the reboot timing according to your usage.
+After completing your changes, select the **Finish** button. For the system configuration provided by `srpi-config`, options that depend on a reboot to take effect will ask you whether to reboot. If you do not reboot, the configuration will not take effect properly. Please decide the reboot timing according to your usage.
 
 ## Verification
 
 - Tool opens: `sudo srpi-config` entering the configuration menu means it works (on the Desktop edition, open `RDK Configuration` from the menu).
-- Configuration takes effect: after making changes, choose reboot at the `Finish` prompt, and the configuration takes effect after reboot; for example, after `Expand Filesystem`, `df -h /` shows more space, and after changing `Hostname`, `hostname` outputs the new name.
+- Configuration takes effect: after making changes, choose reboot at the **Finish** prompt, and the configuration takes effect after reboot; for example, after `Expand Filesystem`, `df -h /` shows more space, and after changing `Hostname`, `hostname` outputs the new name.
 
 ## FAQ
 
 ### Changes Do Not Take Effect
 
-**Cause**: Some configurations require a reboot, and you did not choose to reboot after `Finish`.
+**Cause**: Some configurations require a reboot, and you did not choose to reboot after **Finish**.
 
-**Solution**: Choose reboot at the `Finish` prompt, or manually run `reboot` and then verify.
+**Solution**: Choose reboot at the **Finish** prompt, or manually run `reboot` and then verify.
 
 ### Running as a Regular User Reports a Permission Error
 
@@ -176,9 +188,3 @@ After completing your changes, select the `Finish` button. For the system config
 **Cause**: Different `TERM` environment variables lead to color-scheme differences.
 
 **Solution**: This does not affect functionality; adjust the terminal type as needed, based on the text of the menu options.
-
-## Related Documentation
-
-- [config.txt Configuration Guide](../05_config_txt/00_overview.md)
-- [Network Configuration](../01_network_config.md)
-- [Auto-start Configuration at Boot](../06_self_start.md)

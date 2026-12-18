@@ -10,13 +10,20 @@ description: "First step after flashing: confirm the system version and board mo
 import DocScope from '@site/src/components/DocScope';
 ```
 
-After flashing completes and you log in to the development board (in the Desktop environment, press `Ctrl + Alt + T` or open **Terminal** from the application menu, or go to **Settings** > **About** to view basic system information; in the Server environment, log in via serial port or SSH), **first confirm the system version and board model** to ensure that the flashed image is the expected one and it is running on the expected hardware. After confirmation, check the working status of the BPU, MCU, and VDSP cores to ensure the whole board's hardware is ready.
+This page explains how to confirm the system version, board model, and working status of the BPU, MCU, and VDSP cores after flashing is complete.
+
+After logging in to the development board (in the Desktop graphical environment, press `Ctrl + Alt + T` or open Terminal from the application menu at the lower left, or go to **Settings** > **About** to view basic system information; in the Server environment, log in to a terminal via serial port or SSH), run the commands to confirm the system version, Ubuntu baseline, board model and Board Id, SoC unique ID, and the working status of the BPU, MCU, and VDSP cores. This rules out wrong images and hardware anomalies before you proceed to subsequent development. Once confirmed, you can complete the initial setup according to [Initial Configuration](./04_configuration_wizard.md).
 
 ## Prerequisites
 
-- [ ] The development board has been flashed with RDK OS and accessed via display terminal, SSH, or serial port (see [Getting started](../02_getting_started.md) or [Remote login](05_remote_login.md)).
+- [ ] The development board has been flashed with RDK OS; see [Flashing Preparation](./01_instruction.md) for the flashing method.
+- [ ] Peripherals are connected to the development board (via a monitor and keyboard terminal, or via serial port/SSH; see [Getting Started with RDK](../02_getting_started.md) or [Remote Login](./05_remote_login.md) for connection methods); logging in with the default account is recommended.
 
-## Confirm the system version
+## Procedure
+
+### Step 1: Confirm the System Version and Baseline
+
+Run the following command to view the RDK OS version number:
 
 ```bash
 cat /etc/version
@@ -24,7 +31,7 @@ cat /etc/version
 
 <DocScope products="RDK S600">
 
-Sample output (RDK S600, RDK OS 5.1.0):
+Expected output (RDK S600, RDK OS 5.1.0):
 
 ```text
 5.1.0
@@ -34,13 +41,13 @@ Sample output (RDK S600, RDK OS 5.1.0):
 
 <DocScope products="RDK S100">
 
-On RDK S100, the output is the version number of the flashed image; the latest S100 image version is `4.0.5`.
+Expected output: the version number of the flashed image. The latest S100 image version is currently `4.0.5`.
 
 </DocScope>
 
-This value is the RDK OS version number. If it does not match the expected image version, the flashed image is wrong and you need to flash again (see [Flashing preparation](./01_instruction.md)).
+This value is the RDK OS version number. If it does not match the expected image version, the flashed image is wrong and you need to flash again according to [Flashing Preparation](./01_instruction.md).
 
-## Version and baseline
+Then run the following command to view the distribution baseline information:
 
 ```bash
 cat /etc/os-release
@@ -48,7 +55,7 @@ cat /etc/os-release
 
 <DocScope products="RDK S600">
 
-Measured on RDK S600 (RDK OS V5.1.0):
+Expected output (RDK S600, RDK OS V5.1.0):
 
 ```text
 PRETTY_NAME="RDK OS"
@@ -65,27 +72,31 @@ PRIVACY_POLICY_URL="https://developer.d-robotics.cc/privacypolicy"
 LOGO="rdk-os-logo"
 ```
 
-- Baseline: Ubuntu 24.04 (noble).
-- Version number: `5.1.0` (`cat /etc/version`).
-- Hostname: `drobot` (`cat /etc/hostname`).
+From the output you can confirm the RDK S600 baseline: Ubuntu 24.04 (noble); version number `5.1.0` (consistent with `cat /etc/version`). You can view the hostname with `cat /etc/hostname`; for S600 it is `drobot`.
 
 </DocScope>
 
 <DocScope products="RDK S100">
 
-RDK S100 is based on Ubuntu 22.04; fields such as the version number and hostname are subject to the actual board output.
+Expected output: the RDK S100 baseline is Ubuntu 22.04; fields such as the version number and hostname are subject to the actual board output.
 
 </DocScope>
 
-## Confirm the board model and hardware ID
+Failure troubleshooting: If the command reports `No such file or directory`, the current image is incomplete or is not an RDK OS image, and must be flashed again.
+
+### Step 2: Confirm the Board Model and Hardware ID
+
+Run the following command to collect key system information:
 
 ```bash
 sudo rdkos_info
 ```
 
-`rdkos_info` summarizes the key system information. At the beginning it shows the hardware model and Board Id:
+The beginning of `rdkos_info` output gives the hardware model and Board Id:
 
 <DocScope products="RDK S600">
+
+Expected output (RDK S600):
 
 ```text
 ================ RDK System Information Collection ================
@@ -98,11 +109,11 @@ sudo rdkos_info
 
 <DocScope products="RDK S100">
 
-The output likewise starts with `[Hardware Model]`, showing the RDK S100 board model and Board Id.
+Expected output: the output starts with `[Hardware Model]`, giving the RDK S100 board model and Board Id.
 
 </DocScope>
 
-From this you can confirm: whether the board is an RDK S100 or S600, the carrier board version (such as `MCB V1p0`), and the Board Id. It also outputs runtime status such as CPU/BPU temperatures and frequencies later, which can be used for troubleshooting.
+From this you can confirm: whether the board is an RDK S100 or an RDK S600, the carrier board version (such as `MCB V1p0`), and the Board Id. Later output also includes runtime status such as CPU/BPU temperatures and frequencies, which can be used for troubleshooting.
 
 If you only need the Board Id, run separately:
 
@@ -110,7 +121,7 @@ If you only need the Board Id, run separately:
 
 ```bash
 hrut_boardid
-# Example output: 0x5131310
+# Expected output: 0x5131310
 ```
 
 </DocScope>
@@ -123,22 +134,26 @@ hrut_boardid
 
 </DocScope>
 
-## Confirm the SoC unique ID
+Failure troubleshooting: If `rdkos_info` or `hrut_boardid` does not exist, confirm that a complete RDK OS image was flashed; if the model does not match the board in your hands, flash the image for the corresponding platform again according to [Flashing Preparation](./01_instruction.md).
+
+### Step 3: Confirm the SoC Unique ID
 
 Each SoC has a unique ID, used for licensing or device registration:
 
 ```bash
 hrut_socuid
-# Example output: 0123456789abcdef0123456789abcdef(32-digit hex, example value, differs per SoC)
+# Example expected output: 0123456789abcdef0123456789abcdef (32 hexadecimal digits, example value; the actual value differs for each SoC)
 ```
 
-## Check the working status of each core
+Failure troubleshooting: If the output is empty or the command does not exist, confirm that a complete RDK OS image was flashed, and check whether the command was entered incorrectly.
 
-After confirming the version and board model are correct, check the working status of the three co-processing cores — BPU, MCU, and VDSP — to ensure the whole board's hardware is ready.
+### Step 4: Check the Working Status of Each Core
 
-### BPU working status
+After confirming the version and board model are correct, check the working status of the three co-processing cores BPU, MCU, and VDSP to ensure the whole board hardware is ready.
 
-Run the BPU self-test. If the kernel log prints `BPU Test Case Pass`, the BPU is working normally:
+#### BPU Working Status
+
+Run the BPU self-test; if the kernel log prints `BPU Test Case Pass`, the BPU is working normally:
 
 ```bash
 dmesg -c
@@ -147,86 +162,111 @@ echo 1 > /sys/devices/system/bpu/bpu0/test
 dmesg | grep -i bpu
 ```
 
-:::note
-
+:::note Note
 `dmesg -c` clears the kernel log. It is only used to avoid interference from old logs and can be omitted as needed.
-
 :::
 
-Sample output:
+Expected output:
 
 ```text
 bpu-core 28108000.bpu: BPU Test Case(1) Pass, Use time(89us)!
 ```
 
-If you do not see `BPU Test Case Pass`, use `dmesg | grep -i bpu` to check whether there are BPU-related errors.
+Failure troubleshooting: If `BPU Test Case Pass` is not visible, use `dmesg | grep -i bpu` to check for BPU-related errors.
 
-Check the BPU firmware version:
+View the BPU firmware version:
 
 ```bash
 cat /sys/devices/system/bpu/bpu0/fw_version
-# Example output: 1.1.26
+# Example expected output: 1.1.26
 ```
 
-:::note
-
+:::note Note
 When the BPU firmware is not loaded, this node returns `0.0.0`. After running the self-test commands above to load the firmware, it returns the actual version number.
-
 :::
 
-### MCU working status
+#### MCU Working Status
+
+Run the following command to view the MCU's `alive` node:
 
 ```bash
 cat /sys/class/remoteproc/remoteproc_mcu0/alive
-# Example output: alive
+# Expected output: alive
 ```
 
-Returning `alive` means the MCU is running normally; otherwise the MCU is abnormal — reboot the board and test again.
+Returning `alive` means the MCU is running normally; otherwise the MCU is abnormal, so reboot the board and test again.
 
-Check the MCU firmware version:
+View the MCU firmware version:
 
 ```bash
 cat /sys/class/remoteproc/remoteproc_mcu0/mcu_version
-# Example output:
+# Example expected output:
 # MCU0 Board type = GccDebugLiteMatrix_V2.0
 # MCU0 Build time = May 26 2026 23:08:30
 ```
 
-### VDSP working status
+#### VDSP Working Status
+
+Run the following command to view the VDSP's `state` node:
 
 ```bash
 cat /sys/class/remoteproc/remoteproc_vdsp0/state
-# Example output: offline
+# Example expected output: offline
 ```
 
-If `state` is `running`, the VDSP is running; if it is `offline`, the VDSP firmware is not loaded. RDK OS does not load the VDSP firmware by default, so the default output of `offline` is normal.
+If `state` is `running`, the VDSP is running; if it is `offline`, the VDSP firmware is not loaded. RDK OS does not load the VDSP firmware by default, so the default output `offline` is normal.
 
-Check the VDSP firmware version:
+View the VDSP firmware version:
 
 ```bash
 cat /sys/class/remoteproc/remoteproc_vdsp0/version
-# Output is empty when firmware is not loaded
+# Output is empty when the firmware is not loaded
 ```
 
-The VDSP firmware is loaded by upper-layer applications when needed by the workload. After loading, `state` changes to `running` and `version` returns the version information.
+The VDSP firmware is loaded by upper-layer applications when required by the workload. After loading, `state` becomes `running` and `version` returns version information.
 
-## Success criteria
+## Verify the Result
 
-- `cat /etc/version` outputs a version number (non-empty).
-- The `[Hardware Model]` from `sudo rdkos_info` matches the board in your hands (S100/S600).
-- The BPU self-test outputs `BPU Test Case Pass` in the kernel log.
-- The MCU's `alive` node returns `alive`.
+| Check item | Command | Success criteria |
+| --- | --- | --- |
+| System version confirmed | `cat /etc/version` | Outputs a version number (non-empty) that matches the expected image version |
+| Distribution baseline confirmed | `cat /etc/os-release` | Outputs `PRETTY_NAME="RDK OS"`, and the Ubuntu baseline matches the expected image |
+| Board model confirmed | `sudo rdkos_info` | `[Hardware Model]` matches the board in your hands (RDK S100 or RDK S600) |
+| SoC unique ID confirmed | `hrut_socuid` | Outputs a 32-digit hexadecimal unique ID (non-empty) |
+| BPU working normally | `dmesg -c` followed by `dmesg` filtered for `bpu` | The kernel log outputs `BPU Test Case Pass` |
+| MCU working normally | `cat /sys/class/remoteproc/remoteproc_mcu0/alive` | Outputs `alive` |
+| VDSP status confirmed | `cat /sys/class/remoteproc/remoteproc_vdsp0/state` | Outputs `offline` by default (normal when the firmware is not loaded) |
+
+If all the checks above pass, the flashed image is the expected one, it is running on the expected hardware, and all cores on the board are in normal status.
 
 ## FAQ
 
-- **The output of `cat /etc/version` does not match the expected image version**: The flashed image is wrong. Flash again following [Flashing preparation](./01_instruction.md).
-- **The BPU self-test does not show `BPU Test Case Pass`**: Run `dmesg -c` first to clear the kernel log, then rerun the self-test; if there is still no output, use `dmesg | grep -i bpu` to check BPU-related errors.
-- **The MCU's `alive` node returns something other than `alive`**: The MCU is not running properly. Reboot the board and test again.
-- **The command reports `No such file or directory`**: The corresponding kernel node or command does not exist in the current image. Confirm that the flashed image is a complete RDK OS image.
+### The output of `cat /etc/version` does not match the expected image version
 
-## Related documents
+**Cause**: The flashed image does not match the expected one, for example, an image of another version or platform was flashed.
 
-- [Flashing preparation](./01_instruction.md)
-- [Remote login](05_remote_login.md)
-- [Initial configuration](04_configuration_wizard.md)
-- RDK dedicated commands reference: [devmem](../../09_Appendix/rdk-command-manual/01_devmem.md), [hrut_boardid](../../09_Appendix/rdk-command-manual/02_hrut_boardid.md), [hrut_socuid](../../09_Appendix/rdk-command-manual/04_hrut_socuid.md), [rdkos_info](../../09_Appendix/rdk-command-manual/06_rdkos_info.md)
+**Solution**: Confirm the downloaded image version and platform, and flash again according to [Flashing Preparation](./01_instruction.md).
+
+### The BPU self-test does not show `BPU Test Case Pass`
+
+**Cause**: Interference from old kernel logs, or the BPU firmware is not loaded or the BPU is working abnormally.
+
+**Solution**: First run `dmesg -c` to clear the kernel log, then rerun the self-test; if there is still no output, use `dmesg | grep -i bpu` to check BPU-related errors.
+
+### The MCU `alive` node returns something other than `alive`
+
+**Cause**: The MCU is not running normally, or the MCU firmware is not loaded correctly.
+
+**Solution**: Reboot the board and test again; if it is still abnormal, confirm that a complete RDK OS image was flashed, and re-flash if necessary.
+
+### The VDSP `state` outputs `offline` by default
+
+**Cause**: RDK OS does not load the VDSP firmware by default.
+
+**Solution**: No action is required; the VDSP firmware is loaded by upper-layer applications when required by the workload, and after loading `state` becomes `running`.
+
+### The command reports `No such file or directory`
+
+**Cause**: The corresponding kernel node or command does not exist in the current image.
+
+**Solution**: Confirm that a complete RDK OS image was flashed, and flash again according to [Flashing Preparation](./01_instruction.md).

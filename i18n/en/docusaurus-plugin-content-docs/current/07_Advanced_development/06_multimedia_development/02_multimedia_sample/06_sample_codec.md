@@ -248,8 +248,3 @@ According to the configuration `frame_num = 100` in `codec_config.ini`, the prog
 **Cause**: The `frame_num` value is too small, the output buffer is not queued back correctly, or the bit rate parameter is extreme.
 
 **Solution**: Confirm that `frame_num` is greater than 0; check that `hb_mm_mc_dequeue_output_buffer`/`queue_output_buffer` are paired; adjust the bit rate appropriately.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

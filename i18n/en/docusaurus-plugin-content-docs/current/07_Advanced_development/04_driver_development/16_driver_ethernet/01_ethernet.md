@@ -1,186 +1,156 @@
 ---
 sidebar_position: 1
+title: "Ethernet"
+description: "RDK S100/S600 Ethernet controller: device tree configuration, common commands, PPS/PHC/gPTP time synchronization, and TSN features"
 ---
-# ethernet
+# Ethernet
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
 ```
 
 ## Preface
-
 <DocScope products="RDK S100">
-
-The S100 chip provides multiple standard Gigabit/10-Gigabit Ethernet controllers, supporting traditional Ethernet packet transmission and reception, PTP/TSN time-sensitive networking, and EtherCAT master features.  
-
+The S100 chip provides multiple standard Gigabit Ethernet controllers, supporting traditional Ethernet packet transmission and reception, PTP/TSN time-sensitive networking, and EtherCAT master features.
 </DocScope>
 <DocScope products="RDK S600">
-
-The S600 chip provides multiple standard Gigabit/10-Gigabit Ethernet controllers, supporting traditional Ethernet packet transmission and reception, PTP/TSN time-sensitive networking, and EtherCAT master features.  
-
+The S600 chip provides multiple standard Gigabit/10-Gigabit Ethernet controllers, supporting traditional Ethernet packet transmission and reception, PTP/TSN time-sensitive networking, and EtherCAT master features.
 </DocScope>
+The controllers integrate hardware multi-queue, MTL layer 2 transport layer, DMA engine, etc., to implement packet transmission and reception in the above scenarios.
+This document mainly includes the NIC usage guide, board bring-up, key feature descriptions, and so on.
 
-The controllers have built-in hardware multi-queue, MTL layer 2 transport layer, DMA engine, etc., to achieve packet transmission and reception in the various scenarios mentioned above.  
-This document mainly includes a network card usage guide, development board Bringup, and key feature descriptions.
-
-**Target Audience**: Mode 3 deep-customization developers (business customers / deep teams) — BSP/driver engineers who need to debug the NIC driver, TSN/PTP/EtherCAT, or board-level bringup.
-
-**Prerequisites**: RDK OS has been flashed and the board can be logged into; familiarity with the fundamentals of the Linux network subsystem and time synchronization.
-
-**Relationships with Other Modules**: This driver is the underlying implementation for network configuration, EtherCAT (Linux side), and time synchronization (PTP/gPTP).
+- **Scope**: Describes the hardware connections, device tree configuration, common commands, time synchronization (PPS/PHC/gPTP), and TSN features of the Ethernet controllers (GMAC/XGMAC), as well as debugging and troubleshooting methods.
+- **Intended audience**: Mode 3 deeply customized developers (commercial customers/deep teams) — BSP/driver engineers who need to debug NIC drivers, TSN/PTP/EtherCAT, or board bring-up.
+- **Prerequisites**: RDK OS has been flashed and you can log in to the board (SSH or debug serial); you understand the basics of the Linux network subsystem and time synchronization.
+- **Relationship with other modules**: This driver is the underlying implementation of network configuration, EtherCAT (Linux side), and time synchronization (PTP/gPTP). For network configuration, see [Network Configuration](../../../02_System_configuration/01_network_config.md); for EtherCAT, see [EtherCAT (Linux side)](./02_ethercat.md).
 
 ## Terminology
+| Abbreviation | Full English Name | Description |
+| ------ | --------------------------------- | -------------------- |
+| PTP    | Precision Time Protocol           | Precision Time Protocol |
+| PHC    | PTP Hardware Clock                | PTP Hardware Clock |
+| TSN    | Time-Sensitive Networking         | Time-Sensitive Networking |
+| CBS    | Credit-Based Shaper               | Credit-Based Shaper |
+| EST    | Enhancements to Scheduled Traffic | Enhancements to Scheduled Traffic |
+| FPE    | Frame Preemption                  | Frame Preemption |
+| tc     | traffic control                   | Traffic Control |
 
-| Abbreviation | Full Name                        | Explanation                |
-| ------------ | -------------------------------- | -------------------------- |
-| PTP          | Precision Time Protocol          | Precision Time Protocol   |
-| PHC          | PTP Hardware Clock               | PTP Hardware Clock        |
-| TSN          | Time-Sensitive Networking        | Time-Sensitive Networking |
-| CBS          | Credit-Based Shaper              | Credit-Based Shaper       |
-| EST          | Enhancements to Scheduled Traffic| Enhancements to Scheduled Traffic |
-| FPE          | Frame Preemption                 | Frame Preemption          |
-| tc           | traffic control                  | Traffic Control           |
-
-## Network Card Feature Introduction
-
+## NIC Feature Introduction
 <DocScope products="RDK S100">
 
-| Feature | Description            | S100                             |
-| ------- | ---------------------- | -------------------------------- |
-| Configuration | Number of Ethernet ports | Dual-port                       |
-| Interface | MAC-PHY interface      | Supports SGMII                   |
-| PPS      | Pulse Per Second, pps out/in | &#x2705;                        |
-| TSO      | TCP Segmentation Offload | &#x2705;                        |
-| Multi-queue | NIC multi-queue feature | &#x2705;                        |
-| AVB/TSN  | Time-Sensitive Networking | &#x2705;                        |
-| C22/C45  | MDIO PHY data protocol | &#x2705;                         |
+| Feature    | Description               | S100                             |
+| ------  | -----------------  | -------------------------------- |
+| Configuration    | Number of network ports | Dual network ports |
+| Interface    | mac--phy interface | Supports SGMII |
+| PPS     | Pulse per second, pps out/in | &#x2705;                         |
+| TSO     | TCP Segmentation Offload | &#x2705;                         |
+| Multi-queue  | NIC multi-queue feature | &#x2705;                         |
+| AVB/TSN | Time-Sensitive Networking | &#x2705;                         |
+| C22/C45 | MDIO PHY data protocol | &#x2705;                         |
 
 </DocScope>
 <DocScope products="RDK S600">
 
-| Feature | Description            | S600                                          |
-| ------- | ---------------------- | --------------------------------------------- |
-| Configuration | Number of Ethernet ports | 3x gmac + 3x xgmac<br/>First 2 gmacs share PHY with PCIe |
-| Interface | MAC-PHY interface      | Supports SGMII/USXGMII                        |
-| PPS      | Pulse Per Second, pps out/in | &#x2705;                                     |
-| TSO      | TCP Segmentation Offload | &#x2705;                                     |
-| Multi-queue | NIC multi-queue feature | &#x2705;                                     |
-| AVB/TSN  | Time-Sensitive Networking | &#x2705;                                     |
-| C22/C45  | MDIO PHY data protocol | &#x2705;                                      |
-
+| Feature    | Description               | S600                                          |
+| ------  | -----------------  |  --------------------                          |
+| Configuration    | Number of network ports | 3x gmac + 3x xgmac<br/>The first 2 gmacs share phy with pcie |
+| Interface    | mac--phy interface |  Supports SGMII/USXGMII                             |
+| PPS     | Pulse per second, pps out/in |  &#x2705;                                      |
+| TSO     | TCP Segmentation Offload |  &#x2705;                                      |
+| Multi-queue  | NIC multi-queue feature |  &#x2705;                                      |
+| AVB/TSN | Time-Sensitive Networking |  &#x2705;                                      |
+| C22/C45 | MDIO PHY data protocol |  &#x2705;                                      |
 </DocScope>
 
-## Network Configuration
-### U-Boot
-- Configure IP
-```shell
-      setenv ipaddr x.x.x.x
-      setenv gatewayip x.x.x.x
-      setenv netmask x.x.x.x
-```
-- Configure VLAN
-```shell
-      setenv vlan xx
-```
-
-- Configure MAC Address
-```shell
-      setenv ethaddr xx:xx:xx:xx:xx:xx          # set eth mac address
-      env del -f ethaddr                        # delete mac address
-```
-
-- Switch current eth
-
-```shell
-      setenv ethact eth0
-      setenv ethact eth1
-      # Switching is possible if U-Boot supports dual NICs. Switching is invalid for single NIC.
-```
-
-### Linux/Ubuntu
-:::warning
-- It is recommended to use Network Management, i.e., the Ubuntu desktop, for network card configuration.  
-- Manual configuration using commands like ip, ethtool below is the secondary option. Determine whether it takes effect based on your Ubuntu version and online resources.
-:::
-
-- Configure IP
-```shell
-      ip addr add 192.168.1.10/24 dev eth0.10 # recommended
-      or
-      ifconfig eth0.10 192.168.1.10 netmask 255.255.255.0
-```
-
-- Configure VLAN
-```shell
-      ip link add link eth0 name eth0.10 type vlan id 10                                //add vlan id 10
-      ip link set eth0.10 type vlan egress 0:5 1:5 2:5 3:5 4:5 5:5 6:5 7:5          //configure vlan priority 5
-```
 
 ## Software Introduction<a id="chap_code_position"></a>
-### Code Location
-- U-Boot ETH Code Location
-```shell
-    drivers/net/hobot_super_gmac.c
-    drivers/net/hobot_super_xpcs.c
-    drivers/net/hobot_super_xgmac.c
-    drivers/net/hobot_s600_xpcs.c
+### Driver Code
+
+S100 and S600 share the same source tree, and each selects which drivers participate in compilation through its own build configuration. The following paths are all relative to the SDK source root `source/`.
+
+- U-Boot Ethernet driver: `bootloader/uboot/drivers/net/`
+
+```text
+hobot_super_gmac.c        # GMAC driver
+hobot_super_xgmac.c       # XGMAC driver
+hobot_super_xpcs.c        # XPCS driver (S100)
+hobot_super_xpcs.h
+hobot_s600_xpcs.c         # XPCS driver (S600)
 ```
 
-- Kernel ETH Code Location
-```shell
-   hobot-drivers/ethernet/hobot/hobot_eth_super_main.c
-   hobot-drivers/ethernet/hobot/hobot_eth_super_mdio.c
-   hobot-drivers/ethernet/hobot/hobot_eth_super_ptp.c
-   hobot-drivers/ethernet/hobot/hobot_eth_super_tc.c
-   hobot-drivers/ethernet/hobot/core/...
-   hobot-drivers/ethernet/hobot/dma/...
+| Build Configuration | Corresponding Driver | Applicable Product |
+|----------|----------|----------|
+| `CONFIG_HOBOT_SUPER_GMAC` | `hobot_super_gmac.c` | S100 / S600 |
+| `CONFIG_HOBOT_SUPER_XGMAC` | `hobot_super_xgmac.c` | S600 |
+| `CONFIG_HOBOT_SUPER_XPCS` | `hobot_super_xpcs.c` | S100 |
+| `CONFIG_HOBOT_S600_XPCS` | `hobot_s600_xpcs.c` | S600 |
+
+For build configurations, see `bootloader/uboot/configs/hobot_s600_defconfig` and `hobot_s100_defconfig`.
+
+- Linux Ethernet driver: `hobot-drivers/ethernet/hobot/`
+
+```text
+hobot_eth_super_main.c    # Driver main body: probe, netdev ops, ethtool, TSN private ioctl
+hobot_eth_super_mdio.c    # MDIO bus registration and C22/C45 PHY read/write
+hobot_eth_super_ptp.c     # PTP/PHC timestamp and PPS (including flex PPS)
+hobot_eth_super_tc.c      # TSN traffic shaping: CBS, EST (taprio)
+hobot_eth_selftests.c     # ethtool -t self-test (MAC/PHY loopback)
+hobot_veth_super_main.c   # Virtual Ethernet (vethernet)
+core/hobot_gmac_core.c    # GMAC controller ops
+core/hobot_xgmac_core.c   # XGMAC controller ops
+core/hobot_xpcs.c         # XPCS/PCS and hsis (hsi-mode, xpcs-speed, txeq/vboost)
+core/hobot_gmac_mmc.c     # GMAC MMC statistics
+core/hobot_xgmac_mmc.c    # XGMAC MMC statistics
+dma/hobot_gmac_dma.c      # GMAC DMA and descriptors
+dma/hobot_xgmac_dma.c     # XGMAC DMA and descriptors
 ```
 
-## Network Driver Development
-### U-Boot ETH Development
+| Kernel Module | Configuration Item | Description |
+|----------|--------|------|
+| `hobot_eth_super.ko` | `CONFIG_HOBOT_ETH` | Ethernet driver main body |
+| `hobot_xpcs_super.ko` | `CONFIG_HOBOT_ETH_XPCS` | XPCS driver |
+| `hobot_veth_super.ko` | `CONFIG_HOBOT_VETH` | Virtual Ethernet |
+
+For build configurations, see `hobot-drivers/configs/drobot_s600_defconfig` and `drobot_s100_defconfig`: S600 enables `CONFIG_HOBOT_ETH` and `CONFIG_HOBOT_ETH_XPCS` by default, and does not enable `CONFIG_HOBOT_VETH`.
+
+On the board, use `lsmod` to view loaded modules. Module files are located in `/lib/modules/$(uname -r)/hobot-drivers/ethernet/hobot/`.
+
+### U-Boot ETH Driver Development
 #### Hardware Connection
-
 <DocScope products="RDK S100">
-
-- Refer to S100 Design Schematic
-
+- Refer to the S100 design schematic
 </DocScope>
 <DocScope products="RDK S600">
-
-- Refer to S600 Design Schematic
-
+- Refer to the S600 design schematic
 </DocScope>
 
 #### Device Tree Configuration
 <DocScope products="RDK S100">
-
 ```dts
-    // Configure hsis mode and reference clock selection, such as combo PHY multiplexing, reference clock source, etc.
+    // Configure hsis mode and reference clock selection, such as combo phy multiplexing and the reference clock source.
     hsis0: hsis0 {
-        status = "okay";
-        compatible = "hobot,super-hsis";
-        hsi-mode = <4>; /* 4:pcie x2 + gmac0/1; 8:pcie0 x1 + pcie1 x1 + GMAC0/1; */
-        refclk-mode = <0>; /* 0:internal ref clock; 1:external ref clock; */
-        #address-cells = <2>;
-        #size-cells = <2>;
-        ranges;
-        /*hsis reg, XPCS0, XPCS1, ETH phy, PCIE phy*/
-        reg = <0x0 0x33000000 0x0 0x10000>,
-            <0x0 0x33200000 0x0 0x80000>,
-            <0x0 0x33280000 0x0 0x80000>,
-            <0x0 0x330e0000 0x0 0x10000>,
-            <0x0 0x330d0000 0x0 0x10000>;
-    };
+		status = "disabled";
+		compatible = "hobot,super-hsis";
+		hsi-mode = <4>;
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+		/*hsis reg, XPCS0, XPCS1, ETH PHY, PCIE PHY*/
+		reg = <0x0 0x33000000 0x0 0x10000>,
+			<0x0 0x33200000 0x0 0x80000>,
+			<0x0 0x33280000 0x0 0x80000>,
+			<0x0 0x330e0000 0x0 0x10000>,
+			<0x0 0x330d0000 0x0 0x10000>;
+	};
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
-
 ```dts
-    // Configure hsis mode and reference clock selection, such as combo PHY multiplexing, reference clock source, and PHY eye diagram signal parameters.
+    // Configure hsis mode and reference clock selection, such as combo phy multiplexing, the reference clock source, and phy eye diagram signal-related parameters.
     hsis0: hsis0 {
         status = "okay";
-        compatible = "hobot,super-hsis";
+        compatible = "drobot,super-hsis";
         hsi-mode = <4>;
         refclk-mode = <0>;/* 0:internal; 1:external; */
         xpcs-speed = <0 0 0 5000 10000 10000>; /*gmac0, gmac1, gmac2, xgmac0, xgmac1, xgmac2*/
@@ -201,23 +171,23 @@ This document mainly includes a network card usage guide, development board Brin
             <0x0 0x33480000 0x0 0x80000>;
     };
 ```
-- xpcs-speed:       Set xpcs according to different speeds.
-- hobot-txeq:       Set eye diagram parameters for different gears, range [0, 10], default is gear 4, no adjustment needed for sgmii.
-- hobot-vboost:     Eye diagram amplitude coefficient, 0 disables.
+- xpcs-speed:       Sets xpcs according to different speeds.
+- hobot-txeq:       Sets eye diagram parameters for different levels, range [0, 10]; the default is level 4, and SGMII does not need adjustment.
+- hobot-vboost:     Eye diagram amplitude coefficient; 0 disables it.
 
 </DocScope>
 
 #### mdio phy Configuration
-- Refer to schematics and hardware documentation for PHY connection details.
-- Software mainly needs to focus on the reset pin and phy addr address.
+- For PHY connections, refer to the schematic and hardware documentation
+- In software, mainly pay attention to the reset pin and the phy addr address
 
 <DocScope products="RDK S100">
 
 ```dts
-    // drobot-s100-soc.dtsi, default eth configuration for the chip; can be overridden by specific board's dts
+    // drobot-s100-soc.dtsi, default chip eth configuration; can be overridden by the specific board dts
     eth0: eth0 {
             status = "disabled";
-            compatible = "hobot,super-gmac";
+            compatible = "hobot,hobot_gmac";
             /*MAC, XPCS, ETH PHY, PCIE PHY, hsis reg*/
             reg = <0x0 0x330f0000 0x0 0x10000>,
                     <0x0 0x33200000 0x0 0x80000>;
@@ -230,7 +200,7 @@ This document mainly includes a network card usage guide, development board Brin
             #size-cells = <0>;
     };
 
-    // drobot-s100-rdk.dts, configure properties based on actual board conditions. Mainly phy node, reset pin, phy addr, etc.
+    // drobot-s100-rdk.dts, configure properties according to the actual board, mainly the phy node, reset pin, phy addr, etc.
     // Also mdio pinmux, function configuration, etc.
     &eth0 {
         status = "okay";
@@ -244,16 +214,15 @@ This document mainly includes a network card usage guide, development board Brin
                 reg = <0xe>;
         };
     };
-``` 
-
+```
 </DocScope>
-<DocScope products="RDK S600">
 
+<DocScope products="RDK S600">
 ```dts
-    // hobot-s600-soc.dtsi, default eth configuration for the chip. Can be overridden by specific board's dts.
+    // hobot-s600-soc.dtsi, default chip eth configuration. Can be overridden by the specific board dts
     eth2: gmac2 {
         status = "disabled";
-        compatible = "hobot,super-gmac";
+        compatible = "hobot,hobot_gmac";
         /*MAC, XPCS*/
         reg = <0x0 0x33110000 0x0 0x10000>,
                 <0x0 0x33380000 0x0 0x80000>;
@@ -265,7 +234,7 @@ This document mainly includes a network card usage guide, development board Brin
                 full-duplex;
         };
     };
-    // drobot-s600-rdk.dts, configure properties based on actual board conditions. Mainly phy node, reset pin, phy addr, etc.
+    // drobot-s600-rdk.dts, configure properties according to the actual board, mainly the phy node, reset pin, phy addr, etc.
     // Also mdio pinmux, function configuration, etc.
     &eth2 {
         status = "okay";
@@ -289,15 +258,16 @@ This document mainly includes a network card usage guide, development board Brin
 </DocScope>
 
 #### MAC2MAC
-- In MAC TO MAC direct connection scenarios, configure as fixed-link.
+
+MAC2MAC refers to the scenario where two MACs are directly connected without a PHY in between: for example, an on-board SoC connected directly to another SoC, an FPGA, or a switch chip, or two boards' network ports connected back-to-back. In this case there is no MDIO to read and no auto-negotiation process, so software must fix the link parameters, that is, configure `fixed-link` (fixed speed and duplex mode) in the device tree.
+
 - For example:
 
 <DocScope products="RDK S100">
-
 ```dts
-    // Default eth0 node configuration can refer to drobot-s100-soc.dts
-    // Actual board-level configuration can be described in the corresponding dts, e.g., refer to drobot-s100-rdk.dts.
-    // For MAC2MAC scenarios, the main thing is to configure fixed-link mode, i.e., fixing speed, duplex mode, etc.
+    // For the default eth0 node configuration, refer to drobot-s100-soc.dts
+    // Actual board-level configuration can be described in the corresponding dts, for example refer to drobot-s100-rdk.dts.
+    // For MAC2MAC scenarios, mainly configure fixed-link mode, that is, fix the speed, duplex mode, etc.
     &eth0 {
         status = "okay";
         fixed-link {
@@ -308,9 +278,8 @@ This document mainly includes a network card usage guide, development board Brin
 ```
 </DocScope>
 <DocScope products="RDK S600">
-
 ```dts
-    // Similar for S600 development board, override to fixed-link mode in the board-level dts.
+    // The S600 development board is similar; just rewrite it to fixed-link mode in the board-level dts.
     &eth3 {
         status = "okay";
         fixed-link {
@@ -319,66 +288,81 @@ This document mainly includes a network card usage guide, development board Brin
         };
     };
 ```
-
 </DocScope>
 
-#### U-Boot Commands Introduction
-- mii: PHY read/write commands (C22 protocol)
-   The network interface is initialized after executing network commands (e.g., ping), otherwise mdio commands may execute abnormally.
-```shell
-      mii info   <addr>                    //display MII phy info
-      mii read   <addr> <reg>              //read  MII phy <addr> register <reg>
+:::warning
+In `fixed-link`, `speed` and `full-duplex` must match the actual working parameters of the peer MAC; otherwise packet loss or link failure will occur.
+:::
+
+#### U-Boot Commands
+
+Common Ethernet debugging commands under U-Boot are as follows, used to read and write PHY registers, view packet statistics counters, and so on.
+
+- `mii`: Read and write PHY registers (C22 protocol, accessed through the current MII device)
+
+```bash
+mii device                            # List available MII devices
+mii device <devname>                  # Switch the current MII device
+mii info   <addr>                     # Display PHY information (scan 0~31 when <addr> is not specified)
+mii read   <addr> <reg>               # Read register <reg> of PHY <addr>
+mii write  <addr> <reg> <data>        # Write register <reg> of PHY <addr>
+mii modify <addr> <reg> <data> <mask> # Modify bits in register <reg> according to <mask>
+mii dump   <addr> <reg>               # Parse and print <addr> <reg> (only supports reg 0~5)
 ```
 
-- mdio: PHY read/write commands (C45)
-```shell
-      mdio list                           //List MDIO buses
-      mdio read <phydev> [<devad>.]<reg>  //read phy register at <devad>.<reg>
+`<addr>` and `<reg>` support range notation, for example `mii read 2-7 0`.
+
+:::tip
+`mii` accesses the PHY through the "current MII device". If it reports that no device is found, first use `mii device` to view and switch; you can also execute a network command (such as `ping`) once to trigger NIC initialization. The `mdio` command automatically probes the MDIO bus internally and does not require executing a network command first.
+:::
+
+- `mdio`: Read and write PHY registers (C45 protocol)
+
+```bash
+mdio list                             # List MDIO buses
+mdio read  <phydev> [<devad>.]<reg>   # Read PHY register
+mdio write <phydev> [<devad>.]<reg> <data>   # Write PHY register
+mdio rx    <phydev> [<devad>.]<reg>   # Read PHY extended register
+mdio wx    <phydev> [<devad>.]<reg> <data>   # Write PHY extended register
 ```
 
-- md: View statistics  
-  Use md command to read/write registers to view packet statistics for debugging.
+`<phydev>` can be `<总线名> <地址>`, `<地址>`, or `<网口名>` (such as `eth0`); `<devad>` and `<reg>` support range notation, for example `1-5.4-0x1f`.
 
-```shell
-      md[.b, .w, .l, .q] address
+- `md`: Read memory/register contents; can be used to view packet statistics counters
+
+```bash
+md[.b, .w, .l, .q] address [# of objects]
 ```
 
-### Linux ETH Development
-- Driver code is in the hobot-drivers/ethernet directory, refer to the description in [Software Introduction](#software-introduction).
-- Most of the controller driver part does not require modification; the main task is to configure the relevant device tree based on the development board hardware.
+### Linux ETH Driver Development
+- The driver code is in the hobot-drivers/ethernet directory; refer to the description in [Software Introduction](#software-introduction).
+- Most of the controller driver part does not need to be modified; the main task is to configure the related device tree according to the development board hardware.
 
 #### hsis Mode Configuration
 <DocScope products="RDK S100">
-
 :::warning
-- Since the PHY parts of S100 Ethernet and PCIe have multiplexing relationships, special attention must be paid to the configuration of the hsis module.  
-- This includes lane usage configuration and reference clock configuration. Particularly note that U-Boot also configures it once during startup,  
-- so ensure that the U-Boot hsis configuration is consistent with the Kernel's. Otherwise, actual lane configuration may be incorrect.
+- Because the S100 Ethernet and pcie phy parts are multiplexed, special attention must be paid to the hsis module configuration.
+- This includes the Lane usage configuration and reference clock configuration, etc. In particular, note that it is also configured once during U-Boot startup,
+- so ensure that the U-Boot hsis configuration is consistent with the Kernel; otherwise the actual Lane configuration may be incorrect.
 :::
-
 </DocScope>
 <DocScope products="RDK S600">
-
 :::warning
-- Since the PHY parts of S600 Ethernet and PCIe have multiplexing relationships, special attention must be paid to the configuration of the hsis module.  
-- This includes lane usage configuration and reference clock configuration. Particularly note that U-Boot also configures it once during startup,  
-- so ensure that the U-Boot hsis configuration is consistent with the Kernel's. Otherwise, actual lane configuration may be incorrect.
+- Because the S600 Ethernet and pcie phy parts are multiplexed, special attention must be paid to the hsis module configuration.
+- This includes the Lane usage configuration and reference clock configuration, etc. In particular, note that it is also configured once during U-Boot startup,
+- so ensure that the U-Boot hsis configuration is consistent with the Kernel; otherwise the actual Lane configuration may be incorrect.
 :::
-
 </DocScope>
-
 <DocScope products="RDK S100">
-
 ```dts
     &hsis0 {
             hsi-mode = <0x4>;  /* 0x1: pcie x4, 0x4: pcie x2 + gmac0 + gmac1, 0x8: pcie0 x1 + pcie1 x1 + gmac0 + gmac1 >
             refclk-mode = <0>; /* 0:internal; 1:external; */
     };
 ```
-
 </DocScope>
-<DocScope products="RDK S600">
 
+<DocScope products="RDK S600">
 ```dts
     &hsis0 {
             hsi-mode = <2>;  /* 0x1: pcie x4, 0x2: pcie x2x2, 0x4: pciex2 + ethx2 */
@@ -389,15 +373,13 @@ This document mainly includes a network card usage guide, development board Brin
             hobot-vboost = <5 5 5 5 5 5>; /*gmac0/1/2 xgmac0/1/2*/
     };
 ```
-
 </DocScope>
 
-#### Network Card and PHY Configuration
+#### NIC and PHY Configuration
 <DocScope products="RDK S100">
-
 ```dts
-    // Default network card node can refer to drobot-s100-soc.dtsi
-    // Board-level related configuration depends on actual hardware connections. For traditional sgmii phy mode, refer to nodes in rdk-v0p5.dtsi.
+    // For the default chip NIC node, refer to drobot-s100-soc.dtsi
+    // Board-level configuration depends on the actual hardware connection. For example, for the traditional sgmii phy mode, refer to the node in rdk-v0p5.dtsi.
     &ethernet0 {
             status = "okay";
             phy-handle = <&phy0>;
@@ -417,10 +399,9 @@ This document mainly includes a network card usage guide, development board Brin
 
 </DocScope>
 <DocScope products="RDK S600">
-
 ```dts
-    // Default network card node can refer to drobot-s600-soc.dtsi
-    // Board-level related configuration depends on actual hardware connections. For traditional sgmii phy mode, refer to nodes in rdk-s600-mcb.dtsi.
+    // For the default chip NIC node, refer to drobot-s600-soc.dtsi
+    // Board-level configuration depends on the actual hardware connection. For example, for the traditional sgmii phy mode, refer to the node in rdk-s600-mcb.dtsi.
     /* gmac2 */
     &ethernet2 {
             status = "okay";
@@ -442,33 +423,35 @@ This document mainly includes a network card usage guide, development board Brin
             };
     };
 ```
-
 </DocScope>
 
 #### Common MAC and PHY Configurations
-- Refer to the device tree content above and more complete information in dts files.
-- Describe common phy configuration parameters:
-    - reset-delay-us: Indicates reset time.
-    - reset-post-delay-us: Indicates delay time after de-asserting reset (time from de-assert to PHY initialization completion).
-    - ethernet-phy-ieee802.3-c22: mdio compatible name, indicating the PHY MDIO uses the C22 protocol.  
-      Common examples like RTL Gigabit PHYs support this protocol.
-    - ethernet-phy-ieee802.3-c45: mdio compatible name, indicating the PHY MDIO uses the C45 protocol.  
-      Refer to manual for 10-Gigabit PHYs and some high-end PHYs that use the C45 protocol.
-- Common MAC-related configurations:
+- Refer to the device tree content above and the more complete information in the dts files
+- Describes common phy configuration parameters
+    - reset-delay-us: Indicates the reset time.
+    - reset-post-delay-us: Indicates the delay after reset release (the time from phy reset release to completion of initialization).
+    - ethernet-phy-ieee802.3-c22: mdio compatible name, indicating that phy mdio uses the C22 protocol.
+    Common RTL Gigabit phys all support this protocol.
+    - ethernet-phy-ieee802.3-c45: mdio compatible name, indicating that phy mdio uses the C45 protocol.
+    Refer to the manual; 10-Gigabit PHYs and some high-end PHYs use the C45 protocol.
+- Common MAC-related configurations
     - sgmii-autoneg: Configure SGMII auto-negotiation.
-    - phy-mode: Connection method with the PHY, e.g., sgmii, usxgmii, etc.
-    - xpcs-speed: XPCS operating speed, e.g., configure as 1000 to force XPCS to 1G sgmii mode.
-    - hobot,xgmac_gmii: XGMAC operates in GMII mode.
-- For more advanced feature configurations, refer to subsequent sections.
+    - phy-mode: Connection mode with phy, such as sgmii, usxgmii, etc.
+    - xpcs-speed: xpcs working speed, for example configured as 1000 to force xpcs 1G sgmii mode
+    - hobot,xgmac_gmii: xgmac works in gmii mode
+- For more advanced feature configurations, refer to subsequent chapters
 
 #### MAC2MAC
-- Similar to U-Boot, for MAC2MAC scenarios, the main thing is to configure fixed-link mode.
+
+Similar to U-Boot, the main point of the MAC2MAC scenario is to configure the corresponding NIC port in `fixed-link` mode. The prerequisite is that the NIC port is not connected to a PHY, that is, do not configure `phy-handle` or the `mdio` child node in the device tree.
+
+- For example:
 
 <DocScope products="RDK S100">
 ```dts
-    // Default eth0 node configuration can refer to drobot-s100-soc.dts
-    // Actual board-level configuration can be described in the corresponding dts, e.g., refer to drobot-s100-rdk.dts.
-    // For MAC2MAC scenarios, the main thing is to configure fixed-link mode, i.e., fixing speed, duplex mode, etc.
+    // For the default eth0 node configuration, refer to drobot-s100-soc.dts
+    // Actual board-level configuration can be described in the corresponding dts, for example refer to drobot-s100-rdk.dts.
+    // For MAC2MAC scenarios, mainly configure fixed-link mode, that is, fix the speed, duplex mode, etc.
     &ethernet0 {
         status = "okay";
         fixed-link {
@@ -478,10 +461,9 @@ This document mainly includes a network card usage guide, development board Brin
     };
 ```
 </DocScope>
-
 <DocScope products="RDK S600">
 ```dts
-    // Similar for S600 development board, override to fixed-link mode in the board-level dts.
+    // The S600 development board is similar; just rewrite it to fixed-link mode in the board-level dts.
     &ethernet2 {
         status = "okay";
         fixed-link {
@@ -492,30 +474,48 @@ This document mainly includes a network card usage guide, development board Brin
 ```
 </DocScope>
 
-- Description of common fixed-link node attributes:
-   - speed (integer, required): Indicates link speed, can be set to 10, 100, 1000.
-   - full-duplex (boolean, optional): Indicates duplex mode, default is half-duplex.
-   - pause (boolean, optional): Indicates whether to enable pause, default is disabled.
-   - asym-pause (boolean, optional): Indicates whether to enable asym-pause, default is disabled.
-   - link-gpio (gpio-list, optional): Indicates whether to read GPIO to determine if the link is up.
+Actual board-level example: the S600 matrix board's `&ethernet2` (1000M full duplex) and `&ethernet5` (10000M full duplex) use `fixed-link`; S100's `rdk-s100-v1-2.dts` likewise, for `&ethernet0`, configures `fixed-link`. If the peer can convey link speed and duplex via in-band status, you can also omit `fixed-link` and use `managed = "in-band-status"` instead (the S600 matrix board's `&ethernet3` and `&ethernet4` use this configuration).
+
+- Description of common fixed-link node meanings
+   - speed (integer, required): Indicates the link speed; can be set to 10, 100, 1000.
+   - full-duplex (boolean, optional): Indicates the duplex mode; the default is half duplex.
+   - pause (boolean, optional): Indicates whether to enable pause; pause is disabled by default.
+   - asym-pause (boolean, optional): Indicates whether to enable asym-pause; asym-pause is disabled by default.
+   - link-gpios (gpio-list, optional): Indicates that the link status can be read through gpio.
 
 #### TSO
-- TCP Segmentation Offload, modern NIC hardware supports TCP segmentation offload to reduce CPU load for TCP segmentation tasks.
-- When TSO is enabled, the kernel's GSO (Generic Segmentation Offload) is automatically enabled.
-- TSO functionality can be controlled via the hobot,tso flag.
+
+TSO (TCP Segmentation Offload) offloads TCP packet segmentation to the NIC hardware: the kernel issues a larger packet once, and the hardware divides it into multiple Ethernet frames according to MSS for transmission, thereby reducing CPU usage. After it is enabled, such packets are segmented by hardware, and the kernel's software segmentation path (GSO, Generic Segmentation Offload) no longer participates.
+
+- Enable it through the device tree property `hobot,tso`. This property is a **boolean flag**; its presence means it is enabled. The NIC hardware must also support this capability (the driver checks the NIC `TSOEN` capability bit; when supported, the startup log prints `TSO supported`):
+
 ```dts
-    hobot,tso = <1>;            // Enable NIC TSO functionality
+    ethernet3: xgmac0@0x33130000 {
+        compatible = "hobot,hobot_xgmac";
+        hobot,tso;                 // Enable TSO
+    };
+```
+
+- To disable TSO, **delete this property**; writing `hobot,tso = <0>` does not disable it (the driver uses `of_property_read_bool` to determine whether the property exists).
+- After enabling, the NIC port has `NETIF_F_TSO`, `NETIF_F_TSO6`, and `NETIF_F_GSO_UDP_L4` capabilities. At runtime, use `ethtool -K <interface> tso on/off` to temporarily enable or disable it, and `ethtool -k <interface>` to view the current status.
+
+Taking S600's eth0 as an example:
+
+```console
+root@hobot:~# ethtool -k eth0 | grep -E "tcp-segmentation|generic-segmentation"
+tcp-segmentation-offload: on
+        tx-tcp-segmentation: on
+generic-segmentation-offload: on
 ```
 
 <DocScope products="RDK S600">
 
 #### Configure XGMAC to 1G Mode
-- This feature is only needed for S600 10-Gigabit NICs. (S100 defaults to 1G Gigabit mode)
-- Mainly configured via device tree hsis and the corresponding NIC node, for example:
+- Mainly configure through the device tree hsis and the corresponding NIC node, for example
 ```dts
     hsis0: hsis0 {
         status = "okay";
-        compatible = "hobot,super-hsis";
+        compatible = "drobot,super-hsis";
         xpcs-speed = <0 0 0 1000 10000 10000>; /*gmac0, gmac1, gmac2, xgmac0, xgmac1, xgmac2*/
     };
     ethernet3: xgmac0@0x33130000 {
@@ -523,66 +523,110 @@ This document mainly includes a network card usage guide, development board Brin
         hobot,xgmac_gmii;
     };
 ```
-- xpcs-speed:           Configure XPCS to operate in 1G SGMII mode with 1000.
-- hobot,xgmac_gmii:     Force XGMAC to operate in GMII mode.
+- xpcs-speed:           Configuring 1000 makes xpcs work in 1G sgmii mode
+- hobot,xgmac_gmii:     Force xgmac to work in gmii mode
 
 </DocScope>
 
 #### Interrupt Coalescing
+
+Interrupt coalescing lets the NIC accumulate multiple packets (or wait for a period of time) before generating an interrupt, and merge the cleanup of multiple transmit completion events, to reduce the number of interrupts and CPU usage; the cost is additional latency. For latency-sensitive services (such as TSN), coalescing can be disabled in exchange for lower forwarding latency.
+
+- The NIC enables interrupt coalescing by default, with default parameters `tx-frames = 15` and `rx-usecs = 50`.
+- Disable it through the device tree property `hobot,disable_coal` (boolean flag; present means disabled):
+
 ```dts
     ethernet3: xgmac0@0x33130000 {
         compatible = "hobot,hobot_xgmac";
-        hobot,disable_coal;
+        hobot,disable_coal;        // Disable interrupt coalescing
     };
 ```
-- hobot,disable_coal;   # Interrupt coalescing is enabled by default on the NIC; this flag can be used to disable it.
+
+- You can also adjust coalescing parameters at runtime. Note that they must be set while the NIC is DOWN; otherwise `Device or resource busy` is returned:
+
+```bash
+ip link set eth0 down
+ethtool -C eth0 tx-frames 15 rx-usecs 50   # tx-frames ≤ 256; rx-usecs range 30~160
+ethtool -c eth0                            # View current coalescing parameters
+ip link set eth0 up
+```
+
+:::tip
+`hobot,disable_coal` is an optional tuning item. It is currently not used in the RDK S100/S600 board-level device trees (that is, coalescing remains enabled by default).
+:::
 
 #### RSS
-<DocScope products="RDK S600">
-- Receive Side Scaling, a receive-side load balancing technology supported by multi-queue NIC hardware.
-- Typically for 10-Gigabit NICs, e.g., S600 requires this technology.
+
+RSS (Receive Side Scaling) is receive load balancing implemented in NIC hardware: the hardware computes a hash based on the packet five-tuple (source/destination IP, source/destination port, protocol) and distributes packets to different receive queues. Each queue is processed by an independent interrupt and NAPI thread, thereby spreading receive load across multiple CPU cores.
+
+- Enable conditions: the number of receive queues is greater than 1, the device tree configures `hobot,rss_en`, and the controller implements RSS capability.
+- Enable method:
+
 ```dts
-    ethernet3: xgmac0@0x33130000 {
+    ethernet4: xgmac1@0x33140000 {
         compatible = "hobot,hobot_xgmac";
-        hobot,multi_irq;
-        hobot,rss_en;
+        hobot,multi_irq;           // Multiple interrupts: register an independent ISR for each queue
+        hobot,rss_en;              // Enable RSS
     };
 ```
 
-- RSS Receive Side Scaling technology, simply put, the NIC hardware calculates the hash value of the packet's 5-tuple (IP, port, protocol),
-  and then distributes NIC interrupts to different cores based on relevant strategies to achieve receive-side CPU load balancing.
-- Therefore, this technology relies on the NIC hardware's hash algorithm, RSS feature support, and the NIC's multi-interrupt mechanism.
-- hobot,multi_irq;      # NIC multi-interrupt support, registering different ISRs for multiple interrupts.
-- hobot,rss_en;         # Enable NIC receive-side scaling functionality.
+- Verification:
+    - `/proc/interrupts` shows interrupts for each queue, named like `ethN`, `ethN_tx_chnX`, `ethN_rx_chnX`;
+    - `/sys/class/net/<interface>/queues/` shows the actual queue count.
 
-</DocScope>
 
 #### HSIS, XPCS
+
+HSIS (High-Speed Interface Subsystem) is the SoC's high-speed interface subsystem, responsible for allocating SerDes/PHY lanes between PCIe and Ethernet and selecting the reference clock; XPCS is the PCS (Physical Coding Sublayer) IP between the MAC and SerDes, determining the actual operating rate of each controller. **Because Ethernet and PCIe share PHYs, modifying this node affects both at the same time.**
+
 <DocScope products="RDK S600">
+
+- `hsi-mode`: Channel allocation mode; the meanings of the values are as follows; RDK S600 board-level uses `2`.
+
+| Value | Meaning |
+|------|------|
+| `0x1` | PCIe x4 |
+| `0x2` | PCIe x2 + PCIe x2 |
+| `0x4` | PCIe x2 + Ethernet x2 |
+| `0x8` | PCIe x1 + PCIe x1 + Ethernet x2 |
+
+- `refclk-mode`: Reference clock source; `0` is internal clock, `1` is external clock.
+- `xpcs-speed`: The 6 elements correspond in order to the XPCS speeds of gmac0, gmac1, gmac2, xgmac0, xgmac1, xgmac2; fill `0` for unused controllers.
+- `hobot-txeq`: Transmit equalization level, value `0~10`; SGMII does not need adjustment.
+- `hobot-vboost`: Eye diagram amplitude coefficient, value `0~7`; `0` means disabled, and values above `7` are ignored.
+
+Configuration example:
+
 ```dts
     hsis0: hsis0 {
         status = "okay";
-        compatible = "hobot,super-hsis";
-        hsi-mode = <4>;
+        compatible = "drobot,super-hsis";
+        hsi-mode = <2>;
         refclk-mode = <0>;/* 0:internal; 1:external; */
-        xpcs-speed = <0 0 0 5000 10000 10000>; /*gmac0, gmac1, gmac2, xgmac0, xgmac1, xgmac2*/
+        xpcs-speed = <0 0 0 1000 10000 10000>; /*gmac0, gmac1, gmac2, xgmac0, xgmac1, xgmac2*/
         hobot-txeq = <0 0 0 1 2 4>; /* gmac0/1/2 xgmac0/1/2 tx equalization control*/
         hobot-vboost = <5 5 5 5 5 5>; /*gmac0/1/2 xgmac0/1/2*/
     };
 ```
+
 :::warning
-- The hsis and xpcs configurations during boot use the hsis configuration from U-Boot.
-- The hsis configuration in Linux is only used to restore hsis mode and xpcs mode during suspend/resume.
-- Therefore, when modifying hsis configuration, ensure it is synchronously modified with the U-Boot hsis node.
+- The hsis/xpcs configuration during boot is actually performed by the **U-Boot** hsis node; the hsis configuration in Linux is only used to restore hsi-mode and xpcs mode during suspend/resume.
+- Therefore, when modifying the hsis configuration, you must also modify the U-Boot hsis node; otherwise the actual channel configuration will not match expectations.
+- The order of `reg` is XPCS4, XPCS5, XPCS3, XPCS0, XPCS1, XPCS2 (the driver maps them internally to gmac/xgmac); copy the board dtsi as-is and do not change the order arbitrarily.
 :::
 
 </DocScope>
 
 #### Queues
-- Modern network cards are multi-queue NICs.
-- Queue scheduling policies, priority configuration, etc., can be configured via the device tree.
+
+Modern NICs are all multi-queue NICs: the hardware provides multiple transmit (TX)/receive (RX) queues, each with an independent descriptor ring and interrupt. The MTL layer then distributes traffic of different priorities to different queues according to scheduling algorithms and queue modes, thereby satisfying both QoS (TSN shaping/scheduling) and multi-core load-sharing requirements. The number of queues, scheduling algorithms, and the mode of each queue are all configured through the device tree.
+
+- `hobot,mtl-rx-config` and `hobot,mtl-tx-config` are **required** child nodes; missing them causes driver probe to fail.
+- The number of queues is determined by `hobot,rx-queues-to-use` and `hobot,tx-queues-to-use` (default `1`); child nodes `queue0`, `queue1`... correspond in order to queues 0, 1... .
+- Configuration example:
+
 ```dts
-    ethernet4: xgmac0@0x33140000 {
+    ethernet4: xgmac1@0x33140000 {
         compatible = "hobot,hobot_xgmac";
         hobot,mtl-rx-config {
             hobot,rx-queues-to-use = <8>;
@@ -614,135 +658,297 @@ This document mainly includes a network card usage guide, development board Brin
 
 - hobot,mtl-tx-config configuration:
 
-| Attribute             | Description                                                                |
-| --------------------- | -------------------------------------------------------------------------- |
-| hobot,tx-sched-wrr    | Round-robin scheduling for multi-queue. RR scheduling can be chosen when no TSN or service priority requirements exist. |
-| hobot,tx-sched-sp     | Strict priority scheduling                                                 |
-| hobot,avb-algorithm   | Send queue AVB mechanism can be used for TSN                               |
-| hobot,dcb-algorithm   | Queue 0 and RR scheduling must be configured in DCB mode                   |
+| Attribute | Description |
+| ---- | ---- |
+| hobot,tx-queues-to-use | Number of transmit queues used, default 1 |
+| hobot,tx-sched-wrr | Transmit scheduling is WRR (weighted round robin), optional when there are no TSN or service priority requirements |
+| hobot,tx-sched-sp | Transmit scheduling is strict priority (default) |
+| hobot,weigh | Queue weight, used in WRR scheduling, default 1 |
+| hobot,dcb-algorithm | The queue uses DCB mode (must be configured as DCB mode for queue 0 and rr scheduling) |
+| hobot,avb-algorithm | The queue uses AVB mode, usable for TSN shaping; combine with `hobot,idle_slope`, `hobot,send_slope`, `hobot,high_credit`, `hobot,low_credit` to configure CBS parameters |
+| hobot,priority | Mark this queue as a high-priority queue |
 
 - hobot,mtl-rx-config configuration:
 
-| Attribute             | Description                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| hobot,rx-sched-sp     | Receive strict priority scheduling; no RR scheduling for receive queues.                |
-| hobot,avb-algorithm   | Receive queue AVB mechanism can be used to receive gPTP packets.                         |
-| hobot,dcb-algorithm   | DCB mechanism used to select receive queue based on VLAN priority, thus allowing different NAPI threads to handle tasks of different priorities. |
+| Attribute | Description |
+| ---- | ---- |
+| hobot,rx-queues-to-use | Number of receive queues used, default 1 |
+| hobot,rx-sched-sp | Receive strict priority scheduling (default) |
+| hobot,rx-sched-wsp | Receive weighted strict priority scheduling |
+| hobot,dcb-algorithm | Select the receive queue according to VLAN priority, so different NAPI threads handle tasks of different priorities |
+| hobot,avb-algorithm | The receive queue uses AVB mode, usable for receiving gPTP packets |
+| hobot,map-to-dma-channel | Specify the DMA channel corresponding to the queue; defaults to the same as the queue number |
+| hobot,priority | Mark this queue as a high-priority queue |
+| hobot,route-ptp / hobot,route-avcp / hobot,route-dcbcp | Route PTP, AV control, and DCB control packets to this queue |
 
 :::tip
-- Configure queue scheduling mechanisms and queue modes according to service requirements.
-- When configured for multi-queue, queues share hardware buffers equally. If multi-queue is not required, you can keep only one queue to monopolize all hardware buffers.
+- Configure the queue scheduling mechanism and queue mode according to service requirements.
+- When configured for multi-queue, queues evenly share the hardware buf; when multi-queue is not required, you can keep only one queue to exclusively use all hardware buf.
 :::
 
-## Common Network Card Commands
-### ethtool
-- ethtool: View statistics, configure PHY, etc., supports the following commands:
+
+## Network Configuration
+
+RDK OS manages networking through NetworkManager by default. The netplan configuration is located in `/etc/netplan/` (`renderer: NetworkManager`; refer to the actual file on the board). It is recommended to configure the NIC using Ubuntu desktop network settings or `nmcli`/`nmtui`; the configuration can be persisted. The `ip` and `ifconfig` commands below are temporary configurations and become invalid after a reboot or network service reload.
+
+Taking the RDK S600 board as an example, the default NICs are eth0~eth3; on the RDK S100 board they are eth0~eth1. The actual NIC names can be viewed with `ip -br link`.
+
+### U-Boot
+
+U-Boot environment variables are viewed with `printenv` and saved with `saveenv`; if `saveenv` is not executed, they take effect only for the current session.
+
+- Configure IP and server address:
+
 ```bash
-    # View statistics
-    ethtool -S eth0
-
-    # Display timestamping capabilities
-    ethtool -T eth0
-
-    # Perform Loopback test
-    ethtool -t eth0 offline
-
-    # Control TSO feature on/off
-    ethtool -K eth0 tso on/off
-
-    # Control checksum feature on/off
-    ethtool -K eth0 rx-checksum on/off
-
-    # Switch network speed
-    ethtool -s eth0 speed 100 duplex full autoneg on
-
-    # Enable frame preemption
-    ethtool hobot_gmac --set-fp eth0 fp on
+setenv ipaddr 192.168.1.10          # Local IP
+setenv netmask 255.255.255.0        # Subnet mask
+setenv gatewayip 192.168.1.1        # Gateway
+setenv serverip 192.168.1.100       # tftp/nfs server address
+saveenv
 ```
 
-### vconfig
-- Configure VLANs.
-- Can be replaced by ip command.
+- Configure MAC address:
+
 ```bash
-   vconfig add eth0 3
+setenv ethaddr 00:11:22:33:44:55    # MAC of eth0
+setenv eth1addr 00:11:22:33:44:56   # MAC of eth1
+env delete -f ethaddr               # Delete MAC address (-f means force delete)
+saveenv
+```
+
+For multiple NICs, environment variables are named `eth<序号>addr`, that is, `ethaddr`, `eth1addr`, `eth2addr`, ... .
+
+- Switch the currently used NIC:
+
+```bash
+printenv ethact            # View current NIC
+setenv ethact eth1         # Switch current NIC
+setenv ethrotate no        # Fix to ethact, no longer automatically poll other NICs
+saveenv
+```
+
+**Note**: U-Boot polls among multiple NICs by default. Switching takes effect only when the board has multiple available NICs.
+
+:::note
+U-Boot Ethernet does not provide a VLAN configuration option. The `vlan` variable is only written automatically by U-Boot when CDP is enabled; manually running `setenv vlan` has no effect.
+:::
+
+### Linux/Ubuntu
+
+:::warning
+- It is recommended to configure the NIC using Ubuntu desktop network settings or `nmcli`/`nmtui`; the configuration can be persisted.
+- The `ip` and `ifconfig` commands below are temporary configurations and become invalid after a reboot or network service reload.
+:::
+
+- View NICs and addresses:
+
+```bash
+ip -br link                 # View NIC list and link status
+ip -br addr                 # View NIC IP addresses
+```
+
+- Enable/disable NICs:
+
+```bash
+ip link set eth0 up
+ip link set eth0 down
+```
+
+- Configure IP (temporary):
+
+```bash
+ip addr add 192.168.1.10/24 dev eth0
+# Or
+ifconfig eth0 192.168.1.10 netmask 255.255.255.0
+```
+
+- Configure routes and DNS (temporary):
+
+```bash
+ip route replace default via 192.168.1.1 dev eth0
+# /etc/resolv.conf is generated by NetworkManager and will be overwritten after the network service reloads
+echo "nameserver 8.8.8.8" >> /etc/resolv.conf
+```
+
+- Configure VLAN:
+
+```bash
+# First create a VLAN subinterface
+ip link add link eth0 name eth0.10 type vlan id 10
+
+# Configure VLAN priority mapping (egress-qos-map, outbound PCP is 5)
+ip link set dev eth0.10 type vlan egress-qos-map 0:5 1:5 2:5 3:5 4:5 5:5 6:5 7:5
+
+# Enable the subinterface and configure IP
+ip link set eth0.10 up
+ip addr add 192.168.1.10/24 dev eth0.10
+```
+
+- Delete configuration:
+
+```bash
+ip addr del 192.168.1.10/24 dev eth0.10
+ip link del eth0.10
+```
+
+- Persistent configuration (NetworkManager):
+
+```bash
+nmcli connection show                                   # View connection names, such as eth0_cfg
+nmcli device status                                     # View NIC and connection status
+nmcli connection modify <connection-name> ipv4.method manual \
+    ipv4.addresses 192.168.1.10/24 ipv4.gateway 192.168.1.1 ipv4.dns 8.8.8.8
+nmcli connection up <connection-name>
+```
+
+You can also use the `nmtui` graphical interface, or modify configuration files under `/etc/netplan/` and then run `netplan apply`.
+
+
+## Common NIC Commands
+
+RDK OS has pre-installed the tools covered in this section: `ethtool`, `phytool`, and `tperf` are in `/usr/hobot/bin`, and `iperf3`, `tcpdump`, `tc`, and `vconfig` are in `/usr/bin` or `/usr/sbin`.
+
+### ethtool
+
+`ethtool` is used to view NIC status and statistics, adjust offload and interrupt coalescing, and so on.
+
+- View commands:
+
+```bash
+ethtool -i eth0            # Driver name and version
+ethtool -S eth0            # Statistics counters (mmc/tx/rx/mtl/ptp/mac/irq groups, etc.)
+ethtool -T eth0            # Hardware timestamp capabilities and PHC index
+ethtool -k eth0            # Offload switch status (TSO/GSO/checksum, etc.)
+ethtool -a eth0            # pause frame negotiation status
+ethtool -c eth0            # Interrupt coalescing parameters
+ip -d link show eth0       # NIC and queue information (controller, queue count)
+```
+
+- Set commands:
+
+```bash
+ethtool -K eth0 tso on|off          # TSO switch
+ethtool -K eth0 rx-checksum on|off  # Checksum switch
+ethtool -s eth0 speed 100 duplex full autoneg on   # Speed/duplex (when autoneg is on, auto-negotiation result prevails)
+ethtool -C eth0 tx-frames 15 rx-usecs 50           # Interrupt coalescing parameters (NIC must be DOWN)
+ethtool -t eth0 offline             # Loopback self-test (MAC/PHY loopback)
+ip link set eth0 mtu 9000           # MTU, maximum 9000
+```
+
+- Private commands (provided by the D-Robotics customized `ethtool`):
+
+```bash
+ethtool hobot_gmac --set-fp eth0 fp on      # Enable frame preemption
+ethtool hobot_gmac --show-fp eth0           # View frame preemption status
+ethtool hobot_gmac --set-flex-pps eth0 index 0 fpps on interval 1000000000   # Configure flex PPS
+```
+
+:::tip
+- For ring-related debugging, use `/sys/class/net/<interface>/descriptors/` and `ethtool -S`.
+:::
+
+### VLAN Configuration
+
+VLAN is configured using the `ip` command. The original `vconfig` is deprecated (executing it prompts `vconfig is deprecated ...`) and is retained only for compatibility:
+
+```bash
+ip link add link eth0 name eth0.10 type vlan id 10   # Create VLAN subinterface
+ip link set eth0.10 up
+ip addr add 192.168.1.10/24 dev eth0.10
 ```
 
 ### iperf3
-- Bandwidth, packet loss testing, etc.
-- Test commands:
+
+`iperf3` is used for bandwidth and packet loss testing; one end acts as the server and the other as the client.
+
 ```bash
-   server: iperf3 -s
-   client tcp: iperf3 -c serverip -t 60
-   client udp: iperf3 -c serverip -u -b 1G -l 8K -t 60
+# Server
+iperf3 -s
+
+# Client TCP (default)
+iperf3 -c 192.168.1.100 -t 60
+
+# Client UDP (-b specifies bandwidth, -l specifies packet length)
+iperf3 -c 192.168.1.100 -u -b 1G -l 8K -t 60
+
+# Reverse test (server sends, client receives)
+iperf3 -c 192.168.1.100 -R -t 60
 ```
 
+It is recommended to test with a direct connection or an independent link to avoid other services competing for bandwidth and affecting the results.
+
 ### tcpdump
-- Packet capture tool.
-- Test commands:
+
+`tcpdump` is used for packet capture analysis.
+
 ```bash
-    tcpdump -i eth1 -e              # Filter packets and output to terminal
-    tcpdump -i eth1 -w eth1.pcap    # Filter packets and save to file, can be analyzed with wireshark
+tcpdump -i eth1 -e             # Capture and output to terminal (-e shows MAC-layer information)
+tcpdump -i eth1 -nn -c 100     # Capture 100 packets without resolving domain/service names
+tcpdump -i eth1 -w eth1.pcap   # Save as a pcap file for analysis with Wireshark
+tcpdump -i eth1 -nn vlan       # Capture only packets with VLAN tags
 ```
 
 ### phytool
-- This tool can be used to read and set c22/c45 PHY registers.
-- Example:
+
+`phytool` is used to read and write C22/C45 PHY registers. The address format is as follows:
+
+- C22: `IFACE/PHYADDR/REG`
+- C45: `IFACE/PORT:DEV/REG`
+
 ```bash
-    # Help information
-    ADDR := C22 | C45
-    C22 := <0-0x1f>
-    C45 := <0-0x1f>:<0-0x1f>
-
-    phytool read IFACE/ADDR/REG
-    phytool write IFACE/ADDR/REG <0-0xffff>
-
-    # Example
-    root@hobot:~# phytool read eth0/0x7:1/2
-    0x002b
-
-    root@hobot:~# phytool read eth1/0xE/2
-    0x0141
+phytool read  eth0/0x2/2          # Read register 2 of PHY address 0x2
+phytool write eth0/0x2/0 0x1140   # Write register (confirm the meaning before executing)
+phytool print eth0/0x2            # Print PHY information and parse standard registers
 ```
 
-## Network Card Time Synchronization
+The PHY address is based on the `phy@N` `reg` in the device tree; for example, eth0 on both RDK S600/S100 is `0x2`:
+
+```console
+root@hobot:~# phytool read eth0/0x2/2
+0x001c
+
+root@hobot:~# phytool print eth0/0x2
+ieee-phy: id:0x001cc916
+```
+
+## NIC Time Synchronization
 - Includes PTP, PPS, PHC, and other technologies.
 
 ### PPS
-- Pulse Per Second. A time synchronization mechanism at the NIC hardware level. Typically used with PTP (IEEE 1588)/gPTP.
-  To achieve time synchronization between automotive and robotic systems.
-- Divided into pps in and pps out, i.e., can act as a slave device receiving high-precision pulse-per-second signals from external sources, or as a master device outputting pulse-per-second signals.
+- Pulse Per Second. A pulse-per-second time synchronization mechanism at the NIC hardware level. It is usually used together with PTP (IEEE 1588)/gPTP to achieve time synchronization between automotive and robotic systems.
+- Divided into pps in and pps out: it can act as a slave device receiving external high-precision pulse-per-second signals, or as a master device outputting pulse-per-second signals.
 
 #### pps in
-- pps in is used as the trigger source for the snapshot of the Ethernet PHC time.
+- pps in is used as the trigger source for snapshotting the Ethernet PHC time.
 
 #### pps out
-- eth pps only supports a single pps out.
-- Can be configured and tested with the following commands:
+- eth pps supports only a single pps out.
+- You can configure and test it with the following command
 ```bash
     ethtool hobot_gmac --set-flex-pps eth0 index 0 fpps on interval 1000000000
 ```
 
 ### PHC snapshot
-- Ethernet PTP Hardware Clock, hardware timestamp for NIC time synchronization.
-- Obtain PHC snapshot time to calculate time differences.
-- Example usage:
+- That is, Ethernet PTP Hardware Clock, the NIC's time synchronization hardware timestamp.
+- Obtain the phc snapshot time for calculating time differences.
+- Example usage
 ```c
     // Open PHC device
     phcfd = open("/dev/ptp0", O_RDWR);
 
-    // Set PHC snapshot source via ioctl
+    // Set the PHC snapshot source via ioctl
     struct ptp_extts_request extts_request;
     extts_request.index = phc_snapshot_source;
     extts_request.flags = PTP_ENABLE_FEATURE;
     ioctl(phcfd, PTP_EXTTS_REQUEST, &extts_request);
 
-    // Get PHC time via read interface
+    // Obtain PHC time via the read interface
     struct ptp_extts_event event;
     read(phcfd, &event, sizeof(event));
     phctime->tv_sec = event.t.sec;
     phctime->tv_nsec = event.t.nsec;
 
-    // Set PHC time, after execution, PHC time will be increased by offset
+    // Set PHC time; after this completes, offset is added to the PHC time
     clockadj_step(FD_TO_CLOCKID(phcfd), offset);
 
     // Close PHC device
@@ -752,15 +958,15 @@ This document mainly includes a network card usage guide, development board Brin
 ### Time Synchronization gptp
 
 #### Application Layer Interface
-- POSIX network and PTP hardware clock API mapping table
+- POSIX network and PTP hardware clock API comparison table
 
 | Function Category | Core POSIX API Code |
-| :--------------- | :------------------ |
-| L2 packet transmission and reception | `socket(PF_PACKET, SOCK_RAW, htons(ETH_P_ALL));`<br/>`bind(fd, (struct sockaddr *) &addr, sizeof(addr));`<br/>`setsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, name, strlen(name)); /* Bind to specific NIC */`<br/>`setsockopt(fd, SOL_SOCKET, SO_ATTACH_FILTER, &prg, sizeof(prg)); /* Attach packet filter */`<br/>`ioctl(sock, SIOCGIFHWADDR, &ifr); /* Get NIC MAC address */` |
-| Packet Hardware Timestamping | `ioctl(fd, SIOCSHWTSTAMP, &ifreq); /* Enable hardware timestamping */`<br/>`setsockopt(fd, SOL_SOCKET, SO_TIMESTAMPING, &flags, sizeof(flags)); /* Enable timestamping delivery */`<br/>`recvmsg(fd, &msg, MSG_ERRQUEUE); /* Get transmit packet hardware timestamp */`<br/>`recvmsg(fd, &msg, 0); /* Get receive packet hardware timestamp */` |
-| Get NIC PHC Index | `socket(AF_INET, SOCK_DGRAM, 0);`<br/>`ioctl(fd, SIOCETHTOOL, &ifr);` |
-| PHC Time Read/Write | `open("/dev/ptp0", O_RDWR);`<br/>`FD_TO_CLOCKID(fd);`<br/>`clock_gettime(clkid, &ts);`<br/>`clock_settime(clkid, &ts);` |
-| PHC Frequency Adjustment | `clock_adjtime(clkid, &tx); /* Adjust frequency, time offset */` |
+| :------- | :----------------- |
+| L2 packet send/receive | `socket(PF_PACKET, SOCK_RAW, htons(ETH_P_ALL));`<br/>`bind(fd, (struct sockaddr *) &addr, sizeof(addr));`<br/>`setsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, name, strlen(name)); /* 绑定到指定网卡 */`<br/>`setsockopt(fd, SOL_SOCKET, SO_ATTACH_FILTER, &prg, sizeof(prg)); /* 挂载报文过滤器 */`<br/>`ioctl(sock, SIOCGIFHWADDR, &ifr); /* 获取网卡 MAC 地址 */` |
+| Packet hardware timestamp | `ioctl(fd, SIOCSHWTSTAMP, &ifreq); /* 开启硬件时间戳 */`<br/>`setsockopt(fd, SOL_SOCKET, SO_TIMESTAMPING, &flags, sizeof(flags)); /* 启用时间戳传递 */`<br/>`recvmsg(fd, &msg, MSG_ERRQUEUE); /* 获取发送报文硬件时间戳 */`<br/>`recvmsg(fd, &msg, 0); /* 获取接收报文硬件时间戳 */` |
+| Get NIC PHC index | `socket(AF_INET, SOCK_DGRAM, 0);`<br/>`ioctl(fd, SIOCETHTOOL, &ifr);` |
+| PHC time read/write | `open("/dev/ptp0", O_RDWR);`<br/>`FD_TO_CLOCKID(fd);`<br/>`clock_gettime(clkid, &ts);`<br/>`clock_settime(clkid, &ts);` |
+| PHC frequency adjustment | `clock_adjtime(clkid, &tx); /* 调整频率、时间偏移 */` |
 
 #### Time Synchronization Steps
 - Master
@@ -773,56 +979,57 @@ This document mainly includes a network card usage guide, development board Brin
     ptp4l -P -H -2 -i eth0 -p /dev/ptp0 -m -s -l 7
 ```
 
-- Other
-    - For more detailed configuration, refer to automotive-master.cfg, automotive-slave.cfg in the linuxptp source code of third-party tools, e.g., to reduce PTP synchronization completion time.
+- Others
+    - For more detailed configurations, refer to automotive-master.cfg and automotive-slave.cfg in the linuxptp third-party tool source code, for example to reduce the ptp synchronization completion time.
 
 ### TSN
 #### TSN Introduction
 - Time-Sensitive Networking.
-- TSN consists of a series of technical standards, mainly divided into three parts related to common standards: clock synchronization, data scheduling (i.e., shapers), and system configuration.
+- TSN consists of a series of technical standards, mainly divided into three parts: clock synchronization, data scheduling (that is, shapers), and system configuration.
 
 #### TSN-VLAN
-- TSN refers only to the Layer 2 Data Link Layer standard of the ISO/OSI reference model in IEEE 802.1Q.
-- The VLAN of the 802.1Q standard inserts 4 bytes into the standard Ethernet frame to define its characteristics. The tag bits of TSN are shown in the figure below:
+- In IEEE 802.1Q, TSN refers only to the standard of the data link layer (layer 2) of the ISO/OSI reference model.
+- For VLAN in the 802.1Q standard, this standard inserts 4 bytes into a standard Ethernet frame to define its characteristics. The TSN tag bit definitions are shown in the figure below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image15.png" alt="TSN-VLAN photo" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image15.png" alt="TSN-VLAN diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- For TSN networks, services with different priorities or Classes of Service (CoS) correspond to the PCP code in the figure above. The Priority Code Point (PCP) consists of 3 bits; the 3-bit PCP code defines 8 priorities from 0 (lowest) to 7 (highest), with transmission types corresponding to Best Effort, Excellent Effort, Critical Applications, Video (&lt;100ms delay and jitter), Audio (&lt;10ms delay and jitter), Internetwork Control, and Network Control, respectively.
+- For TSN networks, services of different priorities or classes of service (CoS) correspond to the PCP code in the figure above. The priority code point (PCP) consists of 3 bits; the 3-bit PCP code defines 8 priorities from 0 (lowest) to 7 (highest), with transmission types corresponding to background, best effort, excellent effort, critical applications, video with latency and jitter less than 100ms, audio with latency and jitter less than 10ms, internetwork control, and network control.
 
-#### Multi-queue
+#### Multi-Queue
 - VLAN priorities and multiple protocols require multiple queues to handle; multi-queue is the foundation for implementing TSN.
-- The mapping of packets to queues is implemented by the ndo_select_queue method in the NIC driver.
+- The mapping between packets and queues is implemented by the ndo_select_queue method in the NIC driver.
 
 #### Data Scheduling (Shaper)
 #### Credit-Based Shaper (CBS) (IEEE 802.1-Qav)
-- Each queue is set with a certain credit value, corresponding to bandwidth based on the credit value. CBS divides queues into Class A (Tight delay bound) and Class B (Loose delay bound).
+- Each queue is assigned a certain credit value; according to the bandwidth corresponding to the credit value, CBS divides queues into Class A (Tight delay bound) and Class B (Loose delay bound).
 
 #### Enhancements to Scheduled Traffic (EST) (IEEE 802.1Qbv-2015)
-- EST is defined by IEEE 802.1Qbv, also known as TAS (Time Awareness Shaper). It is a mechanism that dynamically provides on/off control for egress queues based on a pre-set periodic gate control list.
-  Qbv defines a time window. This window is pre-determined in the mechanism. The gate control list is scanned periodically and opens transmission ports for different queues in a pre-defined order.
+- EST is defined by IEEE 802.1Qbv and is also called TAS (Time Awareness Shaper). It is a mechanism that dynamically provides open/close control for egress queues based on a preconfigured periodic gate control list.
+Qbv defines a time window as a time-triggered network (Time-trigged). In this mechanism the window is predetermined, and the gate control list is periodically scanned, opening transmission ports for different queues in a predefined order.
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image16.jpg" alt="Data Scheduling (Shaper) photo" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image16.jpg" alt="Data scheduling (shaper) diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- Block diagram of the IEEE 802.1Qbv specification, illustrating how the gate control list manages gate close (C-close) and open (O-open) events based on the schedule provided for each event.
-- The GCL has the following two parts:
-    - Time interval: Defines the time, in nanoseconds, for which the gate control item is valid before reading the next gate control item from the list.
-    - Gate control: Defines the state of the gate for each TC, either logic 1 indicating open (O-open) or logic 0 indicating close (C-close).
+- The IEEE 802.1Qbv specification block diagram illustrates how the gate control list manages gate close (C-close) and open (O-open) events according to the schedule provided for each event.
+- GCL has the following two parts:
+    - Time interval: defines the time in nanoseconds for which the gate control entry is valid before reading the next gate control entry from the list.
+    - Gate control: defines the logical 1 open (O-open) or logical 0 close (C-close) state of the gate for each TC.
 
 #### Frame Preemption (FPE) (IEEE 802.1Qbu-2016)
-- To address the waste of protection bandwidth and priority inversion issues of EST, the preemption standard was introduced. Therefore, TSN's 802.1Qbu and the IEEE 802.3 working group jointly developed IEEE 802.3br, the preemptable MAC mechanism, consisting of pMAC (Preemptable MAC) and eMAC (express MAC). pMAC can be preempted by eMAC. Through preemption, the protection bandwidth can be reduced to the shortest low-priority frame fragment.
+- To solve the waste of guard bandwidth in EST and the priority inversion problem, preemption was introduced. Therefore, TSN's 802.1Qbu and the IEEE 802.3 working group jointly developed IEEE 802.3br, the preemptable MAC mechanism, which consists of a preemptable MAC (pMAC-Preemptable MAC) and an express MAC (eMAC-express MAC). pMAC can be preempted by eMAC.
+Through preemption, guard bandwidth can be reduced to the shortest low-priority frame fragment.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media_en/image17.png" alt="Data Scheduling (Shaper) photo" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image17.png" alt="Data scheduling (shaper) diagram" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::tip
-- Since preemption changes the frame format, the peer switch also needs to support FPE when connecting.
+- Because preemption changes the frame format, the peer switch must also support FPE when interconnecting.
 :::
 
 #### Configuration Verification
 #### tc
-- For various TSN features, the Linux-native tc command (Traffic Control) is typically used for configuration and verification.
-- Supports the following methods:
+- For various TSN features, the Linux-native tc command (Traffic Control) is usually used for configuration and verification
+- The following methods are supported:
 :::tip
-   SHAPING, SCHEDULING, POLICING, DROPPING
+   SHAPING (limiting), SCHEDULING, POLICING, DROPPING
 :::
 
 #### CBS
@@ -832,7 +1039,7 @@ This document mainly includes a network card usage guide, development board Brin
 ```
 - Verification:
 ```bash
-    ## Configure CBS qdisc, set queue 1 bandwidth to 40Mbps, test bandwidth
+    ## Configure CBS qdisc, set the bandwidth of queue 1 to 40Mbps, and test the bandwidth
     root@hobot:~# tc qdisc add dev eth0 parent root handle 6666 mqprio num_tc 2 map 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0 queues 1@0 1@1 hw 0
 
     root@hobot:~# tc qdisc replace dev eth0 parent 6666:2 cbs idleslope 40000 sendslope -960000 hicredit 60 locredit -1440 offload 1
@@ -857,7 +1064,7 @@ This document mainly includes a network card usage guide, development board Brin
 
 - Verification:
 ```bash
-    ## Queue 3 sends every 100ms, once for 10ms
+    ## Queue 3 transmits cyclically once every 100ms, sending for 10ms each time
     root@hobot:~# ptp4l -P -H -2 -i eth0 -p /dev/ptp0 -m &
 
     root@hobot:~# tc qdisc replace dev eth0 parent root handle 100 taprio num_tc 4 map 0 1 2 3 queues 1@0 1@1 1@2 1@3 base-time 1000 sched-entry S 8 10000000 sched-entry S 0 10000000 sched-entry S 0 10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 sched-entry S 0  10000000 flags 2
@@ -883,9 +1090,9 @@ This document mainly includes a network card usage guide, development board Brin
     90.871559 Mbps
 ```
 
-- Wireshark packet capture example:
+- Wireshark capture is shown in the figure below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image27.png" alt="Queue 3 sends every 100ms, once for 10ms photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image27.png" alt="Queue 3 transmits cyclically every 100ms for 10ms each time" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ### Testing
 #### Functional Testing
@@ -893,18 +1100,18 @@ This document mainly includes a network card usage guide, development board Brin
     - Test steps: ping xx.xx.xx.xx
 
 - ssh
-    - Test steps: ssh root\@xx.xx.xx.xx
+    - Test steps: ssh root@xx.xx.xx.xx
 
 #### Stability Testing
 - reboot test
-    - Perform loop reboot test and check if the network can be pinged.
+    - Perform loop reboot tests and check whether the network can be pinged.
 
 - Power cycle test
     <DocScope products="RDK S100">
-    - Use a relay to perform loop power on/off and check if the S100 network starts normally.
+    - Use a relay to cycle power on and off, and check whether the S100 network starts normally.
     </DocScope>
     <DocScope products="RDK S600">
-    - Use a relay to perform loop power on/off and check if the S600 network starts normally.
+    - Use a relay to cycle power on and off, and check whether the S600 network starts normally.
     </DocScope>
 
 - iperf3 24-hour test
@@ -944,19 +1151,19 @@ This document mainly includes a network card usage guide, development board Brin
     done
 ```
 
-#### Performance Testing Analysis
+#### Performance Test Analysis
 #### Topology
 
 <DocScope products="RDK S100">
-- Direct connection for S100.
+- Direct connection to S100 is sufficient
 </DocScope>
 <DocScope products="RDK S600">
-- Direct connection for S600.
+- Direct connection to S600 is sufficient
 </DocScope>
 
-#### napi Independent Threading
-- Linux network tasks are handled by ksoftirqd/n, which has a relatively low default priority. Making them independent can improve CPU utilization and TSN-related control.
-  Packet loss rate can reach zero under no load. Under heavy load, performance balance can be achieved by planning overall task priorities.
+#### NAPI Independent Threading
+- Linux network tasks are handled by ksoftirqd/n, whose default task priority is relatively low. After making them independent, CPU utilization and TSN-related control can be improved.
+The packet loss rate can reach 0 packet loss under no load; under heavy load, performance can be balanced by planning the overall priority of project tasks.
 ```console
     root@hobot:~# echo 1 > /sys/class/net/eth0/threaded
     root@hobot:~# ps -ef | grep napi
@@ -991,108 +1198,104 @@ This document mainly includes a network card usage guide, development board Brin
 ### Debugging
 #### Log
 - System logs
-    - dmesg, pstore log analysis.
+    - dmesg and pstore log analysis
 - Memory check
-    - Check for memory leaks preventing network packet memory allocation.
+    - Check whether memory leaks prevent network packet memory from being allocated.
 
 #### Ringbuf
 - Tx ringbuf
     - View /sys/class/net/`<interface>`/descriptors/dump_tx_desc.
     - Example:
-    ```
+    ```bash
         cat /sys/class/net/eth0/descriptors/dump_tx_desc
         cat /sys/class/net/eth1/descriptors/dump_tx_desc
     ```
 
 - Rx ringbuf
     - View /sys/class/net/`<interface>`/descriptors/dump_rx_desc.
-    ```
+    ```bash
         cat /sys/class/net/eth0/descriptors/dump_rx_desc
         cat /sys/class/net/eth1/descriptors/dump_rx_desc
     ```
 
 #### Statistics Counters
-- ethtool -S `<interface>` to view MMC statistics and other statistical information.
-- netstat to view protocol stack-related information, such as protocol stack packet counts and TCP/UDP status information.
+- ethtool -S `<interface>` to view packet mmc statistics and other statistics.
+- Use netstat to view protocol-stack-related information, such as protocol stack packet counters and tcp/udp status information.
 
-#### Common Development Issue Troubleshooting
+#### Common Development Troubleshooting
 #### EQOS_DMA_MODE_SWR stuck
 - Description: emac soft reset failed.
-    1. U-Boot log: EQOS_DMA_MODE_SWR stuck.
-    2. Linux log: device or resource busy. dmesg log as follows:
+    1. U-Boot log is as follows: EQOS_DMA_MODE_SWR stuck.
+    2. Linux log: device or resource busy. The dmesg log is as follows:
     ```text
         [ 21.720702] hobot_gmac 330f0000.ethernet eth0: init_dma_engine: Failed to reset dma
         [ 21.720717] hobot_gmac 330f0000.ethernet eth0: hw_setup, DMA engine initilization failed
         [ 21.720723] hobot_gmac 330f0000.ethernet eth0: eth_netdev_open, Hw setup failed
-        ```
+    ```
 - Troubleshooting.
-    1. Check if the SGMII reference clock is provided; if using internal clock, check if the clock is enabled.
+    1. Check whether the SGMII reference clock is provided; if using the internal clock, check whether the clock is enabled.
 
-#### PHY link fails
+#### phy link fails
 - Troubleshooting.
-    - Use mdio/mii/phytool commands to check if PHY registers can be read/written normally.
-    - Check PHY clock, PHY reset, PHY power supply, etc.
-    - Check transformers, etc.
+    - Check whether phy registers can be read and written normally using mdio/mii/phytool commands.
+    - Check the phy clock, phy reset, phy power supply, etc.
+    - Check the transformer, etc.
 
-#### Transmit Exception
+#### Transmit Exceptions
 - Troubleshooting.
-    - Check if PHY link is UP.
-    - Check operating mode (speed, duplex, etc.).
-    - Confirm if the transmit interface is called.
-    - Confirm transmit statistics counters.
+    - Check whether the phy link is UP.
+    - Check the working mode (rate, duplex, etc.).
+    - Confirm whether the transmit interface is called.
+    - Confirm the transmit statistics counters.
     - Check the peer for packet errors, etc.
     - Use loopback to locate the fault point.
 
-#### Receive Exception
-- Troubleshooting.
-    - Measure PHY tx clock.
-    - MAC loopback; if packets are received normally, the issue may be PHY tx clock and MAC rx reception coordination.
-    - Check for packet errors; if ECC errors exist, it could be a signal quality issue.
+#### Receive Exceptions
+- Troubleshooting
+    - Measure the phy tx clock.
+    - Perform mac loopback; if packets are received normally, it can be determined to be a matching issue between the phy tx clock and MAC rx reception.
+    - Check for error packets; if there are ECC error packets, it can be inferred to be a signal quality issue.
 
 #### Massive Packet Errors
 - Troubleshooting.
-    - Check if clk meets requirements.
-    - Measure signal eye diagram if conditions allow.
-    - Lower speed testing.
+    - Check whether clk meets requirements.
+    - If conditions permit, measure the signal eye diagram.
+    - Test at reduced speed.
 
 ### FAQ
 #### TSN
 <DocScope products="RDK S100">
-- Q: Which TSN standards does the S100 support?
+- Q: Which TSN standards does S100 support?
 </DocScope>
 <DocScope products="RDK S600">
-- Q: Which TSN standards does the S600 support?
+- Q: Which TSN standards does S600 support?
 </DocScope>
 - A: Credit-Based Shaper (CBS) (IEEE 802.1-Qav), Enhancements to Scheduled Traffic (EST) (IEEE 802.1Qbv-2015), Frame Preemption (FPE) (IEEE 802.1Qbu-2016).
 
-#### PHY
+
+#### phy
 <DocScope products="RDK S100">
-- Q: Which PHYs have been adapted for the S100?
+- Q: Which phys has S100 been adapted to?
 </DocScope>
 <DocScope products="RDK S600">
-- Q: Which PHYs have been adapted for the S600?
+- Q: Which phys has S600 been adapted to?
 </DocScope>
 - A: Realtek 8211, Marvell 88E1512, Marvell 88Q2121, Marvell 88Q2220, TI dp83867, Marvell CUX3520.
 
 #### Network Environment
 <DocScope products="RDK S100">
-- Q: S100 cannot ping Windows, but Windows can ping S100?
-- A: Check if Windows firewall is turned off; Windows built-in firewall is shown below:
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image24.png" alt="Network Environment photo" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+- Q: S100 cannot ping Windows, while Windows can ping S100?
+- A: Check whether the Windows firewall is disabled. The built-in Windows firewall is shown in the figure below:
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/ethernet/media/image24.png" alt="Network environment diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 #### U-Boot Debugging and Upgrade
 - Q: U-Boot network auto-negotiation fails or cannot ping after negotiating to Gigabit?
-- A: Check if the network cable is Cat6. The PHY and peer might switch between 100 Mbps and Gigabit, causing a speed mismatch between MAC and PHY.
+- A: Check whether the network cable is a Category 6 cable. The phy and the peer may switch between 100M and 1000M, causing a rate mismatch between mac and phy.
 
-- Q: U-Boot cannot read/write PHY?
-- A: Check if PHY is de-asserted from reset; check if the mdio address used by software matches the hardware configuration.
+- Q: U-Boot cannot read or write phy?
+- A: Check whether the phy is released from reset, and whether the mdio address used by software matches the hardware configuration.
 
 - Q: U-Boot upgrade fails (cannot ping)?
-- A: Check IP configuration, serverip; use a small LAN or direct connection to PC.
-  Check MAC configuration; verify that the expected NIC is being used. Check if the network cable is Cat6.
-
-## Related Documentation
-
-- [Network Configuration](../../../02_System_configuration/01_network_config.md)
-- [EtherCAT (Linux Side)](./02_ethercat.md)
+- A: Check the IP configuration, serverip, and use a small LAN or connect directly to a PC.
+Check the MAC configuration, and check whether the NIC used is the expected NIC. Check whether the network cable is a Category 6 cable.

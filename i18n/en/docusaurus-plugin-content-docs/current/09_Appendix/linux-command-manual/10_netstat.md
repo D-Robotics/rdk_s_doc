@@ -147,8 +147,3 @@ Find process ID by port
 ```bash
 netstat -anp|grep 8081 | grep LISTEN|awk '{print $7}'|cut -d/ -f1
 ```
-
-## Related Documentation
-
-- [route](./13_route.md)
-- [ip](./08_ip.md)

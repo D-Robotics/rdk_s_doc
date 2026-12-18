@@ -8,9 +8,11 @@ description: "Audio output device selection and basic control"
 
 The RDK board requires an audio device to be connected before it can output audio: on the S100, connect the Audio Driver HAT REV2 audio daughter board; on the S600, connect a USB sound card or a 14PIN I2S audio daughter board. Audio can also be output via HDMI when an HDMI display is connected. Select the output device and adjust the volume via the desktop settings or the command line.
 
-:::info Note
-This RDK S600 board has no audio output device connected (no audio codec/sound card). Both `aplay -l` and `arecord -l` report no soundcards; the following commands assume a board with an audio device connected.
-:::
+**Target readers**: Mode 1 Desktop edition users — developers who need to connect an audio device to output sound.
+
+**Prerequisites**: Connect an audio device according to the product; the system has `alsa-utils` preinstalled, which provides `aplay`, `arecord`, and `amixer`.
+
+**Relation to other modules**: For application-level recording and playback examples, see [Audio Application](../03_Demos/01_peripheral/03_audio.md); for codec and sound card driver debugging, see [Audio Debugging Guide](../07_Advanced_development/04_driver_development/09_driver_audio.md).
 
 ## Checking Audio Devices
 
@@ -74,10 +76,3 @@ aplay /app/res/assets/chi_sound.wav
 - Device list: `aplay -l` lists the playback devices (with an audio device connected, card/device entries such as `hw:0,0` appear; with no device, it reports `no soundcards found`).
 - Volume: `amixer scontrols` lists the controllable elements, and `amixer get Master` shows the current volume.
 - Playback: `speaker-test -t sine -f 440 -l 1` or `aplay <wav>` producing sound means the output is working.
-
-## Related Documentation
-
-- [Audio Application](../03_Demos/01_peripheral/03_audio.md)
-- [Display Configuration](./09_display_config.md)
-- [Bluetooth Configuration](./02_bluetooth_config.md)
-- [Package Management apt](./03_system_update/01_apt_usage.md)

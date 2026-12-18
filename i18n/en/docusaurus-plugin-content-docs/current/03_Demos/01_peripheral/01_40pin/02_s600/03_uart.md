@@ -9,7 +9,9 @@ description: "Usage and loopback test of the UART on the RDK S600 latching 10-PI
 # UART Application
 
 
-The RDK S600 supports UART6 and UART7 on the latching 10-PIN interface, with 3.3V IO levels.
+The J18 (10-pin latching connector) on the RDK S600 brings out 4 UARTs: 2 in the MAIN domain (UART6, UART7) and 2 in the MCU domain (UART10, UART11), with 3.3V IO levels.
+
+Among them, UART6/UART7 in the MAIN domain correspond to Linux devices `/dev/ttyS6` and `/dev/ttyS7` and can be operated with the loopback test script in this document; the 2 MCU-domain UARTs are used on the MCU side. For details, see the [UART Usage Guide](../../../../07_Advanced_development/11_mcu_development/04_mcu_uart.md).
 
 See `/app/40pin_samples/test_serial.py` for detailed information on how to use the UART.
 
@@ -33,47 +35,42 @@ Before testing, short TXD and RXD:
 
 ### Test Procedure
 
-- Run `python3 /app/40pin_samples/test_serial.py`
-- Select a serial device from the printed serial devices as the input option (/dev/ttyS0 is the system debug port; testing it is not recommended unless you fully understand its role). For example, on RDK S600 select `/dev/ttyS6` or `/dev/ttyS7` to test and press Enter to confirm, then enter the baud rate parameter:
+1. Run `python3 /app/40pin_samples/test_serial.py`
+2. Select the device to test from the printed serial devices. `/dev/ttyS0` is the system debug port, so testing it is not recommended. For example, on the RDK S600 you can select `/dev/ttyS6` or `/dev/ttyS7`. Press Enter to confirm and then enter the baud rate parameter:
 
 ```text
 root@ubuntu:/app/40pin_samples# ./test_serial.py
 List of enabled UART:
-/dev/ttyS0
-/dev/ttyS1
-/dev/ttyS2
-/dev/ttyS3
-/dev/ttyS4
-/dev/ttyS5
-/dev/ttyS6
-/dev/ttyS7
-
-Please input the UART device name to test (default /dev/ttyS0):/dev/ttyS6
-Please input the baud rate (default 115200):921600
-Serial<id=0xffff211c3850, open=True>(port='/dev/ttyS6', baudrate=921600, bytesize=8, parity='N', stopbits=1, timeout=1, xonxoff=False, rtscts=False, dsrdtr=False)
-```
-
-- After shorting TXD and RXD, if the program runs correctly it will continuously print `Send: AA55` and `Recv:  AA55`:
-
-```text
+/dev/ttyS0  /dev/ttyS1  /dev/ttyS2  /dev/ttyS3  /dev/ttyS4  /dev/ttyS5  /dev/ttyS6  /dev/ttyS7
+请输出需要测试的串口设备名(默认 /dev/ttyS0):/dev/ttyS6
+请输入波特率(默认115200):921600
+Serial<id=0xfffd7801f070, open=True>(port='/dev/ttyS6', baudrate=921600, bytesize=8, parity='N', stopbits=1, timeout=1, xonxoff=False, rtscts=False, dsrdtr=False)
 Starting demo now! Press CTRL+C to exit
+Send:  AA55
+Recv:  AA55
 Send:  AA55
 Recv:  AA55
 ```
 
-- If TXD/RXD are not shorted, nothing appears after `Recv:` (no data can be read), indicating the loopback failed:
+:::note
+The id in `Serial<id=...>` is the Python object address and differs on each run; refer to the actual output.
+:::
+
+:::warning Loopback failure
+When TXD and RXD are not shorted, nothing appears after `Recv:` (no data can be read), indicating that the loopback failed:
 
 ```text
 Starting demo now! Press CTRL+C to exit
 Send:  AA55
 Recv:
 ```
+:::
 
 ## Test Code
 
 :::caution Note
-In the device tree, the correspondence between ttyS and the uart hardware controllers is: `/dev/ttyS0` ~ `/dev/ttyS7` correspond to `uart0` ~ `uart7` respectively. The 10-pin latching interface of the RDK S600 exposes `uart6`/`uart7`, corresponding to `/dev/ttyS6` and `/dev/ttyS7`.
-For the specific pins, refer to the [Pin Definitions and Applications](./01_ext_io.md) chapter.
+In the device tree, the correspondence between ttyS and uart nodes is: `/dev/ttyS0` ~ `/dev/ttyS7` correspond to `uart0` ~ `uart7` in order. The J18 (10-pin latching connector) on the RDK S600 brings out `uart6`/`uart7`, corresponding to `/dev/ttyS6` and `/dev/ttyS7`.
+For specific pins, refer to the [Pin Definitions and Applications](./01_ext_io.md) chapter.
 :::
 
 ```python
@@ -84,7 +81,7 @@ import signal
 import os
 import time
 
-# Import the python serial library
+# 导入python串口库
 import serial
 import serial.tools.list_ports
 
@@ -94,12 +91,12 @@ def signal_handler(signal, frame):
 def serialTest():
     print("List of enabled UART:")
     os.system('ls /dev/tty[a-zA-Z]*')
-    uart_dev = input("Please input the UART device name to test (default /dev/ttyS0):").strip() or "/dev/ttyS0"
+    uart_dev = input("请输出需要测试的串口设备名(默认 /dev/ttyS0):").strip() or "/dev/ttyS0"
     if not os.path.exists(uart_dev):
         print("UART device not found: %s" % uart_dev)
         return -1
 
-    baudrate = input("Please input the baud rate (default 115200):").strip() or "115200"
+    baudrate = input("请输入波特率(默认115200):").strip() or "115200"
     if not baudrate.isdigit():
         print("Invalid baudrate: %s" % baudrate)
         return -1
@@ -133,7 +130,6 @@ if __name__ == '__main__':
         print("Serial test failed!")
     else:
         print("Serial test success!")
-
 ```
 
 ## FAQ
@@ -149,9 +145,3 @@ if __name__ == '__main__':
 **Cause**: TXD and RXD are not shorted, or the wiring is wrong, so no loopback data can be read.
 
 **Solution**: Short TXD and RXD as described in [Hardware Connection](#hardware-connection) and try again.
-
-## Related Documentation
-
-- [Pin Definitions](./01_ext_io.md)
-- [UART Driver Debugging Guide](../../../../07_Advanced_development/04_driver_development/02_driver_uart_dev.md)
-- [C/C++ Demo Programming Guide](../../../04_demo_support/02_c_cpp_build.md)

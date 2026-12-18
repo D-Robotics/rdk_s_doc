@@ -1,8 +1,10 @@
 ---
 sidebar_position: 5
+title: "Bluetooth Initialization Instructions"
+description: "Bluetooth Initialization Instructions"
 ---
 
-# Bluetooth Initialization Guide
+# Bluetooth Initialization Instructions
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope'
@@ -20,6 +22,16 @@ The development board supports connecting Bluetooth modules through USB or UART 
 |------|------|------|
 | USB Bluetooth | USB interface | Bluetooth adapter connected through a USB interface |
 | UART Bluetooth | UART serial port | Bluetooth module connected through a UART serial port (such as CYW55560) |
+
+
+<DocScope products="RDK S100">
+### Bluetooth Module Installation Diagram
+
+S100 installation diagram
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/bluetooth/s100_bt_wifi_connect.png" alt="S100 external Wi-Fi/Bluetooth combo module installation diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+</DocScope>
 
 ## Mechanism
 
@@ -41,7 +53,7 @@ The initialization script first detects USB Bluetooth (`lsusb`); if found, it lo
 
 Bluetooth initialization is managed by the `hobot-bluetooth.service` system service, which runs automatically at system startup.
 
-**Service configuration file location**: `/lib/systemd/system/hobot-bluetooth.service`
+**Service configuration file location**: `/usr/lib/systemd/system/hobot-bluetooth.service`
 
 ```ini
 [Unit]
@@ -89,52 +101,18 @@ sudo systemctl disable hobot-bluetooth
 
 The Bluetooth initialization script `/usr/bin/startbt.sh` detects and initializes Bluetooth devices in the following order:
 
-```
-┌─────────────────────────────┐
-│    Bluetooth init start     │
-└──────────────┬──────────────┘
-               │
-               ▼
-┌─────────────────────────────┐
-│    Detect USB Bluetooth     │
-│    (lsusb -t | grep btusb)   │
-└──────────────┬──────────────┘
-               │
-       ┌───────┴───────┐
-       │               │
-       ▼               ▼
-   USB detected    USB not detected
-       │               │
-       ▼               ▼
-┌──────────────┐  ┌──────────────────┐
-│ Load btusb   │  │ Detect UART BT    │
-│ driver module│  │ (/dev/ttyS1)      │
-└──────┬───────┘  └────────┬─────────┘
-       │                   │
-       │           ┌───────┴───────┐
-       │           │               │
-       │           ▼               ▼
-       │       UART detected  UART not detected
-       │           │               │
-       │           ▼               ▼
-       │    ┌──────────────┐  ┌──────────────┐
-       │    │ GPIO control │  │  Exit with   │
-       │    │ FW download  │  │    error     │
-       │    │ hciattach    │  │              │
-       │    └──────┬───────┘  └──────────────┘
-       │           │
-       └─────┬─────┘
-             │
-             ▼
-    ┌──────────────────┐
-    │ hciconfig hci0 up │
-    │ hciconfig piscan  │
-    └────────┬─────────┘
-             │
-             ▼
-    ┌──────────────────┐
-    │  Init complete   │
-    └──────────────────┘
+```mermaid
+flowchart TD
+    A["Bluetooth initialization starts"] --> B["Detect USB Bluetooth device<br/>lsusb -t | grep btusb"]
+    B --> C{"Detected?"}
+    C -->|Yes| D["Load btusb driver module"]
+    C -->|No| E["Detect UART Bluetooth<br/>/dev/ttyS1"]
+    D --> F["hciconfig hci0 up<br/>hciconfig hci0 piscan"]
+    E --> G{"Detected?"}
+    G -->|Yes| H["GPIO control<br/>Firmware download<br/>hciattach"]
+    G -->|No| I["Exit with error"]
+    H --> F
+    F --> J["Initialization complete"]
 ```
 
 ### USB Bluetooth Initialization
@@ -175,14 +153,18 @@ sleep 1
 echo 1 > /sys/class/gpio/gpio427/value
 sleep 2
 
-# 3. Download firmware
+# 3. Export the environment variables required by mbt (mandatory; otherwise mbt reports "environtment set MBT_TRANSPORT not found")
+export MBT_TRANSPORT=${UART_PORT}
+export MBT_REG_ON_GPIO=${BT_REG_GPIO}
+
+# 4. Download firmware
 mbt download /lib/firmware/cypress/CYW55560A1.hcd --autobaud3M
 mbt update_baudrate 921600
 
-# 4. Start HCI attach
+# 5. Start HCI attach
 hciattach -s 921600 /dev/ttyS1 any 921600 &
 
-# 5. Enable the Bluetooth device
+# 6. Enable the Bluetooth device
 hciconfig hci0 up
 hciconfig hci0 piscan
 ```
@@ -222,12 +204,24 @@ hciconfig hci0
 ```
 
 Example output:
-```
+
+USB Bluetooth:
+```text
 hci0:   Type: Primary  Bus: USB
         BD Address: 00:11:22:33:44:55  ACL MTU: 1021:8  SCO MTU: 64:1
         UP RUNNING PSCAN ISCAN
         RX bytes:1234 acl:0 sco:0 events:456 bytes:789
         TX bytes:987 acl:0 sco:0 commands:123 errors:0
+```
+
+UART Bluetooth (CYW55560):
+```text
+hci0:   Type: Primary  Bus: UART
+        BD Address: 28:D0:43:83:5A:D2  ACL MTU: 1021:8  SCO MTU: 64:10
+        UP RUNNING PSCAN ISCAN
+        RX bytes:1243 acl:0 sco:0 events:84 errors:0
+        TX bytes:5571 acl:0 sco:0 commands:84 errors:0
+        Manufacturer: Infineon Technologies AG (9)
 ```
 
 ### View Bluetooth Device Properties
@@ -372,8 +366,3 @@ sudo modprobe btusb
 # Start the Bluetooth service
 sudo systemctl start hobot-bluetooth
 ```
-
-## Related Documentation
-
-- [Bluetooth Configuration](../../02_System_configuration/02_bluetooth_config.md)
-- [Wi-Fi Driver Debugging Guide](../04_driver_development/11_driver_wifi.md)

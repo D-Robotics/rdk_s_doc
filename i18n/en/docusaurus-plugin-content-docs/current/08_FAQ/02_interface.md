@@ -1,5 +1,7 @@
 ---
 sidebar_position: 2
+title: "Interfaces, Peripherals, and Drivers"
+description: "Common questions and troubleshooting for interfaces, peripherals, and drivers"
 ---
 
 # Interfaces, Peripherals, and Drivers
@@ -8,9 +10,11 @@ sidebar_position: 2
 import DocScope from '@site/src/components/DocScope';
 ```
 
+## Common Questions
+
 ### 40-PIN Interface
 
-#### Q1: Does the development board support using VDD_5V on the 40-PIN header as a power input?
+#### Q1: Does the development board support using VDD_5V on the 40PIN header as a power input?
 **A:** Development boards with version V1.2 and above support this feature. You can usually confirm the version by checking the silkscreen on the PCB. Proceed with caution and verify that your board version actually supports this function. An incorrect power supply method may cause hardware damage.
 
 #### Q2: Does the development board support controlling 40-PIN GPIO interfaces using C/C++?
@@ -35,7 +39,7 @@ import DocScope from '@site/src/components/DocScope';
         * **Parity:** None
         * **Flow control:** None
     * Serial port (COM Port): Ensure you select the correct COM port recognized in Device Manager after connecting the USB-to-serial module.
-    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/interface/image-20221124200013163.png" alt="Serial terminal parameter configuration example" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/interface/image-20221124200013163.png" alt="Example of serial terminal parameter configuration" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 4.  **USB-to-serial module driver:** Ensure the driver for the USB-to-serial module is installed correctly on your PC.
 5.  **Try another serial module or USB port:** Rule out faults in the module or USB interface.
 
@@ -55,10 +59,10 @@ import DocScope from '@site/src/components/DocScope';
 4.  **Check network status:**
     * Use `ifconfig` or `ip addr` to view network interface status and IP configuration.
     * Use `route -n` to view routing table information.
-    * Use `ping <gateway IP>` to test connectivity to the gateway.
+    * Use `ping <网关IP>` to test connectivity to the gateway.
 5.  **Refer to official documentation:** For detailed network configuration steps and troubleshooting methods, refer to the "Network Configuration" section in the official documentation.
     <DocScope products="RDK S100">
-    [RDK S100 Network Configuration](../02_System_configuration/01_network_config.md)
+    [RDK S100 Network Configuration](/System_configuration/network_config)
     </DocScope>
 
 #### Q5: The development board cannot be connected remotely via SSH. What could be the cause?
@@ -68,7 +72,7 @@ import DocScope from '@site/src/components/DocScope';
     * **Troubleshooting:**
         1.  Confirm that the development board is powered on and successfully connected to the network (wired or wireless).
         2.  Confirm that you know the correct IP address of the development board.
-        3.  On your PC, try `ping <board IP address>` to see whether it responds. If ping fails, resolve the network connection issue first (check IP configuration, Ethernet cable, Wi-Fi connection, router settings, firewall, etc.).
+        3.  On your PC, try `ping <开发板IP地址>` to see whether it responds. If ping fails, resolve the network connection issue first (check IP configuration, Ethernet cable, Wi-Fi connection, router settings, firewall, etc.).
         4.  Confirm that the SSH service (`sshd`) is running on the development board. After logging in via the serial port, run `sudo systemctl status ssh` or `ps aux | grep sshd` to check. If it is not running, try starting it with `sudo systemctl start ssh`.
         5.  Check whether a firewall on your PC or in the network is blocking connections to port 22 on the development board.
     * **Reference:** [SSH Login](../01_Quick_start/03_install_os_and_setup/05_remote_login.md) section.
@@ -79,7 +83,7 @@ import DocScope from '@site/src/components/DocScope';
         1.  Carefully verify that the username you entered is correct (for example, `sunrise`, `root`, `hobot`, etc., depending on your system image and configuration).
         2.  Carefully verify that the password you entered is correct, paying attention to case sensitivity.
         3.  Try using the board's default account and password (if they have not been changed).
-    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/interface/image-20221124201544978.png" alt="SSH authentication failure example" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/interface/image-20221124201544978.png" alt="Example of SSH authentication failure" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### Q6: When using wireless networking, the connection is unstable or the transfer speed is slow. What should I do?
 **A:**
@@ -100,7 +104,7 @@ import DocScope from '@site/src/components/DocScope';
     * **Solution:** Try running the following commands to unblock WLAN:
         ```bash
         sudo rfkill unblock wlan
-        # or sudo rfkill unblock all
+        # 或者 sudo rfkill unblock all
         ```
         Then use `ifconfig -a` or `ip link show` again to check whether the interface appears.
 2.  **Driver issue:**
@@ -144,7 +148,7 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
 2.  **Load the kernel driver module:** Game controllers usually require the `joydev` kernel module. Try loading it manually:
     ```bash
     sudo modprobe joydev
-    # or sudo modprobe -a joydev (try loading all related modules)
+    # 或者 sudo modprobe -a joydev (尝试加载所有相关模块)
     ```
     After loading, check again whether `jsX` devices appear under the `/dev/input/` directory.
 3.  **Install test tools (joystick package):** To facilitate testing and using the controller, install the `joystick` package, which includes some userspace tools.
@@ -168,7 +172,7 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
     * **Port matching:** If the board has multiple MIPI CSI interfaces, ensure the camera is connected to the interface specified in your software configuration or device tree.
     * **Reference documentation:** Carefully review the "MIPI Camera" connection section in the hardware manual or quick start guide for your RDK board model to confirm connection details.
         <DocScope products="RDK S100">
-        [RDK S100 MIPI Camera](../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/01_rdk_camera_expansion_board.md)
+        [RDK S100 MIPI Camera](/Quick_start/hardware_introduction/rdk_s100/rdk_camera_expansion_board/rdk_camera_expansion_board)
         </DocScope>
 2.  **Do not hot-plug:**
     * **Never plug or unplug a MIPI camera while the development board is powered on!** Hot-plugging can easily cause short-circuit damage to the camera module or the board's MIPI interface circuit due to instantaneous current surges or incorrect pin contact order.
@@ -179,23 +183,9 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
 5.  **Camera module or FPC cable damage:** If you have checked all the factors above and still cannot detect the device, the camera module itself or the FPC cable may be physically damaged.
 6.  **Device tree configuration:** Ensure the Linux kernel device tree correctly configures the MIPI interface and the driver information for the connected camera model.
 
-#### Q12: When running a MIPI camera sample program, the error `ValueError: invalid literal for int() with base 10: b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'` occurs. How can I resolve this?
-**A:** This error message `ValueError: invalid literal for int() with base 10: b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'` usually indicates that the program tried to parse a string expected to contain only digits but received a string containing both error information and numbers mixed together. In this specific example, in `b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'`, the program may have expected to obtain only resolution-related digits (such as '1080'), but because opening the display-related device (`/dev/lt8618_ioctl`, which appears to be an HDMI-related control interface) failed, an error message was returned instead.
-
-**Main causes and solutions:**
-* **Insufficient permissions:** Many operations that interact directly with hardware (such as opening device nodes and configuring display parameters) require root privileges. If you run the sample program as a regular user (such as `sunrise`), opening the device may fail due to insufficient permissions.
-    * **Solution:** Try running the sample program with root privileges using `sudo`:
-        ```bash
-        sudo python3 mipi_camera.py
-        ```
-* **Dependent display device not ready or misconfigured:**
-    * `lt8618` appears to be the model of an HDMI transmitter chip. If the sample program depends on this HDMI output device and the device fails to initialize correctly or is occupied by another program, this error may also occur.
-    * Ensure the HDMI display is connected correctly and recognized by the system (if the sample requires HDMI output).
-    * Check the related kernel log (`dmesg`) for errors related to `lt8618` or display initialization.
-
 ### Display Interface
 
-#### Q13: What resolutions does the development board's HDMI interface support?
+#### Q12: What resolutions does the development board's HDMI interface support?
 **A:** The specific resolution types supported by the HDMI interface on RDK development boards vary depending on the **board model, SoC model, and the RDK OS system version running on the board**.
 * **General support:** Most RDK boards support at least some common resolutions, such as:
     * 1920x1080 (1080p) @ 60Hz/50Hz/30Hz
@@ -212,3 +202,200 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
     3.  **`srpi-config` tool:** In some RDK system versions, the `srpi-config` tool may allow you to view or configure HDMI output resolution.
 
     If you encounter compatibility issues with a specific display, in addition to checking resolution, consider whether the board can correctly parse the display's EDID information.
+
+<DocScope products="RDK S100">
+
+### GPIO Expansion Chip
+
+#### Q13: Are GPIO0–GPIO9 on the 40PIN header native SoC pins? What are the limitations for high-speed toggling or precise timing?
+**A:** No, they are not native pins. On the S100 40PIN header, `40PIN_GPIO0_3V3` through `40PIN_GPIO9_3V3` (10 GPIOs in total) are **provided by an onboard GPIO expansion IC (TPT2955x series, I2C interface)** and are not SoC-native GPIOs. The IC has internal 100K pull-up resistors by default.
+* **Speed limitation:** The expansion IC is controlled over the I2C bus (`i2c-0`, slave address `0x27`). Every level toggle requires an I2C transfer, and the measured toggle rate is far lower than native GPIO, so it cannot be used for microsecond-level precise timing or bit-bang protocols.
+* **Use cases:** LED indication, button detection, low-speed chip-select/reset control, and other outputs or inputs that are not sensitive to speed.
+* **High-performance alternatives:**
+    * For **hardware PWM** output, use the `LPWM1` pin on the 40PIN header (Pin 32/33, a SoC-native LPWM controller).
+    * For GPIO with higher toggle speed, use SoC-native multiplexed pins on the 40PIN header (for example, pins related to `SPI0`, `I2C4`/`I2C5`, and `PCM0` can be multiplexed as GPIO).
+* **Verification method:** Run the following commands on the board to view the gpiochip corresponding to the expansion chip:
+    ```bash
+    # 查看所有 gpiochip 及其 base/数量
+    ls /sys/class/gpio/
+    for c in /sys/class/gpio/gpiochip*/; do echo "$c: $(cat $c/label)"; done
+    ```
+    The gpiochip whose label is `tpt29555a` (base 407, 16 channels) is the expansion chip for 40PIN GPIO0–GPIO9 (`gpio-line-names` are `40PIN_GPIO0`…`40PIN_GPIO9`).
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+### Serial Port Resources and Occupancy
+
+#### Q14: Why can't /dev/ttyS1 be opened or read, and which serial ports can be used to connect my own devices?
+**A:** The serial port resources on S100 are fixed. `/dev/ttyS1` has a dedicated purpose, and using it arbitrarily will break Bluetooth functionality:
+* **Ownership of each serial port (measured on S100):**
+
+    | Device Node | Ownership | Can connect external devices |
+    | --- | --- | --- |
+    | `/dev/ttyS0` | Debug console (console=ttyS0) | No |
+    | `/dev/ttyS1` | Bluetooth (occupied by `hciattach` used by the `hobot-bluetooth` service) | No |
+    | `/dev/ttyS2` | Disabled by default (placeholder node; `/proc/tty/driver/serial` shows `uart:unknown`) | Available after enabling in DTS |
+    | `/dev/ttyS3` | Disabled by default (placeholder node) | Available after enabling in DTS |
+
+* **Signs that `ttyS1` is occupied:** While the Bluetooth service is running, `fuser /dev/ttyS1` shows the `hciattach` process; if your own program opens this serial port for read/write at this time, it will interfere with Bluetooth traffic.
+* **Correct way to connect external serial devices:**
+    1. Use **UART2** on the 40PIN header (`UART2_TX_3V3`/`UART2_RX_3V3`, multiplexed with I2C5 and switched via SW6 DIP switch) with examples such as `test_serial.py`; see [UART Example Documentation](/Demos/peripheral/01_40pin/s100/uart).
+    2. Serial ports that are disabled by default (such as `/dev/ttyS2`) can only be used after modifying the device tree to enable them and configuring pinctrl (when not enabled, running `stty -F /dev/ttyS2` reports `Input/output error`); see [UART Driver Development Documentation](/Advanced_development/driver_development/driver_uart_dev).
+* **Troubleshooting commands:**
+    ```bash
+    # 看串口是否被占用
+    fuser /dev/ttyS1
+    # 看蓝牙服务是否在用 ttyS1
+    systemctl status hobot-bluetooth
+    ps aux | grep hciattach
+    ```
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+### Bluetooth and Wireless Modules
+
+#### Q15: When running the mbt command manually, it reports environtment set MBT_TRANSPORT not found. How do I fix this?
+**A:** The `mbt` tool depends on two environment variables. If they are not exported, it exits with an error directly:
+```bash
+export MBT_TRANSPORT=/dev/ttyS1      # mbt 通信的 UART 端口
+export MBT_REG_ON_GPIO=427           # 蓝牙模组使能/复位 GPIO
+```
+After exporting them, run commands such as `mbt download` and `mbt update_baudrate`. The system-provided `startbt.sh` already contains these two export lines, so automatic service initialization is unaffected; you only need to export them yourself when running mbt manually. For the complete manual initialization process, see [Bluetooth Initialization Instructions](/Advanced_development/system_software/bluetooth_init).
+
+#### Q16: I plugged in a USB wireless receiver, but Bluetooth still does not respond. Is it a board problem?
+**A:** First confirm whether the inserted device is a **Bluetooth dongle** or a **2.4G wireless keyboard/mouse receiver**; they look similar but are completely different:
+* **How to identify:** After inserting it, run `lsusb` and check the device's Class field:
+    ```bash
+    lsusb
+    ```
+    * **Bluetooth dongle:** Class is `e0` (Wireless Controller); after insertion it is taken over by the `btusb` driver and creates `hci0`.
+    * **2.4G keyboard/mouse receiver:** Class is `03` (HID), bound to the `usbhid` driver, and only used for its own keyboard/mouse communication. It is unrelated to the Bluetooth stack and **does not trigger any Bluetooth initialization**.
+* **Board-side verification:** The S100 kernel includes the `btusb` driver module. A standard Bluetooth dongle with Class e0 can be recognized when inserted, with no additional driver installation required.
+* **S100 onboard module:** S100 connects an external Wi-Fi/Bluetooth combo module (AzureWave CYW55560) through the J17 M.2 Key E interface. Bluetooth uses UART rather than USB, so it does not occupy a USB port and does not require a USB dongle.
+
+#### Q17: hci0 fails to start, and the hobot-bluetooth service keeps hanging or restarting repeatedly. What should I do?
+**A:** Bluetooth on S100 runs over UART (M.2 Key E combo module), so a stuck service is basically a module hardware link issue:
+1.  **Confirm the module is seated:** Check whether the Wi-Fi/Bluetooth combo module in the J17 M.2 Key E slot is inserted tightly, whether the fixing screw is tightened, and whether both antennas are connected properly (U.FL connectors loosen easily).
+2.  **Check where the service is stuck:**
+    ```bash
+    systemctl status hobot-bluetooth
+    journalctl -u hobot-bluetooth -e
+    ```
+    * Stuck at `mbt download ... CYW55560A1.hcd` retrying repeatedly: the firmware download cannot complete and the module does not respond, which basically means the module is not connected properly or is damaged.
+    * `hciattach` starts but `hciconfig hci0 up` fails: check `dmesg | grep -iE "hci|ttyS1"`.
+3.  **Output when the module is normal:** The service log shows `[BT_INIT] UART Bluetooth initialized`, and `hciconfig` displays `hci0 ... UP RUNNING PSCAN ISCAN`, `Bus: UART`.
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+### USB Interface (Multiple Devices)
+
+#### Q18: Can two USB cameras be used at the same time?
+**A:** Yes, but you need to limit the bandwidth usage of the `uvcvideo` driver; otherwise the second camera may fail to enumerate or work unstably:
+```bash
+rmmod uvcvideo
+modprobe uvcvideo quirks=128
+```
+After this, connect the two USB cameras. For detailed connection steps and restrictions, see the dual-camera FAQ in [USB Camera Example Documentation](/Demos/peripheral/camera/usb_camera).
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+### IMU
+
+#### Q19: In /dev/iio:deviceX, how do I distinguish the accelerometer from the gyroscope?
+**A:** The ICM42688 on the S100 camera expansion board is under the IIO subsystem. The gyroscope and accelerometer of the same chip are **two independent IIO devices**:
+* **How to identify:**
+    ```bash
+    ls /dev/iio:device*
+    cat /sys/bus/iio/devices/iio:device0/name
+    cat /sys/bus/iio/devices/iio:device1/name
+    ```
+    Measured mapping (S100 + ICM42688):
+    * `iio:device0` — gyroscope (`icm42688-gyro`)
+    * `iio:device1` — accelerometer (`icm42688-accel`)
+    * `iio:device2` — fsync (`icm42688-fsync`)
+* **Direct data reading:** Use the `sample_imu_iio` example program; the `-n` option selects the module model (for example, `-n icm42688`). For usage, see [IMU Example Documentation](/Demos/peripheral/imu/s100_imu).
+
+#### Q20: Running sample_imu_input reports No such file or directory. How do I troubleshoot this?
+**A:** This example relies on the input event node exposed by the driver. This error generally means **the IMU model on the current board does not use the input reporting path**:
+1.  **Confirm the input event node:**
+    ```bash
+    ls /dev/input/
+    cat /proc/bus/input/devices
+    ```
+    If no IMU-related event device can be found, the current IMU (such as ICM42688) uses the IIO path; use `sample_imu_iio` instead.
+2.  **Distinguish the two reading methods:**
+    * IIO method (`/dev/iio:deviceX`): suitable for IMUs reported through the IIO subsystem, such as ICM42688.
+    * input method (`/dev/input/eventX`): relies on the driver reporting data as MSC events; actual support depends on the module.
+3.  **Detailed description:** See [IMU Example Documentation](/Demos/peripheral/imu/s100_imu).
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+### Expansion Interfaces and Self-Locking Connectors
+
+#### Q21: Can DuPont wires be plugged directly into the S600 expansion interfaces?
+**A:** No. The S600 expansion interfaces (two 10-pin, one 12-pin, and one 14-pin) are all **1.25mm pitch self-locking wire-to-board connectors** (such as the Xingkun X1251WRS series):
+* **Wiring method:** Use matching self-locking plugs (housing + crimp terminals) and crimp wires before plugging in. DuPont wires (2.54mm pitch) do not match physically and cannot be inserted directly.
+* **Advantages of the self-locking structure:** The plug locks automatically after insertion, preventing loosening due to vibration or pulling, which suits motion scenarios such as robots.
+* **Note the voltage level:** When the PCM pins on J19 (PCM+I2C) are multiplexed as GPIO, they are at **1.8V level**. Before wiring, confirm that the external device's level matches; never connect 5V.
+
+#### Q22: The GPIO example runs, but nothing is printed on the serial port and the pin level does not change. Is this a program problem?
+**A:** In most cases, it is not a program problem but a wiring or voltage-level issue:
+1.  **The example itself prints nothing:** Examples such as `simple_out.py` only toggle the output pin level and print no content; `simple_input.py`, `button_led.py`, etc. print only when the **input level changes**, and produce no output when the level does not change.
+2.  **Input pin floating:** When floating, the level is uncertain and readings jump randomly or do not change. Connect it to a defined level (GND or 1.8V); note that the S600 expansion interfaces do not provide a 1.8V power output, so you need to supply it from `VDDIO_MCU_1V8` on J15.
+3.  **No measurement point on output pins:** Connect a multimeter (with the other lead to GND) or an LED to the output pin to observe 0V/1.8V transitions.
+4.  **Prompt says the pin is already occupied:** The GPIO is being used by another process; end the occupying process and retry. When the example exits, it automatically calls `GPIO.cleanup()` to release the pin.
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+### CAN Interface
+
+#### Q23: Do I need to connect an external 120Ω termination resistor for the S600 CAN bus?
+**A:** No. S600 controls whether the onboard 120Ω termination resistors are connected through DIP switches:
+* **MCU domain CAN (J16, 12-Pin, 5 channels):** SW6 DIP switches control the 120Ω resistors of MCU-CAN1 to CAN5 respectively. ON = connected, OFF = disconnected.
+* **MAIN domain CAN (J17, 10-Pin, 4 channels):** SW7 DIP switches control the 120Ω resistors of MAIN-CAN1 to CAN4 respectively.
+* **Typical usage:** Set the DIP switches at both ends of the bus to ON (termination resistors connected) and keep intermediate nodes OFF. Design the number of nodes and topology according to the CAN specification.
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+### IMU (RDK S600)
+
+#### Q24: The IMU is not detected on S600 and the program exits directly. What should I do, and how do I read a non-default model?
+**A:** The S600 IMU (BMI088) is located on the **MCU Port expansion board** and communicates over the SPI-13 bus:
+* **Not detected (`Error: init IMU 'bmi08x' failed !!! Quit Now`):**
+    1. Confirm that the MCU Port expansion board is connected correctly (the LINK green LED on the expansion board stays on to indicate normal connection and 5V power supply).
+    2. Check whether `iio:device*` nodes exist under `/sys/bus/iio/devices/` to confirm that the IIO driver is loaded.
+* **Reading a non-default model:** The program uses `bmi08x` by default. Other models (such as ICM42688) are specified with the `-n` parameter; supported values are `bmi08x`, `icm42688-gyro`, and `icm42688-accel`.
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+### PCIe and Peripherals
+
+#### Q25: After S600 boots, the NVMe drive or PCIe devices are unavailable, and dmesg reports a boardid-related error. What could be the cause?
+**A:** This is a typical symptom of the S600 board-level boardid mechanism not matching:
+* **Symptom:** The PCIe driver `hobot-pcie-rc` is not loaded automatically, and `dmesg` shows `Unsupported boardid:0x..., PCIE not Initialized!`.
+* **Cause:** The boardid value does not match a branch registered in `hobot-loadko.sh`. This commonly happens when the boardid after hardware customization has not been registered, or when the boardid registered on the MCU, U-Boot, and Kernel sides is inconsistent.
+* **Troubleshooting steps:**
+    ```bash
+    # 1. 查看实际 boardid
+    cat /sys/class/boardinfo/adc_boardid
+    # 2. 对比 SBL/U-Boot 日志中打印的 boardid，判断三侧是否一致
+    ```
+* **Solution:** Add the branch for the custom boardid in `hobot-loadko.sh`, or correct the boardid definitions on all three sides. For details, see [RDK S600 Hardware Bring-Up](/Advanced_development/board_bringup/rdk_s600_bringup).
+
+</DocScope>

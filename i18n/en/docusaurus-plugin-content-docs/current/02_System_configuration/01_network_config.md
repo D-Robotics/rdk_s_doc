@@ -40,11 +40,11 @@ The factory default accounts and network of the development board are as follows
  By default, `NetworkManager + Netplan` is used to manage the network. For other platforms, please refer to the corresponding system documentation.
 
 <DocScope products="RDK S100">
-  - The `RDK S100` root file system is built on Ubuntu-22.04 and does not support enabling or disabling network interfaces using ifup/ifdown by default.
+  - The `RDK S100` root file system is built on Ubuntu 22.04 and does not support enabling or disabling network interfaces using ifup/ifdown by default.
 </DocScope>
 
 <DocScope products="RDK S600">
-  - The `RDK S600` root file system is built on Ubuntu-24.04 and does not support enabling or disabling network interfaces using ifup/ifdown by default.
+  - The `RDK S600` root file system is built on Ubuntu 24.04 and does not support enabling or disabling network interfaces using ifup/ifdown by default.
 </DocScope>
 
 :::
@@ -95,7 +95,7 @@ For more information on configuration fields, please refer to:
 [Ubuntu Manpage: NetworkManager](https://networkmanager.dev/docs/api/latest/nmcli.html)
 
 :::tip Note
-The `RDK S100` desktop version uses the `NetworkManager + Netplan` network framework by default. After saving configurations via GUI or `nmcli`, the configurations are written to `/etc/NetworkManager/system-connections/`.
+The desktop version uses the `NetworkManager + Netplan` network framework by default. After saving configurations via GUI or `nmcli`, the configurations are written to `/etc/NetworkManager/system-connections/`.
 
 You can also directly edit the `.nmconnection` files in this directory; after editing, run `sudo nmcli connection reload` and `sudo nmcli connection up [connection_name]` to apply the configuration.
 :::
@@ -110,28 +110,28 @@ In the desktop environment, static IP and DNS can also be configured via the `Ne
 
 1. After entering the desktop, click the bottom-left corner to open the application list, select the `settings` application, and select `Network` in the window that pops up.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-show-app.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-show-app.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 2. `Ethernet (eth0)` and `Ethernet (eth1)` correspond to different physical network port configurations respectively. The correspondence between configuration and physical ports is as follows:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-phy-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-phy-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-sel-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-sel-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 3. Taking the modification of `Ethernet (eth1)` as an example, click the gear icon in the options to the right of the modify button, select `IPv4` in the window that pops up, choose `Manual` for manual configuration, and enter the `IP` address, mask, and gateway in the `Addresses` field below.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image_set_static_ip.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image_set_static_ip.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-4. Scroll down and enter the DNS configuration in the DNS field below.
+4. Scroll down and enter the DNS configuration in the **DNS** field below.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image_set_static_dns.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image_set_static_dns.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-5. To configure multiple IP addresses for one network interface, taking `Ethernet (eth1)` as an example, click the plus sign on the right. The IP address configuration is consistent with steps 3 and 4. After completing the configuration, make sure to select `eth1_cfg` so that the `√` option appears.
+5. To configure multiple IP addresses for one network interface, taking `Ethernet (eth1)` as an example, click the plus sign on the right. The IP address configuration is consistent with steps 3 and 4. After completing the configuration, confirm that `eth1_cfg` is selected.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/image-sel_nmcli_netplan.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/image-sel_nmcli_netplan.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-If there is no network configuration entry in the configuration file under the /etc/netplan/ directory, the configuration interface is as follows.
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/image-sel_nmcli_only.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   If there is no network configuration entry in the configuration file under the `/etc/netplan/` directory, the configuration interface is as follows.
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/image-sel_nmcli_only.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -141,32 +141,32 @@ If there is no network configuration entry in the configuration file under the /
 
 1. After entering the desktop, click the bottom-left corner to open the application list, select the `settings` application, and select `Network` in the window that pops up.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-show-app.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-show-app.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 2. `Ethernet (eth0)`, `Ethernet (eth1)`, `Ethernet (eth2)`, and `Ethernet (eth3)` correspond to different physical network port configurations respectively. The correspondence between configuration and physical ports is as follows:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-phy-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-phy-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-sel-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-sel-eth.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 3. Taking the modification of `Ethernet (eth1)` as an example, click the gear icon in the options to the right of the modify button, select `IPv4` in the window that pops up, choose `Manual` for manual configuration, and enter the `IP` address, mask, and gateway in the `Addresses` field below.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image_set_static_ip.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image_set_static_ip.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-4. Enter the DNS configuration in the DNS field below.
+4. Enter the DNS configuration in the **DNS** field below.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image_set_static_dns.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image_set_static_dns.png" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-5. To configure multiple IP addresses for one network interface, taking `Ethernet (eth1)` as an example, click the plus sign on the right. The IP address configuration is consistent with steps 3 and 4. After completing the configuration, make sure to select `eth1_cfg` so that the `√` option appears.
+5. To configure multiple IP addresses for one network interface, taking `Ethernet (eth1)` as an example, click the plus sign on the right. The IP address configuration is consistent with steps 3 and 4. After completing the configuration, confirm that `eth1_cfg` is selected.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-sel_ok.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-sel_ok.jpg" alt="Illustration of modifying static IP and DNS configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
 
 ## Wireless Network
 
-The development board needs to be equipped with a wireless Wi-Fi module and runs in Station mode by default. Soft AP mode is currently unavailable; the Station mode usage is described below.
+The development board needs an external wireless Wi-Fi module and runs in Station mode by default. The following describes how to use Station mode and Soft AP mode.
 
 ### Station Mode
 
@@ -202,9 +202,46 @@ In Station mode, the development board acts as a client, connecting to the route
 
 ### Soft AP Mode
 
+<DocScope products="RDK S600" versions=">= 5.1.1">
+
+S600 5.1.1 and later versions support dual Wi-Fi (`wlan0`, `wlan1`), where `wlan1` can serve as an AP hotspot and `wlan0` can simultaneously serve as a Station connecting to other hotspots. Use NetworkManager's `nmcli` to enable a hotspot without installing hostapd.
+
+#### Enabling the AP Hotspot
+
+Take enabling a 2.4G AP hotspot on `wlan1` (SSID `s600-wifi`, password `12345678`) as an example:
+
+```shell
+sudo nmcli device wifi hotspot ifname wlan1 con-name wifi-hotspot ssid s600-wifi password 12345678 band bg channel 6
+```
+
+- `band bg` indicates the 2.4G band; for a 5G hotspot, change `band bg channel 6` to `band a channel 36`.
+- After enabling, run `iw dev wlan1 info` to see that the type of `wlan1` becomes `AP`; run `ifconfig wlan1` to view the hotspot address. NetworkManager assigns `10.42.0.1` to the AP by default.
+- Other devices (a phone, a PC, or another development board) can access the network by scanning for the hotspot and entering the password.
+
+#### Disabling the AP Hotspot and Switching Back to Station
+
+```shell
+sudo nmcli connection down wifi-hotspot
+sudo nmcli device wifi connect "SSID" "password" ifname wlan1
+```
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
 :::tip
 Wi-Fi AP mode is currently unavailable and is being continuously updated.
 :::
+
+</DocScope>
+
+<DocScope products="RDK S600" versions="< 5.1.1">
+
+:::tip
+Wi-Fi AP mode is currently unavailable and is being continuously updated.
+:::
+
+</DocScope>
 
 <!-- The development board's wireless network runs in Station mode by default. If you need to use Soft AP mode, follow the steps below to configure it.
 
@@ -364,9 +401,48 @@ Wi-Fi AP mode is currently unavailable and is being continuously updated.
     wifi_connect "WiFi-Test" "12345678"
     ``` -->
 
+<DocScope products="RDK S600" versions=">= 5.1.1">
+
+### Dual Wi-Fi
+
+The wireless module of S600 5.1.1 and later versions supports two Wi-Fi interfaces: `wlan0` and `wlan1`, which can work simultaneously. There are two common usage modes:
+
+- **Dual Station**: `wlan0` and `wlan1` each connect to a hotspot;
+- **Station + AP**: `wlan0` serves as a Station connecting to a hotspot, and `wlan1` serves as an AP hotspot (see [Soft AP Mode](#soft-ap-mode)).
+
+View the two Wi-Fi devices:
+
+```shell
+iw dev
+```
+
+#### Using Dual Station
+
+Connect each interface to a hotspot (either 2.4G or 5G):
+
+```shell
+sudo nmcli device wifi connect "TP-LINK_F95A" password "Admin123##" ifname wlan0
+sudo nmcli device wifi connect "TP-LINK_F95A" password "Admin123##" ifname wlan1
+```
+
+After confirming that both interfaces have obtained IP addresses, run `ping -I wlan0 <网关>` and `ping -I wlan1 <网关>` respectively to verify connectivity (replace `<网关>` with the actual gateway IP obtained by each interface).
+
+#### Using Station + AP
+
+`wlan0` serves as a Station connecting to a hotspot, and `wlan1` serves as an AP hotspot:
+
+```shell
+sudo nmcli device wifi connect "TP-LINK_F95A" password "Admin123##" ifname wlan0
+sudo nmcli device wifi hotspot ifname wlan1 con-name wifi-hotspot ssid s600-wifi password 12345678 band bg channel 6
+```
+
+After enabling, run `iw dev wlan0 info` and `iw dev wlan1 info` to see `type station` and `type AP` respectively, indicating that `wlan0` is a Station and `wlan1` is an AP.
+
+</DocScope>
+
 ## DNS Service
 
-DNS (Domain Name Server) performs the translation between domain names and IP addresses.
+DNS (Domain Name System) performs the translation between domain names and IP addresses.
 
 DNS on RDK OS is managed centrally by NetworkManager. `/etc/resolv.conf` is
 automatically generated by NetworkManager (the file header is `# Generated by NetworkManager`).
@@ -431,11 +507,11 @@ Similar to modifying the static `IP`, the steps to modify the `Proxy` configurat
 
 2. Scroll down and click the gear icon of `Network Proxy` to enter the configuration.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-proxy.jpg" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-proxy.jpg" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 3. Fill in the required configuration in the window that pops up.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-proxy_set.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s100/image-proxy_set.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -449,17 +525,17 @@ Similar to modifying the static `IP`, the steps to modify the `Proxy` configurat
 
 2. Select `Proxy` and click to enter the configuration.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy.jpg" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy.jpg" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 3. Fill in the required configuration in the window that pops up.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy_set_0.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy_set_1.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy_set_0.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/gui_network_config/s600/image-proxy_set_1.png" alt="Illustration of modifying Proxy configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
 :::tip
-For system software package upgrades and major version/firmware updates, see [System Update](./03_system_update/02_upgrade_firmware.md).
+For system software package upgrades and major version/firmware updates, see [System Update](./03_system_update/01_upgrade_methods.md).
 :::
 
 ## Verification
@@ -487,11 +563,3 @@ For system software package upgrades and major version/firmware updates, see [Sy
 **Cause**: The DNS server is not configured or is unreachable.
 
 **Solution**: Check whether `/etc/resolv.conf` has a DNS entry; if not, add one through NetworkManager or `nmcli con mod` (for example `223.5.5.5` and `8.8.8.8`).
-
-## Related Documentation
-
-- [Bluetooth Configuration](./02_bluetooth_config.md)
-- [System Update](./03_system_update/02_upgrade_firmware.md)
-- [Remote Login](../01_Quick_start/03_install_os_and_setup/05_remote_login.md)
-- [Wi-Fi Driver Debug Guide](../07_Advanced_development/04_driver_development/11_driver_wifi.md)
-- [Ethernet](../07_Advanced_development/04_driver_development/16_driver_ethernet/01_ethernet.md)

@@ -1,12 +1,16 @@
 ---
 sidebar_position: 2
+title: "hrut_boardid"
+description: "Usage of the RDK command hrut_boardid"
 ---
 
 # hrut_boardid
 
-The **hrut_boardid** command is used to retrieve the ID of the current development board (different development boards have different IDs).
+The **hrut_boardid** command is used to get the ID of the current development board (different development boards have different IDs).
 
-> ⚠️ The board ID affects hardware initialization during boot—please configure it with caution.
+:::warning Caution
+The board ID affects hardware initialization during boot, so set it with caution.
+:::
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
@@ -14,43 +18,43 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Syntax
 
-```
+```text
 hrut_boardid
 ```
 
 ## Common Commands
 
-Get the current board ID:
+Get the ID of the current development board:
 
 <DocScope products="RDK S100">
 
-```
+```shell
 root@ubuntu:~# hrut_boardid
 0x6A84
 ```
 
-Output explanation:
-```
+Output description:
+```text
 0x   6A          8             4
      ^^          ^             ^
      ||          |             |
-  Chip ID   Board Power Design   Board Design Version
+  芯片代号   板级电源设计   板级设计版本
 ```
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-```
+```shell
 root@ubuntu:~# hrut_boardid
 0x5131310
 ```
 
-Output explanation:
-```
+Output description:
+```text
 0x   5131310
      ^^^^^^^
-  S600 Carrier Board ID
+  S600 载板硬件编号（Board Id）
 ```
 
 </DocScope>

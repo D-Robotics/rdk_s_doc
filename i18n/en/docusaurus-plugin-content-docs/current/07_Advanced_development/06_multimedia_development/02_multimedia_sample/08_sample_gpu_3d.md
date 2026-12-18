@@ -152,8 +152,3 @@ Result description:
 **Cause**: OpenCL is for general-purpose computing (no window), while OpenGL ES is for graphics rendering (requires a display).
 
 **Solution**: Use OpenCL for image/data processing tasks; use OpenGL ES for tasks that need to render to the screen/window.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

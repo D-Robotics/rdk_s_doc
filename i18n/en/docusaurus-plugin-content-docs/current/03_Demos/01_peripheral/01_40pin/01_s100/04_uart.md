@@ -12,19 +12,18 @@ description: "Usage and loopback test of UART2 on the RDK S100 40-pin header"
 import DocScope from '@site/src/components/DocScope';
 ```
 
-The RDK S100 supports UART2 on the 40-pin, not enabled by default, with physical pin numbers 8 and 10 and 3.3V IO levels.
+The RDK S100 supports UART2 on the 40-pin header, with physical pin numbers 8 and 10 and 3.3V IO levels. These pins are multiplexed with I2C5 and are used as I2C5 by default; to use UART2, you must disable I2C5.
 
 :::info
 
-On the 40-pin header, you need to toggle the DIP switch to select between UART2 and I2C5. See the figure below for the details:
+On the 40-pin header, you need to toggle the DIP switch to select whether to use UART2 or I2C5. See the figure below for details:
 
-<!-- TODO(F1): uart/i2c diagram reuses audio3.png; likely the wrong schematic, replace with the correct one -->
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="UART application diagram" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-After toggling the DIP switch, you also need to modify the device tree file. The path and modification method are as follows:
+After toggling the DIP switch, you also need to modify the device tree file. The modification path and method are as follows:
 
 ```text
-/*kernel/arch/arm64/boot/dts/hobot/drobot-s100-soc.dtsi*/
+/* source/hobot-drivers/kernel-dts/drobot-s100-soc.dtsi */
 uart2: uart@394C0000 {
         power-domains = <&scmi_smc_pd PD_IDX_LSPERI_TOP>;
         compatible = "snps,dw-apb-uart";
@@ -59,44 +58,45 @@ Connect TXD and RXD together on the hardware, then run the test program to perfo
 
 ### Hardware Connection
 
-Connect TXD and RXD directly together on the hardware with a jumper cap:
+Connect TXD and RXD together with a jumper cap:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/03_40pin_user_guide/image/40pin_user_guide/image-rdk_s100_uart.png" alt="UART loopback test: TXD and RXD shorted with a jumper cap" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ### Test Procedure
 
 
-- Run `python3 /app/40pin_samples/test_serial.py`
-- Select a serial device from the printed serial devices as the input option (/dev/ttyS0 is the system debug port; testing it is not recommended unless you fully understand its role). For example, on RDK S100 select `/dev/ttyS2` to test and press Enter to confirm, then enter the baud rate parameter:
+1. Run `python3 /app/40pin_samples/test_serial.py`
+2. Select the device to test from the printed serial devices. `/dev/ttyS0` is the system debug port, so testing it is not recommended. For example, on the RDK S100 you can select `/dev/ttyS2`. Press Enter to confirm and then enter the baud rate parameter:
 
 ```text
 root@ubuntu:/app/40pin_samples# ./test_serial.py
 List of enabled UART:
-/dev/ttyS0
-/dev/ttyS1
-/dev/ttyS2
-/dev/ttyS3
-
-Please input the UART device name to test (default /dev/ttyS0):/dev/ttyS2
-Please input the baud rate (default 115200):921600
-Serial<id=0x7f819dcac0, open=True>(port='/dev/ttyS2', baudrate=921600, bytesize=8, parity='N', stopbits=1, timeout=1, xonxoff=False, rtscts=False, dsrdtr=False)
-```
-
-- After shorting TXD and RXD, if the program runs correctly it will continuously print `Send: AA55` and `Recv:  AA55`:
-
-```text
+/dev/ttyS0  /dev/ttyS1  /dev/ttyS2  /dev/ttyS3
+请输出需要测试的串口设备名:/dev/ttyS2
+请输入波特率(9600,19200,38400,57600,115200,921600):921600
+Serial<id=0xffff9d85c190, open=True>(port='/dev/ttyS2', baudrate=921600, bytesize=8, parity='N', stopbits=1, timeout=1, xonxoff=False, rtscts=False, dsrdtr=False)
 Starting demo now! Press CTRL+C to exit
+Send:  AA55
+Recv:  AA55
 Send:  AA55
 Recv:  AA55
 ```
 
-- If TXD/RXD are not shorted, nothing appears after `Recv:` (no data can be read), indicating the loopback failed:
+:::note
+The id in `Serial<id=...>` is the Python object address and differs on each run; refer to the actual output.
+:::
+
+:::warning Loopback failure
+When TXD and RXD are not shorted, nothing appears after `Recv:` (no data can be read), indicating that the loopback failed:
 
 ```text
 Starting demo now! Press CTRL+C to exit
 Send:  AA55
 Recv:
+Send:  AA55
+Recv:
 ```
+:::
 
 ## Test Code
 
@@ -108,7 +108,7 @@ import signal
 import os
 import time
 
-# Import the python serial library
+# 导入python串口库
 import serial
 import serial.tools.list_ports
 
@@ -118,20 +118,13 @@ def signal_handler(signal, frame):
 def serialTest():
     print("List of enabled UART:")
     os.system('ls /dev/tty[a-zA-Z]*')
-    uart_dev = input("Please input the UART device name to test (default /dev/ttyS0):").strip() or "/dev/ttyS0"
-    if not os.path.exists(uart_dev):
-        print("UART device not found: %s" % uart_dev)
-        return -1
+    uart_dev= input("请输出需要测试的串口设备名:")
 
-    baudrate = input("Please input the baud rate (default 115200):").strip() or "115200"
-    if not baudrate.isdigit():
-        print("Invalid baudrate: %s" % baudrate)
-        return -1
+    baudrate = input("请输入波特率(9600,19200,38400,57600,115200,921600):")
     try:
         ser = serial.Serial(uart_dev, int(baudrate), timeout=1) # 1s timeout
     except Exception as e:
-        print("open serial failed: %s" % e)
-        return -1
+        print("open serial failed!\n")
 
     print(ser)
 
@@ -157,7 +150,6 @@ if __name__ == '__main__':
         print("Serial test failed!")
     else:
         print("Serial test success!")
-
 ```
 
 ## FAQ
@@ -173,9 +165,3 @@ if __name__ == '__main__':
 **Cause**: TXD and RXD are not shorted, or the wiring is wrong, so no loopback data can be read.
 
 **Solution**: Short TXD and RXD as described in [Hardware Connection](#hardware-connection) and try again.
-
-## Related Documentation
-
-- [Pin Definitions](./01_40pin_define.md)
-- [UART Driver Debugging Guide](../../../../07_Advanced_development/04_driver_development/02_driver_uart_dev.md)
-- [C/C++ Demo Programming Guide](../../../04_demo_support/02_c_cpp_build.md)

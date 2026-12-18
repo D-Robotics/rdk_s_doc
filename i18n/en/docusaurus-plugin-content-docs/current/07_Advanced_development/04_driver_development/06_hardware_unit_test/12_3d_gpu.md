@@ -1,12 +1,70 @@
 ---
 sidebar_position: 12
+title: "3D GPU Performance Testing"
+description: "3D GPU Performance Testing"
 ---
 
 # 3D GPU Performance Testing
 
+## Features Overview
+
+3D GPU performance testing evaluates GPU performance under different computing and rendering workloads. The GPU on RDK platforms is the ARM Mali-G78AE. For different GPU application scenarios, common tests fall into two categories: rendering performance tests and compute performance tests. This chapter uses `glmark2` and `clpeak` respectively for evaluation.
+
+<DocScope products="RDK S100">
+
+The RDK S100 GPU is Mali-G78AE, configured with 2 Compute Units and an operating frequency of 800 MHz. You can view GPU information with the following command:
+
+```bash
+cat /sys/class/misc/mali0/device/gpuinfo
+```
+
+:::note
+Neither `glmark2-es2-wayland` nor `clpeak` is pre-installed on the board. Obtain them as described in "Preparation" and "Code Location" below: if the board has network access, use `apt install` / `git clone` directly; if the board is offline, download them on a host, then push and install/compile them via adb. The example commands and results in this chapter use RDK S100 as the reference.
+:::
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+The RDK S600 GPU is Mali-G78AE, configured with 4 Compute Units and an operating frequency of 800 MHz. You can view GPU information with the following command:
+
+```bash
+cat /sys/class/misc/mali0/device/gpuinfo
+```
+
+:::note
+Neither `glmark2-es2-wayland` nor `clpeak` is pre-installed on the board. Obtain them as described in "Preparation" and "Code Location" below: if the board has network access, use `apt install` / `git clone` directly; if the board is offline, download them on a host, then push and install/compile them via adb. The measured values on S600 are higher than the reference values given in this chapter.
+:::
+
+</DocScope>
+
+## Preparation
+
+1. Connect an HDMI monitor and enter the desktop environment (the rendering performance test requires graphical output):
+   - On the login screen, click the small gear icon in the bottom-right corner and select the GNOME or Ubuntu (Wayland) session.
+   - The program outputs to the monitor via HDMI, so you can visually observe the 3D GPU rendering effect.
+2. Install the rendering test tool glmark2 (for the compute test tool clpeak, see [Code Location](#code-location)).
+
+   Neither `glmark2-es2-wayland` nor `clpeak` is pre-installed on the board; install them over the network or obtain and compile the source code yourself. Choose the corresponding method depending on whether the board has network access:
+
+   - **Method 1 (board online, recommended)**: Install directly on the board
+     ```bash
+     apt update
+     apt install glmark2-es2-wayland -y
+     ```
+   - **Method 2 (board offline, host proxy)**: Download the deb on a host with network access, then push it to the board via adb for installation (dependencies such as `glmark2-data` and `libwayland-*` are already pre-installed in the image, so generally no additional downloads are needed):
+     ```bash
+     # Host (adb can reach the board)
+     curl -fSL https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/pool/universe/g/glmark2/glmark2-es2-wayland_2023.01+dfsg-1build2_arm64.deb \
+       -o glmark2-es2-wayland.deb
+     adb push glmark2-es2-wayland.deb /tmp/
+     # Board
+     dpkg -i /tmp/glmark2-es2-wayland.deb
+     ```
+
 ## Code Location
 
-The board stores the clpeak patch and build instructions in the `/app/chip_base_test/10_gpu_3d_test/` directory:
+The board provides the clpeak patch and build instructions in `/app/chip_base_test/10_gpu_3d_test/clpeak/`:
 
 ```text
 /app/chip_base_test/10_gpu_3d_test/
@@ -15,34 +73,60 @@ The board stores the clpeak patch and build instructions in the `/app/chip_base_
     └── 0001-feat-build-add-aarch64-toolchain-for-S100-cross-comp.patch
 ```
 
-## Testing Principles
-3D GPU performance testing is primarily used to evaluate GPU performance under various computational and rendering workloads. Based on different GPU application scenarios, common tests can be categorized as follows:
-- **OpenGL ES (Rendering Performance Test)**: Uses `glmark2` to assess the GPU's graphics rendering capabilities, such as geometry processing, texture fill rate, and shader performance.
-- **OpenCL (Compute Performance Test)**: Uses `clpeak` to evaluate GPU performance in general-purpose computing (GPGPU) tasks, including floating-point operations, memory bandwidth, and integer computations.
+The patch adapts clpeak version 1.1.4: it adds `cmake/aarch64_toolchain.cmake` (specifying the board's native `aarch64-linux-gnu-gcc` and the OpenCL library path `/usr/hobot/lib/libOpenCL.so`), and limits the allocation upper bound of the bandwidth test to 64 MB to avoid runtime issues. The board has pre-installed `aarch64-linux-gnu-gcc`, `cmake`, OpenCL headers, and libraries, so you can compile natively on the board (no host cross-compilation is required).
 
-## Test Preparation
-1. The S100 development board contains the `clpeak` patch and build instructions. You can `cd` into the following directory to view them:
-	```bash
-	cd /app/chip_base_test/10_gpu_3d_test/
-	ls clpeak
-	0001-feat-build-add-aarch64-toolchain-for-S100-cross-comp.patch  Readme.md
-	```
+Obtain the source code (choose one of two methods):
 
-## Testing Methods
+- **Method 1 (board online)**:
+  ```bash
+  cd /app/chip_base_test/10_gpu_3d_test/
+  mkdir -p source && cd source
+  git clone --branch 1.1.4 --depth 1 https://github.com/krrishnarraj/clpeak.git
+  cd clpeak
+  ```
+- **Method 2 (board offline, host proxy)**: Download the 1.1.4 source package on a host with network access, push it to the board, and extract it
+  ```bash
+  # Host
+  curl -fSL https://codeload.github.com/krrishnarraj/clpeak/tar.gz/refs/tags/1.1.4 -o clpeak-1.1.4.tar.gz
+  adb push clpeak-1.1.4.tar.gz /tmp/
+  # Board
+  cd /app/chip_base_test/10_gpu_3d_test/
+  mkdir -p source && cd source
+  tar xzf /tmp/clpeak-1.1.4.tar.gz
+  mv clpeak-1.1.4 clpeak
+  cd clpeak
+  ```
+
+Apply the patch and compile and run on the board:
+
+```bash
+cp /app/chip_base_test/10_gpu_3d_test/clpeak/0001-feat-build-add-aarch64-toolchain-for-S100-cross-comp.patch ./
+patch -p1 < 0001-feat-build-add-aarch64-toolchain-for-S100-cross-comp.patch
+mkdir build && cd build
+cmake -DCMAKE_TOOLCHAIN_FILE=../cmake/aarch64_toolchain.cmake ..
+make
+./clpeak
+```
+
+## Usage
+
+### Test Principle
+
+3D GPU performance testing is mainly used to evaluate GPU performance under different computing and rendering workloads. For different GPU application scenarios, common tests can be divided into:
+
+- OpenGL ES (rendering performance test): Test with glmark2 to evaluate the GPU's graphics rendering capability, such as geometry processing, texture fill, and shader performance.
+- OpenCL (compute performance test): Test with clpeak to evaluate GPU performance in general-purpose computing (GPGPU) tasks, such as floating-point computation, memory bandwidth, and integer computation.
 
 ### Rendering Performance Testing Method
-1. Install `glmark2` for testing:
-   ```bash
-   apt install glmark2-es2-wayland -y
-   ```
 
-2. Connect a monitor and enter the desktop environment:
-	- On the login screen, click the small gear icon in the bottom-right corner and select either the GNOME or Ubuntu (Wayland) session.
-	- The program outputs via HDMI to the monitor, allowing you to visually observe the 3D GPU rendering performance.
+1. Follow [Preparation](#preparation) to install `glmark2-es2-wayland` and enter the desktop Wayland session.
+2. Connect a monitor and enter the desktop environment
+   - On the login screen, click the small gear icon in the bottom-right corner and select the GNOME or Ubuntu (Wayland) session
+   - The program outputs to the monitor via HDMI, so you can visually observe the 3D GPU rendering effect
+3. Run `glmark2-es2-wayland` in a desktop terminal
 
-3. Run `glmark2-es2-wayland`.
+4. The following result is printed:
 
-4. The following results will be printed:
 ```bash
 =======================================================
 	glmark2 2021.02
@@ -90,14 +174,20 @@ The board stores the clpeak patch and build instructions in the `/app/chip_base_
 =======================================================
 ```
 
+:::note
+Because of GPU frequency/temperature, background load, compositor scheduling, and other factors, the FPS of each scene and the total score may fluctuate. Values measured in different runs or on different image versions (such as glmark2 2021.02 and 2023.01) may differ slightly, which is normal. Rely on actual measurements; the data in this chapter is for reference only.
+:::
+
 ### Compute Performance Testing Method
-1. Execute the following commands:
+
+1. Follow [Code Location](#code-location) to obtain the source code, apply the patch, and compile, then run:
 	```sh
-	cd clpeak
+	cd /app/chip_base_test/10_gpu_3d_test/source/clpeak/build
 	./clpeak
 	```
 
-2. The following results will be printed:
+2. The following result is printed:
+
 	```sh
 	Platform: ARM Platform
 	Device: Mali-G78AE r0p1
@@ -169,43 +259,47 @@ The board stores the clpeak patch and build instructions in the `/app/chip_base_
 		Kernel launch latency : 96.12 us
 	```
 
-## Test Metrics
+:::note
+Compute performance metrics (bandwidth GFLOPS/GIOPS, Kernel launch latency, etc.) may fluctuate with GPU frequency/temperature, DDR load, and the running environment. Values measured in different runs may differ slightly, which is normal. Rely on actual measurements; the data in this chapter is for reference only.
+:::
+
+## Expected Results
 
 ### Rendering Performance Metrics
 
-Higher FPS (frames per second) values in the test results indicate better GPU performance in that specific test scenario. Below is a line-by-line analysis of the test results:
+Higher FPS (frames per second) values in the test results indicate better GPU performance in that test scenario. The test results are analyzed line by line below:
 
-#### **General Rendering Tests**
-
-| Test Item | FPS | Description |
-|-----------|-----|-------------|
-| **use-vbo=false** | 2490 | Performance without VBO (Vertex Buffer Object) |
-| **use-vbo=true** | 2403 | VBO enabled, reducing CPU-GPU interaction, slightly higher efficiency |
-| **texture-filter=nearest/linear/mipmap** | 2648~2882 | Different texture filtering methods have minimal performance impact; all run efficiently |
-| **shading=gouraud/phong/blinn-phong-inf/cel** | 2211~2339 | Shader switching causes minor performance differences |
-| **bump-render=high-poly/normals/height** | 1530~3052 | Normal mapping techniques show significant performance variation |
-
-#### **Complex Computation Tests**
+#### General Rendering Tests
 
 | Test Item | FPS | Description |
-|-----------|-----|-------------|
-| **effect2d (convolution kernel filtering)** | 2187 / 826 | Large convolution kernels in 2D image processing significantly impact performance |
-| **desktop (window blur/shadow)** | 723 / 1914 | Blur and shadow effects impose notably different GPU loads |
-| **buffer (large-scale data updates)** | 684 / 711 / 947 | Data update strategies greatly affect performance |
+|--------|-----|------|
+| **use-vbo=false** | 2490 | Performance without VBO (Vertex Buffer Object); the measured frame rate in this scenario is slightly higher |
+| **use-vbo=true** | 2403 | VBO (Vertex Buffer Object) enabled, reducing CPU-GPU interaction; the measured frame rate in this scenario is slightly lower than when VBO is disabled |
+| **texture-filter=nearest/linear/mipmap** | 2648–2882 | Different texture sampling methods have minimal impact on performance, and all run efficiently |
+| **shading=gouraud/phong/blinn-phong-inf/cel** | 2211–2339 | Shader switching causes slight performance differences |
+| **bump-render=high-poly/normals/height** | 1530–3052 | Normal-mapping-related techniques show significant differences in performance |
+
+#### Complex Computation Tests
+
+| Test Item | FPS | Description |
+|--------|-----|------|
+| **effect2d (convolution kernel filtering)** | 2187 / 826 | Large convolution kernels in 2D image processing significantly affect performance |
+| **desktop (window blur/shadow)** | 723 / 1914 | Blur and shadow effects impose quite different GPU loads |
+| **buffer (large-scale data updates)** | 684 / 711 / 947 | Data update strategies significantly affect performance |
 | **ideas (particle system)** | 1532 | Dynamic particle animation performs well |
-| **jellyfish (jellyfish simulation)** | 1360 | Tests GPU animation and complex deformation performance |
-| **terrain (terrain rendering)** | 128 | High terrain complexity leads to significant FPS drop |
-| **refract (refraction)** | 328 | Simulating light refraction incurs high computational cost |
+| **jellyfish (jellyfish simulation)** | 1360 | Used to test GPU animation and complex deformation performance |
+| **terrain (terrain rendering)** | 128 | High terrain complexity causes FPS to drop |
+| **refract (refraction)** | 328 | Refraction ray simulation has a relatively high overhead |
 
-#### **Compute-Oriented Tests**
+#### Compute-Oriented Tests
 
 | Test Item | FPS | Description |
-|-----------|-----|-------------|
-| **conditionals (branching computation)** | 2837~3037 | GPU handles conditional logic very efficiently |
-| **function (increasingly complex fragment computation)** | 2603~2964 | More complex shader functions lead to performance degradation |
-| **loop (loop computation)** | 2819~2922 | GPU demonstrates stable and robust loop execution capability |
+|--------|-----|------|
+| **conditionals (branching computation)** | 2837–3037 | The GPU handles conditional logic very efficiently |
+| **function (fragment computation with increasing complexity)** | 2603–2964 | More complex shader functions cause performance to drop |
+| **loop (loop computation)** | 2819–2922 | GPU loop execution capability is stable and strong |
 
-- This score demonstrates the Mali-G78AE GPU’s strong capabilities in modern graphics rendering tasks, especially under high-resolution scenarios. It exhibits excellent floating-point computation and parallel processing performance across VBO usage, texture sampling, conditional logic, and loop computations.
+- The score demonstrates the strong capability of Mali-G78AE in modern graphics rendering tasks under high-resolution scenarios, showing very high GPU floating-point computation and parallel processing performance in VBO, texture sampling, conditional logic, loop computation, and other aspects.
 
 ### Compute Performance Metrics
 
@@ -213,103 +307,98 @@ Higher FPS (frames per second) values in the test results indicate better GPU pe
 
 ```bash
 float   : 10.81
-float2  : 11.32  
-float4  : 11.44  
-float8  : 9.91  
-float16 : 4.91  
+float2  : 11.32
+float4  : 11.44
+float8  : 9.91
+float16 : 4.91
 ```
 
-- Memory bandwidth initially increases and then decreases as vector size grows, with float4 achieving the highest bandwidth performance.  
-- Overall memory bandwidth performance is excellent, making it suitable for large-scale data throughput scenarios.
+- Memory bandwidth first increases and then decreases as vector size grows; float4 has the highest bandwidth performance.
+- Overall memory bandwidth performance is excellent, suitable for large-scale data throughput scenarios.
 
 #### Single-Precision Compute Performance (GFLOPS)
 
 ```bash
-float   : 100.67  
-float2  : 101.59  
-float4  : 101.58  
-float8  : 101.26  
-float16 : 100.54  
+float   : 100.67
+float2  : 101.59
+float4  : 101.58
+float8  : 101.26
+float16 : 100.54
 ```
 
-- Single-precision performance remains stable across all vector widths, indicating strong SIMD parallel capability in the compute cores.  
-- Performance exceeds 100 GFLOPS, significantly outperforming the average embedded GPU, making it well-suited for general-purpose graphics and compute tasks.
+- Single-precision performance remains stable across vector widths, indicating that the compute cores have good SIMD parallel capability.
+- Exceeding 100 GFLOPS, the compute capability is far above the average level of embedded GPUs and is suitable for general graphics and compute tasks.
 
 #### Half-Precision Compute Performance (GFLOPS)
 
 ```bash
-half   : 101.24  
-half2  : 201.40  
-half4  : 201.98  
-half8  : 200.92  
-half16 : 200.11  
+half   : 101.24
+half2  : 201.40
+half4  : 201.98
+half8  : 200.92
+half16 : 200.11
 ```
 
-- Half-precision compute performance is substantially higher than single-precision, with half4 and wider configurations exceeding 200 GFLOPS.  
-- Highly suitable for applications requiring high throughput but lower precision, such as model inference and image preprocessing.
+- Half-precision compute performance is substantially higher than single-precision, with half4 and above all exceeding 200 GFLOPS.
+- Very suitable for applications with high throughput requirements but low precision requirements, such as model inference and image preprocessing.
 
 #### Integer Compute Performance (GIOPS)
 
 ```bash
-int   : 25.53  
-int2  : 25.53  
-int4  : 25.53  
-int8  : 25.53  
-int16 : 25.54  
+int   : 25.53
+int2  : 25.53
+int4  : 25.53
+int8  : 25.53
+int16 : 25.54
 ```
 
-- Integer compute performance remains stable and does not scale with vector width.  
-- Well-suited for logic operations, encryption, indexing, and similar workloads.
+- Integer compute performance is stable and does not scale with vector width.
+- Suitable for logic, encryption, and indexing operations.
 
 #### Byte and Short Integer Compute Performance (GIOPS)
 
 ```bash
-char16 : 101.63  
-short16: 50.96  
+char16 : 101.63
+short16: 50.96
 ```
 
-- 8-bit (char) integer performance peaks at over 101 GIOPS, while 16-bit (short) integer performance approaches 51 GIOPS.  
-- The GPU is highly efficient when processing 8-bit data such as image pixels.
+- 8-bit (char) integer performance reaches a peak of 101+ GIOPS, and 16-bit short integer performance is close to 51 GIOPS.
+- The GPU is very efficient when processing 8-bit data such as image pixels.
 
 #### Transfer Bandwidth (GBPS)
 
 ```bash
-enqueueWriteBuffer              : 13.01  
-enqueueReadBuffer               : 13.02  
-enqueueWriteBuffer non-blocking : 13.06  
-enqueueReadBuffer non-blocking  : 13.04  
-enqueueMapBuffer(for read)      : 21648.02  
-  memcpy from mapped ptr        : 13.06  
-enqueueUnmap(after write)       : 31956.60  
-  memcpy to mapped ptr          : 12.89  
+enqueueWriteBuffer              : 13.01
+enqueueReadBuffer               : 13.02
+enqueueWriteBuffer non-blocking : 13.06
+enqueueReadBuffer non-blocking  : 13.04
+enqueueMapBuffer(for read)      : 21648.02
+  memcpy from mapped ptr        : 13.06
+enqueueUnmap(after write)       : 31956.60
+  memcpy to mapped ptr          : 12.89
 ```
 
-- Bandwidth between GPU and main memory is solid, with stable read/write performance around 13 GBPS.  
-- It is recommended to fully leverage non-blocking transfers and the Map/Unmap mechanism to improve overall performance.
+- Bandwidth between the GPU and main memory performs well, with both read and write stable at 13 GBPS.
+- It is recommended to make full use of non-blocking transfers and the Map/Unmap mechanism to improve overall performance.
 
 #### Kernel Launch Latency
 
 ```bash
-Kernel launch latency : 96.12 us  
+Kernel launch latency : 96.12 us
 ```
 
-- Kernel launch latency is relatively high, possibly due to driver scheduling or OpenCL runtime overhead.  
-- This may create a performance bottleneck for real-time computing applications (e.g., computer vision); thus, minimizing the number of kernel invocations is advised.
+- Kernel launch latency is relatively high and may be affected by driver scheduling or the OpenCL runtime.
+- It may cause a performance bottleneck for real-time computing applications (such as computer vision); reducing the number of Kernel calls is recommended.
 
 ## FAQ
 
-1. Rendering performance test fails during execution  
-- Issue description: Error log as follows
+1. Execution fails when running the rendering performance test
+- Problem description: The error log is as follows
 
 ```bash
-root@ubuntu:~#  glmark2-es2-wayland  
-Error: main: Could not initialize canvas  
+root@ubuntu:~#  glmark2-es2-wayland
+Error: main: Could not initialize canvas
 ```
 
-- Root cause: No suitable display connector detected.  
-- Solution: Connect an HDMI monitor and run the test from the desktop environment.
-
-## Related Documentation
-
-- [Driver Functional Unit Test](./01_overview.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)
+- Problem analysis: The system is not currently in a Wayland graphical session (for example, it is running from SSH/serial or another environment without display), so glmark2-es2-wayland cannot connect to the Wayland compositor and cannot initialize the canvas.
+- Solution: Connect an HDMI monitor, select the GNOME or Ubuntu (Wayland) session on the login screen, log in, and run `glmark2-es2-wayland` in a desktop terminal.

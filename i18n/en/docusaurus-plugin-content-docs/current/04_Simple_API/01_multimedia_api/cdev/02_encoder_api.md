@@ -245,9 +245,3 @@ free(stream);
 **Cause**: The bitrate affects image sharpness and stream size.
 
 **Solution**: Common values are 512, 1024, 2048, 4096, 8192, 16384 (unit: Mbps). The higher the bitrate, the sharper the image but the larger the stream.
-
-## Related Documentation
-
-- [VIO API](./01_vio_api.md)
-- [DECODER API](./03_decoder_api.md)
-- [Capture→Encode](../../../03_Demos/02_multimedia_demo/01_cdev/03_vio2encoder.md)

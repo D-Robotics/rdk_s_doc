@@ -178,7 +178,7 @@ media-ctl -p
 
 ### 语法
 
-```
+```text
 scene_table="{src_name,src_pad,sink_name,sink_pad,1}{...}{...}"
 ```
 

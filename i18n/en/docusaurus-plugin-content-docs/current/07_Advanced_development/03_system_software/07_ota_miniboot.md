@@ -1,13 +1,10 @@
 ---
 sidebar_position: 7
+title: "miniboot Upgrade"
+description: "miniboot Upgrade"
 ---
 
 # miniboot Upgrade
-
-:::note
-- This upgrade method is only applicable to **non-OTA** images for online miniboot updates. For OTA images, please follow the complete [System OTA Upgrade](./06_ota_system.md) process.
-- The process **does not go through the `ota_tool` state machine** but directly writes via `dd`. **A reboot is required for the upgrade to take effect**.
-:::
 
 ## Overview
 
@@ -18,22 +15,29 @@ When you need to update only the miniboot-related partitions individually withou
 
 This solution adopts a **direct flash** strategy:
 
-- **NOR**: Uses a full-disk image pre-arranged in FPT order, overwriting the entire NOR at once with `dd` (a single call updates all miniboot-related NOR partitions, including the BAK partition and both A/B slots).
-- **eMMC / UFS**: Flashes several AB partitions individually with `dd`, writing only to the **current slot**.
+- **NOR**: Uses a full-disk image pre-arranged in FPT (flash partition table header) order, overwriting the entire NOR at once with `dd` (a single call updates all miniboot-related NOR partitions, including the BAK partition and both A/B slots).
+- **eMMC / UFS**: Flashes several A/B partitions individually with `dd`, writing only to the **current slot**.
 
-:::warning Important Feature
-The process does not use the "upgrade → verify → switch slot" two-stage state machine of `ota_tool` and **has no built-in automatic rollback**. If any `dd` step fails or power is lost midway, the device may fail to boot.
+## Precautions
+
+- **Only applicable to non-OTA images**: This process is intended for online miniboot updates on non-OTA images; for OTA images, follow the complete [System OTA Upgrade](./06_ota_system.md) process.
+- **No automatic rollback**: The process does not go through the two-stage "upgrade → verify → switch slot" state machine of `ota_tool`; it flashes directly via `dd`. If any `dd` step fails or power is lost midway, the corrupted partition will not be restored, which may prevent the device from booting.
+- **Not available in the OHP stage**: The factory lifecycle of the device is HIP; after the customer completes re-encryption and burns the eFuse, the device enters OHP. In this state, the official miniboot cannot be written directly (to protect customer products), and only the factory tool can be used for full-chip programming.
+- **Does not upgrade other eMMC A/B partitions**: Partitions other than `acore_cfg` / `bl31` / `optee` / `uboot` (such as `vbmeta` on RDK S600) are not touched.
+
+:::warning
+During the upgrade, **do not** unplug the power, cut off power, reboot, or perform any other write operations on the partitions — interrupting a `dd` full flash will directly brick the device.
 :::
 
 ## Working Principle
 
 Script execution order:
 
-1. **OHP Lifecycle Check**: If the device has entered the `OHP` stage, online upgrades are rejected, and the factory tool must be used to reprogram the entire NOR.
-2. **Read Current AB Slot**: Obtains A/B via `ota_tool -g`. During the eMMC stage, writes to `<part>_<slot>` based on the current slot.
+1. **OHP Lifecycle Check**: If the device has entered the `OHP` stage, online upgrades are rejected, and the factory tool must be used to reprogram the entire chip.
+2. **Read Current A/B Slot**: Obtains A/B via `ota_tool -g`; the eMMC stage writes to `<part>_<slot>` based on the current slot.
 3. **Select NOR Image**: Uses `miniboot_flash.img` (signed version) if the kernel cmdline includes `hobotboot.secureboot=1`; otherwise, uses `miniboot_flash_nose.img`.
-4. **NOR Full Flash**: Performs a single `dd` (`bs=2M`) to `/dev/block/platform/by-name/hb_vspiflash`, overwriting the entire NOR. For 22MB, this takes approximately 3.5 minutes.
-5. **eMMC / UFS Individual Flash**: Flashes the four AB partitions (`acore_cfg_<slot>`, `bl31_<slot>`, `optee_<slot>`, `uboot_<slot>`) separately with `dd` (`bs=4M`). **Only writes to the current slot, does not synchronize across slots**, and **does not touch other AB partitions** (e.g., `vbmeta` on RDK S600). This process does not upgrade them; for those, please follow the complete system OTA process.
+4. **NOR Full Flash**: Performs a single `dd` (`bs=2M`) to `/dev/block/platform/by-name/hb_vspiflash`, overwriting the entire NOR at once. For 22MB, this takes approximately 3.5 minutes.
+5. **eMMC / UFS Individual Flash**: Flashes the four A/B partitions (`acore_cfg_<slot>`, `bl31_<slot>`, `optee_<slot>`, `uboot_<slot>`) separately with `dd` (`bs=4M`). **Only writes to the current slot, does not synchronize across slots**, and **does not touch other A/B partitions** (for example, `vbmeta` on RDK S600 is not upgraded by this process; if needed, follow the complete system OTA process).
 6. **Optional Reboot**: Based on `--reboot y|n` or interactive input, decides whether to `reboot` immediately. **The new miniboot will only take effect after a reboot.**
 
 ## Usage Instructions
@@ -57,7 +61,7 @@ Parameter description:
 |---|---|---|
 | `--build` / `--type` | `release` / `debug` | Upgrade version type, can be omitted (**default is `release`**) |
 | `--reboot` | `y` / `n` | Whether to reboot immediately after the upgrade, prompts interactively if omitted |
-| `--confirm` | `y` / `n` | Skips the initial "WARNING" confirmation, prompts interactively if omitted |
+| `--confirm` | `y` / `n` | Skips the initial "WARNING / Warning" confirmation, prompts interactively if omitted |
 
 Example:
 
@@ -79,6 +83,7 @@ On failure, the script exits with `exit 1` and prints:
 
 ```text
 Error: N step(s) failed to flash.
+错误：N 个步骤烧写失败。
 ```
 
 Before rebooting, it is recommended to check `dmesg | tail` for related errors.
@@ -90,16 +95,6 @@ Refer to the Update miniboot entry in [srpi-config](../../02_System_configuratio
 :::warning
 `srpi-config` can only initiate **release version** upgrades. To upgrade to the debug version, you must use the `rdk-miniboot-update` command.
 :::
-
-## Limitations
-
-- **No automatic rollback**: If any `dd` step fails or power is lost midway, the corrupted partition will not be restored.
-- **Not available in OHP stage**: Devices that have entered the OHP lifecycle can only be fully programmed using the factory tool.
-- **Does not upgrade other eMMC AB partitions**: Partitions other than `acore_cfg` / `bl31` / `optee` / `uboot` (such as `vbmeta` on S600) are not touched.
-
-## Precautions
-
-- **Do not** unplug the power, cut off power, reboot, or perform any other write operations on the partitions during the upgrade process — interrupting a `dd` full flash will directly brick the device.
 
 ## FAQ
 
@@ -119,9 +114,4 @@ Refer to the Update miniboot entry in [srpi-config](../../02_System_configuratio
 
 **Cause**: the device is in the OHP lifecycle stage, and online upgrade is disabled.
 
-**Solution**: use the factory tool to re-flash the whole device.
-
-## Related Documentation
-
-- [Major Version Upgrade and Firmware](../../02_System_configuration/03_system_update/02_upgrade_firmware.md)
-- [System OTA Upgrade](./06_ota_system.md)
+**Solution**: use the factory tool to re-flash the whole chip.

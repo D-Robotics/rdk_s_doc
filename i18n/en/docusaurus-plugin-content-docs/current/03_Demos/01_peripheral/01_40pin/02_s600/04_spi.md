@@ -18,7 +18,15 @@ The pins mentioned below are for illustration only; port values differ across pl
 
 ## Code Location
 
-The SPI loopback test code is located at `/app/40pin_samples/test_spi.py` on the board.
+The `s600_v0p2_enable_spi1` overlay is divided into two places with different purposes: the **code side** and the **board side**:
+
+| Type | Location | Description |
+|---|---|---|
+| Loopback script (board side) | `/app/40pin_samples/test_spi.py` | Packaged to the board by `hobot-io-samples` |
+| SPI1 overlay source file (code side/SDK) | `${SDK}/source/hobot-io-samples/debian/boot/overlays/s600_v0p2_enable_spi1.dtso` | Overlay source; when `mk_debs.sh` compiles `hobot-io-samples`, a `.dtbo` with the same name is generated in the same directory and included in the deb |
+| SPI1 overlay binary (board side) | `/boot/overlays/s600_v0p2_enable_spi1.dtbo` | Installed to the board with the `hobot-io-samples` deb; **not used directly from the SDK source directory** |
+
+SPI1 is disabled by default at the board level (`rdk-s600-mcb.dtsi` contains `&spi1 { status = "disabled"; }`). On the 14-pin header, after loading the above overlay in `/boot/config.txt` on the **board**, SPI1 only appears as `/dev/spidev1.0`.
 
 ## Loopback Test
 
@@ -32,13 +40,18 @@ Before testing, short MISO and MOSI:
 
 ### Test Procedure
 
-- Run `cd /boot` and write the following in the config.txt file (if it does not exist, create it by running `sudo nano config.txt`):
+1. Confirm that the overlay is installed on the board: `ls /boot/overlays/s600_v0p2_enable_spi1.dtbo`
+2. Run `cd /boot`, and write the following into `config.txt` (if it does not exist, create it with `sudo nano config.txt`):
+
     ```text
     dtbo_file_path=/overlays/s600_v0p2_enable_spi1.dtbo
     ```
-- Run `sudo reboot` to restart the system
-- After reboot, run `python3 /app/40pin_samples/test_spi.py`
-- Select a bus number and chip select number from the printed spi controllers as input options. For example, to test `spidev1.0`, select `1` for `bus num` and `0` for `cs num`, and press Enter to confirm:
+
+   In `config.txt`, this is the boot loading path; the actual file is located in `/boot/overlays/`.
+
+3. Run `sudo reboot` to restart the system
+4. After reboot, run `python3 /app/40pin_samples/test_spi.py`
+5. Select a bus number and chip select number from the printed spi controllers as input options. For example, to test `spidev1.0`, select `bus num` as `1` and `cs num` as `0`, and press Enter to confirm:
 
 ```text
 List of enabled spi controllers:
@@ -73,7 +86,7 @@ import signal
 import os
 import time
 
-# Import the spidev module
+# 导入spidev模块
 import spidev
 
 def signal_handler(signal, frame):
@@ -83,28 +96,28 @@ def BytesToHex(Bytes):
     return ''.join(["0x%02X " % x for x in Bytes]).strip()
 
 def spidevTest():
-    # Set the spi bus number (0, 1, 2) and chip select (0, 1)
+    # 设置spi的bus号（0, 1, 2）和片选(0, 1)
     spi_bus = input("Please input SPI bus num (default 0):").strip() or "0"
     spi_device = input("Please input SPI cs num (default 0):").strip() or "0"
     if not spi_bus.isdigit() or not spi_device.isdigit():
         print("Invalid SPI bus/cs: %s/%s" % (spi_bus, spi_device))
         return
 
-    # Create a spidev class object to access the spidev-based Python functions.
+    # 创建spidev类的对象以访问基于spidev的Python函数。
     spi = spidev.SpiDev()
-    # Open the spi bus handle
+    # 打开spi总线句柄
     try:
         spi.open(int(spi_bus), int(spi_device))
     except Exception as e:
         print("open spi failed: %s" % e)
         return
 
-    # Set the spi frequency to 12MHz
+    # 设置 spi 频率为 12MHz
     spi.max_speed_hz = 12000000
 
     print("Starting demo now! Press CTRL+C to exit")
 
-    # Send [0x55, 0xAA]; the received data should also be [0x55, 0xAA]
+    # 发送 [0x55, 0xAA], 接收的数据应该也是 [0x55, 0xAA]
     try:
         while True:
             resp = spi.xfer2([0x55, 0xAA])
@@ -129,16 +142,10 @@ if __name__ == '__main__':
 
 **Cause**: The SPI controller is not enabled, or the bus number/chip select number is entered incorrectly.
 
-**Solution**: Confirm that `s600_v0p2_enable_spi1.dtbo` has been written into `config.txt` as described above and the system has been rebooted; `SPI1` corresponds to `bus num = 1`.
+**Solution**: Confirm that `/boot/overlays/s600_v0p2_enable_spi1.dtbo` exists and that `config.txt` has `dtbo_file_path` written as described above and the system has been rebooted; user-space loopback uses **SPI1** (`bus num = 1`, `cs num = 0`, `/dev/spidev1.0`). If `/dev/spidev0.0` still appears in the list, it corresponds to SPI0/CAN pins and **cannot** be used for external SPI on the 14-pin connector.
 
 ### `0xFF 0xFF` is printed continuously
 
 **Cause**: MISO and MOSI are not shorted, so MISO is at its default level.
 
 **Solution**: Short MISO and MOSI as described in [Hardware Connection](#hardware-connection) and try again. When successful, `0x55 0xAA` should be printed.
-
-## Related Documentation
-
-- [Pin Definitions](./01_ext_io.md)
-- [SPI Debugging Guide](../../../../07_Advanced_development/04_driver_development/07_driver_spi_dev.md)
-- [C/C++ Demo Programming Guide](../../../04_demo_support/02_c_cpp_build.md)

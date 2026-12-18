@@ -249,9 +249,3 @@ Supports RDK S100 and RDK S600.
 **Cause**: This interface must be called after creating an encoding channel with `encode()`.
 
 **Solution**: Call `encode()` to enable the encoding channel first, then call `get_img`.
-
-## Related Documentation
-
-- [Multimedia Interface Description](./01_pydev_multimedia_api.md)
-- [Decoder Object](./04_object_decoder.md)
-- [Capture → Encode](../../../03_Demos/02_multimedia_demo/01_cdev/03_vio2encoder.md)

@@ -1,5 +1,7 @@
 ---
 sidebar_position: 3
+title: "Application Development, Compilation, and Examples"
+description: "Common questions and troubleshooting for application development, compilation, and examples"
 ---
 
 # Application Development, Compilation, and Examples
@@ -7,6 +9,8 @@ sidebar_position: 3
 This section answers common questions about installing and using third-party libraries on the RDK platform, compiling applications, running official examples, and related topics.
 
 For cross-compilation deployment, refer to [Cross-Compilation Environment Setup](https://developer.d-robotics.cc/forumDetail/112555549341653662)
+
+## Common Questions
 
 ### Q1: How do I install, cross-compile, and use third-party libraries on RDK?
 **A:**
@@ -21,23 +25,23 @@ For cross-compilation deployment, refer to [Cross-Compilation Environment Setup]
 
 **Example steps to add swap space (create a 1 GB swap file):**
 ```bash
-# 1. (Optional) Create a directory for the swap file, or create it directly in the root directory
+## 1. （可选）创建一个目录用于存放Swap文件，或者直接在根目录创建
 sudo mkdir -p /swapfile_custom_dir 
 cd /swapfile_custom_dir
 
-# 2. Use dd to create an empty file of the specified size (bs=1M means 1 MB block size, count=1024 means 1024 blocks, i.e. 1 GB)
+## 2. 使用dd命令创建一个指定大小的空文件 (bs=1M表示块大小为1MB, count=1024表示1024个块，即1GB)
 sudo dd if=/dev/zero of=swap bs=1M count=1024 
 
-# 3. Set the correct file permissions (readable and writable by root only)
+## 3. 设置正确的文件权限 (只有root用户可读写)
 sudo chmod 0600 swap 
 
-# 4. Format the file as a swap partition
+## 4. 将该文件格式化为Swap分区
 sudo mkswap -f swap 
 
-# 5. Enable the swap partition
+## 5. 启用Swap分区
 sudo swapon swap 
 
-# 6. Verify that swap space is enabled (shows total and used swap)
+## 6. 验证Swap空间是否已启用 (会显示Swap总量和已用量)
 free -h
 swapon --show
 ```
@@ -59,7 +63,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
 3.  Enter the example program directory:
     ```bash
     cd /app/ai_inference/03_mipi_camera_sample 
-    # Note: The exact path may vary slightly depending on the RDK system version and image contents.
+    # 注意：具体路径可能因RDK系统版本和镜像内容而略有不同。
     ```
 4.  Run the Python example script with `sudo`:
     ```bash
@@ -105,14 +109,13 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
 
     1.  **Analyze the startup commands on Ubuntu:**
         ```bash
-        # Ubuntu: Configure the tros.b environment
+        # Ubuntu: 配置tros.b环境
         source /opt/tros/setup.bash
 
-        # Ubuntu: Copy the configuration files required to run the example from the tros.b installation path.
-        # config contains the model used by the example and the local image used for offline inference
+        # Ubuntu: 从tros.b的安装路径中拷贝出运行示例需要的配置文件。config中为example使用的模型，回灌使用的本地图片
         cp -r /opt/tros/${TROS_DISTRO}/lib/dnn_node_example/config/ .
 
-        # Ubuntu: Run offline inference with a local JPG image and save the rendered output image
+        # Ubuntu: 使用本地jpg格式图片进行回灌预测，并存储渲染后的图片
         ros2 launch dnn_node_example dnn_node_example_feedback.launch.py
         ```
 
@@ -124,7 +127,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
             ```
         * **View the launch script contents (Python launch file):**
             ```python
-            # dnn_node_example_feedback.launch.py (main content excerpt)
+            # dnn_node_example_feedback.launch.py (主要内容节选)
             def generate_launch_description():
                 config_file_launch_arg = DeclareLaunchArgument(
                     "dnn_example_config_file", default_value=TextSubstitution(text="config/fcosworkconfig.json")
@@ -134,23 +137,23 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
                     "dnn_example_image", default_value=TextSubstitution(text="config/test.jpg")
                 )
 
-                # Copy files from config
+                # 拷贝config中文件
                 dnn_node_example_path = os.path.join(
                     get_package_prefix('dnn_node_example'),
                     "lib/dnn_node_example")
-                # print("dnn_node_example_path is ", dnn_node_example_path) # This line is usually not printed directly in launch
+                # print("dnn_node_example_path is ", dnn_node_example_path) # 这行通常在launch中不直接打印
                 # cp_cmd = "cp -r " + dnn_node_example_path + "/config ."
-                # print("cp_cmd is ", cp_cmd) # This line is usually not printed directly in launch
-                # os.system(cp_cmd) # Launch files usually do not execute shell copy commands directly; they rely on ament_cmake install rules
+                # print("cp_cmd is ", cp_cmd) # 这行通常在launch中不直接打印
+                # os.system(cp_cmd) # launch文件通常不直接执行shell命令拷贝，而是依赖ament_cmake的install规则
 
                 return LaunchDescription([
                     config_file_launch_arg,
                     img_file_launch_arg,
                     Node(
                         package='dnn_node_example',
-                        executable='example', # Executable file name
+                        executable='example', # 可执行文件名
                         output='screen',
-                        parameters=[         # Parameters passed to the executable
+                        parameters=[         # 传递给可执行程序的参数
                             {"feed_type": 0},
                             {"config_file": LaunchConfiguration('dnn_example_config_file')}, 
                             {"image": LaunchConfiguration('dnn_example_image')},            
@@ -161,30 +164,30 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
                     )
                 ])
             ```
-        From the launch script, we can see that it starts the executable named `example` in the `dnn_node_example` package and passes a series of parameters.
+        From the launch script, we can see that it starts, in the `dnn_node_example` package, an executable named `example`, and passes a series of parameters.
 
     3.  **Find the executable path:**
         Search for the executable under the TROS installation path:
         ```bash
         # find /opt/tros/ -name example -executable -type f 
-        # (A more precise search may be based on the package name)
-        # Usually located at /opt/tros/${TROS_DISTRO}/lib/<package_name>/<executable_name>
-        # Example path: /opt/tros/humble/lib/dnn_node_example/example 
+        # (更精确的查找方式可能是基于package名)
+        # 通常位于 /opt/tros/${TROS_DISTRO}/lib/<package_name>/<executable_name>
+        # 示例路径: /opt/tros/humble/lib/dnn_node_example/example
         ```
         (If the `TROS_DISTRO` environment variable is not set on the Linux image, you need to know the actual distro name, such as `humble` or `foxy`)
 
     4.  **Construct the startup command on the Linux image:**
         * **Configure the environment:**
             ```bash
-            # Assume TROS library files are located at /opt/tros/humble/lib (confirm the actual path)
+            # 假设TROS库文件位于/opt/tros/humble/lib (具体路径需确认)
             export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/opt/tros/humble/lib/ 
-            # Specify a writable log directory
-            export ROS_LOG_DIR=/userdata/  # or /tmp/roslogs/
+            # 指定一个可写的日志目录
+            export ROS_LOG_DIR=/userdata/  # 或者 /tmp/roslogs/
             mkdir -p $ROS_LOG_DIR
             ```
         * **Copy configuration files:** (Similar to Ubuntu)
             ```bash
-            # For example, for the humble version:
+            # 例如，对于humble版本:
             cp -r /opt/tros/humble/lib/dnn_node_example/config/ .
             ```
         * **Run the executable directly and pass parameters:**
@@ -204,20 +207,20 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
         ```bash
         #!/bin/bash
 
-        # 1. Configure the environment
-        # Adjust according to the actual TROS version and installation path
-        TROS_DISTRO_NAME="humble" # or "foxy", etc.
+        # 1. 配置环境
+        # 根据实际TROS版本和安装路径调整
+        TROS_DISTRO_NAME="humble" # 或者 "foxy" 等
         TROS_INSTALL_LIB_DIR="/opt/tros/${TROS_DISTRO_NAME}/lib"
         export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${TROS_INSTALL_LIB_DIR}
-        # Add other dependent library paths if needed
-        # export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${TROS_INSTALL_LIB_DIR}/aarch64-linux-gnu # example
+        # 如果有其他依赖的库路径，也需要加入
+        # export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${TROS_INSTALL_LIB_DIR}/aarch64-linux-gnu # 示例
 
         export ROS_LOG_DIR=/userdata/ros_logs_$(date +%s)
         mkdir -p $ROS_LOG_DIR
         echo "ROS logs will be stored in $ROS_LOG_DIR"
 
-        # 2. Prepare the working directory and configuration files
-        WORK_DIR="/tmp/dnn_example_run_$(date +%s)" # Use a timestamp to avoid conflicts
+        # 2. 准备工作目录和配置文件
+        WORK_DIR="/tmp/dnn_example_run_$(date +%s)" # 使用时间戳避免冲突
         mkdir -p $WORK_DIR
         cd $WORK_DIR
         echo "Working directory: $(pwd)"
@@ -232,7 +235,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
             exit 1
         fi
 
-        # 3. Run the executable
+        # 3. 运行可执行程序
         EXECUTABLE_PATH="${TROS_INSTALL_LIB_DIR}/dnn_node_example/example"
         if [ ! -f "$EXECUTABLE_PATH" ]; then
             echo "Error: Executable $EXECUTABLE_PATH not found."
@@ -263,11 +266,11 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
     :::
 
 ### Q7: How do I quickly find the exact path of a ROS/TROS launch script file?
-**A:** When you know the filename of a launch script (for example, `dnn_node_example.launch.py`) but need to modify it or view its contents, you can use the `find` command under the TROS installation path on the RDK board (usually `/opt/tros/`).
+**A:** When you know the filename of a launch script (for example, `dnn_node_example.launch.py`) but need to modify it or view its contents, you can search in the TROS installation path on the RDK board (usually `/opt/tros/`) using the `find` command.
 
 **Search example:**
 ```bash
-# Find the file named dnn_node_example.launch.py
+## 查找名为 dnn_node_example.launch.py 的文件
 find /opt/tros/ -name dnn_node_example.launch.py
 ```
 
@@ -282,7 +285,7 @@ find /opt/tros/ -name dnn_node_example.launch.py
 2.  **Manually ignore packages that do not need to be built:**
     * Colcon (the ROS 2 build tool) supports ignoring a package by placing an empty file named `COLCON_IGNORE` in the package source directory.
     * **Steps:**
-        1.  First, determine which packages you do not need. These package sources are usually downloaded into the `src/` directory before compilation through a `.repos` file (for example, `robot_dev_config/ros2_release.repos`).
+        1.  First, determine which packages you do not need. These package sources are usually downloaded before compilation through a `.repos` file (for example, `robot_dev_config/ros2_release.repos`) into the `src/` directory.
         2.  Check the `.repos` file and find the source path of the package you want to ignore. For example, if the `.repos` file contains the following configuration:
             ```yaml
             ament/google_benchmark_vendor:
@@ -339,7 +342,7 @@ find /opt/tros/ -name dnn_node_example.launch.py
     ```
 4.  After installation or upgrade completes, try running `colcon build` again.
 
-If the problem persists, you may also need to check the version of the `pyparsing` library itself and ensure it is compatible with the newly installed `python3-catkin-pkg` version. Sometimes you may need to manage the `pyparsing` version through `pip`.
+If the problem persists, you may also need to check the version of the `pyparsing` library itself and ensure it is compatible with the newly installed `python3-catkin-pkg` version. Sometimes you may need to use `pip` to manage the `pyparsing` version.
 
 ### Q11: How do I check the tros.b version information?
 **A:** After tros.b installation completes, log in to the RDK system and use the following command to view the version information of the tros.b meta-package, which usually also represents the base version of the entire tros.b distribution:
@@ -354,7 +357,7 @@ Package: tros
 Version: 2.0.0-20230523223852
 Maintainer: kairui.wang <kairui.wang@horizon.ai>
 Installed-Size: unknown
-Depends: hobot-models-basic, tros-ros-base, tros-ai-msgs, ... (many dependencies)
+Depends: hobot-models-basic, tros-ros-base, tros-ai-msgs, ... (大量依赖包)
 Download-Size: 980 B
 APT-Manual-Installed: yes
 APT-Sources: http://archive.d-robotics.cc/ubuntu-rdk focal/main arm64 Packages
@@ -392,7 +395,7 @@ Description: TogetheROS Bot
     * **Source compilation methods:** The build process and tools (such as Colcon) are basically the same, but the dependent ROS 2 base version and specific library versions differ.
     * **Example launch scripts:** In tros.b 2.x and newer versions, example launch script filenames, parameters, dependencies, and related settings may have been optimized and adjusted and are not fully compatible with 1.x. Be sure to refer to the manual for the corresponding tros.b version when running examples.
 
-### Q13: When using a web browser (such as Chrome, Edge, or Firefox) to access a web service running on RDK through an IP address and port number (for example, `http://\<RDK_IP>:8000`), the page fails to open. What could be the cause?
+### Q13: When using a web browser (such as Chrome, Edge, or Firefox) to access a web service running on RDK through an IP address and port number (for example, `http://<RDK_IP>:8000`), the page fails to open. What could be the cause?
 **A:** If the browser cannot open the web page hosted on RDK, possible causes include:
 
 * **Nginx service conflict or failure to start correctly (for certain web examples that depend on Nginx):**
@@ -413,7 +416,7 @@ Description: TogetheROS Bot
 * **The web service itself did not start successfully or is listening on the wrong address/port:**
     * Log in to the RDK board through SSH and verify that the web service you expect to run (for example, the TROS `hobot_websocket` node or another Python HTTP server) has actually started successfully and is listening on the IP address and port you are trying to access.
     * Check the service logs on the board for error messages.
-    * Use `netstat -tulnp | grep <port_number>` (for example, `netstat -tulnp | grep 8000`) on the board to verify that the port is actually in LISTEN state.
+    * Use `netstat -tulnp | grep <端口号>` (for example, `netstat -tulnp | grep 8000`) on the board to verify that the port is actually in LISTEN state.
 
 * **Browser cache or proxy issues:**
     * Try clearing the browser cache or using the browser's incognito/private mode.
@@ -450,21 +453,20 @@ Description: TogetheROS Bot
 1.  **Set the required environment variables:**
     In the terminal where ROS nodes will run, execute the following commands to configure Fast DDS to use shared memory for transport:
     ```bash
-    # 1. Ensure the RMW implementation is Fast DDS (usually the Humble default, but explicit setting is safer)
+    # 1. 确保RMW实现是Fast DDS (通常Humble默认就是，但显式设置更保险)
     export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 
-    # 2. Specify the Fast DDS configuration file path that enables shared memory transport
-    #    Note: This path is an example; adjust it according to your actual TROS Humble installation path
-    #    Usually at /opt/tros/humble/lib/hobot_shm/config/shm_fastdds.xml or a similar location
+    # 2. 指定Fast DDS的配置文件路径，该文件启用了共享内存传输
+    #    注意：此路径是示例，请根据您实际的TROS Humble安装路径进行调整
+    #    通常在 /opt/tros/humble/lib/hobot_shm/config/shm_fastdds.xml 或类似位置
     export FASTRTPS_DEFAULT_PROFILES_FILE=/opt/tros/humble/lib/hobot_shm/config/shm_fastdds.xml 
 
-    # 3. Force Fast DDS to load QoS settings from the XML configuration file
+    # 3. 强制Fast DDS从XML配置文件中加载QoS设置
     export RMW_FASTRTPS_USE_QOS_FROM_XML=1
 
-    # 4. Enable ROS 2 loaned messages, which is key to zero-copy
+    # 4. 启用ROS2的借贷消息 (Loaned Messages) 机制，这是实现零拷贝的关键
     export ROS_DISABLE_LOANED_MESSAGES=0 
     ```
-    *
     For detailed descriptions of these environment variables, refer to the ROS 2 official documentation or Fast DDS documentation, for example:
     * [ROS 2 using Fast DDS middleware](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/ros2.html)
     * D-Robotics official `hobot_shm` package README: [hobot_shm README_cn.md](https://github.com/D-Robotics/hobot_shm/blob/develop/README_cn.md) (visit the latest official link)
@@ -473,31 +475,27 @@ Description: TogetheROS Bot
     * Both the publishing node (Publisher) and subscribing node (Subscriber) must support and use the loaned message API in their code. Some official TROS packages provided by D-Robotics (such as `mipi_cam` and `hobot_codec`) may already support zero-copy.
     * For example, start the `mipi_cam` node to publish shared memory images:
         ```bash
-        # First source the TROS Humble environment
+        # 先source TROS Humble环境
         source /opt/tros/humble/setup.bash
-        # (Then set the environment variables above)
+        # (然后设置上面的环境变量)
         ros2 launch mipi_cam mipi_cam.launch.py mipi_video_device:=F37 
         ```
-        *
     * Start the `hobot_codec` node to subscribe to images through shared memory and process them:
         ```bash
-        # (Also source the environment and set the environment variables above)
+        # (同样需要source环境和设置环境变量)
         ros2 launch hobot_codec hobot_codec.launch.py codec_in_mode:=shared_mem codec_in_format:=nv12 codec_out_mode:=ros codec_out_format:=jpeg codec_sub_topic:=/hbmem_img codec_pub_topic:=/image_jpeg
         ```
-        *
 
 **Verify that zero-copy is working:**
 * When zero-copy-enabled publishers and subscribers communicate successfully through shared memory, the system creates memory-mapped files under `/dev/shm/`. You can check them with the following command:
     ```bash
     ls -lthr /dev/shm/fast_datasharing* /dev/shm/fastrtps_*
     ```
-    *
     If files similar to `fast_datasharing_...` are created and their size is related to the transmitted data (such as image frame size), shared memory transport is likely enabled.
 * You can also use the `lsof` command to see which processes are using these shared memory files:
     ```bash
     sudo lsof /dev/shm/fast_datasharing*
     ```
-    *
     The output should show your publisher and subscriber processes.
 
 **Disable zero-copy:**
@@ -505,9 +503,8 @@ Description: TogetheROS Bot
     ```bash
     export ROS_DISABLE_LOANED_MESSAGES=1
     ```
-    *
 * For detailed instructions on disabling zero-copy, refer to the ROS 2 official documentation: [How to disable loaned messages](https://docs.ros.org/en/humble/How-To-Guides/Configure-ZeroCopy-loaned-messages.html#how-to-disable-loaned-messages)
 
 **Notes:**
-* Make sure the XML configuration file (`shm_fastdds.xml`) pointed to by `FASTRTPS_DEFAULT_PROFILES_FILE` is correct and actually enables shared memory transport.
+* Make sure that `FASTRTPS_DEFAULT_PROFILES_FILE` points to an XML configuration file (`shm_fastdds.xml`) with the correct content and that shared memory transport is actually enabled in it.
 * Successful zero-copy depends on both the publisher and subscriber correctly supporting and configuring loaned messages and shared memory transport.

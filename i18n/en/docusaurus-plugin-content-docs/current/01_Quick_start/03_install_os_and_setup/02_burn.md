@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
 title: "Flashing Steps"
+sidebar_position: 2
 description: "Steps for flashing the RDK S100/S600 system image with XBurn"
 ---
 
@@ -10,332 +10,345 @@ import DocScope from '@site/src/components/DocScope';
 
 # Flashing Steps
 
-<DocScope products="RDK S100">
-
-:::info Note
-This page is compiled from the official flashing documentation and has not been reproduced and verified on an S100 board (no S100 board is available, and flashing wipes the system); the S100 DIP switch and LED settings are to be cross-checked once the S100 board is back.
-:::
-
-This page describes system flashing for the RDK S100. Complete [Flashing preparation](./01_instruction.md) before flashing.
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-:::info Note
-This page is compiled from the official flashing documentation and has not been reproduced and verified on an S600 board (flashing would wipe the S600 system currently in use); the DIP switch and LED settings are subject to the actual board.
-:::
-
-This page describes system flashing for the RDK S600. Complete [Flashing preparation](./01_instruction.md) before flashing.
-
-</DocScope>
-
-## Overview
-
 Flashing is the process of writing the RDK OS system image to the storage medium of the development board.
 
-- **What to do**: Flash the downloaded system image to the storage medium of the development board with the XBurn tool.
-- **Why**: The device ships with a test firmware preinstalled, and the latest image must be flashed again before it can be used normally.
-- **What's next**: After power-on, the development board boots into the Ubuntu desktop, and you can follow [System status](03_system_status.md) to confirm the version and the board model.
+During the operation, select a download mode based on the device state, then use XBurn to write the image to the development board's storage medium. The firmware preinstalled at the factory is a test version; you must flash the latest image again before the device can be used normally. After flashing is complete, the development board powers on and enters the Ubuntu desktop; follow [System Status Query](03_system_status.md) to confirm the version and board model.
 
 ## Prerequisites
 
-Before you start flashing, make sure you have completed:
+Before you start flashing, confirm that you have completed:
 
-- [ ] [Flashing preparation](./01_instruction.md): downloaded the image, installed XBurn, connected the Type-C data cable, and completed the environment setup.
-- [ ] Selected a download mode based on the device state (see [Download modes](#download-modes)).
+- [ ] [Flashing Preparation](./01_instruction.md): download the image, install XBurn, connect the Type-C data cable, and complete the environment preparation.
+- [ ] Selected a download mode based on the device state (see [Download Mode](#download-modes)).
 
-<DocScope products="RDK S600">
+<DocScope products="RDK S100">
 
-- [ ] Set the SW8 BOOT DIP switch based on the target storage medium (see the boot disk selection in [Flash the full image](#flash-the-full-image)).
+- [ ] Set the [SW3 switch](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#boot-device-selection-sw3) to boot from the onboard eMMC; booting from an M.2 NVMe SSD is not supported yet.
 
 </DocScope>
 
-## Download modes
+<DocScope products="RDK S600">
+
+- [ ] Set the **BOOT DIP switch** according to the target storage medium (see the boot disk selection in [Flash the Full Image](#flash-the-full-image)).
+
+</DocScope>
+
+:::warning Warning
+Flashing erases the system on the board, so confirm that the data on the board has been backed up first. To avoid flashing interruption or eMMC damage caused by power loss, do not disconnect power from the development board during the entire flashing process, and do not unplug the Type-C data cable.
+:::
+
+## Procedure
+
+Steps 2 and 3 are two ways to enter the download mode. Choose **one of them** according to the selection in [Download Mode](#download-modes), then perform Step 4 to flash.
+
+### Step 1: Select the Download Mode{#download-modes}
+
+Select the download mode based on the device state, then enter the corresponding mode to perform flashing.
 
 | Download mode | Applicable scenario | Prerequisite |
 | --- | -------- | -------- |
-| DFU+Fastboot | Blank board, or the device is bricked due to system corruption | Set the DIP switches to put the device into DFU boot mode |
+| DFU+Fastboot | Blank board, or the device is bricked due to system corruption | The DIP switches must be set to put the device into DFU boot mode |
 | Fastboot | Update the system on a non-blank board | Requires a non-blank board whose system can enter U-Boot |
 
-<DocScope products="RDK S100">
+Expected result: The download mode to use for this flash is determined.
 
-Before flashing the system image to the RDK S100 with XBurn, select a download mode based on the device state, then enter that mode and run the flashing.
+Failure troubleshooting: If the indicator LED status after entering the corresponding mode does not match expectations, see [FAQ](#faq).
 
-:::warning Prerequisite check
-  Currently, set the [SW3 switch](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#boot-device-selection-sw3) to boot from onboard eMMC. Booting from an M.2 NVMe SSD is not supported yet.
-:::
+### Step 2: Enter DFU+Fastboot Mode
 
-</DocScope>
-
-<DocScope products="RDK S600">
-
-To flash the system image to the RDK S600 with XBurn, select a download mode based on the device state, then enter that mode and run the flashing.
-
-</DocScope>
-
-### Enter DFU+Fastboot mode
+Applicable to scenarios such as a blank board or a device bricked due to system corruption, where flashing through DFU boot mode is required.
 
 <DocScope products="RDK S100">
 
-1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑, and power off.
+1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑ to power off.
 2. Set the [SW2](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑ to enter Download mode.
-3. Set the SW1 DIP switch to ▽, and power on.
+3. Set the SW1 DIP switch to ▽ to power on.
 4. Check the [DOWNLOAD indicator LED](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#download-red): a lit LED means the device is in DFU mode; if it does not light up, press [K1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#buttons-k1k2) to reset the system and retry.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/board_dfu1.png" alt="Enter DFU mode" style={{ width: '100%' }} />
 
+Expected result: The DOWNLOAD indicator LED lights up, indicating that the device has entered DFU mode.
+
+Failure troubleshooting: If the indicator LED does not light up, press K1 to reset the system and retry; if you still cannot enter the mode, see [FAQ](#faq).
+
 </DocScope>
 
 <DocScope products="RDK S600">
 
-The currently sold version of the RDK S600 is V1P0. Enter DFU mode as follows:
+The currently sold version of the RDK S600 is V1P0. To enter DFU mode, follow the steps below:
 
-**V1P0 version (current)**
+**V1P0 Version (Current)**
 
-1. Set the [SW3](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF`, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `ON` to enter DFU mode.
-3. Set the SW3 DIP switch to `ON`, and power on.
-4. Check the [D61 Flash LED](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#indicator-leds-d59d60d61): steady on means the device is in DFU mode.
+Entering DFU mode requires operating two switches: the **Power button** on the **front** of the board (22 in the figure) and the **Flash button** on the **back** of the board (35 in the figure). Their positions are shown in the figure below:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/image-S600-dfu-mode.png" alt="image-S600-dfu-mode" style={{ width: '100%' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/rdk_s600_v1p0_main__20260928.png" alt="RDK S600 board front and back views: 22 Power switch, 35 Flash switch, 34 BOOT switch" style={{ width: '100%', maxWidth: '1100px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+1. Toggle the **Power button** (22 in the figure) to **OFF (down)**.
+2. Toggle the **Flash button** (35 in the figure) to **ON (up)** (for normal system boot, toggle the **Flash button** back to **OFF (down)**).
+3. Toggle the **Power button** (22 in the figure) to **ON (up)**.
+4. Check the **Flash LED** (20 in the figure).
+
+**Physical view of the Power button and Flash LED**
+
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-power-switch.png" alt="RDK S600 PWR KEY switch and Flash LED" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+**Physical view of the Flash button**
+
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/s600-dfu-flash-switch.png" alt="RDK S600 FLASH switch" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
+
+Expected result: The Flash LED stays on, indicating that the device has entered DFU mode.
+
+Failure troubleshooting: If the Flash LED does not stay on, confirm that the **Power button is ON (up)** and the **Flash button is ON (up)**, then power off and power on again; if you still cannot enter the mode, see [FAQ](#faq).
 
 </DocScope>
 
-### Enter Fastboot mode
+### Step 3: Enter Fastboot Mode
+
+Applicable to scenarios where the system is updated on a non-blank board; it requires the system to be able to enter U-Boot.
 
 <DocScope products="RDK S100">
 
-1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑, and power off.
+1. Set the [SW1](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↑ to power off.
 2. Set the [SW2](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#switches-sw1sw2) DIP switch to ↓ to enter normal boot mode.
-3. Set the SW1 DIP switch to ▽, and power on.
+3. Set the SW1 DIP switch to ▽ to power on.
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-1. Set the [SW3](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF`, and power off.
-2. Set the [SW2](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#switches-sw2sw3) DIP switch to `OFF` to enter normal boot mode.
-3. Set the SW3 DIP switch to `ON`, and power on.
+For the button positions, see the main board figure in [Step 2](#step-2-enter-dfufastboot-mode): the **Power button** on the **front** of the board (22 in the figure) and the **Flash button** on the **back** of the board (35 in the figure).
+
+1. Toggle the **Power button** (22 in the figure) to **OFF (down)**.
+2. Toggle the **Flash button** (35 in the figure) to **OFF (down)** (normal boot mode).
+3. Toggle the **Power button** (22 in the figure) to **ON (up)**.
 
 </DocScope>
 
 - **Automatic entry**: After the board system finishes booting, the ADB service starts automatically. XBurn detects the ADB device and sends a command to put the board into Fastboot.
 - **Manual entry**: Right after power-on, press and hold the spacebar to enter the U-Boot command line, and enter `fastboot 0` to enter Fastboot.
 
-## Flash the full image
+Expected result: The device enters Fastboot mode, and XBurn can detect the device.
+
+Failure troubleshooting: If the device cannot enter U-Boot, use the `DFU+Fastboot` mode instead (see [Download Mode](#download-modes)).
+
+### Step 4: Flash the Full Image{#flash-the-full-image}
+
+Applicable to the first flash or system recovery; flashes the complete system image package. The platform-specific settings are as follows. First confirm them in XBurn according to the table below, then perform the subsequent steps.
 
 <DocScope products="RDK S100">
 
-Use this for a first-time flash or system recovery. It flashes the complete system image package and overwrites `miniboot_flash` on the onboard eMMC and Norflash.
+| Configuration item | Value |
+| --- | --- |
+| **Product type** | `RDK S100` |
+| **Storage medium** | `eMMC` |
+| **Firmware type** | `secure` |
 
-1. For **Product type**, select `RDK S100`.
-2. For **Connection type**, select `USB`. For **Download mode**, select `DFU+Fastboot` or `Fastboot`.
-3. For **Storage medium**, select `eMMC`. For **Firmware type**, select `secure`.
-4. To the right of **Image directory**, click **Browse** and select the product folder that contains the firmware.
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/full-image-flash.jpg" alt="" style={{ width: '100%' }} />
-
-5. (Optional) To flash multiple devices at the same time, see the XBurn manual [Batch flashing](https://developer.d-robotics.cc/xburn_doc/basics/batch-burn) (software limit of 8 devices, recommended ≤4; the more devices, the higher the failure probability, and stability depends on hardware such as the cables, hub, and power supply; the software provides no guarantee). For batch flashing, it is recommended to turn off **Reboot automatically after flashing** below, so that one device rebooting after completion does not affect the other devices.
-
-6. (Optional) Expand **Advanced configuration** and select **Reboot automatically after flashing**. After flashing completes, the device reboots automatically, saving you from manually powering off, exiting download mode, and powering on again. For details, see the XBurn manual [Auto-reboot and boot check after flashing](https://developer.d-robotics.cc/xburn_doc/basics/auto-reboot).
-
-7. Click **Start upgrade**. The device powers on and flashing starts. Wait for the progress to complete.
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/image-S600-xburn-burn_progress.png" alt="" style={{ width: '100%' }} />
-
-8. After the upgrade completes, exit the corresponding mode (for DFU mode, toggle the flashing switch down to exit), and power off.
-
-9. Verify the boot. Keep the device powered off first, connect the device to a monitor with an HDMI cable, then power on the device. On first boot, the system performs default environment configuration for about 45 seconds, after which the Ubuntu desktop appears on the monitor.
-
-   :::tip Device LED description
-   - **✅ Green** LED: Lit means the hardware is powered on normally.
-   :::
-
-   If the device produces no display output for a long time after power-on (over 2 minutes), the boot is abnormal and you need to debug over a serial cable. For boot failure troubleshooting, see the XBurn manual [Boot issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s100-boot.png" alt="S100 system boot desktop" style={{ width: '100%' }} />
+Flashing overwrites the onboard eMMC and the `miniboot_flash` on NOR Flash.
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-Use this for a first-time flash or system recovery. It flashes the complete system image package. For **Storage medium**, select `UFS` (onboard) or `NVMe` (expansion) based on the actual setup.
+| Configuration item | Value |
+| --- | --- |
+| **Product type** | `RDK S600` |
+| **Storage medium** | `UFS` (onboard) or `NVMe` (expansion) |
+| **Firmware type** | `secure` |
 
-:::warning Boot disk selection
-The boot disk is determined by the [SW8 BOOT DIP switch](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#boot-sw8). **Before flashing**, set the SW8 DIP switch correctly according to the target storage medium, and keep the switch position unchanged after flashing:
+:::warning Warning
+The boot disk is determined by the [BOOT DIP switch](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#boot-sw8) (34 in the figure). **Before flashing**, set the BOOT DIP switch according to the target storage medium, and keep the switch position unchanged after flashing:
 
-- Boot from **UFS**: Set SW8 to the UFS boot position (`D12=ON, D13=ON` or `D12=OFF, D13=OFF`).
-- Boot from **NVMe**: Set SW8 to the NVMe boot position (`D12=OFF, D13=ON`).
+- Boot from **UFS**: set the BOOT DIP switch to the UFS boot position (`D12=ON, D13=ON` or `D12=OFF, D13=OFF`).
+- Boot from **NVMe**: set the BOOT DIP switch to the NVMe boot position (`D12=OFF, D13=ON`).
 
-Flashing NVMe requires the NVMe version of the image. The image provided by D-Robotics by default targets UFS; the NVMe image must be compiled on your own (build config `RDK_DISK_MEDIUM="nvme"`). See [Build System Development Guide · eMMC/UFS/NVMe Image Build Notes](../../07_Advanced_development/06_environment_build/03_rdk_gen.md#emmcufsnvme-image-build-notes).
+Flashing NVMe requires the NVMe version of the image. The default image provided targets UFS; the NVMe image must be compiled on your own with the build configuration `RDK_DISK_MEDIUM="nvme"`. For the build method, see [Build System Development Guide · eMMC/UFS/NVMe Image Build Notes](/Advanced_development/environment_build/rdk_gen#emmcufsnvme-image-build-notes).
 :::
 
-1. For **Product type**, select `RDK S600`.
-2. For **Connection type**, select `USB`. For **Download mode**, select `DFU+Fastboot` or `Fastboot`.
-3. For **Storage medium**, select `UFS` or `NVMe`. For **Firmware type**, select `secure`.
+</DocScope>
+
+1. Select **Product type** according to the table above.
+2. For **Connection type**, select `USB`; for **Download mode**, select (`DFU+Fastboot` or `Fastboot`).
+3. Select **Storage medium** and **Firmware type** according to the table above.
 4. To the right of **Image directory**, click **Browse** and select the product folder that contains the firmware.
 
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-full-image-flash.jpg" alt="" style={{ width: '100%' }} />
+   <DocScope products="RDK S100">
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/full-image-flash.jpg" alt="XBurn flashing the full image (RDK S100)" style={{ width: '100%' }} />
+   </DocScope>
 
-5. (Optional) To flash multiple devices at the same time, see the XBurn manual [Batch flashing](https://developer.d-robotics.cc/xburn_doc/basics/batch-burn) (software limit of 8 devices, recommended ≤4; the more devices, the higher the failure probability, and stability depends on hardware such as the cables, hub, and power supply; the software provides no guarantee). For batch flashing, it is recommended to turn off **Reboot automatically after flashing** below, so that one device rebooting after completion does not affect the other devices.
+   <DocScope products="RDK S600">
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-full-image-flash.jpg" alt="XBurn flashing the full image (RDK S600)" style={{ width: '100%' }} />
+   </DocScope>
 
-6. (Optional) Expand **Advanced configuration** and select **Reboot automatically after flashing**. After flashing completes, the device reboots automatically, saving you from manually powering off, switching to normal boot mode, and powering on again. For details, see the XBurn manual [Auto-reboot and boot check after flashing](https://developer.d-robotics.cc/xburn_doc/basics/auto-reboot).
+5. (Optional) When multiple devices need to be flashed at the same time, see the XBurn manual [Batch Flashing](https://developer.d-robotics.cc/xburn_doc/basics/batch-burn). The software limit is 8 devices, with ≤4 recommended; the more devices, the higher the failure probability, and stability depends on hardware such as cables, hubs, and power supply, which the software does not guarantee. For batch flashing, it is recommended to turn off **Auto-reboot upon completion** below, to avoid a single device rebooting after completion affecting other devices.
+6. (Optional) Expand **Advanced Configuration** and check **Auto-reboot upon completion**; after flashing completes, the device reboots automatically, saving you from manually powering off, exiting download mode (toggling back to normal boot mode), and powering on again. For details, see the XBurn manual [Auto-reboot and Boot Check After Flashing](https://developer.d-robotics.cc/xburn_doc/basics/auto-reboot).
+7. Click **Start Upgrade**. The device powers on and flashing starts; wait for the progress to complete.
 
-7. Click **Start upgrade**. The device powers on and flashing starts. Wait for the progress to complete.
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/image-S600-xburn-burn_progress.png" alt="XBurn burn progress (RDK S600)" style={{ width: '100%' }} />
 
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/install_os/image-S600-xburn-burn_progress.png" alt="" style={{ width: '100%' }} />
+8. After the upgrade completes, exit the current download mode and power off.
 
-8. After the upgrade completes, power off.
+   <DocScope products="RDK S100">
+   In DFU mode, first toggle the flashing switch down to exit this mode, then power off.
+   </DocScope>
 
-9. Verify the boot. Keep the device powered off first, connect the device to a monitor with an HDMI cable, then power on the device. On first boot, the system performs default environment configuration for about 45 seconds, after which the Ubuntu desktop appears on the monitor.
+   <DocScope products="RDK S600">
+   Simply power off.
+   </DocScope>
 
-   :::tip Device LED Description
-   - **✅ Green** LED: Lit means the hardware is powered on normally.
+9. Verify boot. First keep the device powered off, connect the device to a monitor with an HDMI cable, then power on the device. On first boot, the system performs the default environment configuration for about 45 seconds, after which the Ubuntu desktop is output on the monitor.
+
+   :::tip Tip
+   The **green** indicator LED being lit indicates that the hardware is powered on normally.
    :::
 
-   If the device produces no display output for a long time after power-on (over 2 minutes), the boot is abnormal and you need to debug over a serial cable. For boot failure troubleshooting, see the XBurn manual [Boot issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
+   If the device has no display output for a long time after power-on (more than 2 minutes), the boot is abnormal and you need to debug through the serial cable. For boot failure troubleshooting, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s100-boot.png" alt="System booting into the Ubuntu desktop" style={{ width: '100%' }} />
 
-</DocScope>
+Expected result: Flashing completes, and after the device automatically reboots or is powered on again according to Step 8, the monitor outputs the Ubuntu desktop.
 
-## Advanced usage
+Failure troubleshooting: If the device cannot enter download mode, fails during flashing, or has no display output after power-on, see [FAQ](#faq).
 
-Use this for specific scenarios other than a first-time flash. In addition to flashing the full image, XBurn also supports **Flash specific regions**, **Back up specific regions**, and **Flash specific partition images**.
+## Advanced Usage
 
-### Flash specific regions{#flash-specific-regions}
+Applicable to specific scenarios other than the first flash. In addition to flashing the full image, XBurn also supports **Flash Specified Regions**, **Back Up Specified Regions**, and **Flash Specified Partition Images**.
 
-Flashing by specified region flashes only part of the image, instead of the complete full-image package.
+### Flash Specified Regions{#flash-specific-regions}
+
+Flashing by specified region flashes only part of the image, rather than the complete full image package.
 
 <DocScope products="RDK S100">
 
-For **Storage medium**, select `eMMC`. The supported regions are:
+For **Storage medium**, select `eMMC`. The supported regions are as follows:
 
 | Region | Actual storage medium | Firmware content | Image |
 | --- | --- | -------- | ---- |
-| miniboot_flash | Norflash | Basic boot image on Norflash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
+| miniboot_flash | NOR Flash | Basic boot image on NOR Flash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
 | miniboot_emmc | eMMC | Basic boot image on eMMC, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_emmc.img |
-| emmc | eMMC | Complete eMMC image, already includes miniboot_emmc | img_packages/disk/emmc_disk.simg |
+| eMMC | eMMC | Complete eMMC image, already includes miniboot_emmc | img_packages/disk/emmc_disk.simg |
 
-Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Flash specific regions**, and select the target regions (such as `miniboot_flash` and `miniboot_emmc`). Complete the flashing and verify the boot.
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/specify-region-flash.jpg" alt="" style={{ width: '100%' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/specify-region-flash.jpg" alt="XBurn flashing selected regions (RDK S100)" style={{ width: '100%' }} />
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-`miniboot_flash` is on Norflash and is independent of the selected medium; it can be selected for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
+`miniboot_flash` is located on NOR Flash and is independent of the selected medium; it can be selected for both UFS and NVMe. Other regions correspond to the selected medium according to the "Actual storage medium" column.
 
 | Region | Actual storage medium | Firmware content | Image |
 | --- | --- | -------- | ---- |
-| miniboot_flash | Norflash | Basic boot image on Norflash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
+| miniboot_flash | NOR Flash | Basic boot image on NOR Flash, including images for system components such as HSM/MCU0 | img_packages/disk/miniboot_flash.img |
 | miniboot_ufs | UFS | Basic boot image on UFS, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_ufs.img |
 | ufs | UFS | Complete UFS image, already includes miniboot_ufs | img_packages/disk/ufs_disk.simg |
 | miniboot_nvme | NVMe | Basic boot image on NVMe, including images for system components such as BL31/U-Boot | img_packages/disk/miniboot_nvme.img |
 | nvme | NVMe | Complete NVMe image, already includes miniboot_nvme | img_packages/disk/nvme_disk.simg |
 
-Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Flash specific regions**, and select the target regions (such as `miniboot_flash` and `miniboot_ufs`). Complete the flashing and verify the boot.
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-region-flash.jpg" alt="" style={{ width: '100%' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-region-flash.jpg" alt="XBurn flashing selected regions (RDK S600)" style={{ width: '100%' }} />
 
 </DocScope>
 
-### Back up specific regions
+Based on the steps in [Flash the Full Image](#flash-the-full-image), expand **Advanced Configuration**, check **Flash Specified Regions**, check the target regions (for region names and corresponding media, see the tables above), complete flashing, and verify boot.
 
-Back up the image of specified regions to your PC.
+### Back Up Specified Regions
+
+Back up the images of specified regions to the PC.
 
 <DocScope products="RDK S100">
 
-For **Storage medium**, select `eMMC`. The supported backup regions are:
+For **Storage medium**, select `eMMC`. The supported backup regions are as follows:
 
 | Region | Actual storage medium | Firmware content | Backup image |
 | --- | --- | -------- | ------------ |
-| miniboot_flash | Norflash | Complete Norflash image | img_packages/disk/miniboot_flash_backup.img |
-| emmc | eMMC | Complete eMMC image | img_packages/disk/emmc_disk_backup.img |
+| miniboot_flash | NOR Flash | Complete NOR Flash image | img_packages/disk/miniboot_flash_backup.img |
+| eMMC | eMMC | Complete eMMC image | img_packages/disk/emmc_disk_backup.img |
 
-Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Back up specific regions**, and select the target region (such as `miniboot_flash`). After flashing completes, open `img_packages/disk/` and check the backup image file `miniboot_flash_backup.img`.
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/specify-region-backup.jpg" alt="" style={{ width: '100%' }} />
-
-:::warning Note
-- Data backup takes a long time. Please be patient.
-- To use a backup image for flashing again, remove `_backup` from the filename to match the filename used for flashing specific regions (for example, `emmc_disk_backup.img` → `emmc_disk.simg`).
-:::
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/specify-region-backup.jpg" alt="XBurn backing up selected regions (RDK S100)" style={{ width: '100%' }} />
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-`miniboot_flash` is on Norflash and can be backed up for both UFS and NVMe. Other regions correspond to the selected medium per the "Actual storage medium" column.
+`miniboot_flash` is located on NOR Flash and can be backed up for both UFS and NVMe; other regions correspond to the selected medium according to the "Actual storage medium" column.
 
 | Region | Actual storage medium | Firmware content | Backup image |
 | --- | --- | -------- | ------------ |
-| miniboot_flash | Norflash | Complete Norflash image | img_packages/disk/miniboot_flash_backup.img |
+| miniboot_flash | NOR Flash | Complete NOR Flash image | img_packages/disk/miniboot_flash_backup.img |
 | ufs | UFS | Complete UFS image | img_packages/disk/ufs_disk_backup.img |
 | nvme | NVMe | Complete NVMe image | img_packages/disk/nvme_disk_backup.img |
 
-Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Back up specific regions**, and select the target region (such as `miniboot_flash`). After flashing completes, open `img_packages/disk/` and check the backup image file `miniboot_flash_backup.img`.
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-region-backup.jpg" alt="XBurn backing up selected regions (RDK S600)" style={{ width: '100%' }} />
 
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-region-backup.jpg" alt="" style={{ width: '100%' }} />
+</DocScope>
 
-:::warning Note
-- Data backup takes a long time. Please be patient.
-- To use a backup image for flashing again, remove `_backup` from the filename to match the filename used for flashing specific regions (for example, `ufs_disk_backup.img` → `ufs_disk.simg`).
+Based on the steps in [Flash the Full Image](#flash-the-full-image), expand **Advanced Configuration**, check **Back Up Specified Regions**, and check the target regions (for region names and corresponding media, see the tables above). After flashing completes, open `img_packages/disk/` to view the backup image files.
+
+:::warning Warning
+- Data backup takes a long time; please wait patiently.
+- When using a backup image for flashing again, remove `_backup` from the filename and change it to the same filename as for Flashing Specified Regions (for example, `emmc_disk_backup.img` → `emmc_disk.simg`; for RDK S600, `ufs_disk_backup.img` → `ufs_disk.simg`).
 :::
 
-</DocScope>
+### Flash Specified Partition Images
 
-### Flash specific partition images
+Flashes by **individual system component partition**, with finer granularity than [Flash Specified Regions](#flash-specific-regions); it is partition-level (a single component partition, such as `uboot`, `boot`, `system`).
 
-Flashing by **individual system component partition**, at a finer granularity than [Flash specific regions](#flash-specific-regions). This is partition-level (a single component partition, such as `uboot`, `boot`, or `system`).
-
-Based on the steps in [Flash the full image](#flash-the-full-image), expand **Advanced configuration**, select **Flash specific partition images**, and select the target partitions. Complete the flashing and verify the boot.
+Based on the steps in [Flash the Full Image](#flash-the-full-image), expand **Advanced Configuration**, check **Flash Specified Partition Images**, and check the target partitions. Complete flashing and verify boot. The partition options that appear after checking are as follows:
 
 <DocScope products="RDK S100">
 
-The partition options that appear after selection are:
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s100-specify-partition-flash.jpg" alt="" style={{ width: '100%' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s100-specify-partition-flash.jpg" alt="XBurn flashing specified partitions (RDK S100)" style={{ width: '100%' }} />
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-The partition options that appear after selection are:
-
-   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-partition-flash.jpg" alt="" style={{ width: '100%' }} />
+   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-specify-partition-flash.jpg" alt="XBurn flashing specified partitions (RDK S600)" style={{ width: '100%' }} />
 
 </DocScope>
 
-## Verification
+## Verify the Result
 
-After flashing completes and the device boots, log in to the development board and confirm:
+After flashing completes and the system boots, log in to the development board and confirm:
 
-- ✅ Success criteria:
-  - `cat /etc/version` outputs a version number (non-empty), and it matches the expected image version.
-  - The `[Hardware Model]` from `sudo rdkos_info` matches the board in your hands (RDK S100/S600).
-- ❌ Common failures:
-  - The version from `cat /etc/version` does not match expectations → the flashed image is wrong; flash again following [Flash the full image](#flash-the-full-image).
-  - No display output for a long time after power-on → see the boot failure troubleshooting in [Flash the full image](#flash-the-full-image).
+| Check item | Command | Success criteria |
+| --- | --- | --- |
+| System version updated | `cat /etc/version` | The output version number is non-empty and matches the expected image version |
+| Board model correct | `sudo rdkos_info` | `[Hardware Model]` matches the board in your hands (RDK S100 or RDK S600) |
+| System has booted to the desktop | Observe the HDMI display output | The monitor outputs the Ubuntu desktop after power-on |
 
-For detailed status query commands and sample outputs, see [System status](03_system_status.md).
+Failure troubleshooting: If the version from `cat /etc/version` does not match expectations, the flashed image is wrong; flash again according to [Flash the Full Image](#flash-the-full-image).
 
-## Related documents
+Failure troubleshooting: If the device has no display output for a long time after power-on, see [FAQ](#faq).
 
-- [Flashing preparation](./01_instruction.md)
-- [System status](./03_system_status.md)
-- [Remote login](./05_remote_login.md)
+For detailed status query commands and sample outputs, see [System Status Query](03_system_status.md).
 
-<DocScope products="RDK S100">
+## FAQ
 
-- [S100 hardware introduction](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit)
+### Device produces no display output for a long time after power-on
 
-</DocScope>
+**Cause**: Boot is abnormal, and the device has not entered the system normally.
 
-<DocScope products="RDK S600">
+**Solution**: Debug through the serial cable; for troubleshooting steps, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
 
-- [S600 hardware introduction](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit)
+### Indicator LED does not light up and cannot enter DFU mode
 
-</DocScope>
+**Cause**: The DIP switch positions do not match the requirements for DFU mode.
+
+**Solution**: Recheck the DIP switch positions and power-on sequence according to [Step 2](#step-2-enter-dfufastboot-mode); if the DOWNLOAD indicator LED on RDK S100 still does not light up, press K1 to reset the system and retry.
+
+### `cat /etc/version` version does not match expectations
+
+**Cause**: The flashed image is not the expected version.
+
+**Solution**: Flash again according to [Flash the Full Image](#flash-the-full-image), and confirm that the **Image directory** selects the product folder of the target image.
+
+### Backup image cannot be used for flashing
+
+**Cause**: The backup image filename contains `_backup`, which is inconsistent with the filename required for Flashing Specified Regions.
+
+**Solution**: Remove `_backup` from the filename and change it to the same filename as for Flashing Specified Regions (for example, `emmc_disk_backup.img` → `emmc_disk.simg`).
+
+### RDK S600 fails to boot after flashing NVMe
+
+**Cause**: The BOOT DIP switch position is inconsistent with the target storage medium, or an image targeting UFS was used.
+
+**Solution**: Set the BOOT DIP switch according to the boot disk selection in [Flash the Full Image](#flash-the-full-image) and keep the position unchanged, and use an NVMe image compiled with `RDK_DISK_MEDIUM="nvme"`.

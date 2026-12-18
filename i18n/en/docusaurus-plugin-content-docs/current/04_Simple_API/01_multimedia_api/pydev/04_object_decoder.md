@@ -302,9 +302,3 @@ Supports RDK S100 and RDK S600.
 **Cause**: The return value of `decode` is a `list` with 2 members.
 
 **Solution**: `list[0]` is 0 on success and -1 on failure; `list[1]` is the number of frames in the input bitstream file (valid on success).
-
-## Related Documentation
-
-- [Multimedia Interface Description](./01_pydev_multimedia_api.md)
-- [Encoder Object](./03_object_encoder.md)
-- [Decode → Display](../../../03_Demos/02_multimedia_demo/01_cdev/05_decode2display.md)

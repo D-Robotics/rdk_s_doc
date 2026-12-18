@@ -105,11 +105,11 @@ During interaction between modules, if the received CMD is not registered or not
 
 Example:
 
-The SDK_CMD_CAMERA_GET_CHIP_TYPE command is defined in the camera submodule. After this CMD is registered by calling the camera_cmd_register function, when the websocket submodule receives a web page request to get the chip type, the websocket module can call the interface in the camera submodule through the following code.
+The SDK_CMD_VPP_GET_SOLUTION_CONFIG command is defined in the vpp submodule. After this CMD is registered by calling the vpp_cmd_register function, when the websocket submodule receives a web request from the web page to obtain device information (including chip type), the websocket module can call the interface in the vpp submodule through the following code.
 
 The whole process is shown in the following figure:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/event_bus_flow.png" alt="Functional description diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/sunrise_camera/event_bus_flow.png" alt="Functional description diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### Module Code Structure
 
@@ -134,7 +134,15 @@ Each submodule must implement xxx_cmd_register(), in which the submodule's CMD r
 
 Example:
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/cmd_register.png" alt="Interface description diagram" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+```c
+int sdk_cmd_register(SDK_CMD_E cmd, SDK_CMD_IMPL_CALL call, int enable)
+{
+	cmd_reg[cmd].cmd = cmd;
+	cmd_reg[cmd].call = call;
+	cmd_reg[cmd].enable = enable;
+	return 0;
+}
+```
 
 **sdk_cmd_register**
 
@@ -176,14 +184,18 @@ None
     │   ├── cmap.h
     │   ├── common_utils.h
     │   ├── cqueue.h
+    │   ├── exception_handling.h
     │   ├── gen_rand.h
     │   ├── lock_utils.h
     │   ├── mqueue.h
     │   ├── mthread.h
     │   ├── nalu_utils.h
+    │   ├── resize.h
     │   ├── sha256.h
     │   ├── stream_define.h
     │   ├── stream_manager.h
+    │   ├── stream_push_ctrl.h
+    │   ├── time_utils.h
     │   └── utils_log.h
     ├── Makefile
     └── src                      # Implementation source code
@@ -193,13 +205,17 @@ None
         ├── cmap.c
         ├── common_utils.c
         ├── cqueue.c
+        ├── exception_handling.c
         ├── gen_rand.c
         ├── lock_utils.c
         ├── mqueue.c
         ├── mthread.c
         ├── nalu_utils.c
+        ├── resize.cpp
         ├── sha256.c
         ├── stream_manager.c
+        ├── stream_push_ctrl.c
+        ├── time_utils.c
         └── utils_log.c
 ```
 
@@ -221,7 +237,7 @@ vp_wrap implements the interface encapsulation of the multimedia modules;
 
 the bpu_wrap module implements the encapsulation of the algorithm inference interface and post-processing methods.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/platform_module.png" alt="Overview diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/sunrise_camera/platform_module.png" alt="Overview diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### Functional Description
 
@@ -229,7 +245,7 @@ To implement a new application scenario, you only need to implement the interfac
 
 ```c
 typedef struct vpp_ops {
-	int (*init_param)(void); // Initialize the configuration parameters of the VIN, VSE, VENC, and BPU modules
+	int (*init_param)(void); // Initialize the configuration parameters of the VIN, VENC, BPU, and other modules
 	int (*init)(void); // SDK initialization; initialize according to the configuration
 	int (*uninit)(void); // Uninitialize
 	int (*start)(void); // Start all media-related modules
@@ -237,6 +253,7 @@ typedef struct vpp_ops {
 	// All CMDs supported by this module are implemented through the following two interfaces
 	int (*param_set)(SOLUTION_PARAM_E type, char* val, unsigned int length);
 	int (*param_get)(SOLUTION_PARAM_E type, char* val, unsigned int* length);
+	int32_t (*io_param_get)(solution_cfg_t* solution_cfg, solution_ion_param_info_t *solution_param_info);
 } vpp_ops_t;
 ```
 
@@ -254,10 +271,10 @@ Code path: `Platform/S100` (on S600 it is `Platform/S600`, with an identical dir
 .
 ├── api                                   # CMD registration
 ├── bpu_wrap                              # Wrapper for using the BPU algorithm interfaces
+├── config                                # Configuration file directory (media_server.ini)
 ├── main                                  # Implementation of the actual functional interfaces for CMD registration
 ├── Makefile                              # Compilation script
 ├── makefile.param                        # Compilation configuration
-├── model_zoom                            # Algorithm model repository
 ├── test_data                             # Stores the test video stream files and program configuration files
 ├── vpp_impl                              # Functional implementation of the application solutions
 ├── vp_sensors -> ../../../vp_sensors/    # Camera Sensor configuration code; the code in this directory is shared with other sample modules
@@ -268,7 +285,7 @@ Code path: `Platform/S100` (on S600 it is `Platform/S600`, with an identical dir
 
 #### Overview
 
-The concrete submodule that interacts with terminals or platforms in compliance with the transport protocol; it includes the communication modules over the network, via rtspserver and websocket.
+Concrete submodules that interact with terminals or platforms in compliance with transport protocols; includes media_server (a ZLMediaKit-based RTSP/HTTP/WebSocket service) and the websocket communication module;
 
 The interaction module is the part with the most inter-module interaction and must strictly follow the design conventions. All requests for data from other modules must be handled through the defined module CMDs.
 
@@ -280,7 +297,7 @@ For the startup and usage of this module, refer to the flow introduced in the Ma
 
 #### WebSocket Server Module
 
-This module handles the interaction with the operations on the web. After the corresponding operation is performed on the web, the websocket server receives the command and parameters of the corresponding kind, and processes them for the corresponding functionality in the handle_user_msg function of the code file handle_user_massage.c. If you want to add a new interaction command, please add it to this function.
+This module handles the interaction with the operations on the web. After the corresponding operation is performed on the web, the websocket server receives the command and parameters of the corresponding kind, and processes them for the corresponding functionality in the handle_user_msg function of the code file handle_user_message.c. If you want to add a new interaction command, please add it to this function.
 
 The interaction commands currently supported include: scenario switching, scenario parameter get and set, chip type query, h264 bitrate setting, system time synchronization, websocket stream pulling and stopping, etc.
 
@@ -325,7 +342,7 @@ Currently, sunrise_camera only supports running a small number of algorithm mode
 | -------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prepare the algorithm model      | Place it in the `Platform/<SoC>/model_zoom` directory (*.hbm, where `<SoC>` is s100 or s600) | Add a fixed-point algorithm model that can run on the development board in this directory (the model files shipped with the system are stored in: `/opt/hobot/model/<SoC>/basic/`) |
 | Add the model configuration      | bpu_wrap.c                                        | In bpu_models, add the name of the new model, and specify the algorithm model file, as well as the inference and post-processing function interfaces |
-| Inference thread handler function | bpu_wrap.c                                       | In the handler function, prepare the output tensors, call **hbDNNInfer** for inference, and put the result into the output queue after getting it. Example: **inference_yolov5s** |
+| Inference thread handler function | bpu_wrap.c                                       | In the handler function, prepare the output tensors, call **hbDNNInferV2** for inference, and put the result into the output queue after getting it. Example: **inference_yolov5s** |
 | Post-processing thread function  | bpu_wrap.c                                        | Take the algorithm result out of the output queue, call the post-processing method to process it, and get the result string in json format. If a callback function is set, call the callback. Example: **post_process_yolov5s** |
 | Post-processing code             | yolov5_post_process.cpp                           | Every algorithm model must have a corresponding post-processing method. For example, a classification model needs to map the returned id to the type name, and a detection model needs to map the detection boxes to the positions in the original image. |
 | Add rendering handling on the web page | WebServer/www/js/DisplayWindowManager.js      | Optional                                                                                                                                            |
@@ -359,7 +376,7 @@ When the algorithm task starts, the corresponding inference thread and algorithm
 
 #### Inference Thread Handler Function
 
-In the inference thread, implement the preparation of the output result tensors; take the yuv data out of the yuv queue, call HB_BPU_runModel for inference to obtain the algorithm result; then push the algorithm result into the output queue for post-processing.
+In the inference thread, implement the preparation of the output result tensors; take the yuv data out of the yuv queue, call hbDNNInferV2 for inference to obtain the algorithm result; then push the algorithm result into the output queue for post-processing.
 
 ```c
 static void *inference_yolov5s(void *ptr)
@@ -383,7 +400,7 @@ static void *inference_yolov5s(void *ptr)
         // Model inference
 		hbDNNInferCtrlParam infer_ctrl_param;
 		HB_DNN_INITIALIZE_INFER_CTRL_PARAM(&infer_ctrl_param);
-		ret = hbDNNInfer(&task_handle,
+		ret = hbDNNInferV2(&task_handle,
 				&output,
 				&input_tensor->m_dnn_tensor,
 				dnn_handle,
@@ -444,7 +461,7 @@ static void *post_process_yolov5s(void *ptr)
 
 It is recommended that a post-processing method be added for every algorithm model:
 
--   yolov5: yolo5_post_process.cpp
+-   yolov5: yolov5_post_process.cpp
 -   mobilenet_v2: the processing of classification models is relatively simple; it just maps the id to the type name
 
 The following tasks must be completed in the post-processing method:
@@ -573,7 +590,7 @@ handleMessage(event) {
 
 **Cause**: The model file is not placed in the correct directory, the `bpu_models` configuration is not added, or the inference/post-processing functions are not implemented.
 
-**Solution**: Check the four steps according to "Adding a New Model": place the model file in `Platform/<SoC>/model_zoom` (*.hbm), add the configuration to `bpu_models` in `bpu_wrap.c`, implement the inference thread handler function, and implement the corresponding post-processing code.
+**Solution**: Check the four steps according to "Adding a New Model": place the model file in `Platform/<SoC>/model_zoom` (*.hbm, where `<SoC>` is s100 or s600), in `bpu_wrap.c`, add the configuration to `bpu_models`, implement the inference thread handler function, and implement the corresponding post-processing code.
 
 ### Module Startup Order Error
 
@@ -582,8 +599,3 @@ handleMessage(event) {
 **Cause**: Submodules are not started in the order of their dependency relationships (for example, the algorithm module is started before VIN/VENC).
 
 **Solution**: Check the startup order according to the "Submodule Startup Order" section, and start the later modules only after the prerequisite modules are ready.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

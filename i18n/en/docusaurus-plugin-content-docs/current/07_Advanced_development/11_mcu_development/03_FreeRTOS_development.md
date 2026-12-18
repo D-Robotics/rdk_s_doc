@@ -1,5 +1,7 @@
 ---
 sidebar_position: 3
+title: "MCU1 Development Guide"
+description: "MCU1 Development Guide"
 ---
 
 # MCU1 Development Guide
@@ -10,31 +12,471 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Overview
 
-This document describes the development method for MCU1 (FreeRTOS), including MCU interrupt numbers, FreeRTOS task creation, interrupt usage, memory management, LOG, and shared memory.
+This document describes the development method for MCU1 (FreeRTOS), including interrupt resources and interrupt usage, task division and integration requirements of each system function, task creation and memory management, as well as how to adjust the LOG area, shared memory, and build directories.
 
-- **Positioning**: Helps users perform FreeRTOS application development and system integration on MCU1.
-- **Target audience**: Advanced customization developers who need to develop or integrate FreeRTOS services on MCU1.
-- **Prerequisites**: Understand the basic MCU framework; see [MCU Quick Start Guide](./01_basic_information.md).
-- **Relationship with other modules**: The MCU1 firmware is built by the compilation system described in [MCU System Description](./02_MCU_build_system.md) and loaded by MCU0 via remoteproc; communication with Acore relies on IPC, see [IPC User Guide](./08_mcu_ipc.md).
+- **Positioning**: Describes the interrupt resources and interrupt usage methods available on MCU1, the task division and integration constraints of system functions, the FreeRTOS task creation and memory management schemes, and how to adjust the LOG area, shared memory, and build directories. For the full mapping table of interrupt numbers and interrupt sources, see [Appendix: MCU Interrupt Numbers and Module Correspondence](#appendix-mcu-interrupt-numbers-and-module-correspondence) at the end of this document.
+- **Target audience**: Advanced customization developers who need to develop FreeRTOS services on MCU1 or trim and reintegrate existing system functions.
+- **Prerequisites**: For the host build environment and how to load MCU1 firmware, see [MCU Quick Start Guide](01_basic_information.md); it is recommended to first understand the code package directory and build system, see [Introduction to MCU Code Package Structure](00_code_release.md) and [MCU System Description](02_MCU_build_system.md).
+- **Relationship with other modules**: The MCU1 firmware is built by the build system described in [MCU System Description](02_MCU_build_system.md) and loaded and run by MCU0 via remoteproc; communication with Acore relies on IPC, see [IPC User Guide](08_mcu_ipc.md). When adding interrupts, avoid interrupts already occupied by MCU0.
 
-## Code Location
+**Scope note:** This document only covers MCU1-side development and integration. The MCU0 firmware source code is not publicly released. Content marked "needs to be handled on MCU0" is only for understanding resource usage; MCU1 customers do not need to implement it.
 
-- `mcu/Build/FreeRtos_mcu1/build_config/S100/lite-matrix-B-mcu1.yaml`: S100 compilation directory add/remove configuration
-- `mcu/Build/FreeRtos_mcu1/build_config/S600/lite-matrix-B-mcu1.yaml`: S600 compilation directory add/remove configuration
-- `mcu/Build/FreeRtos_mcu1/Linker/gcc/S100/link_freertos_mcu1.ld`: S100 linker script
-- `mcu/Build/FreeRtos_mcu1/Linker/gcc/S600/link_freertos_mcu1.ld`: S600 linker script
-- `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/`: S100 task, interrupt, and startup code (Task_Hal.c, HorizonTask.c, Isr_Hal.c, SuperSoC_ISR.s)
-- `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/`: S600 task, interrupt, and startup code (Task_Hal.c, HorizonTask.c, Isr_Hal.c, S600_ISR.s)
-- `mcu/OpenSource/FreeRTOS/`: FreeRTOS kernel open source code (memory management is in portable/MemMang/)
-- `mcu/Service/Log`: Log service
-- `mcu/samples/MyDemo`: Custom compilation directory example
+## Code Paths
 
-## MCU Interrupt Number and Module Correspondence
+The MCU1 code is distributed in the `Build`, `Target`, `OpenSource`, `Service`, and `samples` directories of the code package (for the directory layout, see [Introduction to MCU Code Package Structure](00_code_release.md)). The directory structure is the same for S100 and S600. In the table below, `<SOC>` represents the chip code (`S100` / `S600`), and `...` represents `mcu/Target/Target_<SOC>/Target-hobot-lite-freertos-mcu1`:
+
+| Purpose | Path |
+|---|---|
+| Build entry | `mcu/Build/FreeRtos_mcu1/` |
+| Build directory configuration | `mcu/Build/FreeRtos_mcu1/build_config/<SOC>/lite-matrix-B-mcu1.yaml` |
+| Linker script | `mcu/Build/FreeRtos_mcu1/Linker/gcc/<SOC>/link_freertos_mcu1.ld` |
+| Startup code and exception vector table | `.../target/OsAssembly/gcc/startup.s`; note that on S100 it is located at `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/startup.s` |
+| Interrupt vector table definition | S600: `.../target/OsAssembly/gcc/S600_ISR.s`; S100: `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/SuperSoC_ISR.s` |
+| Task creation | `.../target/FreeRtosOsHal/Task_Hal.c`, `.../target/HorizonTask.c` |
+| Interrupt configuration and handlers | `.../target/FreeRtosOsHal/Isr_Hal.c` (interrupt configuration table and `FreeRtos_Irq_Init`), `.../target/HorizonISR.c` (handlers for each interrupt) |
+| Exception hooks | `.../target/HorizonHook.c` |
+| Shared memory address and OS definitions | `.../target/FreeRtosOsHal/Os.h` |
+| FreeRTOS kernel | `mcu/OpenSource/FreeRTOS/` (for memory management, see `portable/MemMang/`) |
+| Log service | `mcu/Service/Log/` |
+| Usage samples | `mcu/samples/` (such as `Uart/`, `Can/Can_Pro_Sample`) |
+
+## MCU Interrupt Numbers and Module Correspondence
+
+MCU0 and MCU1 are in the same hardware domain. The full mapping table of interrupt sources and interrupt numbers is long and has been moved to [Appendix: MCU Interrupt Numbers and Module Correspondence](#appendix-mcu-interrupt-numbers-and-module-correspondence) at the end of this document.
+
+For interrupts occupied by MCU0, see the next section; the interrupt handlers implemented on MCU1 are located in `Target/Target_<SOC>/Target-hobot-lite-freertos-mcu1/target/HorizonISR.c`.
+
+## MCU Interrupt Usage
+
+Since MCU0 and MCU1 are in the same hardware domain, when an interrupt occurs, both MCU0 and MCU1 can receive the same interrupt. Therefore, to ensure normal operation of the MCU system, the same interrupt can only be enabled by MCU0 or MCU1. However, because MCU0 is not open-source, it is necessary to summarize the interrupts used by MCU0 to avoid conflicts during MCU1 customer development.
+
+Currently, MCU0 has used the following interrupts:
 <DocScope products="RDK S100">
 | Module | Interrupt Number | Name |
 |--------|----------------------------------------|---------------------------------------------|
-| SGI| 0~15| |
-| PPI| 16~31| |
+|GPIO0|68|Gpio_Icu0ExtIsr|
+|GPIO1|69|Gpio_Icu1ExtIsr|
+|GPIO2|70|Gpio_Icu2ExtIsr|
+|WWDT0|71|Wdg_Ins0RstIsr|
+|WWDT0|72|Wdg_Ins0IntIsr|
+|WWDT1|73|Wdg_Ins1RstIsr|
+|WWDT1|74|Wdg_Ins1IntIsr|
+|WWDT2|75|Wdg_Ins2RstIsr|
+|WWDT2|76|Wdg_Ins2IntIsr|
+|GPT0|81|Gpt_Ins0Ch2Isr|
+|GPT1|83|Gpt_Ins1Ch0Isr|
+|GPT1|84|Gpt_Ins1Ch1Isr|
+|L1FCHM|106|Fchm_MissionIntIsr|
+||107|Fchm_NcfIntIsr|
+||108|Fchm_CfIntIsr|
+|PWM0|111|Pwm_Generic0Isr|
+|MDMA1|211|Mdma1_Ch0Isr|
+|PDMA0|213|PDMA0_Ch0Isr|
+|PPS(RTC)|221|Pps_IcuRtcIsr|
+|HSM_IPC1|241|Ipc_HsmIpc1Ch4Isr|
+|HSM_IPC1|242|Ipc_HsmIpc1Ch5Isr|
+|CPU_IPC1_CH0|251|Ipc_CpuIpc1Ch0Isr|
+|CPU_IPC1_CH1|252|Ipc_CpuIpc1Ch1Isr|
+|CPU_IPC1_CH2|253|Ipc_CpuIpc1Ch2Isr|
+|CPU_IPC0_CH8|262|Ipc_CpuIpc0Ch8Isr|
+|CPU_IPC0_CH9|263|Ipc_CpuIpc0Ch9Isr|
+|CPU_IPC0_CH10|264|Ipc_CpuIpc0Ch10Isr|
+|CPU_IPC0_CH11|265|Ipc_CpuIpc0Ch11Isr|
+|CPU_IPC0_CH12|266|Ipc_CpuIpc0Ch12Isr|
+|CPU_IPC0_CH13|267|Ipc_CpuIpc0Ch13Isr|
+|CPU_IPC0_CH14|268|Ipc_CpuIpc0Ch14Isr|
+|CPU_IPC0_CH15|269|Ipc_CpuIpc0Ch15Isr|
+|CPU_ROUTER_SWTRIG1_0|270|Router_Swtrig1Ch0Isr|
+|CPU_ROUTER_SWTRIG1_1|271|Router_Swtrig1Ch1Isr|
+|CPU_ROUTER_SWTRIG1_2|272|Router_Swtrig1Ch2Isr|
+|CPU_ROUTER_SWTRIG1_3|273|Router_Swtrig1Ch3Isr|
+|RTC|360|Rtc_Isr|
+</DocScope>
+<DocScope products="RDK S600">
+| Module | Interrupt Number | Name |
+|--------|----------------------------------------|---------------------------------------------|
+|HSM_IPC3|366|Ipc_HsmIpc3Ch4Isr|
+|HSM_IPC3|367|Ipc_HsmIpc3Ch5Isr|
+|CPU_IPC2_CH0|405|Ipc_CpuIpc2Ch0Isr|
+|CPU_IPC2_CH1|406|Ipc_CpuIpc2Ch1Isr|
+|CPU_IPC2_CH2|407|Ipc_CpuIpc2Ch2Isr|
+|CPU_IPC2_CH3|408|Ipc_CpuIpc2Ch3Isr|
+|CPU_IPC2_CH4|409|Ipc_CpuIpc2Ch4Isr|
+|CPU_IPC2_CH5|410|Ipc_CpuIpc2Ch5Isr|
+|CPU_IPC2_CH6|411|Ipc_CpuIpc2Ch6Isr|
+|CPU_IPC2_CH7|412|Ipc_CpuIpc2Ch7Isr|
+|CPU_IPC3_CH0|413|Ipc_CpuIpc3Ch0Isr|
+|CPU_IPC3_CH1|414|Ipc_CpuIpc3Ch1Isr|
+|CPU_IPC3_CH2|415|Ipc_CpuIpc3Ch2Isr|
+|CPU_IPC3_CH3|416|Ipc_CpuIpc3Ch3Isr|
+|CPU_IPC3_CH4|417|Ipc_CpuIpc3Ch4Isr|
+|CPU_IPC3_CH5|418|Ipc_CpuIpc3Ch5Isr|
+|CPU_IPC3_CH6|419|Ipc_CpuIpc3Ch6Isr|
+|CPU_IPC3_CH7|420|Ipc_CpuIpc3Ch7Isr|
+|CPU_IPC4_CH0|421|Ipc_CpuIpc4Ch0Isr|
+|CPU_IPC4_CH1|422|Ipc_CpuIpc4Ch1Isr|
+|CPU_IPC4_CH2|423|Ipc_CpuIpc4Ch2Isr|
+|CPU_IPC4_CH3|424|Ipc_CpuIpc4Ch3Isr|
+|CPU_IPC5_CH0|425|Ipc_CpuIpc5Ch0Isr|
+|CPU_IPC5_CH1|426|Ipc_CpuIpc5Ch1Isr|
+|CPU_IPC5_CH2|427|Ipc_CpuIpc5Ch2Isr|
+|CPU_IPC5_CH3|428|Ipc_CpuIpc5Ch3Isr|
+|MDMA0_CH0|316|Mdma0_Ch0Isr|
+|MDMA0_CH1|317|Mdma0_Ch1Isr|
+|MDMA1_CH0|319|Mdma1_Ch0Isr|
+|MDMA1_CH1|320|Mdma1_Ch1Isr|
+|MDMA1_CH2|321|Mdma1_Ch2Isr|
+|MDMA1_CH3|322|Mdma1_Ch3Isr|
+|MDMA2_CH1|325|Mdma2_Ch1Isr|
+|MDMA2_CH2|326|Mdma2_Ch2Isr|
+|IPC0_CH1|260|Ipc0_Ch1Isr|
+|IPC0_CH2|261|Ipc0_Ch2Isr|
+|IPC0_CH3|262|Ipc0_Ch3Isr|
+|IPC0_CH5|264|Ipc0_Ch5Isr|
+|IPC0_CH6|265|Ipc0_Ch6Isr|
+|IPC0_CH8|267|Ipc0_Ch8Isr|
+|IPC0_CH9|268|Ipc0_Ch9Isr|
+|IPC0_CH10|269|Ipc0_Ch10Isr|
+|IPC0_CH11|270|Ipc0_Ch11Isr|
+|IPC1_CH0|283|Ipc1_Ch0Isr|
+|IPC1_CH1|284|Ipc1_Ch1Isr|
+|IPC1_CH3|286|Ipc1_Ch3Isr|
+|IPC1_CH4|287|Ipc1_Ch4Isr|
+|IPC1_CH5|288|Ipc1_Ch5Isr|
+|IPC1_CH6|289|Ipc1_Ch6Isr|
+|IPC1_CH7|290|Ipc1_Ch7Isr|
+|IPC2_CH0|299|Ipc2_Ch0Isr|
+|IPC2_CH1|300|Ipc2_Ch1Isr|
+|IPC2_CH2|301|Ipc2_Ch2Isr|
+|IPC2_CH3|302|Ipc2_Ch3Isr|
+|IPC2_CH4|303|Ipc2_Ch4Isr|
+|IPC2_CH5|304|Ipc2_Ch5Isr|
+|IPC2_CH6|305|Ipc2_Ch6Isr|
+|IPC2_CH7|306|Ipc2_Ch7Isr|
+</DocScope>
+
+## Tutorial on Adding Build Directories
+
+For the complete mechanism (semantics of `BuildPath` and `HeadPath`, module `SConscript` templates, and build/link parameters), see the "Adding Build Directories" section of [MCU System Description](02_MCU_build_system.md); this section only explains the differences between S100 and S600.
+
+### Process for Adding Build Directories
+
+<DocScope products="RDK S100">
+1. Modify `mcu/Build/FreeRtos_mcu1/build_config/S100/lite-matrix-B-mcu1.yaml` to add or remove directories involved in the build.
+
+2. General business/demo source directories are recommended to be added to `BuildPath`. For example, adding `mcu/samples/MyDemo`:
+
+```yaml
+BuildPath:
+  - samples/MyDemo
+```
+
+3. Directories such as `Common`, `McalCdd`, `Platform`, and `Service` already have independent static library path fields. When adding these modules, place them in the corresponding fields:
+
+```yaml
+StaticLibCommonPath:
+  - Common/xxx
+
+StaticLibMcalCddPath:
+  - McalCdd/xxx
+
+StaticLibPlatformPath:
+  - Platform/xxx
+
+StaticLibServicePath:
+  - Service/xxx
+```
+
+4. Add a `SConscript` file in the new module directory. `SConstruct` scans the `SConscript` files in the corresponding directories according to the paths configured in the yaml and includes them in the build.
+
+</DocScope>
+<DocScope products="RDK S600">
+1. Modify the mcu/Build/FreeRtos_mcu1/build_config/S600/lite-matrix-B-mcu1.yaml file to add/remove the corresponding modules.
+
+   For example, to add the mcu/Service/Log folder, simply add the corresponding location. Currently, Service/Platform/McalCdd/Common have independent paths; adding these directories requires putting them in the corresponding locations. Other folders should be added uniformly under BuildPath.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/scons_add_context.jpg" alt="Diagram of the Process for Adding Build Directories" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+2. Under the module being added, add an SConscript file. The SConscript file can be obtained from any already-built module folder.
+</DocScope>
+
+## FreeRTOS System Integration
+
+There are several key system functions on the MCU side, as shown in the figure below:
+<DocScope products="RDK S100">
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/freertos_system.png" alt="MCU FreeRTOS System Introduction Diagram" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+<DocScope products="RDK S600">
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/FreeRTOS_TaskInfo.png" alt="MCU FreeRTOS System Introduction Screenshot" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+
+### Function and Task Division
+
+The figure above shows the relative priority of the tasks where each function resides and the call order within the same task. When integrating, customers must maintain the relative priority of each function, the core it resides on, and the call order within the same task. The descriptions and precautions for each function are as follows:
+
+Functions marked "needs to be handled on MCU0" below belong to the MCU0 side (MCU0 source code is not publicly released); MCU1 customers do not need to implement them, but must understand the resources they occupy (such as flash and IPC).
+
+#### Power Management
+
+ScmiProcess: Placed in a high-priority task; recommended to be placed in a 2ms task. If this cannot be met, the maximum scheduling period should not exceed 100ms. Placing it in a task with a long scheduling period affects boot time; generally, the impact can be estimated as "number of SCMI communications during boot x task period".
+
+SysPower_State_Loop/SysPower_State_MainFunction: Placed in a low-priority task.
+
+#### Acore Boot
+
+AcoreBootProc: Placed in a low-priority task. It contains the initialization required for Acore boot, including the initialization of the key Housekeeping function Housekeeping_WriteMagicNum. If this function is not properly initialized, Acore's register access to the MCU causes an Acore exception.
+
+Integration note: Needs to be handled on MCU0. AcoreBoot needs to use flash, so flash conflicts must be avoided. Place it in the same low-priority task as the OTA function described below.
+
+#### OTA
+
+OtaFlash_MainFunction: Placed in a low-priority task; handles OTA-related processing logic.
+
+Integration note: Needs to be handled on MCU0. The OTA function uses flash, IPC, and crypto functions. Flash concurrent operation conflicts must be avoided; it is recommended to place all flash-related functions in one low-priority task for serial use. For example, the AcoreBootProc mentioned above is in the same low-priority task as it.
+
+#### Sleep and Wakeup
+
+SysPower_McuCoreEnterLowPower: Placed in the highest-priority task with the shortest period supported on this core.
+
+Integration note: This function only actually runs when sleep/wakeup is needed; at other times it exits quickly without additional overhead.
+
+#### System Interrupt Description
+
+Communication between the MCU and Acore/HSM relies on IPC. For interrupts involved in IPC system services, see the [Introduction to IPC](./08_mcu_ipc.md) section.
+It is recommended to configure the priority of these interrupts higher than that of ordinary functional interrupts; these interrupts themselves can be configured with the same priority.
+
+### Task Creation
+
+There are two mainstream startup methods for FreeRTOS: first, initialize the hardware and RTOS system in the main function, create all tasks, and finally start the RTOS scheduler to begin multitasking scheduling; second, initialize the hardware and RTOS system in the main function, create a startup task, and then start the scheduler; the startup task creates various application tasks, and after all tasks are created successfully, the startup task deletes itself. There is no strong advantage or disadvantage between the two methods. RDK S100/RDK S600 choose the first method.
+
+<DocScope products="RDK S100">
+
+Task creation is located in `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Task_Hal.c`. For example:
+
+</DocScope>
+<DocScope products="RDK S600">
+
+Task creation is located in `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Task_Hal.c`. For example:
+
+</DocScope>
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/task_init.png" alt="FreeRTOS System Task Creation Diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+The xxx_Startup task is a function related to startup initialization and runs only once.
+FreeRtos_OsTask_SysCore_BSW_xms and FreeRtos_OsTask_SysCore_ASW_xms are periodic tasks that are scheduled periodically according to different xms values. Periodic tasks also contain work processing; for details, see the previous section "MCU FreeRTOS System Introduction" in this chapter.
+
+If customers develop their own code, they can refer to the above two types of examples. They can also handle their own demos in already created tasks; see below.
+<DocScope products="RDK S100">
+
+Task functions are located in the `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/HorizonTask.c` file,
+
+</DocScope>
+<DocScope products="RDK S600">
+
+Task functions are located in the `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/HorizonTask.c` file,
+
+</DocScope>
+Taking OsTask_SysCore_BSW_10ms as an example, the task periodically checks Shell transaction processing:
+```c
+TASK(OsTask_SysCore_BSW_10ms)
+{
+    #ifdef SHELL_ENABLE
+        Shell_Handler();
+    #endif
+}
+```
+
+### Interrupt Usage
+
+<DocScope products="RDK S100">
+
+FreeRTOS interrupt usage is concentrated in the `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c` file,
+
+</DocScope>
+<DocScope products="RDK S600">
+
+FreeRTOS interrupt usage is concentrated in the `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c` file,
+
+</DocScope>
+```c
+void FreeRtos_Irq_Init(void)
+{
+  int interrupt_index = 0;
+  for(; interrupt_index < INTERRUPT_MCU_MAX_NUM; interrupt_index++)
+  {
+    if((!Interrupt_McuConfigs[interrupt_index].irqNumber) && (!Interrupt_McuConfigs[interrupt_index].priority)
+        && (!Interrupt_McuConfigs[interrupt_index].Handler) && (!Interrupt_McuConfigs[interrupt_index].enable_flag))
+    {
+      break;
+    }
+
+    if(Interrupt_McuConfigs[interrupt_index].Handler)
+    {
+      INT_SYS_InstallHandler(Interrupt_McuConfigs[interrupt_index].irqNumber, Interrupt_McuConfigs[interrupt_index].Handler, NULL);
+    }
+
+    if(Interrupt_McuConfigs[interrupt_index].priority)
+    {
+      INT_SYS_SetPriority(Interrupt_McuConfigs[interrupt_index].irqNumber, Interrupt_McuConfigs[interrupt_index].priority);
+    }
+
+    if(Interrupt_McuConfigs[interrupt_index].enable_flag)
+    {
+      INT_SYS_EnableIRQ(Interrupt_McuConfigs[interrupt_index].irqNumber);
+    }
+  }
+
+}
+```
+
+<DocScope products="RDK S100">
+
+If no interrupt handler is set, the interrupt handler remains in its default state; see the `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/SuperSoC_ISR.s` file.
+
+</DocScope>
+<DocScope products="RDK S600">
+
+If no interrupt handler is set, the interrupt handler remains in its default state; see the `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/OsAssembly/gcc/S600_ISR.s` file.
+
+</DocScope>
+Taking the RTC interrupt handler as an example:
+```c
+// DefaultISR---默认中断处理函数
+    .align  4
+    .weak   DefaultISR
+    .type   DefaultISR, %function
+DefaultISR:
+    hlt #0
+    b   .
+    .pool
+    .size   DefaultISR, . - DefaultISR
+
+/*    Macro to define default handlers. Default handler
+ *    will be weak symbol and just dead loops. They can be
+ *    overwritten by other handlers */
+    .macro  def_irq_handler handler_name
+    .weak   \handler_name
+    .set    \handler_name, DefaultISR
+    .endm
+
+// 设置RTC默认中断处理函数
+    def_irq_handler AON_RTC_INTR
+```
+
+Note:
+When enabling an interrupt on MCU1, you must ensure that the corresponding interrupt on MCU0 is disabled.
+
+### Memory Management
+
+FreeRTOS memory management schemes are located in the `/mcu/OpenSource/FreeRTOS/portable/MemMang/` folder. There are 5 memory management algorithms: heap_1.c, heap_2.c, heap_3.c, heap_4.c, and heap_5.c. The FreeRTOS memory management module manages user and system memory usage through memory allocation and release operations, optimizing memory utilization and efficiency while minimizing memory fragmentation that may occur in the system.
+
+#### heap_1.c
+
+The heap_1.c management scheme is the simplest among all memory management schemes provided by FreeRTOS. It only allows memory allocation and does not support memory release. This is ideal for safety-critical embedded devices because disallowing memory release prevents memory fragmentation that could crash the system. However, it has the drawback of low memory utilization: a segment of memory can only be used for allocation, and even if that memory is used only once, the system cannot reclaim and reuse it.
+
+#### heap_2.c
+
+The heap_2.c scheme uses a different memory management algorithm from heap_1.c: it uses a best-fit algorithm. For example, if we request 100 bytes of memory and the available memory contains three blocks of 200 bytes, 500 bytes, and 1000 bytes, then according to the best-fit algorithm, the system splits the 200-byte block and returns the start address of the allocated memory, and inserts the remaining memory back into the linked list for future requests. The heap_2.c scheme supports freeing allocated memory, reinserting the freed memory into the linked list and sorting it by size, but it cannot merge two adjacent small memory blocks into one large block. This method is fine when the requested memory size is relatively fixed each time, but when the requested memory size is not fixed each time, memory fragmentation can occur. The memory management algorithm used by the heap_4.c scheme described later can solve the memory fragmentation problem by merging adjacent freed small memory blocks into one large block.
+
+#### heap_3.c
+
+The heap_3.c scheme simply wraps the malloc() and free() functions in the standard C library and supports common compilers. The wrapped malloc() and free() functions have protection: the scheduler is suspended before operating on memory and resumed after the operation completes.
+
+#### heap_4.c
+
+Like heap_2.c, the heap_4.c scheme uses a best-fit algorithm for dynamic memory allocation, but the difference is that heap_4.c also includes a coalescing algorithm that merges adjacent free memory blocks into a larger block, reducing memory fragmentation. The heap_4.c scheme is particularly suitable for code in the porting layer that can directly use the pvPortMalloc() and vPortFree() functions to allocate and free memory. The free block list of the heap_4.c memory management scheme is not sorted by memory block size, but by the starting address of the memory blocks, with lower addresses first and higher addresses last. This is because heap_4.c also has a memory coalescing algorithm: when freeing memory, if two adjacent free memory blocks are contiguous in address, they can be merged into one memory block, and this change accommodates the coalescing algorithm.
+
+#### heap_5.c
+
+The heap_5.c scheme implements dynamic memory allocation in the same way as heap_4.c, using the best-fit algorithm and coalescing algorithm, and allows the memory heap to span multiple non-contiguous memory regions, that is, memory allocation across non-contiguous memory heaps. For example, users can define a memory heap in on-chip RAM and define one or more additional memory heaps in external SDRAM, all managed by the system. This scheme is relatively complex, and its real-time performance is slightly inferior to heap_4.c.
+
+<DocScope products="RDK S100">
+
+#### RDK S100 Memory Scheme
+
+RDK S100 uses the heap_4.c scheme, which combines the best-fit algorithm and coalescing algorithm. It can allocate and free arbitrary-byte memory, avoiding memory fragmentation while covering all real-time system memory allocation scenarios, with good real-time performance.
+</DocScope>
+<DocScope products="RDK S600">
+
+#### RDK S600 Memory Scheme
+
+RDK S600 uses the heap_4.c scheme, which combines the best-fit algorithm and coalescing algorithm. It can allocate and free arbitrary-byte memory, avoiding memory fragmentation while covering all real-time system memory allocation scenarios, with good real-time performance.
+</DocScope>
+
+## LOG Area Adjustment
+
+### MCU1 Area Adjustment
+
+<DocScope products="RDK S100">
+Modify the corresponding location in the `mcu/Build/FreeRtos_mcu1/Linker/gcc/S100/link_freertos_mcu1.ld` file; the size is not currently modifiable.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/mcu_log_address.png" alt="MCU1 Area Adjustment Screenshot" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+<DocScope products="RDK S600">
+Modify the corresponding location in the `mcu/Build/FreeRtos_mcu1/Linker/gcc/S600/link_freertos_mcu1.ld` file; the size is not currently modifiable.
+</DocScope>
+
+### Acore Area Adjustment
+
+<DocScope products="RDK S100">
+Modify the corresponding location in the `source/hobot-drivers/kernel-dts/drobot-s100-soc.dtsi` file, consistent with the MCU1 modification.
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/acore_log_address.png" alt="Acore Area Adjustment Screenshot" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+</DocScope>
+<DocScope products="RDK S600">
+Modify the corresponding location in the `source/hobot-drivers/kernel-dts/drobot-s600-soc.dtsi` file, consistent with the MCU1 modification.
+</DocScope>
+
+## Reserved Shared Memory Area Between MCU and Acore
+
+This shared memory area is allocated in the MCU0 space, but MCU0 and MCU1 both belong to the MCU SRAM domain, so MCU1 can also use the corresponding addresses.
+```c
+MCU_STATE_Reserved      : org = 0x0C800800, len = 1K
+```
+
+### Currently Occupied Areas:
+
+```c
+MCU1_VERSION:  org = 0x0C800800, len = 0x60
+MCU_ALIVE:     org = 0x0C800860, len = 0x10
+     ---MCU0_ALIVE：org = 0x0C800860, len = 0x04；
+     ---MCU1_ALIVE：org = 0x0C800864, len = 0x04；
+     ---RESERVED：  org = 0x0C800868, len = 0x08；
+```
+
+### Usage Precautions
+
+If data is transferred through shared memory, the MCU may have updated data to SRAM while the Acore cache still holds old data, resulting in out-of-sync reads.
+
+To avoid data inconsistency between Acore and MCU, add the `volatile` keyword before the variable, or use the `ioremap_np()` function. Both methods avoid reading from the cache and directly read SRAM data.
+
+## Debugging
+
+- **Interrupt check**: Before adding an interrupt, verify that the interrupt number matches the "MCU Interrupt Numbers and Module Correspondence" table to avoid conflicts with interrupts already occupied by MCU0.
+- **Task integration check**: When integrating functions, keep the relative priority of each function, the core it resides on, and the call order within the same task consistent with the reference implementation.
+- **Memory scheme check**: The heap_4.c memory management scheme can be used by default; if customization is required, verify that memory allocation/deallocation behavior meets expectations.
+
+## FAQ
+
+### Acore exception caused by Acore accessing MCU registers
+
+**Cause**: `Housekeeping_WriteMagicNum` in the boot flow was not initialized properly.
+
+**Solution**: Ensure that `AcoreBootProc` completes initialization properly on MCU0 to avoid the Acore exception caused by accessing MCU registers.
+
+### Shared memory data read out of sync
+
+**Cause**: After the MCU updates data to SRAM, the Acore-side cache still holds old data.
+
+**Solution**: Add the `volatile` keyword before the shared variable, or use the `ioremap_np()` function to directly read SRAM data.
+
+## Appendix: MCU Interrupt Numbers and Module Correspondence
+
+<DocScope products="RDK S100">
+| Module | Interrupt Number | Name |
+|--------|----------------------------------------|---------------------------------------------|
+| SGI| 0-15| |
+| PPI| 16-31| |
 | MCU_STCU | 32| Bist_Stcu0Isr|
 | MEDIA_TOP_STCU|33|Bist_Stcu1Isr|
 | VIDEO_STCU|34|Bist_Stcu2Isr|
@@ -350,11 +792,12 @@ This document describes the development method for MCU1 (FreeRTOS), including MC
 |CMN_PVTC|369|Pvt_CmnAlarmIsr|
 |CMN_PPU_PMU|370|Pmu_Ppu0Isr|
 </DocScope>
+
 <DocScope products="RDK S600">
 | Module | Interrupt Number | Name |
 |--------|----------------------------------------|---------------------------------------------|
-|SGI|0~15||
-|PPI|16~31||
+|SGI|0-15||
+|PPI|16-31||
 |MCU_STCU|32|Bist_Stcu0Isr|
 |PERI_STCU|33|Bist_Stcu1Isr|
 |VIDEO_STCU|34|Bist_Stcu2Isr|
@@ -846,391 +1289,3 @@ This document describes the development method for MCU1 (FreeRTOS), including MC
 ||522|Rec_Irq148|
 ||523|Rec_Irq149|
 </DocScope>
-
-## MCU Interrupt Usage
-Since MCU0 and MCU1 are in the same hardware domain, when an interrupt occurs, both MCU0 and MCU1 can receive the same interrupt. Therefore, to ensure the normal operation of the MCU system, the same interrupt can only be enabled by either MCU0 or MCU1. However, because MCU0 is not open-source, it is necessary to summarize the interrupts used by MCU0 to avoid conflicts during the development of MCU1 customers.
-
-Currently, MCU0 has used the following interrupts:
-<DocScope products="RDK S100">
-| Module | Interrupt Number | Name |
-|--------|----------------------------------------|---------------------------------------------|
-|GPIO0|68|Gpio_Icu0ExtIsr|
-|GPIO1|69|Gpio_Icu1ExtIsr|
-|GPIO2|70|Gpio_Icu2ExtIsr|
-|WWDT0|71|Wdg_Ins0RstIsr|
-|WWDT0|72|Wdg_Ins0IntIsr|
-|WWDT1|73|Wdg_Ins1RstIsr|
-|WWDT1|74|Wdg_Ins1IntIsr|
-|WWDT2|75|Wdg_Ins2RstIsr|
-|WWDT2|76|Wdg_Ins2IntIsr|
-|GPT0|81|Gpt_Ins0Ch2Isr|
-|GPT1|83|Gpt_Ins1Ch0Isr|
-|GPT1|84|Gpt_Ins1Ch1Isr|
-|L1FCHM|106|Fchm_MissionIntIsr|
-||107|Fchm_NcfIntIsr|
-||108|Fchm_CfIntIsr|
-|PWM0|111|Pwm_Generic0Isr|
-|MDMA1|211|Mdma1_Ch0Isr|
-|PDMA0|213|PDMA0_Ch0Isr|
-|PPS(RTC)|221|Pps_IcuRtcIsr|
-|HSM_IPC1|241|Ipc_HsmIpc1Ch4Isr|
-|HSM_IPC1|242|Ipc_HsmIpc1Ch5Isr|
-|CPU_IPC1_CH0|251|Ipc_CpuIpc1Ch0Isr|
-|CPU_IPC1_CH1|252|Ipc_CpuIpc1Ch1Isr|
-|CPU_IPC1_CH2|253|Ipc_CpuIpc1Ch2Isr|
-|CPU_IPC0_CH8|262|Ipc_CpuIpc0Ch8Isr|
-|CPU_IPC0_CH9|263|Ipc_CpuIpc0Ch9Isr|
-|CPU_IPC0_CH10|264|Ipc_CpuIpc0Ch10Isr|
-|CPU_IPC0_CH11|265|Ipc_CpuIpc0Ch11Isr|
-|CPU_IPC0_CH12|266|Ipc_CpuIpc0Ch12Isr|
-|CPU_IPC0_CH13|267|Ipc_CpuIpc0Ch13Isr|
-|CPU_IPC0_CH14|268|Ipc_CpuIpc0Ch14Isr|
-|CPU_IPC0_CH15|269|Ipc_CpuIpc0Ch15Isr|
-|CPU_ROUTER_SWTRIG1_0|270|Router_Swtrig1Ch0Isr|
-|CPU_ROUTER_SWTRIG1_1|271|Router_Swtrig1Ch1Isr|
-|CPU_ROUTER_SWTRIG1_2|272|Router_Swtrig1Ch2Isr|
-|CPU_ROUTER_SWTRIG1_3|273|Router_Swtrig1Ch3Isr|
-|RTC|360|Rtc_Isr|
-</DocScope>
-<DocScope products="RDK S600">
-| Module | Interrupt Number | Name |
-|--------|----------------------------------------|---------------------------------------------|
-|HSM_IPC3|366|Ipc_HsmIpc3Ch4Isr|
-|HSM_IPC3|367|Ipc_HsmIpc3Ch5Isr|
-|CPU_IPC2_CH0|405|Ipc_CpuIpc2Ch0Isr|
-|CPU_IPC2_CH1|406|Ipc_CpuIpc2Ch1Isr|
-|CPU_IPC2_CH2|407|Ipc_CpuIpc2Ch2Isr|
-|CPU_IPC2_CH3|408|Ipc_CpuIpc2Ch3Isr|
-|CPU_IPC2_CH4|409|Ipc_CpuIpc2Ch4Isr|
-|CPU_IPC2_CH5|410|Ipc_CpuIpc2Ch5Isr|
-|CPU_IPC2_CH6|411|Ipc_CpuIpc2Ch6Isr|
-|CPU_IPC2_CH7|412|Ipc_CpuIpc2Ch7Isr|
-|CPU_IPC3_CH0|413|Ipc_CpuIpc3Ch0Isr|
-|CPU_IPC3_CH1|414|Ipc_CpuIpc3Ch1Isr|
-|CPU_IPC3_CH2|415|Ipc_CpuIpc3Ch2Isr|
-|CPU_IPC3_CH3|416|Ipc_CpuIpc3Ch3Isr|
-|CPU_IPC3_CH4|417|Ipc_CpuIpc3Ch4Isr|
-|CPU_IPC3_CH5|418|Ipc_CpuIpc3Ch5Isr|
-|CPU_IPC3_CH6|419|Ipc_CpuIpc3Ch6Isr|
-|CPU_IPC3_CH7|420|Ipc_CpuIpc3Ch7Isr|
-|CPU_IPC4_CH0|421|Ipc_CpuIpc4Ch0Isr|
-|CPU_IPC4_CH1|422|Ipc_CpuIpc4Ch1Isr|
-|CPU_IPC4_CH2|423|Ipc_CpuIpc4Ch2Isr|
-|CPU_IPC4_CH3|424|Ipc_CpuIpc4Ch3Isr|
-|CPU_IPC5_CH0|425|Ipc_CpuIpc5Ch0Isr|
-|CPU_IPC5_CH1|426|Ipc_CpuIpc5Ch1Isr|
-|CPU_IPC5_CH2|427|Ipc_CpuIpc5Ch2Isr|
-|CPU_IPC5_CH3|428|Ipc_CpuIpc5Ch3Isr|
-|MDMA0_CH0|316|Mdma0_Ch0Isr|
-|MDMA0_CH1|317|Mdma0_Ch1Isr|
-|MDMA1_CH0|319|Mdma1_Ch0Isr|
-|MDMA1_CH1|320|Mdma1_Ch1Isr|
-|MDMA1_CH2|321|Mdma1_Ch2Isr|
-|MDMA1_CH3|322|Mdma1_Ch3Isr|
-|MDMA2_CH1|325|Mdma2_Ch1Isr|
-|MDMA2_CH2|326|Mdma2_Ch2Isr|
-|IPC0_CH1|260|Ipc0_Ch1Isr|
-|IPC0_CH2|261|Ipc0_Ch2Isr|
-|IPC0_CH3|262|Ipc0_Ch3Isr|
-|IPC0_CH5|264|Ipc0_Ch5Isr|
-|IPC0_CH6|265|Ipc0_Ch6Isr|
-|IPC0_CH8|267|Ipc0_Ch8Isr|
-|IPC0_CH9|268|Ipc0_Ch9Isr|
-|IPC0_CH10|269|Ipc0_Ch10Isr|
-|IPC0_CH11|270|Ipc0_Ch11Isr|
-|IPC1_CH0|283|Ipc1_Ch0Isr|
-|IPC1_CH1|284|Ipc1_Ch1Isr|
-|IPC1_CH3|286|Ipc1_Ch3Isr|
-|IPC1_CH4|287|Ipc1_Ch4Isr|
-|IPC1_CH5|288|Ipc1_Ch5Isr|
-|IPC1_CH6|289|Ipc1_Ch6Isr|
-|IPC1_CH7|290|Ipc1_Ch7Isr|
-|IPC2_CH0|299|Ipc2_Ch0Isr|
-|IPC2_CH1|300|Ipc2_Ch1Isr|
-|IPC2_CH2|301|Ipc2_Ch2Isr|
-|IPC2_CH3|302|Ipc2_Ch3Isr|
-|IPC2_CH4|303|Ipc2_Ch4Isr|
-|IPC2_CH5|304|Ipc2_Ch5Isr|
-|IPC2_CH6|305|Ipc2_Ch6Isr|
-|IPC2_CH7|306|Ipc2_Ch7Isr|
-</DocScope>
-
-## Tutorial on Adding Compilation Directories
-### Process for Adding Compilation Directories
-<DocScope products="RDK S100">
-1. Modify `mcu/Build/FreeRtos_mcu1/build_config/S100/lite-matrix-B-mcu1.yaml` to add or remove compilation directories.
-
-2. General business/demo source directories should be added to `BuildPath`. For example, if adding `mcu/samples/MyDemo`:
-
-```yaml
-BuildPath:
-  - samples/MyDemo
-```
-
-3. `Common`, `McalCdd`, `Platform`, and `Service` each have dedicated static-library path fields. New modules under these categories should be placed in the corresponding field:
-
-```yaml
-StaticLibCommonPath:
-  - Common/xxx
-
-StaticLibMcalCddPath:
-  - McalCdd/xxx
-
-StaticLibPlatformPath:
-  - Platform/xxx
-
-StaticLibServicePath:
-  - Service/xxx
-```
-
-4. Add a `SConscript` file in the new module directory. `SConstruct` scans configured paths from YAML and includes the corresponding `SConscript` files in the build.
-
-</DocScope>
-<DocScope products="RDK S600">
-1. Modify the mcu/Build/FreeRtos_mcu1/build_config/S600/lite-matrix-B-mcu1.yaml file to add/remove corresponding modules.
-
-   For example, to add the mcu/Service/Log folder, simply add it at the appropriate location. Currently, Service/Platform/McalCdd/Common has an independent path, and adding this directory should be placed in the corresponding location. For any other folders, add them directly under BuildPath.
-
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/scons_add_context.jpg" alt="Scons Add Context" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-
-2. Add the SConscript file under the added compilation module. The SConscript file can be obtained from any already compiled module folder.
-</DocScope>
-
-## Introduction to the MCU FreeRTOS System
-The MCU has several key system functions, as shown in the figure below:
-<DocScope products="RDK S100">
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/freertos_system-en.jpg" alt="FreeRTOS System Architecture" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-</DocScope>
-<DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/FreeRTOS_TaskInfo.png" alt="FreeRTOS Task Info" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-</DocScope>
-
-The figure above shows the relative priority of each function's tasks and the order of calls within the same task. When integrating, customers should maintain the relative priority of each function, the core they reside on, and the order of calls within the same task. The description and precautions for each function are as follows:
-
-### Power
-ScmiProcess: Placed in a high-priority task, recommended to be placed in a 2ms task. If not feasible, the maximum scheduling period should not exceed 100ms. Placing it in a task with a long scheduling period will affect startup time. Generally, the impact can be estimated using the formula: "number of scmi communications during startup × task period."
-
-SysPower_State_Loop/SysPower_State_MainFunction: Placed in a low-priority task.
-
-### Boot
-AcoreBootProc: Placed in a low-priority task. This includes the initialization required for Acore startup. Among these is the initialization of the Housekeeping key function, Housekeeping_WriteMagicNum. If this function is not properly initialized, Acore's access to MCU registers may cause Acore exceptions.
-
-Integration Note: Must be placed on MCU0 for processing. AcoreBoot uses flash, so flash conflict issues must be avoided. Place it in the same low-priority task as the OTA function mentioned below.
-
-### OTA
-OtaFlash_MainFunction: Placed in a low-priority task, handling OTA-related logic.
-
-Integration Note: Must be placed on MCU0 for processing. The OTA function uses flash, IPC, and crypto functions. Flash concurrent operation conflicts must be avoided. It is recommended to place all flash-related functions in a single low-priority task for serial execution. For example, the previously mentioned AcoreBootProc is in the same low-priority task.
-
-### Sleep/Wakeup
-SysPower_McuCoreEnterLowPower: Placed in the highest priority task with the shortest cycle supported by this core.
-
-Integration Note: This function only runs when sleep/wakeup is required. At other times, it exits quickly without causing additional overhead.
-
-### System Interrupt Description
-MCU communication with Acore/HSM relies on IPC. Interrupts involved in IPC system services can be referenced in the [Introduction to IPC](./08_mcu_ipc.md) section.
-These interrupts should be configured with a higher priority than regular functional interrupts. These interrupts themselves can be configured with the same priority.
-
-## Introduction to FreeRTOS System
-There are two mainstream startup methods for FreeRTOS: First, in the main function, initialize the hardware, RTOS system, and create all tasks, then start the RTOS scheduler to begin multitasking scheduling. Second, initialize the hardware and RTOS system in the main function, create a startup task, and then start the scheduler. Within the startup task, create various application tasks. After all tasks are created successfully, the startup task deletes itself. There is no strong advantage or disadvantage between the two methods. RDK S100/RDK S600 choose the first method.
-### FreeRTOS System Task Creation
-<DocScope products="RDK S100">
-
-Task creation is located in `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Task_Hal.c`, as shown in the example below:
-
-</DocScope>
-<DocScope products="RDK S600">
-
-Task creation is located in `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Task_Hal.c`, as shown in the example below:
-
-</DocScope>
-
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/task_init.png" alt="Task Initialization" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-
-The xxx_Startup task is responsible for startup-related initialization and runs only once.
-FreeRtos_OsTask_SysCore_BSW_xms and FreeRtos_OsTask_SysCore_ASW_xms are periodic tasks that schedule periodically based on different xms values. These periodic tasks also handle internal work, as detailed in the previous section "Introduction to the MCU FreeRTOS System."
-
-If customers are developing independently, they can refer to the two types of examples above. They can also handle their own demos within already created tasks, as described below.
-<DocScope products="RDK S100">
-
-Task functions are located in `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/HorizonTask.c`,
-
-</DocScope>
-<DocScope products="RDK S600">
-
-Task functions are located in `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/HorizonTask.c`,
-
-</DocScope>
-Take OsTask_SysCore_BSW_10ms as an example; the task periodically checks shell transaction processing:
-```c
-TASK(OsTask_SysCore_BSW_10ms)
-{
-    #ifdef SHELL_ENABLE
-        Shell_Handler();
-    #endif
-}
-```
-### FreeRTOS System Interrupt Usage
-<DocScope products="RDK S100">
-
-Interrupt usage in FreeRTOS is concentrated in `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`,
-
-</DocScope>
-<DocScope products="RDK S600">
-
-Interrupt usage in FreeRTOS is concentrated in `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/FreeRtosOsHal/Isr_Hal.c`,
-
-</DocScope>
-```c
-void FreeRtos_Irq_Init(void)
-{
-  int interrupt_index = 0;
-  for(; interrupt_index < INTERRUPT_MCU_MAX_NUM; interrupt_index++)
-  {
-    if((!Interrupt_McuConfigs[interrupt_index].irqNumber) && (!Interrupt_McuConfigs[interrupt_index].priority)
-        && (!Interrupt_McuConfigs[interrupt_index].Handler) && (!Interrupt_McuConfigs[interrupt_index].enable_flag))
-    {
-      break;
-    }
-
-    if(Interrupt_McuConfigs[interrupt_index].Handler)
-    {
-      INT_SYS_InstallHandler(Interrupt_McuConfigs[interrupt_index].irqNumber, Interrupt_McuConfigs[interrupt_index].Handler, NULL);
-    }
-
-    if(Interrupt_McuConfigs[interrupt_index].priority)
-    {
-      INT_SYS_SetPriority(Interrupt_McuConfigs[interrupt_index].irqNumber, Interrupt_McuConfigs[interrupt_index].priority);
-    }
-
-    if(Interrupt_McuConfigs[interrupt_index].enable_flag)
-    {
-      INT_SYS_EnableIRQ(Interrupt_McuConfigs[interrupt_index].irqNumber);
-    }
-  }
-
-}
-```
-
-<DocScope products="RDK S100">
-
-If no interrupt handler is set, the interrupt handler remains in its default state, as shown in `mcu/Target/Target_S100/Target-hobot-lite-freertos-mcu1/target/SuperSoC_ISR.s`.
-
-</DocScope>
-<DocScope products="RDK S600">
-
-If no interrupt handler is set, the interrupt handler remains in its default state, as shown in `mcu/Target/Target_S600/Target-hobot-lite-freertos-mcu1/target/OsAssembly/gcc/S600_ISR.s`.
-
-</DocScope>
-Take the RTC interrupt handler as an example:
-```c
-// DefaultISR---default interrupt handler
-    .align  4
-    .weak   DefaultISR
-    .type   DefaultISR, %function
-DefaultISR:
-    hlt #0
-    b   .
-    .pool
-    .size   DefaultISR, . - DefaultISR
-
-/*    Macro to define default handlers. Default handler
- *    will be weak symbol and just dead loops. They can be
- *    overwritten by other handlers */
-    .macro  def_irq_handler handler_name
-    .weak   \handler_name
-    .set    \handler_name, DefaultISR
-    .endm
-
-// Set the default interrupt handler for RTC
-    def_irq_handler AON_RTC_INTR
-```
-
-Note:
-When enabling interrupts on MCU1, ensure that the corresponding interrupts on MCU0 are disabled!!!
-
-### Introduction to FreeRTOS Memory Management Scheme
-The FreeRTOS memory management scheme is located in the /mcu/OpenSource/FreeRTOS/portable/MemMang/ folder. There are five types of memory management algorithms: heap_1.c, heap_2.c, heap_3.c, heap_4.c, and heap_5.c. FreeRTOS's memory management module manages memory allocation and deallocation for users and the system, optimizing memory utilization and efficiency while minimizing memory fragmentation issues that may arise in the system.
-#### heap_1.c
-The heap_1.c management scheme is the simplest among all memory management schemes provided by FreeRTOS. It only allows memory allocation and not deallocation. This is ideal for safety-critical embedded devices because disallowing memory deallocation prevents memory fragmentation that could crash the system. However, it has the drawback of low memory utilization, as a segment of memory can only be used for allocation and cannot be recycled by the system even if used only once.
-#### heap_2.c
-The heap_2.c scheme uses a different memory management algorithm than heap_1.c, employing a best-fit algorithm. For example, if you request 100 bytes of memory and there are available memory blocks of sizes 200 bytes, 500 bytes, and 1000 bytes, the algorithm's best fit would split the 200-byte block and return the starting address of the allocated memory, reinserting the remaining memory into the linked list for future requests. Heap_2.c supports freeing allocated memory and reinserting the freed memory into the linked list, sorted by size. However, it cannot merge two adjacent small memory blocks into a larger one. This approach works fine if memory allocation sizes are relatively fixed, but if allocation sizes vary, memory fragmentation can occur. The heap_4.c scheme, discussed later, addresses this issue by merging adjacent freed memory blocks into a larger block.
-#### heap_3.c
-The heap_3.c scheme simply wraps the standard C library's malloc() and free() functions and works with common compilers. The wrapped malloc() and free() functions include protection features, suspending the scheduler before memory operations and resuming it afterward.
-#### heap_4.c
-The heap_4.c scheme, like heap_2.c, uses the best-fit algorithm for dynamic memory allocation. However, heap_4.c also includes a merging algorithm that combines adjacent free memory blocks into a larger block, reducing memory fragmentation. heap_4.c is particularly suitable for code that can directly use pvPortMalloc() and vPortFree() functions for memory allocation and deallocation at the porting layer. The free block list in heap_4.c is not sorted by block size but by the starting address of the memory blocks, with smaller addresses first and larger addresses later. This change accommodates the merging algorithm, which merges adjacent free memory blocks if their addresses are continuous during deallocation.
-#### heap_5.c
-The heap_5.c scheme implements dynamic memory allocation similarly to heap_4.c, using the best-fit algorithm and merging algorithm. It also allows the memory heap to span multiple non-contiguous memory regions, enabling memory allocation across non-contiguous memory heaps. For example, users can define a memory heap in on-chip RAM and one or more additional memory heaps in external SDRAM, all managed by the system. This scheme is more complex and slightly less real-time than heap_4.c.
-
-<DocScope products="RDK S100">
-#### RDK S100 Memory Scheme
-RDK S100 uses the heap_4.c scheme, which combines the best-fit algorithm and merging algorithm. It can allocate and deallocate random byte-sized memory, avoiding memory fragmentation while covering all scenarios of real-time system memory allocation, with good real-time performance.
-</DocScope>
-<DocScope products="RDK S600">
-#### RDK S600 Memory Scheme
-RDK S600 uses the heap_4.c scheme, which combines the best-fit algorithm and merging algorithm. It can allocate and deallocate random byte-sized memory, avoiding memory fragmentation while covering all scenarios of real-time system memory allocation, with good real-time performance.
-</DocScope>
-## LOG Area Adjustment
-### MCU1 Area Adjustment
-<DocScope products="RDK S100">
-Modify the corresponding location in `mcu/Build/FreeRtos_mcu1/Linker/gcc/S100/link_freertos_mcu1.ld`. The size is not currently modifiable.
-
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/mcu_log_address.png" alt="MCU Log Address" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-</DocScope>
-<DocScope products="RDK S600">
-Modify the corresponding location in `mcu/Build/FreeRtos_mcu1/Linker/gcc/S600/link_freertos_mcu1.ld`. The size is not currently modifiable.
-</DocScope>
-
-### Acore Area Adjustment
-<DocScope products="RDK S100">
-Modify the corresponding location in `source/hobot-drivers/kernel-dts/drobot-s100-soc.dtsi`, keeping it consistent with the MCU1 modification.
-
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/acore_log_address.png" alt="Acore Log Address" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-</DocScope>
-<DocScope products="RDK S600">
-Modify the corresponding location in `source/hobot-drivers/kernel-dts/drobot-s600-soc.dtsi`, keeping it consistent with the MCU1 modification.
-</DocScope>
-
-## Reserved Shared Memory Area Between MCU and Acore
-This shared memory area is allocated in the MCU0 space. However, since MCU0 and MCU1 belong to the same MCU SRAM domain, MCU1 can also use the corresponding address.
-```c
-MCU_STATE_Reserved      : org = 0x0C800800, len = 1K
-```
-### Currently Occupied Areas:
-```c
-MCU1_VERSION:  org = 0x0C800800, len = 0x60
-MCU_ALIVE:     org = 0x0C800860, len = 0x10
-     ---MCU0_ALIVE：org = 0x0C800860, len = 0x04；
-     ---MCU1_ALIVE：org = 0x0C800864, len = 0x04；
-     ---RESERVED：  org = 0x0C800868, len = 0x08；
-```
-### Usage Precautions
-If shared memory is used for data transfer, there may be an issue where MCU updates data to SRAM, but the Acore cache still contains old data, leading to data read inconsistencies.
-
-To avoid data inconsistency between Acore and MCU, add the `volatile` keyword, or use the `ioremap_np()` function before the variable. Both methods avoid reading from the cache and instead read SRAM data directly.
-
-## Debugging
-
-- **Interrupt check**: Before adding a new interrupt, verify that the interrupt number matches the "MCU Interrupt Number and Module Correspondence" table to avoid conflicts with interrupts already occupied by MCU0.
-- **Task integration check**: When integrating a feature, keep the relative priority of each feature, the core it runs on, and the call order within the same task consistent with the reference implementation.
-- **Memory scheme check**: The heap_4.c memory management scheme can be used by default; if customization is required, verify that memory allocation/deallocation behavior meets expectations.
-
-## FAQ
-
-### Acore exception caused by Acore accessing MCU registers
-
-**Cause**: `Housekeeping_WriteMagicNum` in the Boot flow was not initialized properly.
-
-**Solution**: Ensure that `AcoreBootProc` completes initialization properly on MCU0 to avoid the exception caused by accessing MCU registers.
-
-### Inconsistent data read during shared memory transfer
-
-**Cause**: After the MCU updates data to SRAM, the Acore-side cache still holds the old data.
-
-**Solution**: Add the `volatile` keyword before the shared variable, or use the `ioremap_np()` function to read SRAM data directly.
-
-## Related Documentation
-
-- [MCU Code Package Structure](./00_code_release.md)
-- [MCU Quick Start Guide](./01_basic_information.md)
-- [MCU System Overview](./02_MCU_build_system.md)

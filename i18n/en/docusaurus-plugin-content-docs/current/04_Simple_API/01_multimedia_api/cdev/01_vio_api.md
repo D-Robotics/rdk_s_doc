@@ -425,9 +425,3 @@ free(buf);
 **Cause**: The fed data is not in `NV12` format, or its resolution does not match the original frame resolution used in `sp_open_vps`.
 
 **Solution**: Ensure the `frame_buffer` data is in `NV12` format and its resolution matches the original frame resolution configured in `sp_open_vps`.
-
-## Related Documentation
-
-- [Multimedia API Overview](../pydev/01_pydev_multimedia_api.md)
-- [ENCODER API](./02_encoder_api.md)
-- [VIO API](../../../07_Advanced_development/06_multimedia_development/01_multimedia_api/04_vio_api.md)

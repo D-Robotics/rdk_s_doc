@@ -13,15 +13,6 @@ import DocScope from '@site/src/components/DocScope';
 ## Function Overview
 `sample_pipeline` is used to chain single-channel or multi-channel sensor pipelines, covering the common pipeline scenarios for users. Users can learn how to set up each pipeline by exploring the subdirectories under `sample_pipeline`.
 
-```mermaid
-flowchart LR
-    A[Camera Sensor] --> B[VIN]
-    B --> C[ISP]
-    C --> D[PYM]
-    D --> E[GDC]
-    E --> F[CODEC]
-```
-
 ### sample_pipeline Architecture Description
 `sample_pipeline` contains multiple examples, each stored as a subdirectory under `app/multimedia_samples/sample_pipeline`. Each subdirectory is described below:
 
@@ -56,7 +47,7 @@ flowchart LR
 
 ### Function Overview
 
-The `single_pipe_vin_isp_ynr_pym_vpu` example chains the `VIN` (Video Input), `ISP` (Image Signal Processor), `PYM` (Pyramid), and `CODEC` modules, and is one of the most basic module-chaining examples. The Camera Sensor image passes through the VIN and ISP modules before reaching the PYM module. The PYM module is configured with six output channels, whose functions are as follows:
+The `single_pipe_vin_isp_ynr_pym_vpu` example chains the `VIN` (Video Input), `ISP` (Image Signal Processor), `PYM` (Pyramid), and `CODEC ` modules, and is one of the most basic module-chaining examples. The Camera Sensor image passes through the VIN and ISP modules before reaching the PYM module. The PYM module is configured with six output channels, whose functions are as follows:
 
 - Channel 0 outputs the full-resolution image processed by ISP and YNR. The output data of this channel is then sent to the encoder, encoded, and saved as an H264 video stream.
 - Channel 1 outputs an NV12 image aligned to 16 pixels, with both width and height downscaled by a factor of 2.
@@ -70,14 +61,14 @@ Note: The minimum output resolution of PYM is 32. If either the scaled width or 
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_vpu`
 - Directory structure:
-```
+```text
 single_pipe_vin_isp_ynr_pym_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_vpu.c
 ```
 
 ### Compilation
-- Enter the `single_pipe_vin_isp_ynr_pym_vpu` directory and run `make` to compile.
+- Enter the single_pipe_vin_isp_ynr_pym_vpu directory and run `make` to compile.
 - The output artifact is the `single_pipe_vin_isp_ynr_pym_vpu` executable, located in its source directory.
 
 ### Execution
@@ -91,17 +82,24 @@ Usage: single_pipe_vin_isp_ynr_pym_vpu [OPTIONS]
 Options:
   -s <sensor_index>      Specify sensor index
   -l <link_port>         Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D
+  -m <mipi_rx>          Specify the mipi_rx interface
   -h                     Show this help message
 index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
 index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
 index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
 index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps        config_file:linear_1920x1536_yuv422_30fps_4lane.c
 ```
 
 #### Program Option Descriptions
 
 - `-s`: Specifies the Camera Sensor model and configuration.
 - `-l`: Specifies the Link Port that a SerDes (Serializer/Deserializer) sensor is connected to. For example, if the sensor is connected to Port A, specify 0: `-l 0`.
+- `-m`: Specifies the mipi rx interface to connect to.
 
 #### Runtime Output
 
@@ -113,7 +111,7 @@ Example: Using imx219 as the sensor input, run `./single_pipe_vin_isp_ynr_pym_vp
 
 The sample log is as follows:
 
-```
+```text
 # ./single_pipe_vin_isp_ynr_pym_vpu -s 0
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -313,14 +311,14 @@ The `single_pipe_vin_isp_ynr_pym_gdc` example chains the `VIN`, `ISP`, `PYM`, an
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc`
 - Directory structure:
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc.c
 ```
 
 ### Compilation
-- Enter the `single_pipe_vin_isp_ynr_pym_gdc` directory and run `make` to compile.
+- Enter the single_pipe_vin_isp_ynr_pym_gdc directory and run `make` to compile.
 - The output artifact is the `single_pipe_vin_isp_ynr_pym_gdc` executable, located in its source directory.
 
 ### Execution
@@ -334,19 +332,28 @@ Usage: single_pipe_vin_isp_pym_vpu [OPTIONS]
 Options:
   -s <sensor_index>      Specify sensor index
   -l <link_port>         Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D
+  -m <mipi_rx>           Specify the mipi_rx for connecting serdes sensors
   -f <gdc_bin_file>      Specify sensor gdc_bin_file path
+  -o <hdmi|dp>           Display output mode for spdev (default hdmi)
   -h                     Show this help message
 index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
 index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
 index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
 index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
 index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps        config_file:linear_1920x1536_yuv422_30fps_4lane.c
 ```
 
 #### Program Option Descriptions
 
 - `-s`: Specifies the Camera Sensor model and configuration.
 - `-l`: Specifies the Link Port that a SerDes sensor is connected to. For example, if the sensor is connected to Port A, specify 0: `-l 0`.
+- `-m`: Specifies the mipi rx interface to connect to.
+- `-f`: Specifies the path of the GDC configuration bin file.
+- `-o`: Specifies the display output mode (hdmi or dp); defaults to hdmi.
 
 :::caution Note
 The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Make sure the SerDes sensor is connected to the specified port.
@@ -361,7 +368,7 @@ Example: Using imx219 as the sensor input, run `./single_pipe_vin_isp_ynr_pym_gd
 
 The sample log is as follows:
 
-```
+```text
 # ./single_pipe_vin_isp_ynr_pym_gdc -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -391,11 +398,11 @@ pym config:
         ochn[4] ratio= 16, width = 120, height = 66 wstride=128 vstride=66 out[120*66]
         ochn[5] ratio= 32, width = 60, height = 32 wstride=64 vstride=32 out[60*32]
 
-gdc(296805) dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 1, timestamp: 21677343453900
-gdc(296805) dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 31, timestamp: 21678330776125
-gdc(296805) dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 61, timestamp: 21679318103925
-gdc(296805) dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 91, timestamp: 21680305428000
-gdc(296805) dump yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 121, timestamp: 21681292757750
+gdc(296805) dump and display yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 1, timestamp: 21677343453900
+gdc(296805) dump and display yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 31, timestamp: 21678330776125
+gdc(296805) dump and display yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 61, timestamp: 21679318103925
+gdc(296805) dump and display yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 91, timestamp: 21680305428000
+gdc(296805) dump and display yuv 1920x1080(stride:1920), buffer size: 2073600 + 1036800 frame id: 121, timestamp: 21681292757750
 ```
 
 The following files are saved at runtime:
@@ -413,19 +420,19 @@ gdc_handle_296805_chn0_1920x1080_stride_1920_frameid_91_ts_21680305428000.yuv
 
 ### Function Overview
 
-The `single_pipe_vin_isp_ynr_pym_gdc_vpu` example chains the `VIN`, `ISP`, `YNR`, `PYM`, `GDC`, and `CODEC` modules, and is one of the most basic module-chaining examples. The Camera Sensor image passes through the VIN, ISP, YNR, and PYM modules before reaching the GDC module, which performs transformation based on the GDC bin file and generates YUV images. The output data is then sent to the encoder, encoded, and saved as an H264 video stream.
+The `single_pipe_vin_isp_ynr_pym_gdc_vpu` example chains the `VIN`, `ISP`, `YNR`, `PYM`, `GDC`, and `CODEC ` modules, and is one of the most basic module-chaining examples. The Camera Sensor image passes through the VIN, ISP, YNR, and PYM modules before reaching the GDC module, which performs transformation based on the GDC bin file and generates YUV images. The output data is then sent to the encoder, encoded, and saved as an H264 video stream.
 
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure:
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc_vpu.c
 ```
 
 ### Compilation
-- Enter the `single_pipe_vin_isp_ynr_pym_gdc_vpu` directory and run `make` to compile.
+- Enter the single_pipe_vin_isp_ynr_pym_gdc_vpu directory and run `make` to compile.
 - The output artifact is the `single_pipe_vin_isp_ynr_pym_gdc_vpu` executable, located in its source directory.
 
 ### Execution
@@ -439,6 +446,7 @@ Usage: single_pipe_vin_isp_pym_vpu [OPTIONS]
 Options:
   -s <sensor_index>      Specify sensor index
   -l <link_port>         Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D
+  -m <mipi_rx>           Specify the mipi_rx for connecting serdes sensors
   -f <gdc_bin_file>      Specify sensor gdc_bin_file path
   -h                     Show this help message
 index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw10_30fps_1lane.c
@@ -446,15 +454,30 @@ index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw1
 index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
 index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
 index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps        config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps      config_file:linear_1920x1536_60fps_1lane.c
+index: 10 sensor_name: sc233hgs-120fps          config_file:linear_1920x1200_raw10_120fps_4lane.c
+index: 11 sensor_name: sc233hgs-30fps           config_file:linear_1920x1200_raw10_30fps_4lane.c
+index: 12 sensor_name: sc233hgs_hsmt_vc0        config_file:linear_1920x1200_raw10_30fps_4lane_vc0.c
+index: 13 sensor_name: sc233hgs_hsmt_vc1        config_file:linear_1920x1200_raw10_30fps_4lane_vc1.c
+index: 14 sensor_name: sc233hgs_hsmt_vc2        config_file:linear_1920x1200_raw10_30fps_4lane_vc2.c
+index: 15 sensor_name: sc233hgs_hsmt_vc3        config_file:linear_1920x1200_raw10_30fps_4lane_vc3.c
 ```
 
 #### Program Option Descriptions
 
 - `-s`: Specifies the Camera Sensor model and configuration.
+- `-m`: Specifies the mipi host connected to the SerDes Sensor.
 - `-l`: Specifies the Link Port that a SerDes sensor is connected to. For example, if the sensor is connected to Port A, specify 0: `-l 0`.
 
 :::caution Note
-The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Make sure the SerDes sensor is connected to the specified port.
+- Non-SerDes sensors do not need link and mipi to be set.
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Make sure the SerDes sensor is connected to the specified port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. See the [Hardware Usage Guide](./01_overview.md#example-usage-guide).
+- Currently only mipi host 0-3 can be used.
 :::
 
 #### Runtime Output
@@ -528,14 +551,14 @@ Note:
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure:
-```
+```text
 multi_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── multi_pipe_vin_isp_ynr_pym_gdc_vpu.c
 ```
 
 ### Compilation
-- Enter the `multi_pipe_vin_isp_ynr_pym_gdc_vpu` directory and run `make` to compile.
+- Enter the multi_pipe_vin_isp_ynr_pym_gdc_vpu directory and run `make` to compile.
 - The output artifact is the `multi_pipe_vin_isp_ynr_pym_gdc_vpu` executable, located in its source directory.
 
 ### Execution
@@ -546,10 +569,11 @@ Run `./multi_pipe_vin_isp_ynr_pym_gdc_vpu` directly to display the help informat
 # ./multi_pipe_vin_isp_ynr_pym_gdc_vpu
 Usage: multi_pipe_vin_isp_ynr_pym_gdc_vpu [Options]
 Options:
--c, --config="sensor=id link=port channel=pym_chn type=TYPE output=FILE, 'channel' and 'type' and 'output' is not mandatory"
+-c, --config="sensor=id link=port mipi=mipi_rx channel=pym_chn type=TYPE output=FILE, 'channel' and 'type' and 'output' is not mandatory"
                 Configure parameters for each video pipeline, can be repeated up to 6 times
                 sensor   --  Sensor index,can have multiple parameters, reference sensor list.
                 link     --  Specify the port for connecting serdes sensors, 0:A 1:B 2:C 3:D, can be set to [0-3].
+				mipi     --  Specify the mipi_rx for connecting serdes sensors
                 channel  --  Pym channel index bind to encode, default 0, can be set to [0-5].
                 type     --  Encode type, default is h264, can be set to [h264, h265].
                 output   --  Save codec stream data to file, defaule is 'pipeline[xx]_[width]x[height]_[xxx]fps.[type]'.
@@ -560,16 +584,29 @@ index: 0  sensor_name: imx219-30fps             config_file:linear_1920x1080_raw
 index: 1  sensor_name: sc1336_gmsl-30fps        config_file:linear_1280x720_raw10_30fps_2lane.c
 index: 2  sensor_name: ar0820std-30fps          config_file:linear_3840x2160_30fps_1lane.c
 index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv_30fps_1lane.c
+index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv_30fps_1lane.c
+index: 5  sensor_name: dummy                    config_file:dummy_sensor.c
+index: 6  sensor_name: sc230ai-30fps            config_file:linear_1920x1080_raw10_30fps_1lane.c
+index: 7  sensor_name: sc132gs-30fps            config_file:linear_1088x1280_raw10_30fps_2lane.c
+index: 8  sensor_name: isx031_gmsl-30fps        config_file:linear_1920x1536_yuv422_30fps_4lane.c
+index: 9  sensor_name: shw3hstd_gmsl-60fps      config_file:linear_1920x1536_60fps_1lane.c
+index: 10 sensor_name: sc233hgs-120fps          config_file:linear_1920x1200_raw10_120fps_4lane.c
+index: 11 sensor_name: sc233hgs-30fps           config_file:linear_1920x1200_raw10_30fps_4lane.c
+index: 12 sensor_name: sc233hgs_hsmt_vc0        config_file:linear_1920x1200_raw10_30fps_4lane_vc0.c
+index: 13 sensor_name: sc233hgs_hsmt_vc1        config_file:linear_1920x1200_raw10_30fps_4lane_vc1.c
+index: 14 sensor_name: sc233hgs_hsmt_vc2        config_file:linear_1920x1200_raw10_30fps_4lane_vc2.c
+index: 15 sensor_name: sc233hgs_hsmt_vc3        config_file:linear_1920x1200_raw10_30fps_4lane_vc3.c
 ```
 
 #### Program Option Descriptions
 
-- `-c, --config="sensor=id channel=vse_chn type=TYPE output=FILE"`
-  - Configures the parameters for each video pipeline. This option can be repeated multiple times.
-  - `sensor` is mandatory; `channel`, `type`, and `output` are optional. When the user does not configure them, the program uses the default values.
+- `-c, --config="sensor=id link=port mipi=mipi_rx channel=pym_chn type=TYPE output=FILE"`
+  - Configures the parameters for each video pipeline. This option can be repeated up to 6 times.
+  - sensor is mandatory; channel, type, and output are optional. When the user does not configure them, the program uses the default values.
   - `sensor`: Sensor index (mandatory). It can have multiple parameters; refer to the sensor list.
-  - `link`: The Link Port that a SerDes sensor is connected to (this parameter is ignored for MIPI (Mobile Industry Processor Interface) sensors). For example, if the sensor is connected to Port A, specify 0 by writing `link=0` in the `-c` config string.
-  - `channel`: VSE channel index (optional, defaults to 0, can be set to [0~5]).
+  - `link`: The Link Port that a SerDes sensor is connected to (this parameter is ignored for MIPI sensors). For example, if the sensor is connected to Port A, specify 0, that is, write `link=0` in the `-c` configuration string.
+  - `mipi`: The mipi host connected to the SerDes sensor.
+  - `channel`: PYM channel index (optional, defaults to 0, can be set to [0-5]).
   - `type`: Encoding type (optional, defaults to h264, can be set to [h264, h265]).
   - `output`: Saves the encoded stream data to a file (optional, defaults to `pipeline[xx]_[width]x[height]_[xxx]fps.[type]`).
 
@@ -582,6 +619,10 @@ index: 3  sensor_name: ar0820std-1080p30        config_file:linear_1920x1080_yuv
 Note:
 1. SerDes sensors must specify a Link Port.
 2. To adjust the number of video pipelines, simply add or remove `-c` parameter sets.
+3. Non-SerDes sensors do not need link and mipi to be set.
+4. The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Make sure the SerDes sensor is connected to the specified port.
+5. The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. See the [Hardware Usage Guide](./01_overview.md#example-usage-guide).
+6. Currently only mipi host 0-3 can be used.
 
 #### Runtime Output
 The output of `multi_pipe_vin_isp_ynr_pym_gdc_vpu`: each video processing channel (pipeline) encodes the processed video stream into H.264/H.265 format and saves it.
@@ -676,7 +717,7 @@ All deserial link info:
 
 The following files are saved at runtime:
 
-```
+```text
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
@@ -709,7 +750,7 @@ The method is selected automatically based on the current environment.
 - Code location: `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_display`
 - Directory structure
 
-```
+```text
 single_pipe_vin_isp_ynr_pym_display
 ├── Makefile
 ├── osd_demo.c
@@ -754,10 +795,10 @@ Note: the camera list depends on the image version. Refer to the actual output o
 - `-s`: Camera model and configuration. Required.
 - `-l`: Link Port of the GMSL camera, 0:A 1:B 2:C 3:D. Required for GMSL cameras.
 - `-m`: MIPI RX of the GMSL camera. Uses the value in the camera configuration when omitted.
-- `-r`: Output resolution in `WxH` format. Defaults to the native screen resolution. Used by full-screen display only.
+- `-r`: Output resolution in `宽x高` format. Defaults to the native screen resolution. Used by full-screen display only.
 - `-b`: Display method: `drm` for full-screen display, `wl` for a desktop window, `auto` to select automatically. Defaults to `auto`.
 - `-c`: PYM channel to display. 0 is the original size; 1 and above are downscaled. Selected automatically by default.
-- `-z`: Stacking order of the on-screen layers in `<target>:<zpos>` format, where target is `main`, `layer<N>`, or `osd<N>`. Repeatable. Used by full-screen display only.
+- `-z`: Stacking order of the on-screen layers in `<目标>:<zpos>` format, where target is `main`, `layer<N>`, or `osd<N>`. Repeatable. Used by full-screen display only.
 - `-O`: Shows the frame rate and the input and output sizes.
 - `-I`: Shows thumbnails of the other PYM channels on the right side of the screen. Used by full-screen display only.
 - `-h`: Shows the help information and the camera list.
@@ -796,7 +837,7 @@ In full-screen display, sending `SIGUSR1` to the process switches to the next di
 
 The startup log prints the output resolution, the available PYM channels, and the final selection:
 
-```
+```text
 Display output resolution (native): 1920x1080
 PYM display candidates (6, sensor 1920x1080, target/output 1920x1080): chn0:1920x1080 chn1:960x540 chn2:480x270 ...
 Using DRM zero-copy backend: display pym chn0 1920x1080, output 1920x1080 (plane upscale + letterbox)
@@ -807,7 +848,9 @@ Using DRM zero-copy backend: display pym chn0 1920x1080, output 1920x1080 (plane
 ## uvc_capture_sample
 
 ### Function Overview
-`uvc_capture_sample` is a program for testing the UVC (USB Video Class) camera video capture pipeline. It captures images from a UVC camera, saves the output images, and supports displaying ISP-related information.
+`uvc_capture_sample ` is a program for testing the uvc camera (USB camera) video capture pipeline. It captures images from a uvc camera, saves the output images, and supports displaying ISP-related information.
+
+Connect the UVC camera to the USB interface (J19/J20) of the development board to use this example. For interface details, see [USB Interface (J19/J20)](/01_Quick_start/01_hardware_introduction/01_rdk_s100/01_rdk_s100_kit#usb-interfaces-45).
 
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/uvc_capture_sample`
@@ -826,7 +869,7 @@ uvc_capture_sample
 ```
 
 ### Compilation
-- Enter the `uvc_capture_sample` directory and run `make` to compile.
+- Enter the uvc_capture_sample directory and run `make` to compile.
 - The output artifact is the `uvc_capture_sample` executable, located in its source directory.
 
 ### Execution
@@ -856,7 +899,7 @@ Usage: ./uvc_capture_sample
 - `-d, --dump_file`
   - Whether to save image files. Enabling this option saves the captured images to files.
 - `-F, --format <fmt>`
-  - Sets the image format. Select a format supported by the UVC camera, such as YUYV or NV12.
+  - Sets the image format. Select a format supported by the uvc camera: RAW8, RAW10, RAW12, YUYV, NV12, NV16, or RGB888X.
 - `-l, --loop_cnt <num>`
   - Sets the number of capture loops (i.e., how many frames to capture).
 - `-H, --height <px>`
@@ -881,6 +924,53 @@ Usage: ./uvc_capture_sample
 ```shell
 ./uvc_capture_sample -i 0  -l 5 -W 1920 -H 1080 -F YUYV  -d -E
 ```
+
+#### Preparation Before Running
+
+After plugging in the USB camera, use the following two commands to obtain the parameter information required by `uvc_capture_sample`:
+1. `v4l2-ctl --list-devices`: check which USB device nodes exist
+2. `v4l2-ctl --list-formats-ext --device /dev/videoX`: check the parameter information of a USB device node
+
+Example:
+1. Check which USB device nodes exist
+
+```sh
+v4l2-ctl --list-devices
+Intel(R) RealSense(TM) Depth Ca (usb-0000:07:00.0-2):
+        /dev/video0
+        /dev/video1
+        /dev/video2
+        /dev/video3
+        /dev/video4
+        /dev/video5
+        /dev/media0
+        /dev/media1
+```
+2. Check the parameter information supported by the video4 node
+```sh
+v4l2-ctl --list-formats-ext --device /dev/video4
+ioctl: VIDIOC_ENUM_FMT
+        Type: Video Capture
+
+        [0]: 'YUYV' (YUYV 4:2:2)
+                Size: Discrete 1280x720
+                        Interval: Discrete 0.033s (30.000 fps)
+                        Interval: Discrete 0.067s (15.000 fps)
+                        Interval: Discrete 0.167s (6.000 fps)
+                Size: Discrete 1920x1080
+                        Interval: Discrete 0.033s (30.000 fps)
+                        Interval: Discrete 0.067s (15.000 fps)
+                        Interval: Discrete 0.167s (6.000 fps)
+```
+From the above information, the following command can be obtained:
+
+```shell
+./uvc_capture_sample -i 4  -W 1280 -H 720 -F YUYV -d 1 -l 1
+```
+1. `-i 4`: Device node video4
+2. ` -W 1280 -H 720`: Resolution is 1280x720
+3. `-F YUYV`: Data format is YUYV
+4. `-d 1 -l 1`: Save one image
 
 #### Runtime Output
 
@@ -921,12 +1011,12 @@ pipe(0)Test thread 281473524101408---join done.
 
 ### Function Overview
 
-The `single_3dgpu_bpu` example chains two processing units: the `GPU` (Graphics Processing Unit) with `OpenCL` (Open Computing Language) and the `BPU` (Brain Processing Unit). The program first performs image resizing via OpenCL, and then the BPU runs the MobileNetV2 algorithm inference. The OpenCL output is used directly as the BPU inference input, with zero-copy shared memory between the two.
+The `single_3dgpu_bpu` example chains two processing units: the `GPU OpenCL` and `BPU` processing units. The program first performs image resizing via OpenCL, and then the BPU runs the MobileNetV2 algorithm inference. The OpenCL output is used directly as the BPU inference input, with zero-copy shared memory between the two.
 
 ### Code Location and Directory Structure
 - Code location: `/app/multimedia_samples/sample_pipeline/single_3dgpu_bpu`
 - Directory structure:
-```
+```text
 single_3dgpu_bpu
 ├── Makefile
 ├── bpu_mobilenetv2.c
@@ -938,7 +1028,7 @@ single_3dgpu_bpu
 ```
 
 ### Compilation
-- Enter the `single_3dgpu_bpu` directory and run `make` to compile.
+- Enter the single_3dgpu_bpu directory and run `make` to compile.
 - The output artifact is the `single_3dgpu_bpu` executable, located in its source directory.
 
 ### Execution
@@ -994,7 +1084,7 @@ Example: Using a 1920x1080 NV12 image as input, run `./single_3dgpu_bpu -i nv12_
 
 The sample log is as follows:
 
-```
+```text
 # ./single_3dgpu_bpu -i nv12_1920x1080_beach.yuv -W 1920 -H 1080
 [UCP]: log level = 3
 [UCP]: UCP version = 3.13.6
@@ -1070,8 +1160,3 @@ The sample log is as follows:
 **Cause**: The desktop session holds the DRM master, or no HDMI monitor is connected.
 
 **Solution**: For full-screen display, run `toggle_desktop.sh` in the example directory first (or run `systemctl isolate multi-user.target`) to release the DRM master, and restore the desktop after the run. Without a monitor, the example continues running the pipeline in headless mode and outputs periodic YUV dumps for verification.
-
-## Related Documentation
-
-- [Sample Code Introduction](./01_overview.md)
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

@@ -10,7 +10,7 @@ description: "Share a directory from the board as a Samba or NFS server for PC c
 import DocScope from '@site/src/components/DocScope';
 ```
 
-In practice, files often need to be transferred between the board and a PC. RDK OS is based on Ubuntu and supports two network sharing protocols, Samba and NFS, which can share directories out for clients to access:
+During actual development, files often need to be transferred between the board and a PC. RDK OS is based on Ubuntu and supports two network sharing protocols, Samba and NFS, which can share directories out for clients to access:
 
 | Protocol | Client | Notes |
 |---|---|---|
@@ -22,27 +22,27 @@ In practice, files often need to be transferred between the board and a PC. RDK 
 - You can log in to the board over SSH to run commands, see [Remote Login](../01_Quick_start/03_install_os_and_setup/05_remote_login.md).
 :::
 
-## Samba: the board as a server
+## Samba
 
-Samba is a file-sharing protocol common to Windows/Linux/macOS. Once the board is configured as a Samba server, a PC can read and write a board-side directory like a network share; a Windows PC needs no extra software.
+Samba is a file-sharing protocol common to Windows/Linux/macOS. Once the board is configured as a Samba server, a PC can read and write board directories as if accessing a network neighbor.
 
-### 1. Install Samba
+### Install Samba
 
 ```bash
 sudo apt update
 sudo apt install samba
 ```
 
-### 2. Create the shared directory
+### Create Shared Directory
 
-Create the shared directory under the persistent `/userdata` partition and assign it to `sunrise`:
+Create the shared directory under the `/userdata` partition and assign it to `sunrise`:
 
 ```bash
 sudo mkdir -p /userdata/shared
 sudo chown sunrise:sunrise /userdata/shared
 ```
 
-### 3. Configure the share
+### Configure Share
 
 Open the Samba main configuration file `/etc/samba/smb.conf` and append the following at the end:
 
@@ -66,7 +66,7 @@ Field descriptions:
 - `guest ok = no`: access requires a username and password; anonymous access is not allowed.
 - `create mask` / `directory mask`: default permissions for new files and directories created inside the share.
 
-### 4. Set the Samba user and password
+### Set Samba User and Password
 
 Samba uses a separate password database. You must add the system user to the Samba user list and set a password:
 
@@ -76,7 +76,7 @@ sudo smbpasswd -a sunrise
 
 Enter the password twice when prompted. This uses the default account `sunrise`; to use another system account, replace the username accordingly.
 
-### 5. Start and enable at boot
+### Start and Enable at Boot
 
 ```bash
 sudo systemctl enable --now smbd
@@ -84,7 +84,7 @@ sudo systemctl enable --now smbd
 
 `enable --now` both sets the service to start at boot and starts it immediately.
 
-### 6. (Optional) Open the firewall
+### (Optional) Allow Through Firewall
 
 RDK OS does not ship with a firewall by default (the `ufw` command is not present). This step is only needed if you have enabled a firewall yourself:
 
@@ -102,7 +102,7 @@ Success indicator: the output contains `Active: active (running)`.
 
 <DocScope products="RDK S600">
 
-Verified on RDK S600 (Samba 4.19.5):
+Verified on RDK S600:
 
 ```text
 ● smbd.service - Samba SMB Daemon
@@ -126,7 +126,7 @@ Verified on RDK S600 (Samba 4.19.5):
 
 <DocScope products="RDK S100">
 
-Verified on RDK S100 (Samba 4.19.5):
+Verified on RDK S100:
 
 ```text
 ● smbd.service - Samba SMB Daemon
@@ -148,17 +148,17 @@ Verified on RDK S100 (Samba 4.19.5):
 
 </DocScope>
 
-Once the server is ready, confirm from the PC:
+Once the server is ready, access the shared directory from the PC to confirm:
 
 - **Windows**: open File Explorer, enter `\\192.168.127.10\shared` in the address bar.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20143720.png" alt="Windows File Explorer accessing the Samba share" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  Press Enter and provide the Samba username `sunrise` and the password set in step 4.
+  In the dialog that pops up, enter the Samba username `sunrise` and the password set in [Set Samba User and Password](#set-samba-user-and-password).
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20152031.png" alt="Windows entering the Samba username and password" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  Seeing the contents of the `shared` directory means it is configured correctly.
+  If you can see the contents of the `shared` directory, the configuration is complete.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20153625.png" alt="Successfully accessing the Samba share contents" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -173,27 +173,27 @@ Once the server is ready, confirm from the PC:
   pc_linux.txt
   ```
 
-## NFS: the board as a server
+## NFS
 
 NFS (Network File System) is a Linux-native network filesystem. With the board configured as an NFS server, a Linux PC/NAS can mount it directly; a Windows PC must first enable Client for NFS.
 
-### 1. Install the NFS server
+### Install NFS Server
 
 ```bash
 sudo apt update
 sudo apt install nfs-kernel-server
 ```
 
-### 2. Create the export directory
+### Create Export Directory
 
-Create the export directory under the persistent `/userdata` partition and assign it to `sunrise`:
+Create the export directory under the `/userdata` partition and assign it to `sunrise`:
 
 ```bash
 sudo mkdir -p /userdata/nfs_export
 sudo chown sunrise:sunrise /userdata/nfs_export
 ```
 
-### 3. Configure the export
+### Configure Export
 
 Edit `/etc/exports` and append one line at the end (replace `192.168.127.0/24` with your PC's subnet):
 
@@ -206,11 +206,11 @@ Option descriptions:
 - `rw`: allow clients to read and write.
 - `sync`: synchronous writes; data is flushed to disk before returning, safer.
 - `no_subtree_check`: skip subtree checking, a common optimization.
-- `all_squash`: squash all clients (including anonymous Windows) to the anonymous identity, then map to the board-side `sunrise` via `anonuid`/`anongid`. **Required for Windows Client for NFS**, which accesses anonymously by default; without it the anonymous client appears as nobody and cannot write.
-- `insecure`: allow clients to connect from non-privileged ports. **Required for Windows Client for NFS**; without it the connection is refused.
+- `all_squash`: squash all clients (including anonymous Windows) to the anonymous identity, then map to the board-side `sunrise` via `anonuid`/`anongid`. **Windows Client for NFS accesses anonymously by default, so this option must be added**; otherwise the anonymous client accesses as nobody and has no write permission.
+- `insecure`: allow clients to connect from non-privileged ports. **Windows Client for NFS must add this option**; otherwise the connection is refused.
 - `anonuid=1000,anongid=1000`: map clients squashed to anonymous by `all_squash` to the board-side `sunrise` (UID/GID 1000). Windows clients access anonymously by default; mapped this way, files written from Windows are owned by `sunrise` on the board and can be read and written normally.
 
-### 4. Apply the export
+### Apply Export
 
 ```bash
 sudo exportfs -ra
@@ -222,7 +222,7 @@ Confirm the current exports:
 sudo exportfs -v
 ```
 
-### 5. Start and enable at boot
+### Start and Enable at Boot
 
 ```bash
 sudo systemctl enable --now nfs-server
@@ -234,7 +234,7 @@ sudo systemctl enable --now nfs-server
 sudo systemctl status nfs-server
 ```
 
-Success indicator: the output contains `Active: active (exited)`. The NFS server is a oneshot service that starts the kernel `nfsd`; `active (exited)` is normal and differs from `smbd`'s `active (running)` — it does not mean the service is not running.
+Success indicator: the output contains `Active: active (exited)`.
 
 <DocScope products="RDK S600">
 
@@ -277,36 +277,36 @@ Success indicator: the output lists `/userdata/nfs_export` and its options, for 
 
 Once the server is ready, mount from the PC to confirm:
 
-- **Windows**: first enable **Client for NFS** under "Turn Windows features on or off". In Windows, press `Win + R` and enter `control.exe`.
+- **Windows**: first check **Client for NFS** in "Turn Windows features on or off". In Windows, press `Win + R` and enter `control.exe`.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20171426.png" alt="Enabling the Client for NFS feature" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  In the dialog that opens, find the **Programs and Features** option.
+  In the dialog that pops up, find the **Programs and Features** option.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/20260921-171703.jpg" alt="Client for NFS feature enabled" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  In the left sidebar of the dialog, click **Turn Windows features on or off**.
+  In the left sidebar of the dialog that pops up, click the **Turn Windows features on or off** option.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/20260921-171750.jpg" alt="NFS client step 1" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  In the dialog, find the **Services for NFS** option, check **Client for NFS** and **Administrative Tools**, then click OK.
+  In the dialog that pops up, find the **Services for NFS** option, check **Client for NFS** and **Administrative Tools**, then click **OK**.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/20260921-171921.jpg" alt="NFS client step 2" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  Then run cmd as an administrator and mount with:
+  Then run cmd as an administrator and execute the following command to mount:
 
   ```cmd
   mount -o anon \\192.168.127.10\userdata\nfs_export Z:
   ```
-  A "**The command completed successfully**" message means the mount succeeded.
+  The prompt "**The command completed successfully**" indicates a successful mount.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20172111.png" alt="NFS client step 3" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  Open Windows File Explorer; the mounted directory appears under Network locations.
+  Open Windows File Explorer; the mounted directory is visible under Network locations.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/share_file_tool/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-21%20172437.png" alt="NFS client step 4" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-  Once mounted, the `Z:` drive can read and write the board's `/userdata/nfs_export` directory. Create a test file `pc_linux.txt` on the `Z:` drive, then back on the board confirm the file has synced:
+  Once mounted, the `Z:` drive can read and write the board's `/userdata/nfs_export` directory. Create a test file `pc_linux.txt` on the `Z:` drive, then return to the board to confirm the file has synced:
 
   ```shell
   root@drobot:~# ls /userdata/nfs_export/
@@ -319,32 +319,26 @@ Once the server is ready, mount from the PC to confirm:
 
 ## FAQ
 
-### The client cannot access the Samba share
+### Client Cannot Access the Samba Share
 
-**Cause**: `smbd` is not running, the Samba user or password was not configured, or the firewall is blocking it.
+**Cause**: `smbd` is not running, the Samba user/password is not configured, or the firewall is not allowing it.
 
 **Solution**: run `systemctl status smbd` to confirm the service is running; run `sudo smbpasswd -a sunrise` to create the Samba user; if you installed a firewall yourself, run `sudo ufw allow samba`.
 
-### Samba reports a wrong password or permission denied
+### Samba Reports a Wrong Password or Permission Denied
 
 **Cause**: the Samba password database is independent of the system login password; if the login password was changed, it was not synced to Samba.
 
 **Solution**: reset the Samba password with `sudo smbpasswd sunrise` (not the system password).
 
-### NFS client mount fails: access denied or connection timed out
+### NFS Client Mount Fails: access denied or connection timed out
 
 **Cause**: the export subnet does not include the client IP, or the `insecure` option is missing (Windows clients are often rejected for this reason).
 
-**Solution**: confirm the `/etc/exports` subnet includes the PC's IP; for Windows clients the `insecure` option is required; after changes run `sudo exportfs -ra` to re-apply.
+**Solution**: confirm the `/etc/exports` subnet includes the PC's IP; Windows clients must include the `insecure` option; after changes, run `sudo exportfs -ra` to re-apply.
 
-### NFS mounts but is read-only or writes get Permission denied
+### NFS Mounts but Cannot Write (Read-only or Permission denied)
 
 **Cause**: `anonuid`/`anongid` are not set or the mapped UID does not match a board-side user, so anonymous client writes have no permission.
 
-**Solution**: add `anonuid=1000,anongid=1000` to the export (mapping to `sunrise`), run `sudo exportfs -ra` to re-apply; or have the client mount with a matching UID.
-
-## Related documents
-
-- Default account, default IP, and networking: [Network Configuration](./01_network_config.md)
-- Logging in to the board to run commands: [Remote Login](../01_Quick_start/03_install_os_and_setup/05_remote_login.md)
-- The `/userdata` partition and persistent storage: [Storage and Disk Management](./12_storage.md)
+**Solution**: add `anonuid=1000,anongid=1000` to the export (mapping to `sunrise`), and run `sudo exportfs -ra` to re-apply; or have the client mount with a matching UID.

@@ -1,5 +1,7 @@
 ---
 sidebar_position: 11
+title: "Eth User Guide"
+description: "Hardware features, code paths, transmit/receive samples, and application programming interface of the MCU-side Ethernet driver"
 ---
 
 # Eth User Guide
@@ -10,59 +12,59 @@ import DocScope from '@site/src/components/DocScope';
 
 ## Overview
 
-This document describes the use of the MCU-side Eth (Ethernet) driver, including hardware features, code paths, and transmit/receive examples.
+This document describes the use of the MCU-side Eth (Ethernet) driver, including hardware features, code paths, transmit/receive examples, and application programming interface.
 
 - **Positioning**: Helps users develop Ethernet data transmit/receive functionality on the MCU.
 - **Target audience**: Advanced customization developers who need to develop MCU Ethernet communication.
-- **Prerequisites**: Understand the basic MCU framework; see [MCU Quick Start Guide](./01_basic_information.md).
-- **Relationship with other modules**: ETH is used for Ethernet communication between the MCU and external devices.
+- **Prerequisites**: Understand the basic MCU framework; see [MCU Quick Start Guide](01_basic_information.md).
+- **Relationship with other modules**: Eth relies on the MAC driver to send and receive packets, and the MCU connects to the external PHY through RGMII. PIN functions must be configured first by the Port module; see [Port User Guide](12_mcu_port/01_user_manual.md).
+
+## Hardware Support
 
 <DocScope products="RDK S100">
-
-| Configuration Item | Default Value |
-|---|---|
-| Maximum rate | 1000Mbps |
-| Number of TX/RX FIFOs | 6 each |
-| Module clock | 250MHz |
-| Default data transfer mode | Polling |
-</DocScope>
-<DocScope products="RDK S600">
-
-| Configuration Item | Default Value |
-|---|---|
-| Maximum rate | 1000Mbps |
-| Number of TX/RX FIFOs | 8 each |
-| Module clock | 250MHz |
-| Default data transfer mode | Polling |
-</DocScope>
-
-### Hardware Features
-
-- Maximum data transfer rate: 1000 Mbps
 
 - Supports full-duplex flow control (including IEEE 802.3x Pause packets and Priority flow control)
+- Supports network statistics (RMON or MIB Counters)
+- Supports Ethernet packet timestamps defined by the IEEE 1588-2002/1588-2008 standards
+- Supports output of a PPS pulse-per-second signal
+- Supports programmable Ethernet frame length, up to 16KB
 
-- Supports network statistics
-
-- Supports Ethernet frame timestamps defined by IEEE 1588-2002/1588-2008
-
-- Supports PPS (pulse-per-second) output
-
-- Supports programmable Ethernet frame length, up to 16 KB
-
-### Assumptions and Limitations
-
-<DocScope products="RDK S100">
-- Up to 6 FIFOs are supported in each of the transmit and receive directions.
 </DocScope>
 <DocScope products="RDK S600">
-- Up to 8 FIFOs are supported in each of the transmit and receive directions.
+
+- Supports IEEE 1588 (PTP) packet timestamps, including AVB/TSN
+- Supports PPS synchronization signal input and output (`PPS_IN0`, `PPS_IN1`, `PPS_IN2`, `PPS_OUT`)
+- Supports RGMII/RMII modes
+
 </DocScope>
-- Data larger than the available buffer size of the controller in use cannot be transmitted. Larger data must be transmitted using the Internet Protocol (IP) and Transmission Control Protocol (TCP).
 
-- The length of a single received frame (including the 14-byte Ethernet header and 4-byte FCS) must be less than or equal to the configured RX buffer length.
+- The length of a single received frame (including the 14-byte Ethernet header and 4-byte FCS) must be less than or equal to the configured RX buffer length
+- Transmission of data larger than the available buffer size of the controller in use is not supported; larger data must be transmitted using the Internet Protocol (IP) and Transmission Control Protocol (TCP)
 
-- Module clock frequency is 250 MHz; PTP clock period is 20 ns.
+The default configuration is as follows:
+
+<DocScope products="RDK S100">
+
+- Maximum rate: 1000Mbps
+- Number of TX/RX queues (FIFOs): 2 each; hardware supports up to 6 each
+- Module clock: 300MHz
+- PTP clock period: 20ns
+- Default data transfer mode: polling
+
+</DocScope>
+<DocScope products="RDK S600">
+
+- Maximum rate: 1000Mbps
+- Number of TX/RX queues (FIFOs): 1 each; hardware supports up to 8 each
+- Module clock: 300MHz
+- PTP clock period: 20ns
+- Default data transfer mode: polling
+
+</DocScope>
+
+:::info Note
+For both products, the VLAN priority mapping table `aVlanPcp2FifoIdx` is all 0 by default, meaning all 8 VLAN priorities are mapped to queue 0, and **priority-based traffic differentiation is disabled by default**. To differentiate traffic by priority, adjust the `ETH_TX_FIFO_NUM` / `ETH_RX_FIFO_NUM` macros together with `u8FifoTotalNum` and `aVlanPcp2FifoIdx` in `Eth_PBcfg.c`.
+:::
 
 ## Software Architecture
 
@@ -70,33 +72,46 @@ The Eth driver uses a layered design: the application layer calls the driver thr
 
 ```mermaid
 flowchart LR
-    App["Application layer<br/>Eth API"] --> Drv["Driver layer<br/>Eth.c"]
-    Drv --> Int["Interrupt handling<br/>Eth_Interrupt.c"]
-    Drv --> LLD["Low-level MAC driver<br/>Mac_Lld.c"]
-    LLD --> Reg["Ethernet MAC registers"]
-    Drv --> Cfg["Configuration layer<br/>Eth_PBcfg / Mac_Ip_PBcfg"]
+    App[应用层 Eth API] --> Drv["驱动层<br/>Eth.c"]
+    Drv --> Int["中断处理<br/>Eth_Interrupt.c"]
+    Drv --> LLD["底层 MAC 驱动<br/>Mac_Lld.c"]
+    LLD --> Reg["以太网 MAC 寄存器"]
+    Drv --> Cfg["配置层<br/>Eth_PBcfg / Mac_Ip_PBcfg"]
 ```
 
 ## Code Paths
 
+```bash
+McalCdd/Ethernet/inc              # 头文件
+McalCdd/Ethernet/src/Eth.c        # 提供对外 API 接口
+McalCdd/Ethernet/src/Eth_Interrupt.c  # 中断处理回调函数处理接口
+McalCdd/Ethernet/src/Mac_Lld.c    # 封装寄存器控制接口，供 API 接口调用
+```
+
+Board-level configuration:
+
 <DocScope products="RDK S100">
-- `McalCdd/Ethernet/inc` — Header files
-- `McalCdd/Ethernet/src/Eth.c` — Public API interface
-- `McalCdd/Ethernet/src/Eth_Interrupt.c` — Interrupt callback handler interface
-- `McalCdd/Ethernet/src/Mac_Lld.c` — Register control interface wrapper for API calls
-- `Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Eth_PBcfg.c` — Eth post-build configuration for public API initialization
-- `Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Mac_Ip_PBcfg.c` — MAC driver post-build configuration; static dependency of `Eth_PBcfg.c`
-- `samples/Eth/Eth_Test/Eth_test.c` — Eth functional test sample
+```bash
+Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Eth_PBcfg.c
+    # Eth 预编译配置，用于提供给对外接口 API 初始化属性调用
+Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Mac_Ip_PBcfg.c
+    # MAC 驱动预编译配置，对 Eth_PBcfg.c 构成静态配置依赖
+```
 </DocScope>
 <DocScope products="RDK S600">
-- `McalCdd/Ethernet/inc` — Header files
-- `McalCdd/Ethernet/src/Eth.c` — Public API interface
-- `McalCdd/Ethernet/src/Eth_Interrupt.c` — Interrupt callback handler interface
-- `McalCdd/Ethernet/src/Mac_Lld.c` — Register control interface wrapper for API calls
-- `Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Eth_PBcfg.c` — Eth post-build configuration for public API initialization
-- `Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Mac_Ip_PBcfg.c` — Eth post-build configuration for public API initialization
-- `samples/Eth/Eth_Test/Eth_test.c` — Eth functional test sample
+```bash
+Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Eth_PBcfg.c
+    # Eth 预编译配置，用于提供给对外接口 API 初始化属性调用
+Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Mac_Ip_PBcfg.c
+    # MAC 驱动预编译配置，对 Eth_PBcfg.c 构成静态配置依赖
+```
 </DocScope>
+
+Sample code:
+
+```bash
+samples/Eth/Eth_Test/Eth_test.c   # Eth 功能测试示例程序
+```
 
 ## Application Sample
 
@@ -104,51 +119,46 @@ The following uses `samples/Eth/Eth_Test/Eth_test.c` sending an ARP packet as an
 
 ### Data Transmission
 
-The `Eth_test.c` test program sends a constructed ARP packet. Use Wireshark on a PC to capture packets and verify that data is received correctly. IP addresses are fixed by default and cannot be modified dynamically.
+The Eth_test.c test program sends a constructed ARP packet. Use Wireshark on a PC to capture packets and check whether the data is received correctly. The IP address is fixed by default and does not support dynamic modification.
 
-```
+```text
 0xd4, 0xfd, 0x9b, 0xae, 0x48, 0xf5, //Sender MAC address: xx:xx:xx:xx:xx:xx  //MCU
 0xC0, 0xA8, 0x01, 0x32,             //Sender IP address: 192.168.1.50
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, //Target MAC address: 00:00:00:00:00:00  //PC
 0xC0, 0xA8, 0x01, 0xf,             //Target IP address: 192.168.1.15
 ```
 
-- Pseudocode call flow
+Pseudocode call flow:
 
+```text
+Eth_ProvideTxBuffer //分配buffer
+Eth_Transmit //数据发送
+Eth_TxConfirmation //释放buffer
 ```
-Eth_ProvideTxBuffer // Allocate buffer
-Eth_Transmit // Send data
-Eth_TxConfirmation // Release buffer
-```
 
-- Test procedure
+After system startup, only eth initialization is completed by default. Data transmission steps:
 
-After system startup, only Eth initialization is completed by default. Data transmission steps:
-
-```
-# Enable periodic EthTest_Mainfunc calls
+```bash
+# 使能EthTest_Mainfunc周期性调用
 setvar Eth_Test 1
 
 # eth up
 setvar eth_contrMode 1
 setvar eth_testCase 3
 
-# Send ARP packet
+# 发送arp报文
 setvar eth_testCase 14
 ```
 
 ### Data Reception
 
-Print received packets through the serial port in `EthIf_RxIndication`. Reference:
+Print received packets through the serial port in EthIf_RxIndication. Reference:
 
-```
+```c
 if(eth_getIngressTsFlag)
 {
     eth_getIngressTsFlag = FALSE;
-    /* QT-S01-API-60105 QT-S01-API-60106 QT-S01-API-60107 QT-S01-API-60194 */
     Eth_GetIngressTimeStamp(CtrlIdx,DataPtr,&Eth_TimeQual,&Eth_TimeStamp);
-    //LogSync("Ingress timestamp quality: %s\r\n", (Eth_TimeQual==ETH_VALID)?"ETH_VALID":"ETH_INVALID");
-    //LogSync("Ingress timestamp: %ds: %dns\r\n", ((uint32)(Eth_TimeStamp.secondsHi) << 16) + Eth_TimeStamp.seconds, Eth_TimeStamp.nanoseconds);
     if(Eth_TimeStamp.secondsHi!=0 || Eth_TimeStamp.nanoseconds!=0)
     {
         eth_checkIngressTsFlg=TRUE;
@@ -177,248 +187,314 @@ if(FrameType==0x800)
 }
 ```
 
-### Important Notes
+## Application Programming Interface
 
-- The default data transfer mode is polling. In polling mode, after transmitting with `Eth_Transmit`, call `Eth_TxConfirmation` to release the allocated buffer.
-- The PHY must be de-asserted from reset before `Eth_Init` to ensure successful initialization. Pull the PHY reset pin high before Eth initialization.
+### Eth_Init
 
-### Application Programming Interface
+**Function Prototype**
 
-#### void Eth_Init( const Eth_ConfigType* CfgPtr )
+`void Eth_Init(const Eth_ConfigType *CfgPtr)`
 
-```
-Description:Initializes the Ethernet Driver.
+**Description**
 
-Sync/Async: Synchronous
-Parameters(in)
-    CfgPtr: Points to the implementation specific structure
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:None
-```
+Initializes the Ethernet driver.
 
-#### Std_ReturnType Eth_SetControllerMode(uint8 CtrlIdx, Eth_ModeType CtrlMode)
+**Parameters**
 
-```
-Description:Enables / disables the indexed controller.
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CfgPtr | const Eth_ConfigType * | Yes | None | Pointer to the implementation-specific configuration structure |
 
-Sync/Async: Asynchronous
-Parameters(in)
-    CtrlIdx: Index of the controller within the context of the Ethernet Driver
-    CtrlMode: ETH_MODE_DOWN: disable the controller; ETH_MODE_ACTIVE: enable the controller
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_OK: controller mode could not be changed
-```
+**Return Value**
 
-#### Std_ReturnType Eth_GetControllerMode(uint8 CtrlIdx, Eth_ModeType* CtrlModePtr)
+None
 
-```
-Description:Enables / disables the indexed controller.
+### Eth_SetControllerMode
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller within the context of the Ethernet Driver
-Parameters(inout)
-    CtrlModePtr: ETH_MODE_DOWN: disable the controller; ETH_MODE_ACTIVE: enable the controller
-Parameters(out)
-    None
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_OK: controller mode could not be obtained
-```
+**Function Prototype**
 
-#### void Eth_GetPhysAddr(uint8 CtrlIdx, uint8* PhysAddrPtr)
+`Std_ReturnType Eth_SetControllerMode(uint8 CtrlIdx, Eth_ModeType CtrlMode)`
 
-```
-Description:Obtains the physical source address used by the indexed controller.
+**Description**
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller within the context of the Ethernet Driver
-Parameters(inout)
-    PhysAddrPtr: Physical source address (MAC address) in network byte order
-Parameters(out)
-    None
-Return value:None
-```
+Enables or disables the specified controller.
 
-#### void Eth_SetPhysAddr(uint8 CtrlIdx, const uint8* PhysAddrPtr)
+**Parameters**
 
-```
-Description:Sets the physical source address used by the indexed controller.
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| CtrlMode | Eth_ModeType | Yes | None | `ETH_MODE_DOWN` disables the controller; `ETH_MODE_ACTIVE` enables the controller |
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller within the context of the Ethernet Driver
-    PhysAddrPtr: Pointer to memory containing the physical source address (MAC address) in network byte order
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:None
-```
+**Return Value**
 
-#### Std_ReturnType Eth_GetCurrentTime(uint8 CtrlIdx, Eth_TimeStampQualType* timeQualPtr, Eth_TimeStampType* timeStampPtr)
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Failed to change controller mode |
+
+### Eth_GetControllerMode
+
+**Function Prototype**
+
+`Std_ReturnType Eth_GetControllerMode(uint8 CtrlIdx, Eth_ModeType *CtrlModePtr)`
+
+**Description**
+
+Gets the enable status of the specified controller.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| CtrlModePtr | Eth_ModeType * | Yes | None | Outputs the current mode; values are the same as `CtrlMode` of `Eth_SetControllerMode` |
+
+**Return Value**
+
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Failed to get controller mode |
+
+### Eth_GetPhysAddr
+
+**Function Prototype**
+
+`void Eth_GetPhysAddr(uint8 CtrlIdx, uint8 *PhysAddrPtr)`
+
+**Description**
+
+Gets the physical source address (MAC address) used by the specified controller.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| PhysAddrPtr | uint8 * | Yes | None | Outputs the physical source address (MAC address) in network byte order |
+
+**Return Value**
+
+None
+
+### Eth_SetPhysAddr
+
+**Function Prototype**
+
+`void Eth_SetPhysAddr(uint8 CtrlIdx, const uint8 *PhysAddrPtr)`
+
+**Description**
+
+Sets the physical source address (MAC address) used by the specified controller.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| PhysAddrPtr | const uint8 * | Yes | None | Physical source address (MAC address) in network byte order |
+
+**Return Value**
+
+None
+
+### Eth_GetCurrentTime
+
+**Function Prototype**
+
+`Std_ReturnType Eth_GetCurrentTime(uint8 CtrlIdx, Eth_TimeStampQualType *TimeQualPtr, Eth_TimeStampType *TimeStampPtr)`
+
+**Description**
+
+Reads the current time from hardware registers. If the hardware precision is lower than that of `Eth_TimeStampType`, the remaining bits are filled with 0.
 
 :::info Note
-Eth_GetCurrentTime may be called within an exclusive area.
+`Eth_GetCurrentTime` may be called within an exclusive area.
 :::
 
-```
-Description:Returns a time value out of the HW registers according to the capability of the HW. Is the HW resolution is lower than the Eth_TimeStampType resolution resp.range, than an the remaining bits will be filled with 0.
+**Parameters**
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller within the context of the Ethernet Driver
-Parameters(inout)
-    None
-Parameters(out)
-    timeQualPtr: Quality of HW time stamp, e.g. based on current drift
-    timeStampPtr: Current time stamp
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| TimeQualPtr | Eth_TimeStampQualType * | Yes | None | Outputs hardware timestamp quality (for example, based on current drift) |
+| TimeStampPtr | Eth_TimeStampType * | Yes | None | Outputs the current timestamp |
 
-```
+**Return Value**
 
-#### BufReq_ReturnType Eth_ProvideTxBuffer(uint8 CtrlIdx, uint8 Priority, Eth_BufIdxType *BufIdxPtr, uint8 **BufPtr, uint16 *LenBytePtr)
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Failed to get |
 
-```
-Description:Provides access to a transmit buffer of the FIFO related to the specified priority.
+### Eth_ProvideTxBuffer
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller
-    Priority: Frame priority for transmit buffer FIFO selection
-Parameters(inout)
-    LenBytePtr: In: desired length in bytes, out: granted length in bytes
-Parameters(out)
-    BufIdxPtr: Index to the granted buffer resource. To be used for subsequent requests
-    BufPtr: Pointer to the granted buffer
-Return value:BufReq_ReturnType
-    BUFREQ_OK: success
-    BUFREQ_E_NOT_OK: development error detected
-    BUFREQ_E_BUSY: all buffers in use
-    BUFREQ_E_OVFL: requested buffer too large
-```
+**Function Prototype**
 
-#### Std_ReturnType Eth_Transmit(uint8 CtrlIdx, Eth_BufIdxType BufIdx, Eth_FrameType FrameType, boolean TxConfirmation, uint16 LenByte, const uint8* PhysAddrPtr)
+`BufReq_ReturnType Eth_ProvideTxBuffer(uint8 CtrlIdx, uint8 Priority, Eth_BufIdxType *BufIdxPtr, uint8 **BufPtr, uint16 *LenBytePtr)`
 
-```
-Description:Description:Triggers transmission of a previously filled transmit buffer.
+**Description**
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller
-    BufIdx: Index of the buffer resource
-    FrameType: Ethernet frame type
-    TxConfirmation: Activates transmission confirmation
-    LenByte: Data length in byte
-    PhysAddrPtr: Physical target address (MAC address) in network byte order
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_OK: transmission failed
-```
+Requests a transmit buffer from the FIFO corresponding to the specified priority. `Priority` is mapped to a FIFO index via `aVlanPcp2FifoIdx`.
 
-#### Void Eth_Receive(uint8 CtrlIdx, uint8 FifoIdx, Eth_RxStatusType* RxStatusPtr)
+**Parameters**
 
-```
-Description:Receive a frame from the related fifo.
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| Priority | uint8 | Yes | None | Frame priority, used to select the transmit buffer FIFO |
+| BufIdxPtr | Eth_BufIdxType * | Yes | None | Outputs the index of the granted buffer resource, for subsequent requests |
+| BufPtr | uint8 ** | Yes | None | Outputs the pointer to the granted buffer |
+| LenBytePtr | uint16 * | Yes | None | Input: desired length; output: actually granted length (bytes) |
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller
-    FifoIdx: Specifies the related fifo
-Parameters(inout)
-    None
-Parameters(out)
-    RxStatusPtr: Indicates whether a frame has been received and if so, whether more frames are available for the related fifo.
-Return value:None
-```
+**Return Value**
 
-#### void Eth_TxConfirmation(uint8 CtrlIdx)
+| Return Value | Description |
+|---|---|
+| BUFREQ_OK | Success |
+| BUFREQ_E_NOT_OK | Development error detected |
+| BUFREQ_E_BUSY | All buffers are in use |
+| BUFREQ_E_OVFL | Requested buffer is too large |
 
-```
-Description:Triggers frame transmission confirmation.
+### Eth_Transmit
 
-Sync/Async: Synchronous
-Parameters(in)
-    CtrlIdx: Index of the controller
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:None
-```
+**Function Prototype**
 
-#### Std_ReturnType Eth_EnableSnapshot(uint8 CtrlIdx, GMAC_PPS_SOURCE PpsSource)
+`Std_ReturnType Eth_Transmit(uint8 CtrlIdx, Eth_BufIdxType BufIdx, Eth_FrameType FrameType, boolean TxConfirmation, uint16 LenByte, const uint8 *PhysAddrPtr)`
 
-```
-Description:Set snapshot source.
+**Description**
 
-Sync/Async: Asynchronous
-Parameters(in)
-    CtrlIdx: Index of the addresses ETH controller
-    PpsSource: Index of the PPS Source
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_OK: failed
-```
+Triggers transmission of a filled transmit buffer.
 
-#### Std_ReturnType Eth_GetSnapshotTime(uint8 CtrlIdx, Eth_TimeStampType * TimeStampPtr)
+**Parameters**
 
-```
-Description:Get snapshot time of PHC.
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| BufIdx | Eth_BufIdxType | Yes | None | Buffer resource index |
+| FrameType | Eth_FrameType | Yes | None | Ethernet frame type |
+| TxConfirmation | boolean | Yes | None | Whether to enable transmission confirmation |
+| LenByte | uint16 | Yes | None | Data length (bytes) |
+| PhysAddrPtr | const uint8 * | Yes | None | Physical target address (MAC address) in network byte order |
 
-Sync/Async: Asynchronous
-Parameters(in)
-    CtrlIdx: Index of the addresses ETH controller
-    TimeStampPtr: Snapshot Time of PHC
-Parameters(inout)
-    None
-Parameters(out)
-    None
-Return value:Std_ReturnType
-    E_OK: success
-    E_NOT_OK: failed
-```
+**Return Value**
+
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Transmission failed |
+
+### Eth_Receive
+
+**Function Prototype**
+
+`void Eth_Receive(uint8 CtrlIdx, uint8 FifoIdx, Eth_RxStatusType *RxStatusPtr)`
+
+**Description**
+
+Receives one frame from the specified FIFO.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| FifoIdx | uint8 | Yes | None | Specified FIFO index |
+| RxStatusPtr | Eth_RxStatusType * | Yes | None | Outputs whether a frame was received and whether the FIFO has more frames |
+
+**Return Value**
+
+None
+
+### Eth_TxConfirmation
+
+**Function Prototype**
+
+`void Eth_TxConfirmation(uint8 CtrlIdx)`
+
+**Description**
+
+Triggers frame transmission confirmation to release a transmitted transmit buffer. In polling mode, it must be called after `Eth_Transmit`; otherwise, the buffer is not released.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+
+**Return Value**
+
+None
+
+### Eth_EnableSnapshot
+
+**Function Prototype**
+
+`Std_ReturnType Eth_EnableSnapshot(uint8 CtrlIdx, MAC_PPS_SOURCE PpsSource)`
+
+**Description**
+
+Sets the snapshot source.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| PpsSource | MAC_PPS_SOURCE | Yes | None | PPS source index |
+
+**Return Value**
+
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Failed |
+
+### Eth_GetSnapshotTime
+
+**Function Prototype**
+
+`Std_ReturnType Eth_GetSnapshotTime(uint8 CtrlIdx, Eth_TimeStampType *TimeStampPtr)`
+
+**Description**
+
+Gets the snapshot time of the PHC (PTP Hardware Clock).
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| CtrlIdx | uint8 | Yes | None | Controller index |
+| TimeStampPtr | Eth_TimeStampType * | Yes | None | Outputs the PHC snapshot time |
+
+**Return Value**
+
+| Return Value | Description |
+|---|---|
+| E_OK | Success |
+| E_NOT_OK | Failed |
 
 ## Debugging
 
 - **Transmit/receive self-test**: Use `setvar Eth_Test 1` to enable periodic calls, `setvar eth_contrMode 1` to enable eth, then use `setvar eth_testCase 14` to send ARP packets and verify by capturing packets on a PC.
-- **Configuration check**: Verify that the phy has been de-asserted from reset via the reset pin before `Eth_Init`.
-- **Buffer check**: After transmission in polling mode, call `Eth_TxConfirmation` to release the buffer and avoid buffer leaks.
+- **Configuration check**: Verify that the phy has been de-asserted from reset by pulling the reset pin high before `Eth_Init`.
+- **Buffer check**: After transmitting in polling mode, call `Eth_TxConfirmation` to release the buffer and avoid buffer leaks.
 
 ## FAQ
 
 ### `Eth_Init` initialization fails
 
+**Symptom**: Calling `Eth_Init` returns a failure, and Ethernet cannot work.
+
 **Cause**: The phy was not de-asserted from reset before initialization.
 
-**Solution**: Before Eth initialization, assert the phy reset pin high to de-assert reset first, then call `Eth_Init`.
+**Solution**: Before Eth initialization, de-assert reset by pulling the phy reset pin high first, then call `Eth_Init`.
 
 ### Buffer not released after polling-mode transmission
 
+**Symptom**: After sending several frames, `Eth_ProvideTxBuffer` returns `BUFREQ_E_BUSY`.
+
 **Cause**: After sending data in polling mode, `Eth_TxConfirmation` was not called to release the buffer.
 
-**Solution**: After the buffer is sent via `Eth_Transmit`, call `Eth_TxConfirmation` to release the buffer.
-
-## Related Documentation
-
-- [Network Configuration](../../02_System_configuration/01_network_config.md)
-- [Ethernet Development Guide](../04_driver_development/16_driver_ethernet/01_ethernet.md)
+**Solution**: After the requested buffer is sent via `Eth_Transmit`, call `Eth_TxConfirmation` to release the buffer.

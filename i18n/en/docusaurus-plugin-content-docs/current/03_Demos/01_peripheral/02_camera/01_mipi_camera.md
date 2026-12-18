@@ -6,31 +6,57 @@ description: "MIPI camera data path test and HDMI display on RDK"
 
 # Using MIPI Camera
 
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
+```
+
 The development board comes pre-installed with the `05_mipi_camera_streamer.py` script for testing the data path of the MIPI camera: it captures image data from the MIPI camera in real time and outputs it to a monitor through the HDMI interface.
 
 :::tip
-The example code of this document is located in the on-board `/app/pydev_demo/mipi_camera_sample/` directory and has been verified on the board.
+<DocScope products="RDK S100">
+The example code of this document is located in the on-board `/app/pydev_demo/10_mipi_camera_sample/` directory and has been verified on the board.
+</DocScope>
+<DocScope products="RDK S600">
+The example code of this document is located in the on-board `/app/pydev_demo/mipi_camera_sample/` directory.
+</DocScope>
 :::
 
 ## Environment Preparation
 
-- Connect the MIPI camera module to the MIPI CSI interface of the development board. For the specific connection method, refer to [Hardware Introduction - MIPI Interface](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/03_rdk_s600_camera_expansion_board.md)
+- Connect the MIPI camera module to the MIPI CSI interface of the development board. For the specific connection method, refer to:
+  <DocScope products="RDK S100">[Hardware Introduction - MIPI Interface](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/01_rdk_camera_expansion_board.md)</DocScope>
+  <DocScope products="RDK S600">[Hardware Introduction - MIPI Interface](../../../01_Quick_start/01_hardware_introduction/03_expansion_board/01_camera/03_rdk_s600_camera_expansion_board.md)</DocScope>
 - The MIPI camera interface uses auto-detection mode; only one MIPI camera can be connected when running the example (any MIPI interface is acceptable). Connecting multiple cameras at the same time will cause an error
 - Connect the development board and the monitor with an HDMI cable
 
 ## Code Location
 
+<DocScope products="RDK S100">
+On-board path: `/app/pydev_demo/10_mipi_camera_sample/`
+
+```text
+10_mipi_camera_sample/
+├── 01_mipi_camera_yolov5x.py    # YOLOv5X 实时目标检测并显示
+├── 02_mipi_camera_dump.py       # 抓拍图像帧并保存为 YUV 文件
+├── 03_mipi_camera_scale.py      # 对本地 YUV 图像做缩放
+├── 04_mipi_camera_crop_scale.py # 对本地 YUV 图像裁剪并缩放
+├── 05_mipi_camera_streamer.py   # 图像实时显示到 HDMI（数据通路测试）
+└── README.md                    # 使用说明
+```
+</DocScope>
+<DocScope products="RDK S600">
 On-board path: `/app/pydev_demo/mipi_camera_sample/`
 
 ```text
 mipi_camera_sample/
-├── 01_mipi_camera_yolov5x.py    # Real-time object detection with YOLOv5X and display
-├── 02_mipi_camera_dump.py       # Capture image frames and save them as YUV files
-├── 03_mipi_camera_scale.py      # Scale local YUV images
-├── 04_mipi_camera_crop_scale.py # Crop and scale local YUV images
-├── 05_mipi_camera_streamer.py   # Real-time display of images on HDMI (data path test)
-└── README.md                    # Usage instructions
+├── 01_mipi_camera_yolov5x.py    # YOLOv5X 实时目标检测并显示
+├── 02_mipi_camera_dump.py       # 抓拍图像帧并保存为 YUV 文件
+├── 03_mipi_camera_scale.py      # 对本地 YUV 图像做缩放
+├── 04_mipi_camera_crop_scale.py # 对本地 YUV 图像裁剪并缩放
+├── 05_mipi_camera_streamer.py   # 图像实时显示到 HDMI（数据通路测试）
+└── README.md                    # 使用说明
 ```
+</DocScope>
 
 This document takes `05_mipi_camera_streamer.py` as an example to describe the data path testing method.
 
@@ -38,10 +64,18 @@ This document takes `05_mipi_camera_streamer.py` as an example to describe the d
 
 Run the program with the following commands:
 
+<DocScope products="RDK S100">
+```shell
+root@drobot:~# cd /app/pydev_demo/10_mipi_camera_sample
+root@drobot:/app/pydev_demo/10_mipi_camera_sample# python3 05_mipi_camera_streamer.py -w 1920 -h 1080
+```
+</DocScope>
+<DocScope products="RDK S600">
 ```shell
 root@drobot:~# cd /app/pydev_demo/mipi_camera_sample
 root@drobot:/app/pydev_demo/mipi_camera_sample# python3 05_mipi_camera_streamer.py -w 1920 -h 1080
 ```
+</DocScope>
 
 Parameter description:
 
@@ -77,10 +111,3 @@ Video demo: https://www.bilibili.com/video/BV1rm4y1E73q/?p=19
 **Cause**: The MIPI camera is not connected correctly, or multiple cameras are connected at the same time.
 
 **Solution**: Check the connection between the camera and the MIPI CSI interface, confirm that only one camera is connected, and try again.
-
-## Related Documentation
-
-- [Capture → Display](../../02_multimedia_demo/01_cdev/02_vio2display.md)
-- [MIPI Camera Inference Example](../../03_algorithm_demo/07_camera_streaming/02_mipi_camera.md)
-- [Camera Object](../../../04_Simple_API/01_multimedia_api/pydev/02_object_camera.md)
-- [C/C++ Demo Programming Guide](../../04_demo_support/02_c_cpp_build.md)

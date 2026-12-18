@@ -64,6 +64,8 @@ After downloading the development toolkit, refer to `oellm_runtime/model/resolve
 
 ### Measured Data
 
+#### LLM Performance Benchmark
+
 <table>
 <colgroup>
 <col style={{ width: '20%' }} />
@@ -364,8 +366,3 @@ TTFT(ms):The Time to First Token (TTFT) of the VLM is the sum of the ViT process
 
 </tbody>
 </table>
-
-## Related Documentation
-
-- [Algorithm Toolchain Development Guide](../../01_algorithm_toolchain/01_overview.md)
-- [LLM Toolchain v1.0.5 (latest)](./02_llm_toolchain_v1_0_5.md)

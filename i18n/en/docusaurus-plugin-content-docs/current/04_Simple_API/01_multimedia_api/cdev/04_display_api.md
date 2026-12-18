@@ -294,9 +294,3 @@ sp_release_display_module(disp);             // 5. Destroy the DISPLAY object
 **Cause**: The string to draw must be `GB2312`-encoded.
 
 **Solution**: Convert the string to `GB2312` encoding before passing it in.
-
-## Related Documentation
-
-- [DECODER API](./03_decoder_api.md)
-- [Display Object](../pydev/05_object_display.md)
-- [Capture→Display](../../../03_Demos/02_multimedia_demo/01_cdev/02_vio2display.md)

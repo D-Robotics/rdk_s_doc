@@ -158,7 +158,3 @@ Users will not be able to use interactive commands to control processes
 ```
 top -s
 ```
-
-## Related Documentation
-
-- [ps](./12_ps.md)

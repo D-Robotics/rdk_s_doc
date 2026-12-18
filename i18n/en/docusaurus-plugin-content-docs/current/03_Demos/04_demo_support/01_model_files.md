@@ -128,10 +128,3 @@ Place it under `/opt/hobot/model/<product>/basic/` or at the `--model-path` path
 **Cause**: Models are stored per product directory: `s600` for S600 and `s100` for S100.
 
 **Solution**: Fill it in by product: `/opt/hobot/model/s600/basic/` for S600 and `/opt/hobot/model/s100/basic/` for S100.
-
-## Related Documentation
-
-- [ResNet18 Classification Example](../03_algorithm_demo/02_classification/01_resnet18_py.md)
-- [Python Inference API](../../04_Simple_API/02_inference_api/02_python_api.md)
-- [Using Your Own Model](./04_custom_model.md)
-- [C/C++ Demo Build Guide](./02_c_cpp_build.md)

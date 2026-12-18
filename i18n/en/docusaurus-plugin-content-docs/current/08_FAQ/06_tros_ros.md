@@ -6,6 +6,8 @@ sidebar_position: 6
 
 This section answers common questions related to developing and using the D-Robotics Robot Operating System (TogetheROS.Bot, tros.b) and general ROS/ROS2 on the RDK platform.
 
+## FAQ
+
 ### Q1: When TROS-related packages fail at runtime, what are the recommended preliminary troubleshooting steps?
 **A:**
 1.  **Ensure your tros packages are up to date:** Many issues may have been fixed in newer versions. After confirming that the D-Robotics official APT source (such as `sunrise.horizon.cc` or the latest `archive.d-robotics.cc`) is configured correctly, run the following command to update all tros-related packages:

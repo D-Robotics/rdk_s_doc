@@ -153,7 +153,3 @@ To reduce kernel log verbosity on the board and avoid excessive logging that int
 ```
 echo 4 > /proc/sys/kernel/printk
 ```
-
-## Related Documentation
-
-- [Multimedia API Reference](../01_multimedia_api/01_hbn_api.md)

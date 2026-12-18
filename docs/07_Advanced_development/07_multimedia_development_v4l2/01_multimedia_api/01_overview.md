@@ -53,7 +53,7 @@ V4L2 接口覆盖相机接入与图像处理链路：
 | PYM | 图像缩放与金字塔 |
 | GDC | 几何畸变校正 |
 
-各模块的硬件框图与规格见[多媒体系统概述](/Advanced_development/multimedia_development/multimedia_api)；sensor 驱动编写见[V4L2 Camera 调试总览](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/v4l2)。
+各模块的硬件框图与规格见 [多媒体系统概述](/Advanced_development/multimedia_development/multimedia_api)；sensor 驱动编写见 [V4L2 Camera 调试总览](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/v4l2)。
 
 不通过本相机 V4L2 设备提供的能力：STITCH 拼接、显示输出。编解码由 VPU 的独立 V4L2 M2M 设备提供，与相机链路分开，验证方法见「多媒体应用开发」的「硬编解码验证」。这些功能与 V4L2 模式并存。
 

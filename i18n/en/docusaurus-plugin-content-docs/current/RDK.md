@@ -15,7 +15,7 @@ import DocScope from '@site/src/components/DocScope';
 
 **D-Robotics Developer Kits**, abbreviated as RDK kits, are robot developer kits built on the D-Robotics computing platform, covering both hardware boards and supporting software to help developers rapidly build robot prototypes and carry out evaluation and validation. The hardware product line of the kits includes RDK X3, RDK X3 Module, RDK X5, RDK Ultra, the RDK S100 series, and the RDK S600 series. This manual targets the **RDK S100 / RDK S600**.
 
-The TogetheROS.Bot (tros.b) robotics middleware is preinstalled in the image. See [RDK OS Introduction](#rdk-os-introduction) below for details.
+RDK OS is a board-level operating system image customized based on Ubuntu, ready to use out of the box after flashing; the TogetheROS.Bot (tros.b) robotics middleware is preinstalled in the image. See [RDK OS Introduction](#rdk-os-introduction) below for details.
 
 :::note Note
 Check the system version number: `cat /etc/version`; use `rdkos_info` to view board and runtime information. See [System Status Query](./01_Quick_start/03_install_os_and_setup/03_system_status.md) for details.
@@ -39,7 +39,7 @@ The **RDK S600 series** is a high-performance development kit featuring 560 TOPS
 
 </DocScope>
 
-## RDK OS Introduction
+## RDK OS Introduction {#rdk-os-introduction}
 
 **RDK OS** is a board-level operating system image customized based on Ubuntu, with adaptations, driver integration, and preinstalled examples for the BPU/CPU/MCU/peripherals of RDK boards. After flashing, you immediately get a ready-to-use Linux environment without having to compile the kernel or assemble the root filesystem yourself.
 
@@ -49,9 +49,9 @@ RDK OS works out of the box with:
 
 - **BPU runtime**: `hobot-dnn` (UCP/DNN, the BPU inference stack).
 - **Camera support**: `hobot-camera` (sensor support package).
-- **tros.b robotics middleware**: TogetheROS.Bot based on ROS/ROS2, preinstalled in the image (see [Using TogetheROS.Bot](./01_Quick_start/04_next_steps/02_trosb.md)).
+- **tros.b robotics middleware**: TogetheROS.Bot based on ROS/ROS2, preinstalled in the image (see [Using TogetheROS.Bot](/Quick_start/next_steps/trosb)).
 - **Algorithm toolchain runtime**: capable of loading `.hbm` quantized models for inference.
-- **apt sources**: the official D-Robotics source (`archive.d-robotics.cc`) + Ubuntu sources, see [Package Management apt](./02_System_configuration/03_system_update/01_apt_usage.md).
+- **apt sources**: the official D-Robotics source (`archive.d-robotics.cc`) + Ubuntu sources, see [Package Management apt](/System_configuration/system_update/apt_usage).
 
 ## Resource Index
 
@@ -70,17 +70,17 @@ RDK OS works out of the box with:
 | --- | --- |
 | [XBurn](https://developer.d-robotics.cc/xburn_doc/install) | System flashing tool |
 | [RDK Studio](https://developer.d-robotics.cc/rdkstudio) | Integrated development environment |
-| Cross-compilation toolchain | See [Setting Up the Development Environment](./07_Advanced_development/06_environment_build/01_environment_build.md) |
+| Cross-compilation toolchain | See [Setting Up the Development Environment](/Advanced_development/environment_build/environment_build) |
 
 ### Hardware Materials
 
 | Category | Description |
 | --- | --- |
-| Schematics / interface annotation diagrams / mechanical dimension drawings | See the documents for each kit and expansion board in [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
-| STEP 3D models / product renders | See the hardware materials section of [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
-| Certified accessories list (AVL) | See the accessories list section of [Hardware Introduction](./01_Quick_start/01_hardware_introduction/01_rdk_s100.md) |
+| Schematics / interface annotation diagrams / mechanical dimension drawings | See the documents for each kit and expansion board in [Hardware Introduction](/01_hardware_introduction) |
+| STEP 3D models / product renders | See the hardware materials section of [Hardware Introduction](/01_hardware_introduction) |
+| Certified accessories list (AVL) | See the accessories list section of [Hardware Introduction](/01_hardware_introduction) |
 
-### Commercial Edition Materials
+### Commercial Edition Materials {#commercial-edition-materials}
 
 :::tip Commercial Support
 The commercial edition provides more complete feature support, deeper openness of hardware capabilities, and exclusive customized content. To ensure compliant and secure delivery of the content, access is granted through the following steps:
@@ -89,7 +89,7 @@ The commercial edition provides more complete feature support, deeper openness o
 2. Sign a non-disclosure agreement (NDA): signed after confirmation by both parties
 3. Content release: the commercial edition materials are released through a private channel
 
-Questionnaire link: https://horizonrobotics.feishu.cn/share/base/form/shrcnpBby71Y8LlixYF2N3ENbre
+Questionnaire link: [Fill in the questionnaire](https://horizonrobotics.feishu.cn/share/base/form/shrcnpBby71Y8LlixYF2N3ENbre)
 :::
 
 ## Documentation Navigation
@@ -140,7 +140,7 @@ When you are involved in the following scenarios, we recommend submitting your p
 - Joint development of commercial projects
 - Technical confirmation before volume procurement
 
-👉 Project cooperation entry point: [D-Robotics Ecosystem Project Cooperation Exchange](https://horizonrobotics.feishu.cn/share/base/form/shrcnpxBa3PjdjFmtxZS3tBXw0e)
+Project cooperation entry point: [D-Robotics Ecosystem Project Cooperation Exchange](https://horizonrobotics.feishu.cn/share/base/form/shrcnpxBa3PjdjFmtxZS3tBXw0e)
 
 :::note Note
 This entry point applies to well-defined projects or commercial deployment needs. For everyday technical questions, we recommend resolving them first through forum Q&A or the [FAQ](/FAQ) chapter.

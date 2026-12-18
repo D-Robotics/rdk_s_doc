@@ -69,7 +69,7 @@ cd /app/multimedia_v4l2/sample_v4l2_bpu
 
 ### 运行效果
 
-og05d1s 模组（2592 x 1944 @ 30fps），处理 120 帧并每 60 帧保存一张结果图：
+og05d1s 模组（2592 x 1944 @ 30 fps），处理 120 帧并每 60 帧保存一张结果图：
 
 ```shell
 root@ubuntu:/app/multimedia_v4l2/sample_v4l2_bpu# ./v4l2_bpu -d /dev/video0 -n 120 -o /tmp/bpu_out -e 60
@@ -92,7 +92,7 @@ summary: 120 frames, 28.88 fps, 32.6 ms/frame infer, 97 detections
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 采集打开失败 | 相机栈未拉起或 `mops` 不是 `dma`（本示例固定 hbmem 采集） | 按[切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md)确认 `mops=dma` 且链路就绪 |
+| 采集打开失败 | 相机栈未拉起或 `mops` 不是 `dma`（本示例固定 hbmem 采集） | 按 [切换到 V4L2 模式](../01_multimedia_api/02_mode_switch.md) 确认 `mops=dma` 且链路就绪 |
 | `classes: 0` | 标签文件路径不对，检测框类别显示 `?` | 用 `-l` 指定正确的标签文件 |
 | 检测不到目标 | 分数阈值过高或场景无目标 | 调低 `-s`；用保存的 JPEG 核对画面内容 |
-| 帧率明显低于 30fps | 推理耗时大于帧周期属正常（处理追帧不丢帧） | 关注 `ms/frame` 指标；需要更高帧率时换更小的模型 |
+| 帧率明显低于 30 fps | 推理耗时大于帧周期属正常（处理追帧不丢帧） | 关注 `ms/frame` 指标；需要更高帧率时换更小的模型 |

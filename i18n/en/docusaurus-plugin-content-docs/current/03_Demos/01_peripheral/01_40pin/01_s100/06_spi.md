@@ -8,32 +8,99 @@ description: "Usage and loopback test of SPI0 on the RDK S100 40-pin header"
 
 # SPI Application
 
-The RDK S100 exposes the `SPI0` bus on physical pins `19, 21, 23, 24, 26` of the 40PIN, supporting two chip selects with 3.3V IO levels.
+## Overview
 
-See `/app/40pin_samples/test_spi.py` for detailed information on how to use SPI.
+This example demonstrates the RDK S100 40-pin **SPI0** loopback test: after shorting MISO and MOSI, use the on-board script `/app/40pin_samples/test_spi.py`; `spidev` sends `[0x55, 0xAA]` and verifies whether the read-back data matches the sent value.
+
+Physical pins `19、21、23、24、26` correspond to MOSI, MISO, SCLK, CS0, and CS1 respectively, supporting 2 chip selects with 3.3V IO levels.
+
+Run the test program example on the board:
+
+```shell
+root@ubuntu:/app/40pin_samples# python3 test_spi.py
+List of enabled spi controllers:
+/dev/spidev0.0
+/dev/spidev0.1
+Please input SPI bus num (default 0):0
+Please input SPI cs num (default 0):0
+Starting demo now! Press CTRL+C to exit
+0x55 0xAA
+0x55 0xAA
+```
 
 :::tip
 The pins mentioned below are for illustration only; port values differ across platforms, and the actual situation prevails. You can also directly use the code under the `/app/40pin_samples/` directory, which has been verified on the board.
 :::
 
+## Environment Preparation
+
+- **Hardware**: RDK S100 development board; 40-pin dupont wire or jumper cap for shorting MISO (Pin 21) and MOSI (Pin 19)
+
+  <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/03_40pin_user_guide/image/40pin_user_guide/image-rdk_s100_spi.png" alt="SPI loopback test: MISO and MOSI shorted with a jumper cap" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+
+- **System**: RDK OS is already flashed and booted
+- **Dependencies**: Python3 and the `spidev` library are pre-installed in the system; no additional installation is required
+
 ## Code Location
 
-The SPI loopback test code is located at `/app/40pin_samples/test_spi.py` on the board.
+- On-board path: `/app/40pin_samples/test_spi.py`
+- SDK path: `hobot-io-samples/debian/app/40pin_samples/test_spi.py`
+- Directory structure:
 
-## Loopback Test
+```text
+/app/40pin_samples/
+└── test_spi.py    # SPI 回环测试脚本
+```
 
-Connect MISO and MOSI together on the hardware, then run the SPI test program to perform write and read operations. The expected result is that the data read back is exactly the same as the data written.
+## How to Use
 
-### Hardware Connection
+### Import the spidev Library
 
-Connect MISO and MOSI directly together on the hardware with a jumper cap:
+The on-board SPI loopback test uses the Python `spidev` library to access `/dev/spidev*` character devices. The script must first import the library and create an `SpiDev` object.
 
-<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/03_40pin_user_guide/image/40pin_user_guide/image-rdk_s100_spi.png" alt="SPI loopback test: MISO and MOSI shorted with a jumper cap" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+This document recommends using the pre-installed on-board script `/app/40pin_samples/test_spi.py` directly; the import method is as follows:
 
-### Test Procedure
+Note: `spidev` interacts with the kernel SPI subsystem through character device nodes and does not directly operate registers.
 
-- Run `python3 /app/40pin_samples/test_spi.py`
-- Select a bus number and chip select number from the printed spi controllers as input options. For example, to test `spidev0.0`, both `bus num` and `cs num` are `0`; press Enter to confirm:
+```python
+import spidev
+
+spi = spidev.SpiDev()
+```
+
+### Run the Loopback Test
+
+Execute the test script in the pre-installed directory on the board:
+
+```shell
+root@ubuntu:/app/40pin_samples# python3 test_spi.py
+```
+
+Note: Before running, you must complete the MISO/MOSI shorting described in [Environment Preparation](#environment-preparation); if not shorted, the program can still run, but the read-back data cannot be used as evidence of successful loopback.
+
+### Select the SPI Device Node
+
+After startup, the program lists the currently available SPI controllers and interactively asks for the bus number and chip select number. SPI0 provides two chip selects, with the following correspondence:
+
+- `spidev0.0`: `bus num = 0`, `cs num = 0`
+- `spidev0.1`: `bus num = 0`, `cs num = 1`
+
+According to the hardware layout, we test `spidev0.0`, that is, press Enter directly for both `bus num` and `cs num` to use the default value `0`.
+
+Note: The above parameters are entered interactively at runtime, not as command-line options; press `Ctrl+C` to exit the test. The script sets the SPI rate to 12 MHz and uses `xfer2` to send `[0x55, 0xAA]`, then reads back the data.
+
+```python
+spi.open(int(spi_bus), int(spi_device))
+spi.max_speed_hz = 12000000
+resp = spi.xfer2([0x55, 0xAA])
+```
+
+## Expected Result
+
+- **Run command**: `python3 /app/40pin_samples/test_spi.py`
+- **Success indicators**: The terminal continuously displays `0x55 0xAA`, and the read-back data matches the sent `[0x55, 0xAA]`
+- **Troubleshooting**: If `0xFF 0xFF` appears, check whether MISO/MOSI are shorted; if `open spi failed` appears, check whether SPI is enabled and whether `bus num` / `cs num` match the device node
+- **Result preview**: The terminal output on successful loopback is as follows; for the hardware shorting method, see the connection diagram in [Environment Preparation](#environment-preparation)
 
 ```text
 List of enabled spi controllers:
@@ -41,17 +108,12 @@ List of enabled spi controllers:
 /dev/spidev0.1
 Please input SPI bus num (default 0):0
 Please input SPI cs num (default 0):0
-```
-
-- After shorting MISO and MOSI, if the program runs correctly it will continuously print `0x55 0xAA`:
-
-```text
 Starting demo now! Press CTRL+C to exit
 0x55 0xAA
 0x55 0xAA
 ```
 
-- If MISO/MOSI are not shorted (loopback failed), what is read back is the default level of MISO (measured as `0xFF 0xFF` on this board), which does not match the written value:
+When MISO/MOSI are not shorted, the typical output is (measured on this board):
 
 ```text
 Starting demo now! Press CTRL+C to exit
@@ -59,64 +121,18 @@ Starting demo now! Press CTRL+C to exit
 0xFF 0xFF
 ```
 
-## Test Code
+## Software Architecture Description
 
-```python
-#!/usr/bin/env python3
+The SPI loopback test data flow is as follows: `test_spi.py` uses `spidev` to access `/dev/spidev0.x`; the kernel SPI subsystem drives the SPI0 controller, and the MOSI → MISO hardware loopback is completed through the 40-pin header.
 
-import sys
-import signal
-import os
-import time
-
-# Import the spidev module
-import spidev
-
-def signal_handler(signal, frame):
-    sys.exit(0)
-
-def BytesToHex(Bytes):
-    return ''.join(["0x%02X " % x for x in Bytes]).strip()
-
-def spidevTest():
-    # Set the spi bus number (0, 1, 2) and chip select (0, 1)
-    spi_bus = input("Please input SPI bus num (default 0):").strip() or "0"
-    spi_device = input("Please input SPI cs num (default 0):").strip() or "0"
-    if not spi_bus.isdigit() or not spi_device.isdigit():
-        print("Invalid SPI bus/cs: %s/%s" % (spi_bus, spi_device))
-        return
-
-    # Create a spidev class object to access the spidev-based Python functions.
-    spi = spidev.SpiDev()
-    # Open the spi bus handle
-    try:
-        spi.open(int(spi_bus), int(spi_device))
-    except Exception as e:
-        print("open spi failed: %s" % e)
-        return
-
-    # Set the spi frequency to 12MHz
-    spi.max_speed_hz = 12000000
-
-    print("Starting demo now! Press CTRL+C to exit")
-
-    # Send [0x55, 0xAA]; the received data should also be [0x55, 0xAA]
-    try:
-        while True:
-            resp = spi.xfer2([0x55, 0xAA])
-            print(BytesToHex(resp))
-            time.sleep(1)
-
-    except KeyboardInterrupt:
-        spi.close()
-
-if __name__ == '__main__':
-    signal.signal(signal.SIGINT, signal_handler)
-    print("List of enabled spi controllers:")
-    os.system('ls /dev/spidev*')
-
-    spidevTest()
-
+```mermaid
+flowchart TD
+    A["test_spi.py"] --> B["spidev"]
+    B --> C["/dev/spidev0.x"]
+    C --> D["Linux SPI 子系统"]
+    D --> E["SPI0 控制器"]
+    E --> F["40-pin MOSI/MISO"]
+    F --> G["MISO ↔ MOSI 硬件短接"]
 ```
 
 ## FAQ
@@ -131,10 +147,4 @@ if __name__ == '__main__':
 
 **Cause**: MISO and MOSI are not shorted, so MISO is at its default level.
 
-**Solution**: Short MISO and MOSI as described in [Hardware Connection](#hardware-connection) and try again. When successful, `0x55 0xAA` should be printed.
-
-## Related Documentation
-
-- [Pin Definitions](./01_40pin_define.md)
-- [SPI Debugging Guide](../../../../07_Advanced_development/04_driver_development/07_driver_spi_dev.md)
-- [C/C++ Demo Programming Guide](../../../04_demo_support/02_c_cpp_build.md)
+**Solution**: Short MISO and MOSI as described in [Environment Preparation](#environment-preparation) and try again. When successful, `0x55 0xAA` should be printed.

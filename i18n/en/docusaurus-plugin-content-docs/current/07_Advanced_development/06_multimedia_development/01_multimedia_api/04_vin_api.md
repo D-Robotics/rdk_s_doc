@@ -1,80 +1,88 @@
 ---
 sidebar_position: 4
 title: "Video Input - VIN"
-description: "RDK S100/S600 5.5.1.4 VIN (Video Input)"
+description: "RDK S100/S600 5.5.1.4 VIN (Video Input Module)"
+toc_max_heading_level: 4
 ---
 
 # Video Input - VIN
 
 ## Overview
-VIN (Video In) is a vnode in the HBN framework. It brings camera data into the SoC and hands it to the downstream stages. It is the first stage of the camera pipeline and is built from four sub-modules:
+VIN (Video In) is a vnode in the HBN framework, responsible for bringing camera data into the SoC and handing it to downstream processing. It is the first stage of the camera pipeline and consists of four sub-modules:
 
-- **MIPI RX** — receives the MIPI CSI-2 stream, D-PHY / C-PHY; each RX supports several virtual channels (VC)
-- **CIM** — Camera Interface Manager. Distributes images from RX to the next stage (Online) or writes them to DDR (Offline)
-- **LPWM** — exposure trigger and frame sync pulses, for sensors that need external triggering
-- **VCON** — a virtual device describing the hardware interfaces (I2C buses / POC / GPIO / MIPI PHY type). It offers a standardised connection view upward, with the differences realised in the dts
+- **MIPI RX**: receives MIPI CSI-2 data streams, supporting D-PHY / C-PHY; each RX supports 4 virtual channels (VC)
+- **CIM**: Camera Interface Manager; distributes images from RX to downstream (Online) or writes them to DDR (Offline)
+- **LPWM**: frame sync signals, for sensors that need external triggering
+- **VCON**: a virtual device describing hardware interface information (I2C bus / POC / GPIO / MIPI PHY type). It provides a standardized connection view upward, with differences realized in the dts
 
-The responsibilities and bring-up limits of MIPI RX and the CIM are in [Hardware Block Diagram](#hardware-block-diagram) and [Hardware Specification](#hardware-specification).
+The responsibilities and access capabilities of MIPI RX and CIM are in [Hardware Block Diagram](#hardware-block-diagram) and [Hardware Specification](#hardware-specification).
 
 ## Hardware Block Diagram
 
 <DocScope products="RDK S100">
 
-![S100 media pipeline hardware overview: camera input → CIM → CPE0/CPE1 (ISP/YNR/PYM) and CIM4 offline output, Online/Offline colour-coded](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview.jpeg)
+![S100 media pipeline hardware overview: camera input → CIM → CPE0/CPE1 (ISP/YNR/PYM) and CIM4 offline output, Online/Offline colour-coded](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview.jpeg)
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-![S600 media pipeline hardware overview: 6× camera input → CIM0-5 → CPE0-3 (ISP/YNR/PYM) and CPElite (GDC/STITCH/PYM4), Online/Offline colour-coded](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview-s600.png)
+![S600 media pipeline hardware overview: 6× camera input → CIM0-5 → CPE0-3 (ISP/YNR/PYM) and CPElite (GDC/STITCH/PYM4), Online/Offline colour-coded](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/media-pipeline-overview-s600.png)
 
 </DocScope>
 
-*Media pipeline hardware overview — VIN is the input segment of it: MIPI RX and the CIM.*
+*Hardware overview of the full-chip media pipeline — VIN corresponds to the access segment: MIPI RX and CIM.*
 
-The MIPI side, from the physical layer up to the interface:
+MIPI side, from the physical layer to the interface layer:
 
 - **C-PHY / D-PHY** — the MIPI physical layer
 - **CSI2 Host** — the CSI-2 protocol controller; parses packets and splits them by virtual channel
-- **VC0 – VC3** — the MIPI CSI-2 virtual channels. One physical link tells several streams apart by VC
-- **IPI0 – IPI3** — the **on-chip** data path between MIPI RX and the CIM, not an external protocol; one camera stream occupies one IPI
+- **VC0 ~ VC3** — the MIPI CSI-2 virtual channels. One physical link tells multiple data streams apart by VC
+- **IPI0 ~ IPI3** — the **on-chip** data path between MIPI RX and CIM, not an external protocol; one camera stream occupies 1 IPI
 - **IDI** — the Image Data Interface
 
-The CIM is only about taking data in and sending it out: the input is four IPIs, and the output maps to the software output channels — main frame, ROI and EMB. Per-channel limits are in [Hardware Specification](#hardware-specification).
+The CIM side is only about input and output: the input is 4 IPIs, and the outputs correspond to the software output channels — main frame, ROI, and EMB. Per-channel limits are in [Hardware Specification](#hardware-specification).
 
 ## Hardware Specification
 
 ### MIPI RX
 <DocScope products="RDK S100">
 
-- MIPI RX ports: 3
-- Lanes / trios per RX: D-PHY ≤ 4 lanes; C-PHY ≤ 3 trios
-- Rate per lane / trio: D-PHY 2.5 Gbps; C-PHY 2.5 Gsps
-- PHY ceiling per RX: **D-PHY 10 Gbps** (4 × 2.5); **C-PHY about 17.1 Gbps** (3 × 2.5 × 2.28)
-- Virtual channels (VC) per RX: 4
+- MIPI RX: 3 CDPHYs, each supporting D-PHY up to 2.5Gbps/lane × 4 lanes or C-PHY up to 2.5Gsps/trio × 3 trios, with 4VC per port and up to 12 streams in total.
+- Supports multiple video formats:
+    - RAW 8-/10-/12-/14-/16-bit/20-bit formats
+    - YUV 422 format (8-/10-bit)
+
 
 </DocScope>
 
 <DocScope products="RDK S600">
 
-- MIPI RX ports: 6
-- Lanes / trios per RX: D-PHY ≤ 4 lanes; C-PHY ≤ 3 trios
-- Rate per lane / trio: D-PHY 2.5 Gbps; C-PHY 2.5 Gsps
-- PHY ceiling per RX: **D-PHY 10 Gbps** (4 × 2.5); **C-PHY about 17.1 Gbps** (3 × 2.5 × 2.28)
-- Virtual channels (VC) per RX: 4
+
+- MIPI RX: 6 CDPHYs, each supporting D-PHY up to 2.5Gbps/lane × 4 lanes or C-PHY up to 2.5Gsps/trio × 3 trios, with 4VC per port and up to 24 streams in total.
+- Supports multiple video formats:
+    - RAW 8-/10-/12-/14-/16-bit/20-bit formats
+    - YUV 422 format (8-/10-bit)
 
 </DocScope>
 
-How the MIPI RX ports map to the CIM instances is in the [Hardware Block Diagram](#hardware-block-diagram).
+For the mapping between each MIPI RX and CIM and the number of usable paths, see [Hardware Block Diagram](#hardware-block-diagram).
 
 ### CIM
-One CIM per MIPI RX — three on S100, six on S600.
+
+<DocScope products="RDK S100">
+One MIPI RX corresponds to one CIM — 3 in total on S100.
+</DocScope>
+
+<DocScope products="RDK S600">
+One MIPI RX corresponds to one CIM — 6 in total on S600.
+</DocScope>
 
 <DocScope products="RDK S100">
 
 - IPI channels per CIM: 4
 - IPI pixel clock (nominal): 600 MHz
-- Max input width per IPI: **CIM0** `IPI0` 5696 px, the rest 4096 px; **CIM1** / **CIM4** all 4096 px
+- Max input width per IPI: **CIM0** `IPI0` 5696 px, the rest 4096 px; **CIM1** / **CIM4** are all 4096 px
 
 </DocScope>
 
@@ -82,7 +90,7 @@ One CIM per MIPI RX — three on S100, six on S600.
 
 - IPI channels per CIM: 4
 - IPI pixel clock (nominal): 670 MHz
-- Max input width per IPI: **CIM0** / **CIM1** / **CIM2** all 5696 px; **CIM3** / **CIM4** / **CIM5** all 4096 px
+- Max input width per IPI: **CIM0** / **CIM1** / **CIM2** are all 5696 px; **CIM3** / **CIM4** / **CIM5** are all 4096 px
 
 </DocScope>
 
@@ -101,212 +109,68 @@ One CIM per MIPI RX — three on S100, six on S600.
 
 ## Usage
 
-### Bring-up Sizing
-
-Complete the bandwidth assessment before bring-up:
-
-- **Per-camera data rate** = width × height × fps × bit depth × k. Bit depth: 12 for RAW12, 16 for YUV422. k is the blanking factor; use **1.5** uniformly as the conservative upper bound for estimation, and the exact line/frame totals from the module datasheet
-- **Ceilings** are per-RX budgets shared by all cameras on the same RX:
-
-<DocScope products="RDK S100">
-
-| Check | Ceiling (sum over all cameras on the RX) |
-| --- | --- |
-| PHY · D-PHY | 4 lanes × 2.5 Gbps = 10 Gbps |
-| PHY · C-PHY | 3 trios × 2.5 Gsps × 2.28 = 17.1 Gbps |
-| IPI · RAW only | 600 MHz × 3 pixels/clock × 16 bit = 28.8 Gbps |
-| IPI · YUV422-8bit | 600 MHz × 1 pixel/clock × 16 bit = **9.6 Gbps** |
-| IPI · YUV422-10bit | 600 MHz × 1 pixel/clock × 20 bit = 12 Gbps |
-| VC count | 4 |
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-| Check | Ceiling (sum over all cameras on the RX) |
-| --- | --- |
-| PHY · D-PHY | 4 lanes × 2.5 Gbps = 10 Gbps |
-| PHY · C-PHY | 3 trios × 2.5 Gsps × 2.28 = 17.1 Gbps |
-| IPI · RAW only | 670 MHz × 3 pixels/clock × 16 bit = 32.16 Gbps |
-| IPI · YUV422-8bit | 670 MHz × 1 pixel/clock × 16 bit = **10.72 Gbps** |
-| IPI · YUV422-10bit | 670 MHz × 1 pixel/clock × 20 bit = 13.4 Gbps |
-| VC count | 4 |
-
-</DocScope>
-
-- The IPI bus is a fixed 48 bits/clock: RAW carries 3 pixels per clock at 16 bits each; YUV422 carries only 1 pixel per clock, 16 bits for 8-bit and 20 bits for 10-bit. So the RAW IPI ceiling is far above the PHY, and the access bottleneck is D-PHY; the YUV IPI ceiling drops sharply and becomes the binding constraint. With any YUV camera on the RX, the IPI ceiling follows the matching bit-depth tier; switching to C-PHY relaxes only the PHY limit and leaves the IPI ceiling unchanged
-- **When a ceiling is exceeded, adjust in this order**: compress the module blanking to lower k, with no configuration change or quality loss → reduce the frame rate or resolution → move cameras to another RX, available counts in [MIPI RX](#mipi-rx) → switch to C-PHY, effective for all-RAW cases only
-
-**Worked example 1: camera-count limit per RX**
-
-The camera count is the minimum over the PHY bandwidth, the IPI bandwidth and the VC count. For 8M@30 (k = 1.5: RAW12 per camera = 3840 × 2160 × 30 × 12 × 1.5 ≈ **4.48 Gbps**, YUV422-8bit per camera = 3840 × 2160 × 30 × 16 × 1.5 ≈ **5.97 Gbps**):
-
-<DocScope products="RDK S100">
-
-| Ceiling | Limit | RAW12 cameras | YUV8 cameras |
-| --- | --- | --- | --- |
-| PHY · D-PHY | 10 Gbps | 2 (10 ÷ 4.48) | 1 (10 ÷ 5.97) |
-| PHY · C-PHY | 17.1 Gbps | 3 (17.1 ÷ 4.48) | 2 (17.1 ÷ 5.97) |
-| IPI · RAW only | 28.8 Gbps | 6 | — |
-| IPI · YUV422-8bit | 9.6 Gbps | — | 1 |
-
-Taking the minimum, the per-RX camera count:
-
-| Scenario | Bottleneck | Per-RX count |
-| --- | --- | --- |
-| RAW only · D-PHY | PHY 10 Gbps | 2× 8M |
-| RAW only · C-PHY | PHY 17.1 Gbps | 3× 8M |
-| YUV8 only · any PHY | IPI YUV8 | 1× 8M |
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-| Ceiling | Limit | RAW12 cameras | YUV8 cameras |
-| --- | --- | --- | --- |
-| PHY · D-PHY | 10 Gbps | 2 (10 ÷ 4.48) | 1 (10 ÷ 5.97) |
-| PHY · C-PHY | 17.1 Gbps | 3 (17.1 ÷ 4.48) | 2 (17.1 ÷ 5.97) |
-| IPI · RAW only | 32.16 Gbps | 7 | — |
-| IPI · YUV422-8bit | 10.72 Gbps | — | 1 |
-
-Taking the minimum, the per-RX camera count:
-
-| Scenario | Bottleneck | Per-RX count |
-| --- | --- | --- |
-| RAW only · D-PHY | PHY 10 Gbps | 2× 8M |
-| RAW only · C-PHY | PHY 17.1 Gbps | 3× 8M |
-| YUV8 only · any PHY | IPI YUV8 | 1× 8M |
-
-</DocScope>
-
-**Conclusion**: for RAW only the bottleneck is the PHY (the 28.8/32.16 Gbps IPI is far above it and never a constraint) — 2 cameras under D-PHY, 3 under C-PHY; for YUV only the bottleneck is the sharply lower IPI (1 pixel per clock), which fits a single 8M regardless of the PHY type.
-
-**Worked example 2: mixed RAW and YUV access**
-
-When RAW and YUV share one RX, the IPI follows the YUV figure (1 pixel per clock) and the YUV per-camera bandwidth is higher, so the mixed capacity is markedly below RAW-only. Mixing 8M RAW12 (4.48 Gbps) with 2M YUV8 (1920 × 1080 × 30 × 16 × 1.5 ≈ 1.49 Gbps):
-
-<DocScope products="RDK S100">
-
-| Combination | Total | D-PHY used | IPI·YUV8 used | Verdict |
-| --- | --- | --- | --- | --- |
-| 1×8M RAW + 1×2M YUV | 5.97 Gbps | 59.7% | 62.2% | fits |
-| 2×8M RAW + 1×2M YUV | 10.45 Gbps | 104.5% | 108.9% | exceeds |
-| 1×8M RAW + 1×8M YUV | 10.45 Gbps | 104.5% | 108.9% | exceeds |
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-| Combination | Total | D-PHY used | IPI·YUV8 used | Verdict |
-| --- | --- | --- | --- | --- |
-| 1×8M RAW + 1×2M YUV | 5.97 Gbps | 59.7% | 55.7% | fits |
-| 2×8M RAW + 1×2M YUV | 10.45 Gbps | 104.5% | 97.5% | exceeds |
-| 1×8M RAW + 1×8M YUV | 10.45 Gbps | 104.5% | 97.5% | exceeds |
-
-</DocScope>
-
-**Conclusion**: RAW-only fits 2× 8M, but mixing in a single YUV camera already pushes the total past the 10 Gbps D-PHY; the higher YUV bandwidth and the lowered IPI figure make mixed access the tightest scenario. For the multi-camera limits see the maximum-configuration reference below. ROI and RAWDS are disabled for YUV input (see [Constraints and Caveats](#constraints-and-caveats)).
-
-**Maximum configuration reference: access-domain limit**
-
-The structural ceiling per RX is VC = 4, D-PHY 10 Gbps, C-PHY 17.1 Gbps. Composing the highest common sensor tier 8M@30 (RAW 4.48 / YUV422 5.97 Gbps):
-
-<DocScope products="RDK S100">
-
-**RAW12 maximum** (bottleneck D-PHY 10G) and **YUV422 maximum** (bottleneck IPI or D-PHY):
-
-| Format | Maximum combination | Per-RX occupancy | Chip-wide access total |
-| --- | --- | --- | --- |
-| RAW12 | 3 RX (hw_id 0/1/4) × 2×8M = **6× 8M** | 8.96 / 10 (D-PHY) = 89.6% | 26.9 Gbps |
-| YUV422 | 3 RX × (1×8M + 2×2M) = **3× 8M + 6× 2M** (9 cameras) | 8.95 / 9.6 (IPI·8bit) = 93.2% | 26.9 Gbps |
-
-S100 has only 2 ISPs, so a maximum load needs time-multiplexing or frame skipping; RX4 (CIM4) supports offline output only, and the 2 cameras on that RX land in DDR only.
-
-</DocScope>
-
-<DocScope products="RDK S600">
-
-**RAW12 maximum** (bottleneck D-PHY 10G) and **YUV422 maximum** (bottleneck IPI or D-PHY):
-
-| Format | Maximum combination | Per-RX occupancy | Chip-wide access total |
-| --- | --- | --- | --- |
-| RAW12 | 6 RX (hw_id 0~5) × 2×8M = **12× 8M** | 8.96 / 10 (D-PHY) = 89.6% | 53.8 Gbps |
-| YUV422 | 6 RX × (1×8M + 2×2M) = **6× 8M + 12× 2M** (18 cameras) | 8.95 / 10 (D-PHY) = 89.5% | 53.7 Gbps |
-
-S600 has 4 ISPs, so a maximum load needs time-multiplexing or frame skipping.
-
-</DocScope>
-
-- Both maxima correspond to the SerDes aggregation wiring: the deserialiser concentrates several sensors onto one RX, 1 lane @ 2.5 Gbps per camera
-- The table sizes the access domain only; DDR read/write traffic and downstream processing must be evaluated separately
-- C-PHY only relaxes the PHY: the RAW maximum is 2× 8M under D-PHY and 3× under C-PHY; the YUV maximum is bounded by the IPI (S100) or D-PHY (S600), so C-PHY adds nothing on S100 and reaches 1×8M+3×2M on S600
-- A larger single sensor (within the IPI width limit) raises the per-camera bandwidth, but the per-RX total still tops out at the 10 Gbps D-PHY
-
-> Size with **blanking included**, never with active-pixel figures; and confirm the deserialiser link rate on top of the PHY. This section only sizes bandwidth — output paths are covered in [Selection Criteria](#selection-criteria).
-
 ### Selection Criteria
 | Your case | Recommendation | Why |
 | --- | --- | --- |
-| Single RAW sensor | **Online first** | Lower latency, no DDR bandwidth |
-| Only the main image needs cropping | **keep Online** | The main-frame crop applies equally to the DDR output and the OTF feed; no need to go Offline for it |
-| Need an extra cropped copy | **enable the ROI channel (Offline)** | The ROI channel (`ochn_id=4`) is DDR only; it coexists with the main frame running Online |
-| Need embedded data | **enable the EMB channel (Offline)** | The EMB channel (`ochn_id=3`) is DDR only; it coexists with the main frame running Online |
-| Need to store frames | **main frame DDR + OTF both on** | The main frame can land in DDR and feed OTF at the same time — storing frames does not force Offline, at the cost of DDR bandwidth |
-| Multiple camera sensors | **Offline** | Multiple cameras are usually spread across CPEs, and Online requires CIM and downstream to share a CPE |
-| YUV sensor (ISR done inside the sensor) | Depends on the downstream | With Online it connects directly to PYM, and each PYM takes exactly one input exclusively; multiple YUV streams can only go Offline |
+| Single RAW sensor | **Prefer Online** | Low latency, no DDR bandwidth |
+| Only the main image needs cropping | **Keep using Online** | The main-frame crop applies equally to the DDR output and the OTF feed downstream; no need to switch to Offline for this |
+| Need an extra cropped small image | **Enable the ROI channel (Offline)** | The ROI channel (`ochn_id=4`) can only write to DDR; it does not affect the main frame's Online mode and can be used at the same time |
+| Need embedded data (EMB) | **Enable the EMB channel (Offline)** | The EMB channel (`ochn_id=3`) can only write to DDR; it does not affect the main frame's Online mode and can be used at the same time |
+| Need to store frames | **Main frame DDR + OTF both on** | The main frame can write to DDR and feed OTF downstream at the same time; no need to give up Online to store frames, at the cost of DDR bandwidth |
+| Multiple camera sensors | **Offline** | Multiple streams are usually distributed across multiple CPEs, and Online requires CIM and downstream to be in the same CPE |
+| YUV sensor (ISP already done inside the sensor) | Choose per downstream needs | With Online it connects directly to PYM, and each PYM accepts only 1 stream and is exclusive; multiple YUV streams can only go Offline |
 
-The output path is decided by three fields in `vin_attr_t`:
+The output mode is determined by three fields in `vin_attr_t`:
 
 - `vin_node_attr.cim_attr.cim_isp_flyby = 1` — CIM connects directly to the ISP (Online)
-- `vin_node_attr.cim_attr.cim_pym_flyby = 1` — CIM connects directly to PYM (Online); mutually exclusive with `cim_isp_flyby`, only one of them can be 1
-- `vin_ochn_attr[x].ddr_en = 1` — this output channel writes to DDR (Offline); the main frame may enable both at once, landing in DDR while also sending a copy OTF to the ISP, at the cost of bandwidth
+- `vin_node_attr.cim_attr.cim_pym_flyby = 1` — CIM connects directly to PYM (Online); mutually exclusive with `cim_isp_flyby`, only one of them can be 1 at a time
+- `vin_ochn_attr[x].ddr_en = 1` — this output channel writes to DDR (Offline); the main frame can enable both at once, writing to DDR while also sending a copy OTF to the ISP, at the cost of bandwidth
 
-The **EMB channel** carries the line-embedded information the sensor outputs alongside the image (exposure parameters and so on). VIN receives it separately and sends it to DDR separately, without affecting the main frame.
+The **EMB channel** carries the line-embedded information the sensor outputs alongside the image (exposure parameters and so on). VIN receives it separately and sends it to DDR separately, without affecting the main frame data.
 
-How EMB data is extracted is decided by `vin_emb_attr_t.embeded_dependence`, matching two sensor output styles:
+How EMB data is extracted is determined by `vin_emb_attr_t.embeded_dependence`, corresponding to two sensor output styles:
 
-- `embeded_dependence = 0`: the embedded data comes as standalone packets marked with MIPI CSI-2 datatype `0x12` (embedded 8-bit data); the CIM routes them to the EMB channel automatically, with no user configuration
-- `embeded_dependence = 1`: the embedded data travels in the same stream as the image (datatype identical to the image); ROI must then be enabled as well (`roi_en = 1`) and the CIM extracts EMB through the `roi_attr` window; YUV422 input needs no ROI — the driver separates it in software
+- `embeded_dependence = 0`: the embedded data forms standalone packets, identified by MIPI CSI-2 datatype `0x12` (embedded 8-bit data); the CIM automatically routes them to the EMB channel by datatype, with no user configuration
+- `embeded_dependence = 1`: the embedded data is in the same data stream as the image data (datatype same as the image); in this case ROI must be enabled as well (`roi_en = 1`), and the CIM extracts EMB through the `roi_attr` window; YUV422 input needs no ROI — the driver separates it in software
 
 ### Typical Combinations
-The four IPIs of one CIM can **mix** Online and Offline, feeding different downstream blocks. Four typical combinations:
-
-![Typical CIM combinations: four scenarios](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/scenes/cim-scenes-zh.png)
+The 4 IPIs of one CIM can be used in a **mixed** way with Online and Offline, feeding different downstream blocks. Four typical combinations:
+![Typical CIM combinations: four scenarios](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/scenes/cim-scenes-zh.png)
 
 ### API Call Flow
-![API call flow: 11 grouped calls from opening the module to closing the vnode, with the per-frame loop](http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/fig4-api-flow.png)
+![API call flow: 11 grouped calls from opening the module to closing the vnode, with the per-frame loop](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/vin/fig4-api-flow.png)
 
 <details>
 <summary>Expand: function call reference</summary>
 
-The 12 steps of the diagram above, in the order the application calls them:
+Corresponding to the 12 steps in the diagram above, the application calls in order:
 
-1. `hb_mem_module_open()` — open the hb_mem module; required before allocating or importing frame buffers
-2. `hbn_camera_create(camera_config)` — create the camera object
+1. `hb_mem_module_open()` — open the hb_mem memory module; must be called before allocating or importing frame buffers
+2. `hbn_camera_create(camera_config)` — create the Camera object
 3. `hbn_vnode_open(HB_VIN, hw_id, AUTO_ALLOC_ID, &handle)` — open one VIN instance; `hw_id` is the MIPI RX channel number
-4. `hbn_vnode_set_attr(handle, &vin_attr)` — hand over the whole configuration in one call. `vin_attr_t` holds `vin_node_attr` (`cim_attr` / `vcon_attr` / `lpwm_attr`), `vin_attr_ex`, `vin_ichn_attr`, `vin_ochn_attr[VIN_TYPE_INVALID]` and `vin_ochn_buff_attr[VIN_TYPE_INVALID]`
+4. `hbn_vnode_set_attr(handle, &vin_attr)` — issue the global configuration in one call. `vin_attr_t` contains `vin_node_attr` (`cim_attr` / `vcon_attr` / `lpwm_attr`), `vin_attr_ex`, `vin_ichn_attr`, `vin_ochn_attr[VIN_TYPE_INVALID]`, `vin_ochn_buff_attr[VIN_TYPE_INVALID]`
 5. Channel attributes and buffers, three calls:
-   - `hbn_vnode_set_ichn_attr(handle, ichn_id, &ichn_attr)` — set the input channel's width, height and format
+   - `hbn_vnode_set_ichn_attr(handle, ichn_id, &ichn_attr)` — set the input channel's width, height, and format
    - `hbn_vnode_set_ochn_attr(handle, ochn_id, &ochn_attr)` — set output channels one by one; `ochn_id` is `0` main frame / `4` ROI / `3` EMB
-   - `hbn_vnode_set_ochn_buf_attr(handle, ochn_id, &alloc_attr)` — give the DDR-bound channels their buffer count and memory attributes
-6. `hbn_vflow_create()` / `hbn_vflow_add_vnode()` / `hbn_vflow_bind_vnode()` — create the flow, put VIN on it, bind the downstream
+   - `hbn_vnode_set_ochn_buf_attr(handle, ochn_id, &alloc_attr)` — configure the buffer count and memory attributes for channels that write to DDR
+6. `hbn_vflow_create()` / `hbn_vflow_add_vnode()` / `hbn_vflow_bind_vnode()` — create the flow, attach VIN to it, and bind the downstream
 7. `hbn_camera_attach_to_vin()` — attach the sensor to VIN
-8. `hbn_vflow_start()` — start the whole flow. Without vflow, `hbn_vnode_start(handle)` works too
+8. `hbn_vflow_start()` — start the whole flow. When not using vflow for unified management, you can also call `hbn_vnode_start(handle)` directly
 9. `hbn_vnode_getframe(handle, ochn_id, timeout, &img)` — fetch a frame
-   - Between fetching and returning runs the **user's own logic** (inference, encoding, display and so on, on that frame)
+   - Between fetching a frame and returning it is **the user's own processing logic** (inference, encoding, display and so on for that frame)
 10. `hbn_vnode_releaseframe(handle, ochn_id, &img)` — return it when done
 11. `hbn_vflow_stop()` — stop the flow
 12. `hbn_vnode_close(handle)` — release the vnode
 
-> For DDR feedback (RDMA), use `hbn_vnode_sendframe(handle, ichn_id, &img)` to push a frame into the input channel instead.
+> For DDR feedback (RDMA) scenarios, use `hbn_vnode_sendframe(handle, ichn_id, &img)` to send frames into the input channel instead.
 
 </details>
 
 ### Quick Example
 For how to build and run the complete board samples, their command-line arguments and expected output, see the sample documents:
 
-- [sample_vin](../02_multimedia_sample/02_sample_vin.md) — single and multiple stream capture
-- [sample_pipeline](../02_multimedia_sample/09_sample_pipeline.md) — a full VIN → ISP → YNR → PYM → GDC / codec path
+- [sample_vin usage](../02_multimedia_sample/02_sample_vin.md) — single-channel / multi-channel capture
+- [sample_pipeline usage](../02_multimedia_sample/09_sample_pipeline.md) — the full path VIN → ISP → YNR → PYM → GDC / encoding
 
 ```c
 #include <stdio.h>
@@ -314,15 +178,15 @@ For how to build and run the complete board samples, their command-line argument
 #include "hbn_vin_cfg.h"
 #include "hb_mem_mgr.h"
 
-#define AUTO_ALLOC_ID  (-1)   /* the framework allocates */
+#define AUTO_ALLOC_ID  (-1)   /* 框架自动分配 */
 
-#define VIN_HW_ID 0     /* the MIPI RX channel number */
+#define VIN_HW_ID 0     /* 即 MIPI RX 通道号 */
 #define OCHN_MAIN 0     /* VIN_MAIN_FRAME */
 
 static vin_attr_t vin_attr = {
     .vin_node_attr = {
         .cim_attr = {
-            .mipi_en      = 1,       /* input source: MIPI */
+            .mipi_en      = 1,       /* 输入源：MIPI */
             .mipi_rx      = VIN_HW_ID,
             .vc_index     = 0,
             .ipi_channels = 1,
@@ -334,16 +198,16 @@ static vin_attr_t vin_attr = {
     .vin_ichn_attr = {
         .width  = 1920,
         .height = 1080,
-        .format = 43,               /* use the sensor's actual output format */
+        .format = 43,               /* 以实际 Sensor 输出格式为准 */
     },
     .vin_ochn_attr = {
         [OCHN_MAIN] = {
-            .ddr_en = 1,            /* main frame to DDR (Offline) */
+            .ddr_en = 1,            /* 主帧落 DDR（Offline） */
             .vin_basic_attr = { .format = 43, .wstride = 0, .pack_mode = 1 },
             .magicNumber = 0x12345678,
         },
     },
-    .vin_ochn_buff_attr = { [OCHN_MAIN] = { .buffers_num = 6 } },  /* read only by the JSON stream-creation path; this example relies on set_ochn_buf_attr */
+    .vin_ochn_buff_attr = { [OCHN_MAIN] = { .buffers_num = 6 } },  /* 本示例走 set_ochn_buf_attr 生效 */
     .magicNumber = 0x12345678,
 };
 
@@ -367,7 +231,7 @@ int main(void)
     ret = hbn_vnode_set_ochn_attr(vin_fd, OCHN_MAIN, &vin_attr.vin_ochn_attr[OCHN_MAIN]);
     if (ret < 0) return ret;
 
-    alloc_attr.buffers_num = 6;   /* the buffer count that actually takes effect is set here */
+    alloc_attr.buffers_num = 6;   /* 实际生效的 buffer 数在这里 */
     alloc_attr.is_contig   = 1;
     alloc_attr.flags = HB_MEM_USAGE_CPU_READ_OFTEN | HB_MEM_USAGE_CPU_WRITE_OFTEN | HB_MEM_USAGE_CACHED;
     ret = hbn_vnode_set_ochn_buf_attr(vin_fd, OCHN_MAIN, &alloc_attr);
@@ -400,23 +264,23 @@ VIN reuses the generic HBN vnode interfaces and has no private ioctl of its own.
 | [`hbn_vnode_close`](#hbn_vnode_close) | Close a VIN vnode |
 | [`hbn_vnode_set_attr`](#hbn_vnode_set_attr) | Set the module's basic attributes (`vin_attr_t`) |
 | [`hbn_vnode_set_ichn_attr`](#hbn_vnode_set_ichn_attr) | Set input channel attributes (`vin_ichn_attr_t`) |
-| [`hbn_vnode_get_ichn_attr`](#hbn_vnode_get_ichn_attr) | Read input channel attributes |
+| [`hbn_vnode_get_ichn_attr`](#hbn_vnode_get_ichn_attr) | Get input channel attributes |
 | [`hbn_vnode_set_ochn_attr`](#hbn_vnode_set_ochn_attr) | Set output channel attributes (`vin_ochn_attr_t`) |
-| [`hbn_vnode_get_ochn_attr`](#hbn_vnode_get_ochn_attr) | Read output channel attributes |
+| [`hbn_vnode_get_ochn_attr`](#hbn_vnode_get_ochn_attr) | Get output channel attributes |
 | [`hbn_vnode_set_ochn_buf_attr`](#hbn_vnode_set_ochn_buf_attr) | Set output channel buffer attributes |
 | [`hbn_vnode_start`](#hbn_vnode_start) | Start the vnode |
 | [`hbn_vnode_stop`](#hbn_vnode_stop) | Stop the vnode |
-| [`hbn_vnode_getframe`](#hbn_vnode_getframe) | Fetch a frame |
-| [`hbn_vnode_releaseframe`](#hbn_vnode_releaseframe) | Release a frame |
-| [`hbn_vnode_sendframe`](#hbn_vnode_sendframe) | Push a frame into an input channel (DDR feedback) |
+| [`hbn_vnode_getframe`](#hbn_vnode_getframe) | Fetch frame data |
+| [`hbn_vnode_releaseframe`](#hbn_vnode_releaseframe) | Release frame data |
+| [`hbn_vnode_sendframe`](#hbn_vnode_sendframe) | Send frame data into an input channel (DDR feedback) |
 
 Stream creation and binding use `hbn_vflow_create` / `hbn_vflow_add_vnode` / `hbn_vflow_bind_vnode` / `hbn_vflow_start` / `hbn_vflow_stop` / `hbn_vflow_destroy`; see [Framework - HBN](/Advanced_development/multimedia_development/multimedia_api/hbn_api).
 
 ## Interface Reference
-All 13 interfaces below share two conventions, which the individual sections do not repeat.
+The 13 interfaces below share two common conventions, which are not repeated in each subsection.
 
-- **Return value**: `HBN_STATUS_SUCESS` (0) on success, a negative error code on failure (implemented as `-HBN_STATUS_xxx`). The full list is in [Framework - HBN](/Advanced_development/multimedia_development/multimedia_api/hbn_api#return-value-description) — note that it lists the codes as **positive** (`10`, `13`, …) while the interfaces return them **negated** (`-10`, `-13`, …); the codes VIN actually returns, with what to do about each, are in [Return Values](#return-values).
-- **Five macros**: `set_attr` / `set_ichn_attr` / `get_ichn_attr` / `set_ochn_attr` / `get_ochn_attr` forward to the same-named functions with an `_s` suffix, taking the length from `sizeof(*(attr))`. They therefore **cannot take a `void *`**: you must pass a pointer to the concrete type.
+- **Return value**: returns `HBN_STATUS_SUCESS` (0) on success, and a negative error code on failure (implemented as `-HBN_STATUS_xxx`). The full list is in [Framework - HBN](/Advanced_development/multimedia_development/multimedia_api/hbn_api#return-value-description) — note that the table lists the codes as **positive** values (`10`, `13`, …), while the interfaces return their **negated** values (`-10`, `-13`, …); the codes VIN actually encounters and handling advice are in [Return Values](#return-values).
+- **Five macros**: `set_attr` / `set_ichn_attr` / `get_ichn_attr` / `set_ochn_attr` / `get_ochn_attr` forward to the same-named functions with an `_s` suffix, with the length obtained automatically from `sizeof(*(attr))`. They therefore **cannot take a `void *`**; you must pass a pointer to the concrete type.
 
 ### hbn_vnode_open
 
@@ -435,28 +299,28 @@ Opens the VIN device node and returns the module's vnode handle. Used in pairs w
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_type` | `hb_vnode_type` | yes | — | vnode type; VIN uses `HB_VIN` |
-| `hw_id` | `uint32_t` | yes | — | Hardware id, **the MIPI RX channel number**. Valid values in [MIPI RX](#mipi-rx) |
-| `ctx_id` | `int32_t` | yes | `AUTO_ALLOC_ID` | context id, a software concept; pass a concrete value, or `AUTO_ALLOC_ID` to let the framework allocate one |
-| `vnode_fd` | `hbn_vnode_handle_t *` | yes | — | **Out parameter**, the returned vnode handle |
+| `vnode_type` | `hb_vnode_type` | Yes | — | vnode type; VIN uses `HB_VIN` |
+| `hw_id` | `uint32_t` | Yes | — | Hardware id, **the MIPI RX channel number**. Valid values in [MIPI RX](#mipi-rx) |
+| `ctx_id` | `int32_t` | Yes | `AUTO_ALLOC_ID` | context id, a software concept; pass a concrete value, or `AUTO_ALLOC_ID` to let the framework allocate one |
+| `vnode_fd` | `hbn_vnode_handle_t *` | Yes | — | **Out parameter**, the returned vnode handle |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- each VIN instance has four nodes under `/dev` — `/dev/vinX_src`, `/dev/vinX_cap`, `/dev/vinX_emb` and `/dev/vinX_roi`, where `X` is the `hw_id`. Going through the `hbn_vnode_*` interfaces normally, you never touch them directly.
+- Each VIN instance has four nodes under `/dev`: `/dev/vinX_src`, `/dev/vinX_cap`, `/dev/vinX_emb`, and `/dev/vinX_roi`, where `X` is the `hw_id`. When using the `hbn_vnode_*` interfaces normally, you do not need to operate on them directly.
 
 **【Example】**
 
 ```c
-/* Follows the minimal call sequence of /app/multimedia_samples/sample_vin/ on the board */
+/* 参考板端 /app/multimedia_samples/sample_vin/ 的最小调用序列 */
 hbn_vnode_handle_t vin_fd;
 hbn_vnode_open(HB_VIN, hw_id, AUTO_ALLOC_ID, &vin_fd);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_close
 
@@ -468,17 +332,17 @@ hobot_status hbn_vnode_close(hbn_vnode_handle_t vnode_fd);
 
 **【Description】**
 
-Closes the VIN device node and releases the handle. Used in pairs with `hbn_vnode_open`; call `hbn_vflow_stop` first.
+Closes the VIN device node and releases the handle. Must be used in pairs with `hbn_vnode_open`; it is recommended to call `hbn_vflow_stop` before closing.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -490,52 +354,52 @@ None
 hbn_vnode_close(vin_fd);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_set_attr
 
 **【Function Prototype】**
 
 ```c
-/* macro: forwards to hbn_vnode_set_attr_s, length taken from sizeof(*(attr)) */
+/* 宏：转发到 hbn_vnode_set_attr_s，长度由 sizeof(*(attr)) 自动取得 */
 #define hbn_vnode_set_attr(vnode_fd, attr) \
         hbn_vnode_set_attr_s((vnode_fd), (attr), sizeof(*(attr)))
 ```
 
 **【Description】**
 
-Sets the module's basic attributes. For VIN this is `vin_attr_t`, which carries the `cim_attr` / `vcon_attr` / `lpwm_attr` sub-module configuration.
+Sets the module's basic attributes. For VIN, the attributes are `vin_attr_t`, which contains the three sub-module configurations `cim_attr` / `vcon_attr` / `lpwm_attr`.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `attr` | `vin_attr_t *` | yes | — | Pointer to the basic attribute structure |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `attr` | `vin_attr_t *` | Yes | — | Pointer to the basic attribute structure |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- `magicNumber` in `vin_node_attr_t` / `vin_ochn_attr_t` **must be filled in by the caller as `0x12345678`**; the driver's `set_attr` / `set_ochn_attr` validates it and fails the call on a mismatch
-- The framework does not fill this in for you: the `MAGIC_NUMBER` macro lives in the driver-internal header `camsys/vpf/vio_config.h` and is absent from the published `hbn_vin_cfg.h`, so hard-code `0x12345678` as the board samples do
+- The caller **must fill `magicNumber` in `vin_node_attr_t` / `vin_ochn_attr_t` with `0x12345678`**; the driver's `set_attr` / `set_ochn_attr` validates it and returns failure directly on a mismatch
+- This value is not filled in by the framework: the `MAGIC_NUMBER` macro only exists in the driver-internal header `camsys/vpf/vio_config.h` and is not in the published `hbn_vin_cfg.h`; hard-code `0x12345678` as in the board samples
 
 **【Example】**
 
 ```c
-hbn_vnode_set_attr(vin_fd, &vin_attr);          /* vin_attr is in Quick Example */
+hbn_vnode_set_attr(vin_fd, &vin_attr);          /* vin_attr 见「快速示例」 */
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_set_ochn_attr
 
 **【Function Prototype】**
 
 ```c
-/* macro: forwards to hbn_vnode_set_ochn_attr_s, length taken from sizeof(*(attr)) */
+/* 宏：转发到 hbn_vnode_set_ochn_attr_s，长度由 sizeof(*(attr)) 自动取得 */
 #define hbn_vnode_set_ochn_attr(vnode_fd, ochn_id, attr) \
         hbn_vnode_set_ochn_attr_s((vnode_fd), (ochn_id), (attr), sizeof(*(attr)))
 ```
@@ -548,13 +412,13 @@ Sets the module's output channel attributes.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ochn_id` | `uint32_t` | yes | — | Output channel id, values in the table below |
-| `attr` | `vin_ochn_attr_t *` | yes | — | Output channel attributes (whether to write DDR, packing, width/height strides, format, ROI and EMB parameters) |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ochn_id` | `uint32_t` | Yes | — | Output channel id; values in the table below |
+| `attr` | `vin_ochn_attr_t *` | Yes | — | Output channel attributes (whether to write DDR, packing mode, width/height stride, format, ROI and EMB parameters, etc.) |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -562,16 +426,16 @@ Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code �
 
 | Value | Channel | Description |
 | --- | --- | --- |
-| 0 | `VIN_MAIN_FRAME` | **Data channel**: the main frame, and the only channel that can run Online (OTF) |
-| 1 | `VIN_ONLINE` | **Non-data channel**: do not configure it when running Online, and do not fetch frames from it |
+| 0 | `VIN_MAIN_FRAME` | **Data channel**: main frame, and the only channel that can run Online (OTF) |
+| 1 | `VIN_ONLINE` | **Non-data channel**: no need to configure it when running Online, and do not fetch frames from it |
 | 3 | `VIN_EMB` | **Data channel**: embedded data, DDR only |
 | 4 | `VIN_ROI` | **Data channel**: ROI cropping, DDR only |
 
-> Only **three data channels** can hand frames to user space: main frame / EMB / ROI. **Online (OTF) is not a fourth parallel channel — it is an output mode of the main-frame channel**: the main frame can land in DDR and be sent OTF to the ISP or PYM at the same time.
+> Only **3 data channels** can deliver frames to users: main frame / EMB / ROI. **Online (OTF) is not a fourth parallel channel, but an output mode of the main-frame channel** — the main frame can write to DDR while also sending a copy OTF to the ISP or PYM.
 
-- Channels 3 / 4 are DDR only and do not support Online
-- To use a channel in Offline mode, switch it on in the attributes (`vin_ochn_attr[x].ddr_en` / `.emb_en` / `.roi_en`)
-- How EMB data is extracted (datatype demux / ROI window) is covered in [Selection Criteria](#selection-criteria)
+- Channels 3 / 4 can only go through DDR and do not support Online
+- To use a channel in Offline mode, enable the corresponding switch in the attributes (`vin_ochn_attr[x].ddr_en` / `.emb_en` / `.roi_en`)
+- How EMB data is extracted (datatype demux / ROI window) is described in [Selection Criteria](#selection-criteria)
 
 **【Example】**
 
@@ -579,33 +443,33 @@ Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code �
 hbn_vnode_set_ochn_attr(vin_fd, OCHN_MAIN, &vin_attr.vin_ochn_attr[OCHN_MAIN]);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_get_ochn_attr
 
 **【Function Prototype】**
 
 ```c
-/* macro: forwards to hbn_vnode_get_ochn_attr_s, length taken from sizeof(*(attr)) */
+/* 宏：转发到 hbn_vnode_get_ochn_attr_s，长度由 sizeof(*(attr)) 自动取得 */
 #define hbn_vnode_get_ochn_attr(vnode_fd, ochn_id, attr) \
         hbn_vnode_get_ochn_attr_s((vnode_fd), (ochn_id), (attr), sizeof(*(attr)))
 ```
 
 **【Description】**
 
-Reads back the module's output channel attributes.
+Gets the module's output channel attributes.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ochn_id` | `uint32_t` | yes | — | Output channel id, same values as `hbn_vnode_set_ochn_attr` |
-| `attr` | `vin_ochn_attr_t *` | yes | — | **Out parameter**, the output channel attributes read back |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ochn_id` | `uint32_t` | Yes | — | Output channel id; same values as `hbn_vnode_set_ochn_attr` |
+| `attr` | `vin_ochn_attr_t *` | Yes | — | **Out parameter**, the output channel attributes read back |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -618,14 +482,14 @@ vin_ochn_attr_t ochn_attr;
 hbn_vnode_get_ochn_attr(vin_fd, OCHN_MAIN, &ochn_attr);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_set_ichn_attr
 
 **【Function Prototype】**
 
 ```c
-/* macro: forwards to hbn_vnode_set_ichn_attr_s, length taken from sizeof(*(attr)) */
+/* 宏：转发到 hbn_vnode_set_ichn_attr_s，长度由 sizeof(*(attr)) 自动取得 */
 #define hbn_vnode_set_ichn_attr(vnode_fd, ichn_id, attr) \
         hbn_vnode_set_ichn_attr_s((vnode_fd), (ichn_id), (attr), sizeof(*(attr)))
 ```
@@ -638,13 +502,13 @@ Sets the module's input channel attributes.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ichn_id` | `uint32_t` | yes | — | Input channel id, **fixed to 0 for VIN** |
-| `attr` | `vin_ichn_attr_t *` | yes | — | Input channel attributes (width, height, format) |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ichn_id` | `uint32_t` | Yes | — | Input channel id, **fixed to 0 for VIN** |
+| `attr` | `vin_ichn_attr_t *` | Yes | — | Input channel attributes (width, height, format) |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -656,33 +520,33 @@ Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code �
 hbn_vnode_set_ichn_attr(vin_fd, 0, &vin_attr.vin_ichn_attr);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_get_ichn_attr
 
 **【Function Prototype】**
 
 ```c
-/* macro: forwards to hbn_vnode_get_ichn_attr_s, length taken from sizeof(*(attr)) */
+/* 宏：转发到 hbn_vnode_get_ichn_attr_s，长度由 sizeof(*(attr)) 自动取得 */
 #define hbn_vnode_get_ichn_attr(vnode_fd, ichn_id, attr) \
         hbn_vnode_get_ichn_attr_s((vnode_fd), (ichn_id), (attr), sizeof(*(attr)))
 ```
 
 **【Description】**
 
-Reads back the module's input channel attributes.
+Gets the module's input channel attributes.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ichn_id` | `uint32_t` | yes | — | Input channel id, **fixed to 0 for VIN** |
-| `attr` | `vin_ichn_attr_t *` | yes | — | **Out parameter**, the input channel attributes read back |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ichn_id` | `uint32_t` | Yes | — | Input channel id, **fixed to 0 for VIN** |
+| `attr` | `vin_ichn_attr_t *` | Yes | — | **Out parameter**, the input channel attributes read back |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -695,7 +559,7 @@ vin_ichn_attr_t ichn_attr;
 hbn_vnode_get_ichn_attr(vin_fd, 0, &ichn_attr);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_set_ochn_buf_attr
 
@@ -708,25 +572,25 @@ hobot_status hbn_vnode_set_ochn_buf_attr(hbn_vnode_handle_t vnode_fd, uint32_t o
 
 **【Description】**
 
-Sets the buffer attributes of an output channel. **This interface is what actually triggers the buffer allocation.**
+Sets the output channel's buffer attributes; **this interface is what actually initiates buffer allocation**.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ochn_id` | `uint32_t` | yes | — | Output channel id |
-| `alloc_attr` | `hbn_buf_alloc_attr_t *` | yes | — | Holds three members: `buffers_num` / `is_contig` / `flags` |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ochn_id` | `uint32_t` | Yes | — | Output channel id |
+| `alloc_attr` | `hbn_buf_alloc_attr_t *` | Yes | — | Contains the three members `buffers_num` / `is_contig` / `flags` |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- Buffers are needed by the channels that write DDR: main frame `vin_ochn_attr[x].ddr_en`, ROI `.roi_en`, EMB `.emb_en`
-- In Online mode the main frame does not land in DDR, so no buffer is needed
-- **The channel named by `ochn_id` must already be enabled**, otherwise the call returns a not-supported error
+- Channels that need buffers are those that write to DDR: main frame `vin_ochn_attr[x].ddr_en`, ROI `.roi_en`, EMB `.emb_en`
+- In Online mode the main frame does not write to DDR, so no buffer needs to be allocated
+- **The channel corresponding to `ochn_id` must already be enabled**, otherwise an unsupported error is returned
 
 **【Example】**
 
@@ -735,7 +599,7 @@ hbn_buf_alloc_attr_t alloc_attr = { .buffers_num = 6, .is_contig = 1 };
 hbn_vnode_set_ochn_buf_attr(vin_fd, OCHN_MAIN, &alloc_attr);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_start
 
@@ -753,23 +617,23 @@ Starts the vnode.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- Usually `hbn_vflow_start` manages the whole flow, so calling this directly is unnecessary
+- Usually `hbn_vflow_start` manages the whole flow uniformly, so there is no need to call this separately
 
 **【Example】**
 
 ```c
-hbn_vnode_start(vin_fd);   /* usually started via hbn_vflow_start instead */
+hbn_vnode_start(vin_fd);   /* 通常由 hbn_vflow_start 统一启动 */
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_stop
 
@@ -787,15 +651,15 @@ Stops the vnode.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- Usually `hbn_vflow_stop` manages the whole flow, so calling this directly is unnecessary
+- Usually `hbn_vflow_stop` manages the whole flow uniformly, so there is no need to call this separately
 
 **【Example】**
 
@@ -803,7 +667,7 @@ Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code �
 hbn_vnode_stop(vin_fd);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_getframe
 
@@ -816,34 +680,34 @@ hobot_status hbn_vnode_getframe(hbn_vnode_handle_t vnode_fd, uint32_t ochn_id,
 
 **【Description】**
 
-Fetches one frame from the given output channel. **Blocking interface.**
+Fetches one frame from the specified output channel. **Blocking interface.**
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ochn_id` | `uint32_t` | yes | — | Output channel id, same values as `hbn_vnode_set_ochn_attr` |
-| `millisecondTimeout` | `uint32_t` | yes | — | Timeout in milliseconds |
-| `out_img` | `hbn_vnode_image_t *` | yes | — | **Out parameter**: frame id, timestamp, and each plane's dma-buf fd and virtual address |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ochn_id` | `uint32_t` | Yes | — | Output channel id; same values as `hbn_vnode_set_ochn_attr` |
+| `millisecondTimeout` | `uint32_t` | Yes | — | Timeout (milliseconds) |
+| `out_img` | `hbn_vnode_image_t *` | Yes | — | **Out parameter**, containing frame id, timestamp, and each plane's dma-buf fd and virtual address |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- A fetched frame **must** be returned with `hbn_vnode_releaseframe`, otherwise the buffers run out and fetching stops
-- Use `hbn_vnode_getframe_cond` when you need conditional fetching
+- A fetched frame **must** be returned via `hbn_vnode_releaseframe`, otherwise fetching cannot continue once the buffers are exhausted
+- Use `hbn_vnode_getframe_cond` when you need conditional frame fetching
 
 **【Example】**
 
 ```c
 hbn_vnode_image_t img;
-hbn_vnode_getframe(vin_fd, OCHN_MAIN, 1000, &img);   /* 1 s timeout */
+hbn_vnode_getframe(vin_fd, OCHN_MAIN, 1000, &img);   /* 超时 1s */
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_sendframe
 
@@ -856,32 +720,32 @@ hobot_status hbn_vnode_sendframe(hbn_vnode_handle_t vnode_fd, uint32_t ichn_id,
 
 **【Description】**
 
-Pushes frame data into an input channel, for DDR feedback and similar scenarios.
+Sends frame data into an input channel, used for DDR feedback and similar scenarios.
 
 **【Parameters】**
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ichn_id` | `uint32_t` | yes | — | Input channel id |
-| `img` | `hbn_vnode_image_t *` | yes | — | The frame to push |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ichn_id` | `uint32_t` | Yes | — | Input channel id |
+| `img` | `hbn_vnode_image_t *` | Yes | — | The frame to send |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
-- **Blocking interface with a 4 s default timeout**; use `hbn_vnode_sendframe_async` when you do not want to wait
-- Not needed for ordinary capture
+- **Blocking interface, default timeout 4 s**; use `hbn_vnode_sendframe_async` in scenarios that do not need to wait
+- Not needed for ordinary capture scenarios
 
 **【Example】**
 
 ```c
-hbn_vnode_sendframe(vin_fd, 0, &img);   /* replay: feed a frame into the input channel */
+hbn_vnode_sendframe(vin_fd, 0, &img);   /* 回灌：往输入通道送帧 */
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ### hbn_vnode_releaseframe
 
@@ -900,13 +764,13 @@ Returns one frame.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `vnode_fd` | `hbn_vnode_handle_t` | yes | — | The module's vnode handle |
-| `ochn_id` | `uint32_t` | yes | — | Output channel id; must match the one used to fetch |
-| `img` | `hbn_vnode_image_t *` | yes | — | The frame to return |
+| `vnode_fd` | `hbn_vnode_handle_t` | Yes | — | The module's vnode handle |
+| `ochn_id` | `uint32_t` | Yes | — | Output channel id; must match the one used when fetching |
+| `img` | `hbn_vnode_image_t *` | Yes | — | The frame to return |
 
 **【Return Value】**
 
-Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code — the ones VIN actually returns are listed in [Return Values](#return-values).
+Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure returns a negative error code — the codes VIN actually encounters are in [Return Values](#return-values).
 
 **【Notes】**
 
@@ -918,93 +782,93 @@ Returns `HBN_STATUS_SUCESS` (`0`) on success; on failure a negative error code �
 hbn_vnode_releaseframe(vin_fd, OCHN_MAIN, &img);
 ```
 
-A complete runnable version is in [Quick Example](#quick-example) and on the board at `/app/multimedia_samples/sample_vin/`.
+For a complete runnable version, see [Quick Example](#quick-example) and `/app/multimedia_samples/sample_vin/` on the board.
 
 ## Data Structures
-The header `hbn_vin_cfg.h` is authoritative; this section is the readable version of it. The **semantics** of each field are covered where they belong — `cim_isp_flyby` / `cim_pym_flyby` in [Usage](#usage), the `func` pattern / frame-skip fields in [Constraints and Caveats](#constraints-and-caveats), the channel fields in [Interface Reference](#interface-reference).
+The complete fields are subject to the SDK header `hbn_vin_cfg.h`; this section is a reading version of it. The **semantics** of fields are distributed by function across the sections — `cim_isp_flyby` / `cim_pym_flyby` in [Usage](#usage), the pattern / frame-skip fields in `func` in [Constraints and Caveats](#constraints-and-caveats), and channel fields in [Interface Reference](#interface-reference).
 
-Fields marked *framework* are filled in by the framework; you do not set them.
+Fields marked "filled by framework" do not need to be set by you.
 
 ### Type Overview
-VIN presents itself as a vnode. All configuration is carried in `vin_attr_t` and handed over in one call (`hbn_vnode_set_attr`); stream creation and binding go through `hbn_vflow_*`.
+VIN is a single vnode externally, and all configuration is concentrated in `vin_attr_t` and issued in one call (`hbn_vnode_set_attr`); stream creation and binding are handled by `hbn_vflow_*`.
 
-| Type | Role | Key members |
+| Type | Purpose | Key members |
 | --- | --- | --- |
 | `vin_attr_t` | All of VIN's configuration | `vin_node_attr`, `vin_attr_ex`, `vin_ichn_attr`, `vin_ochn_attr[VIN_TYPE_INVALID]`, `vin_ochn_buff_attr[VIN_TYPE_INVALID]`, `magicNumber` |
 | `vin_attr_ex_t` | Extended attributes | `cim_static_attr`, `mipi_ex_attr`, `fps_ctrl` (frame skip), `dynamic_fps_attr` (dynamic frame rate), `ipi_reset`, `bypass_enable` |
 | `vin_node_attr_t` | Node-level attributes | `cim_attr`, `vcon_attr`, `lpwm_attr`, `flow_id` |
-| `cim_attr_t` | Capture and path configuration | `mipi_en` / `mipi_rx` / `vc_index` / `ipi_channels`, `cim_isp_flyby`, `cim_pym_flyby`, `rdma_input`, `tpg_input`, `func` |
-| `vcon_attr_t` | Board-level connection | `bus_main` / `bus_second`, `poc_map`, `gpios[]`, `lpwm_chn[]`, `rx_phy_mode` / `rx_phy_index` |
+| `cim_attr_t` | Access and path configuration | `mipi_en` / `mipi_rx` / `vc_index` / `ipi_channels`, `cim_isp_flyby`, `cim_pym_flyby`, `rdma_input`, `tpg_input`, `func` |
+| `vcon_attr_t` | Board-level connection configuration | `bus_main` / `bus_second`, `poc_map`, `gpios[]`, `lpwm_chn[]`, `rx_phy_mode` / `rx_phy_index` |
 | `vin_ichn_attr_t` | Input channel attributes | `width`, `height`, `format` |
 | `vin_ochn_attr_t` | Output channel attributes, indexed by `ochn_id` | `ddr_en` / `roi_en` / `emb_en` / `rawds_en`, `vin_basic_attr`, `roi_attr`, `emb_attr` |
 | `vin_ochn_buff_attr_t` | Buffer attributes of an output channel | `buffers_num`, `flags` |
 
-**`hw_id`**: the hardware index given when opening VIN — **the MIPI RX channel number**.
+**`hw_id`**: the hardware number specified when opening VIN, **i.e. the MIPI RX channel number**.
 
-**`ochn_id`**: VIN exposes three data channels — `0` main frame, `4` ROI, `3` EMB. Per-channel capabilities are in [Interface Reference](#interface-reference).
+**`ochn_id`**: VIN exposes 3 data channels — `0` main frame, `4` ROI, `3` EMB. Per-channel capabilities are in [Interface Reference](#interface-reference).
 
-**The interfaces live in three libraries**: `hbn_vnode_*` / `hbn_vflow_*` in `libvpf.so`, `hbn_camera_*` in `libcam.so`, `hb_mem_*` in `libhbmem.so`.
+**Interfaces belong to three libraries**: `hbn_vnode_*` / `hbn_vflow_*` in `libvpf.so`, `hbn_camera_*` in `libcam.so`, and `hb_mem_*` in `libhbmem.so`.
 
 ### vin_attr_t
-All of VIN's configuration, handed over in one `hbn_vnode_set_attr` call.
+All of VIN's configuration, issued in one call to `hbn_vnode_set_attr`.
 
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `vin_node_attr` | `vin_node_attr_t` | Node level: input mode and board-level connections | — | — | — |
+| `vin_node_attr` | `vin_node_attr_t` | Node-level attributes | — | — | — |
 | `vin_attr_ex` | `vin_attr_ex_t` | Extended attributes | — | — | — |
 | `vin_ochn_attr` | `vin_ochn_attr_t[VIN_TYPE_INVALID]` | Output channels, indexed by `ochn_id` | — | — | — |
 | `vin_ichn_attr` | `vin_ichn_attr_t` | Input channel | — | — | — |
-| `vin_ochn_buff_attr` | `vin_ochn_buff_attr_t[VIN_TYPE_INVALID]` | Buffers of the DDR-bound channels, indexed by `ochn_id` | — | — | — |
-| `magicNumber` | `uint32_t` | `0x12345678` | `0x12345678` | — | — |
+| `vin_ochn_buff_attr` | `vin_ochn_buff_attr_t[VIN_TYPE_INVALID]` | Buffers of channels that write to DDR, indexed by `ochn_id` | — | — | — |
+| `magicNumber` | `uint32_t` | Fill `0x12345678` | `0x12345678` | — | — |
 
 ### vin_node_attr_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `cim_attr` | `cim_attr_t` | Input and path selection | — | — | — |
+| `cim_attr` | `cim_attr_t` | Access and path selection | — | — | — |
 | `lpwm_attr` | `lpwm_attr_t` | Exposure trigger | — | — | — |
-| `vcon_attr` | `vcon_attr_t` | I2C / POC / GPIO / PHY and other board connections | — | — | — |
-| `flow_id` | `uint32_t` | *framework* | — | — | filled in by the framework |
-| `magicNumber` | `uint32_t` | **Required: `0x12345678`**. The driver's `set_attr` validates it and fails the call on a mismatch | `0x12345678` | — | must equal the driver-internal macro `MAGIC_NUMBER` |
+| `vcon_attr` | `vcon_attr_t` | I2C / POC / GPIO / PHY and other board-level connections | — | — | — |
+| `flow_id` | `uint32_t` | Filled by framework | — | — | Filled back by framework |
+| `magicNumber` | `uint32_t` | **Required: `0x12345678`**. The driver's `set_attr` validates this value and returns failure directly on a mismatch | `0x12345678` | — | Must equal the driver-internal macro `MAGIC_NUMBER` |
 
 ### cim_attr_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `mipi_en` | `uint32_t` | Input source select, 1 = MIPI | 1 | 0 | `0` / `1`; exactly one of this, `func.enable_pattern` and `rdma_input.rdma_en` |
-| `mipi_rx` | `uint32_t` | MIPI RX channel number | 0 | — | S100 `0` / `1` / `4`; S600 `0`–`5` |
-| `vc_index` | `uint32_t` | Virtual channel (VC) index | 0 | 0 | `0`–`3` |
-| `ipi_channels` | `uint32_t` | How many IPIs this bring-up occupies: `1` for a single camera, `2` for DOL2. The limit is 2; anything higher is rejected | 1 | — | `1`–`2`; 2 for DOL2 |
-| `cim_pym_flyby` | `uint32_t` | 1 = connect directly to PYM (Online) | 0 | 0 | `0` / `1`; mutually exclusive with `cim_isp_flyby` |
-| `cim_isp_flyby` | `uint32_t` | 1 = connect directly to ISP (Online) | 0 | 0 | `0` / `1`; mutually exclusive with `cim_pym_flyby` |
-| `y_uv_swap` | `uint32_t` | Y / UV byte-order swap for YUV422 input: `0` keep (default), `1` swap. Enable it only when the sensor's YUV byte order does not match the platform; RAW input is unaffected | 0 | 0 | `0` / `1` |
+| `mipi_en` | `uint32_t` | Input source selection, 1 = MIPI | 1 | 0 | `0` / `1`, one of three alternatives with `func.enable_pattern` and `rdma_input.rdma_en` |
+| `mipi_rx` | `uint32_t` | MIPI RX channel number | 0 | — | S100 `0` / `1` / `4`; S600 `0`~`5` |
+| `vc_index` | `uint32_t` | Virtual channel (VC) index | 0 | 0 | `0`~`3` |
+| `ipi_channels` | `uint32_t` | How many IPIs this access occupies: `1` for a single stream, `2` for DOL2. Limit 2; higher values are rejected by the driver | 1 | — | `1`~`2`, 2 for DOL2 |
+| `cim_pym_flyby` | `uint32_t` | 1 = connect directly to PYM (Online) | 0 | 0 | `0` / `1`, mutually exclusive with `cim_isp_flyby` |
+| `cim_isp_flyby` | `uint32_t` | 1 = connect directly to ISP (Online) | 0 | 0 | `0` / `1`, mutually exclusive with `cim_pym_flyby` |
+| `y_uv_swap` | `uint32_t` | Y / UV byte-order swap switch for YUV422 input: `0` no swap (default), `1` swap. Enable only when the sensor's output YUV byte order does not match the platform; RAW input is unaffected | 0 | 0 | `0` / `1` |
 | `rdma_input` | `cim_input_rdma_t` | DDR feedback input | — | — | — |
 | `tpg_input` | `cim_input_tpg_t` | Test pattern input | — | — | — |
-| `func` | `cim_func_desc_t` | Frame ID, frame skip, pattern and so on | — | — | — |
+| `func` | `cim_func_desc_t` | Frame id, frame skip, pattern, etc. | — | — | — |
 
 ### cim_func_desc_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `enable_frame_id` | `uint32_t` | Whether to stamp frames with a frame ID | 1 | 0 | `0` / `1` |
-| `set_init_frame_id` | `uint32_t` | Starting frame ID | 0 | 0 | from `0` |
-| `enable_pattern` | `uint32_t` | Test pattern enable | 0 | 0 | `0` / `1`; exactly one of this, MIPI input and `rdma_en` |
-| `skip_frame` | `uint32_t` | **A mode selector, not an on/off switch**: `0` no skip, `1` ratio by frame rate, `2` skip the first N frames, `3` hardware extraction, `4` software sync, `5` `6` software timer. `7` or above is invalid; frame skipping is not allowed in TPG mode | 0 | 0 | `0`–`6` |
-| `input_fps` | `uint32_t` | For modes `1` `4`: the input frame rate, **must exceed** `output_fps` | — | 0 | must exceed `output_fps` in modes `1` and `4` |
-| `output_fps` | `uint32_t` | For modes `1` `4`: the output frame rate, **must be below** `input_fps` | — | 0 | must be below `input_fps` in modes `1` and `4` |
-| `skip_nums` | `uint32_t` | For mode `2`: how many frames to drop after power-up | — | 0 | used in mode `2` |
-| `hw_extract_m` | `uint32_t` | For mode `3`: the extraction ratio — **one of m / n must be 1**, the other at most 63 | — | 0 | `0`–`63`; in mode `3` one of m / n must be 1 |
-| `hw_extract_n` | `uint32_t` | For mode `3`: as above | — | 0 | `0`–`63`; as above |
-| `lpwm_trig_sel` | `uint32_t` | Which LPWM channel to trigger against, in `[0, 12)`; `0xffff` means none | `0xffff` | `0xffff` | `0`–`11`, or `0xffff` for none |
-| `skip_period_us` | `uint32_t` | For modes `5` `6`: the skip period in µs, **must be ≥ `frame_duration_us`** | — | 0 | must be ≥ `frame_duration_us` in modes `5` and `6` |
-| `frame_duration_us` | `uint32_t` | For modes `5` `6`: the frame duration in µs, cannot be 0 | — | 0 | cannot be 0 in modes `5` and `6` |
-| `time_phase_us` | `uint32_t` | For modes `5` `6`: the phase alignment window in µs | — | — | — |
-| `sparate_frames_mode` | `uint32_t` | Unused by the driver (spelling as in the header); fill `0` | 0 | 0 | unused by the driver |
+| `enable_frame_id` | `uint32_t` | Whether to stamp frames with a frame id | 1 | 0 | `0` / `1` |
+| `set_init_frame_id` | `uint32_t` | Starting frame id | 0 | 0 | from `0` |
+| `enable_pattern` | `uint32_t` | Test pattern enable | 0 | 0 | `0` / `1`, one of three alternatives with MIPI input and `rdma_en` |
+| `skip_frame` | `uint32_t` | **Frame-skip mode, not an on/off switch**: `0` no skip, `1` skip by frame-rate ratio, `2` skip the first N frames, `3` hardware frame extraction, `4` software sync, `5` `6` software timer. ≥ `7` is invalid; frame skipping is not allowed in TPG mode | 0 | 0 | `0`~`6` |
+| `input_fps` | `uint32_t` | For modes `1` `4`: input frame rate, **must be greater than** `output_fps` | — | 0 | Must be greater than `output_fps` in modes `1` `4` |
+| `output_fps` | `uint32_t` | For modes `1` `4`: output frame rate, **must be less than** `input_fps` | — | 0 | Must be less than `input_fps` in modes `1` `4` |
+| `skip_nums` | `uint32_t` | For mode `2`: how many frames to skip after power-on | — | 0 | Used in mode `2` |
+| `hw_extract_m` | `uint32_t` | For mode `3`: hardware extraction ratio — **one of m / n must be 1**, the other ≤ 63 | — | 0 | `0`~`63`, one of m / n is 1 in mode `3` |
+| `hw_extract_n` | `uint32_t` | For mode `3`: same as above | — | 0 | `0`~`63`, same as above |
+| `lpwm_trig_sel` | `uint32_t` | Which LPWM channel to use for trigger alignment, value `[0, 12)`; `0xffff` means not used | `0xffff` | `0xffff` | `0`~`11`, or `0xffff` for not used |
+| `skip_period_us` | `uint32_t` | For modes `5` `6`: skip period (microseconds), **must be ≥ `frame_duration_us`** | — | 0 | Must be ≥ `frame_duration_us` in modes `5` `6` |
+| `frame_duration_us` | `uint32_t` | For modes `5` `6`: frame period (microseconds), cannot be 0 | — | 0 | Cannot be 0 in modes `5` `6` |
+| `time_phase_us` | `uint32_t` | For modes `5` `6`: phase alignment window (microseconds) | — | — | — |
+| `sparate_frames_mode` | `uint32_t` | Unused by the driver (spelling as in the header); fill `0` | 0 | 0 | Unused by the driver |
 | `endian_mode` | `uint32_t` | Endianness when writing to DDR | — | — | — |
 
 ### cim_input_rdma_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `rdma_en` | `uint32_t` | Feedback enable | 0 | 0 | `0` / `1`; exactly one of this, MIPI input and `enable_pattern` |
+| `rdma_en` | `uint32_t` | Feedback enable | 0 | 0 | `0` / `1`, one of three alternatives with MIPI input and `enable_pattern` |
 | `stride` | `uint32_t` | Read stride | — | — | — |
-| `pack_mode` | `uint32_t` | Packing used for the replayed data, same convention as `vin_basic_attr_t.pack_mode`; `stride` is derived from it and the format | 1 | 0 | `0` / `1` |
+| `pack_mode` | `uint32_t` | Packing mode of feedback data, same convention as `vin_basic_attr_t.pack_mode`; `stride` is calculated from it and the format | 1 | 0 | `0` / `1` |
 | `buff_num` | `uint32_t` | Number of feedback buffers | — | — | — |
 
 ### cim_input_tpg_t
@@ -1019,18 +883,18 @@ All of VIN's configuration, handed over in one `hbn_vnode_set_attr` call.
 | `attr_valid` | `int32_t` | Whether this group of attributes takes effect | 1 | 0 | `0` / `1` |
 | `bus_main` | `int32_t` | Primary I2C bus | — | — | — |
 | `bus_second` | `int32_t` | Secondary I2C bus | — | — | — |
-| `poc_map` | `int32_t` | POC power mapping, taken from the DTS | — | — | — |
+| `poc_map` | `int32_t` | POC power mapping, taken from DTS | — | — | — |
 | `gpios` | `int32_t[VGPIO_NUM]` | GPIO indices | — | — | — |
 | `sensor_err` | `int32_t[SENSOR_ERR_PIN_NUM]` | Sensor err_pin indices | — | — | — |
 | `lpwm_chn` | `int32_t[LPWM_CHN_NUM]` | LPWM channel used by each sensor | — | — | — |
-| `rx_phy_mode` | `int32_t` | 0 = unused, 1 = D-PHY, 2 = C-PHY | 0 | 0 | `0` none / `1` D-PHY / `2` C-PHY |
+| `rx_phy_mode` | `int32_t` | 0 = not used, 1 = D-PHY, 2 = C-PHY | 0 | 0 | `0` not used / `1` D-PHY / `2` C-PHY |
 | `rx_phy_index` | `int32_t` | RX PHY index | — | — | — |
-| `rx_phy_link` | `int32_t` | 0 = unused, 1 = CSI, 2 = DSI | 0 | 0 | `0` none / `1` CSI / `2` DSI |
-| `tx_phy_mode` | `int32_t` | Whether this vcon uses a MIPI transmit (TX) PHY: `0` no, `1` as CSI, `2` as DSI. When non-zero it registers as a TX-side device under `tx_phy_index`, for bypass links to find | 0 | 0 | `0` none / `1` CSI / `2` DSI |
+| `rx_phy_link` | `int32_t` | 0 = not used, 1 = CSI, 2 = DSI | 0 | 0 | `0` not used / `1` CSI / `2` DSI |
+| `tx_phy_mode` | `int32_t` | Whether this vcon uses a MIPI transmit (TX) PHY: `0` no, `1` as CSI, `2` as DSI. When non-zero, registers as a TX-side device with `tx_phy_index`, for bypass links to find | 0 | 0 | `0` not used / `1` CSI / `2` DSI |
 | `tx_phy_index` | `int32_t` | TX PHY index | — | — | — |
-| `tx_phy_link` | `int32_t` | TX PHY link index, for composite types | — | — | — |
-| `vcon_type` | `int32_t` | 0 = standalone, 1 = composite master, 2 = composite slave | 0 | 0 | `0` independent / `1` composite master / `2` composite slave |
-| `vcon_link` | `int32_t` | VCON link index, for composite types | — | — | — |
+| `tx_phy_link` | `int32_t` | TX PHY link index, used by composite types | — | — | — |
+| `vcon_type` | `int32_t` | 0 = standalone, 1 = composite master, 2 = composite slave | 0 | 0 | `0` standalone / `1` composite master / `2` composite slave |
+| `vcon_link` | `int32_t` | VCON link index, used by composite types | — | — | — |
 
 ### lpwm_attr_t
 | Field | Type | Description | Typical | Default | Range |
@@ -1041,13 +905,13 @@ All of VIN's configuration, handed over in one `hbn_vnode_set_attr` call.
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
 | `enable` | `uint32_t` | Enable this channel | 0 | 0 | `0` / `1` |
-| `trigger_source` | `uint32_t` | Trigger source select | 0 | 0 | `0` / `1` |
+| `trigger_source` | `uint32_t` | Trigger source selection | 0 | 0 | `0` / `1` |
 | `trigger_mode` | `uint32_t` | Trigger mode | 0 | 0 | `0` / `1` |
 | `period` | `uint32_t` | Period | — | — | — |
 | `offset` | `uint32_t` | Phase offset | — | — | — |
 | `duty_time` | `uint32_t` | Pulse width | — | — | — |
-| `threshold` | `uint32_t` | Phase-error threshold for slow sync, in microseconds, range 0–65535. `0` disables slow sync; when non-zero the trigger phase is walked towards the sync source in `adjust_step` steps, and **`offset` must be smaller than `period`** | 0 | 0 | `0`–`65535` in µs; `0` disables slow sync |
-| `adjust_step` | `uint32_t` | Step size for each slow-sync adjustment, range 0–15. Only takes effect when `threshold` is non-zero | 0 | 0 | `0`–`15` |
+| `threshold` | `uint32_t` | Phase-error threshold for slow sync (microseconds), range 0-65535. `0` disables slow sync; when non-zero, gradually pulls the trigger phase toward the sync source in steps of `adjust_step`, **and requires `offset` to be less than `period`** | 0 | 0 | `0`~`65535`, unit µs; `0` disables slow sync |
+| `adjust_step` | `uint32_t` | Step size for each slow-sync adjustment, range 0-15. Only takes effect when `threshold` is non-zero | 0 | 0 | `0`~`15` |
 
 ### vin_attr_ex_t
 | Field | Type | Description | Typical | Default | Range |
@@ -1063,7 +927,7 @@ All of VIN's configuration, handed over in one `hbn_vnode_set_attr` call.
 ### vin_ichn_attr_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `format` | `uint32_t` | Image format | `HW_FORMAT_RAW10` | — | see `HW_FORMAT_*` in `hb_vpm_data_info.h` |
+| `format` | `uint32_t` | Image format | `HW_FORMAT_RAW10` | — | See `HW_FORMAT_*` in `hb_vpm_data_info.h` |
 | `width` | `uint32_t` | Width | — | — | — |
 | `height` | `uint32_t` | Height | — | — | — |
 
@@ -1073,16 +937,16 @@ Indexed by `ochn_id`: `0` main frame / `4` ROI / `3` EMB.
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
 | `ddr_en` | `uint32_t` | This channel writes to DDR | 0 | 0 | `0` / `1` |
-| `roi_en` | `uint32_t` | ROI enable | 0 | 0 | `0` / `1`; `roi_width` ≥ 32 and a multiple of 4 |
+| `roi_en` | `uint32_t` | ROI enable | 0 | 0 | `0` / `1`, `roi_width` ≥ 32 and 4-aligned |
 | `emb_en` | `uint32_t` | EMB enable | 0 | 0 | `0` / `1` |
-| `rawds_en` | `uint32_t` | 2×2 downsampling enable | 0 | 0 | `0` / `1`; main frame channel only |
-| `pingpong_ring` | `uint32_t` | Low-level buffer retention: `0` keep none — output pauses once the application stops returning buffers; `1` the driver keeps 2 buffers rotating so the hardware streams continuously. The VIN main frame normally uses `1` | — | — | — |
+| `rawds_en` | `uint32_t` | 2×2 downsampling enable | 0 | 0 | `0` / `1`, effective on the main frame channel only |
+| `pingpong_ring` | `uint32_t` | Low-level buffer retention mode: `0` do not retain, output pauses if the application does not return buffers; `1` the low level keeps 2 buffers rotating so the hardware streams continuously. The VIN main frame usually uses `1` | — | — | — |
 | `ochn_attr_type` | `vin_ochn_attr_type_e` | Which channel attributes take effect | `VIN_BASIC_ATTR` | — | `VIN_BASIC_ATTR` / `VIN_EMB_ATTR` / `VIN_ROI_ATTR` / `VIN_RAWDS_ATTR` |
-| `vin_basic_attr` | `vin_basic_attr_t` | Basic attributes for writing DDR | — | — | — |
+| `vin_basic_attr` | `vin_basic_attr_t` | Basic attributes for writing to DDR | — | — | — |
 | `rawds_attr` | `vin_rawds_attr_t` | Downsampling attributes | — | — | — |
 | `roi_attr` | `struct vin_roi_attr_s` | Cropping attributes | — | — | — |
 | `emb_attr` | `vin_emb_attr_t` | EMB attributes | — | — | — |
-| `magicNumber` | `uint32_t` | **Required: `0x12345678`**. The driver's `set_ochn_attr` validates it and fails the call on a mismatch | `0x12345678` | — | must equal the driver-internal macro `MAGIC_NUMBER` |
+| `magicNumber` | `uint32_t` | **Required: `0x12345678`**. The driver's `set_ochn_attr` validates this value and returns failure directly on a mismatch | `0x12345678` | — | Must equal the driver-internal macro `MAGIC_NUMBER` |
 
 ### vin_basic_attr_t
 | Field | Type | Description | Typical | Default | Range |
@@ -1108,7 +972,7 @@ Indexed by `ochn_id`: `0` main frame / `4` ROI / `3` EMB.
 ### vin_emb_attr_t
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `embeded_dependence` | `uint32_t` | Relation between embedded data and image data: `0` standalone packets (datatype `0x12`, routed automatically by the CIM); `1` interleaved in the image stream (requires ROI extraction, see [Interface Reference](#interface-reference)) | 0 | 0 | `0` / `1` |
+| `embeded_dependence` | `uint32_t` | Relationship between embedded data and image data: `0` standalone packets (datatype `0x12`, automatically routed by CIM); `1` interleaved in the same stream as the image (must be combined with ROI extraction, see [Interface Reference](#interface-reference)) | 0 | 0 | `0` / `1` |
 | `embeded_width` | `uint32_t` | EMB data width | — | — | — |
 | `embeded_height` | `uint32_t` | EMB data height | — | — | — |
 
@@ -1117,52 +981,51 @@ Indexed by `ochn_id`.
 
 | Field | Type | Description | Typical | Default | Range |
 | --- | --- | --- | --- | --- | --- |
-| `buffers_num` | `uint32_t` | Buffer count for this channel | 6 | — | depends on the path |
-| `flags` | `int64_t` | Unused by the driver; fill `0` | 0 | 0 | unused by the driver |
+| `buffers_num` | `uint32_t` | Number of buffers for this channel | 6 | — | Depends on path buffer requirements |
+| `flags` | `int64_t` | Unused by the driver; fill `0` | 0 | 0 | Unused by the driver |
 ## Return Values
-A failing interface returns a **negative** value — the macro below, negated. These are the codes that **actually come back** when using the `hbn_vnode_*` interfaces:
+When an interface fails, it returns a **negative** value, the negative of the macro in the table below. The table lists the codes that **actually come back** when using the `hbn_vnode_*` interfaces:
 
 | Error Code | Macro | Description | Common Cause | Resolution |
 | --- | --- | --- | --- | --- |
-| `-8` | `HBN_STATUS_INVALID_NULL_PTR` | A null pointer was passed | A required pointer is `NULL` | Check the struct pointers you pass in |
-| `-10` | `HBN_STATUS_ILLEGAL_ATTR` | Illegal attribute combination | `cim_isp_flyby` and `cim_pym_flyby` both 1; the input-source three-way choice set wrong; `vin_ichn_attr.format` disagreeing with the sensor's actual output | Work through [Constraints and Caveats](#constraints-and-caveats) item by item |
-| `-12` | `HBN_STATUS_FLOW_EXIST` | The same stream was created twice | `hbn_vflow_create` called twice on the same `hw_id` | Reuse the existing stream, or `hbn_vflow_destroy` first |
-| `-13` | `HBN_STATUS_FLOW_UNEXIST` | Operation on a stream that does not exist | The stream was destroyed and the handle is stale | Review the handle's lifetime |
-| `-20` | `HBN_STATUS_NOT_BINDED` | Binding failed while the stream was being created | `hbn_vflow_create` was not bound, or bound out of order | Create and bind in the order given in "API Call Flow" |
-| `-23` | `HBN_STATUS_NOT_SUPPORT` | The combination is unsupported | Fetching from or configuring a channel that is not enabled | Turn on the channel first (`ddr_en` / `roi_en` / `emb_en`) |
-| `-25` | `HBN_STATUS_NOMEM` | Memory allocation failed | `buffers_num` or the resolution exceeds available memory | Reduce `buffers_num` or the resolution |
-| `-43` | `HBN_STATUS_NODE_DEQUE_ERROR` | `hbn_vnode_getframe` failed to fetch | A timeout is most common, and usually means no frames are arriving at all | Check `fs_cnt` in `cim_stat`, then work upstream to MIPI and the sensor |
-| `-50` | `HBN_STATUS_BIND_NODE_FAIL` | Binding failed | A duplicate binding, or the Online binding conditions unmet (not the main-frame channel, or flyby not set to 1) | Check that `ochn_id` is `0` and flyby is set to 1 |
-| `-786462` | `HBN_STATUS_VIN_OPEN_ICHN_FAIL` | Invalid `hw_id` | `/dev/vin<hw_id>_src` cannot be opened | Use a valid `hw_id` from [MIPI RX](#mipi-rx) |
+| `-8` | `HBN_STATUS_INVALID_NULL_PTR` | A null pointer was passed | A required parameter was `NULL` | Check the struct pointers passed in |
+| `-10` | `HBN_STATUS_ILLEGAL_ATTR` | Illegal attribute combination | `cim_isp_flyby` and `cim_pym_flyby` both 1; input-source three-way choice not matched; `vin_ichn_attr.format` disagrees with the sensor's actual output | Check item by item per [Constraints and Caveats](#constraints-and-caveats) |
+| `-12` | `HBN_STATUS_FLOW_EXIST` | Duplicate stream creation on the same path | `hbn_vflow_create` called repeatedly on the same `hw_id` | Reuse the existing flow, or `hbn_vflow_destroy` first |
+| `-13` | `HBN_STATUS_FLOW_UNEXIST` | Operation on a non-existent flow | The flow was destroyed and the handle is invalid | Check the handle's lifecycle |
+| `-20` | `HBN_STATUS_NOT_BINDED` | Binding failed when creating the flow | `hbn_vflow_create` was not bound, or the binding order is wrong | Create and bind the flow in the order of "API Call Flow" |
+| `-23` | `HBN_STATUS_NOT_SUPPORT` | The combination is not supported | Fetching frames from or setting attributes on a channel that is not enabled | Enable the corresponding channel switch first (`ddr_en` / `roi_en` / `emb_en`) |
+| `-25` | `HBN_STATUS_NOMEM` | Memory allocation failed | Buffer count or resolution exceeds available memory | Reduce `buffers_num` or the resolution |
+| `-43` | `HBN_STATUS_NODE_DEQUE_ERROR` | `hbn_vnode_getframe` failed to fetch a frame | Timeout is most common, usually because no frames are arriving at all | Check `fs_cnt` in `cim_stat`, then investigate MIPI and the sensor upstream |
+| `-50` | `HBN_STATUS_BIND_NODE_FAIL` | Binding failed | Duplicate binding; Online binding conditions not met (not the main frame channel, or flyby not set to 1) | Check whether `ochn_id` is `0` and whether flyby is set to 1 |
+| `-786462` | `HBN_STATUS_VIN_OPEN_ICHN_FAIL` | Invalid `hw_id` | Cannot open `/dev/vin<hw_id>_src` | Use a valid `hw_id` from [MIPI RX](#mipi-rx) |
 
-> The macros live in `hbn_error.h`. The last row's `HBN_STATUS_VIN_*` is a composite code built by shifting the module number left by 16 bits, which is why the value is so large — `-786462` is `-0xC001E` in hex, easier to read against the header.
+> The macros are defined in `hbn_error.h`. The last row's `HBN_STATUS_VIN_*` is a composite code built by shifting the module number left by 16 bits, which is why the value is very large — `-786462` is `-0xC001E` in hexadecimal, which is more intuitive to compare against.
 
 ## Troubleshooting
 
 ### Constraints and Caveats
 
-The following combinations are rejected outright by the driver and easy to spot:
+The following combinations are rejected directly by the driver and are easy to spot:
 
-- `cim_isp_flyby` and `cim_pym_flyby` must not both be 1 — the Online direct link targets either the ISP or the PYM, never both
-- exactly one of `mipi_en`, `func.enable_pattern` and `rdma_input.rdma_en` must be 1 — the input source must be unique
-- Online binding is allowed on the main frame channel only, with flyby set to 1; Offline binding requires the channel switch on — `ddr_en` for the main frame, `.emb_en` for EMB, `.roi_en` for ROI
-- `embeded_dependence = 1` requires `roi_en = 1` (YUV422 input excepted — separated in software by the driver); with `roi_en` and `emb_en` both on, `embeded_width` / `embeded_height` must equal `roi_width` / `roi_height`
-- YUV422-8bit input cannot enable ROI or RAWDS
-- frame skip is not allowed in TPG mode; `func.skip_frame` must be `0`
-- `vin_ichn_attr.width`, `roi_attr.roi_x` and `roi_attr.roi_width` must be 4-aligned; `roi_width` at least 32, and `roi_x + roi_width` / `roi_y + roi_height` must stay inside the input image
-- The main-frame crop can be used together with Online: it applies equally to the DDR output and the OTF feed to the downstream, whose width/height configuration must match the cropped size
-- `cim_attr.mipi_rx`, `vc_index` and `ipi_channels` must not exceed their ceilings (see the range column in [Data Structures](#data-structures))
-- Online binding requires the CIM and its downstream in the same CPE — cross-CPE links must go Offline
+- `cim_isp_flyby` and `cim_pym_flyby` must not both be 1 — the Online direct connection can only choose one of ISP or PYM
+- Exactly one of `mipi_en`, `func.enable_pattern`, and `rdma_input.rdma_en` must be 1 — the input source must be unique
+- Online binding is only allowed on the main frame channel with flyby set to 1; Offline binding requires the corresponding channel switch to be enabled — `ddr_en` for the main frame, `.emb_en` for EMB, `.roi_en` for ROI
+- When `embeded_dependence = 1`, `roi_en = 1` is required (except for YUV422 input, which is separated in software by the driver); when `roi_en` and `emb_en` are both enabled, `embeded_width` / `embeded_height` must equal `roi_width` / `roi_height`
+- YUV422-8bit input is not allowed to enable ROI or RAWDS
+- Frame skipping is not allowed in TPG mode; `func.skip_frame` must be `0`
+- `vin_ichn_attr.width`, `roi_attr.roi_x`, and `roi_attr.roi_width` must be 4-aligned; `roi_width` at least 32, and `roi_x + roi_width` and `roi_y + roi_height` must not exceed the input image
+- The main-frame channel's crop can be used together with Online: cropping takes effect on both DDR output and OTF downstream, and downstream width/height configuration must be aligned to the cropped size
+- `cim_attr.mipi_rx`, `vc_index`, and `ipi_channels` must not exceed their limits (see the Range column in [Data Structures](#data-structures))
+- Online binding requires CIM and downstream to be in the same CPE — cross-CPE links can only go Offline
 
-The following combinations return no error yet produce wrong output; check them item by item:
+The following combinations do not report errors but produce incorrect results; check them item by item:
 
-- a `pack_mode` / `format` mismatch in `vin_basic_attr` makes `wstride` wrong, and the image in DDR lands misaligned
-- when `vin_ichn_attr_t.format` disagrees with the sensor's actual output, frames still arrive, but the pixels are interpreted wrongly
-
+- A mismatch between `pack_mode` and `format` in `vin_basic_attr` makes `wstride` inconsistent with the actual value, causing the image in DDR to be misaligned
+- When `vin_ichn_attr_t.format` does not match the sensor's actual output, frames can still be fetched, but pixels are interpreted incorrectly
 
 :::warning Note
 
-`hw_id` is the MIPI RX channel number: the `hw_id` passed when opening VIN is which MIPI RX that camera sits on.
+`hw_id` is the MIPI RX channel number; the `hw_id` passed when opening VIN indicates which MIPI RX the camera is connected to.
 
 - Valid values on S100: `0` / `1` / `4` — code that hard-codes `hw_id` to `2` or `3` fails to open on S100
 - Valid values on S600: `0`–`5`
@@ -1170,7 +1033,7 @@ The following combinations return no error yet produce wrong output; check them 
 :::
 
 ### CIM Status Nodes
-Every CIM exposes a group of read-only nodes under sysfs; `cim_stat` is the first place to look when debugging capture. The node name comes from the DTS address — swap it for whichever CIM you want:
+Each CIM exposes a set of read-only nodes under sysfs; `cim_stat` is the first entry point for access-side troubleshooting. Node names come from DTS addresses; replace with the corresponding address for whichever CIM you want to read:
 
 <DocScope products="RDK S100">
 
@@ -1192,43 +1055,38 @@ CIM0 ~ CIM5 are `37430000.cim` / `37630000.cim` / `37830000.cim` / `37a30000.cim
 
 </DocScope>
 
-The same information is reachable from the VIN side: `/sys/class/vps/vin<hw_id>_src/cim_stat`.
+The same set of nodes can also be read from the VIN side: `/sys/class/vps/vin<hw_id>_src/cim_stat`.
 
-`cim_stat` prints in blocks, one per input path, headed `CIM IPI0 INFO` through `CIM IPI3 INFO`; an IPI with no input source configured is omitted entirely:
+`cim_stat` prints in blocks by input path, with block headers like `CIM IPI0 INFO` ~ `CIM IPI3 INFO`, one block per IPI; an IPI with no configured input source does not appear at all:
 
 | Group | Fields | What to look at |
 | --- | --- | --- |
-| `source_input` | `mipi` / `test_pattern` / `ddr_in`, `mipi_rx`, `vc_index`, `ipi_channels`, `input_size`, `format` | Which of the three sources is active; whether `input_size` matches the sensor's actual output |
-| `online_output` | `isp_flyby`, `pym_flyby` | Whether the Online direct connection is on as intended |
+| `source_input` | `mipi` / `test_pattern` / `ddr_in`, `mipi_rx`, `vc_index`, `ipi_channels`, `input_size`, `format` | Which of the three is the input source; whether `input_size` matches the sensor's actual output |
+| `online_output` | `isp_flyby`, `pym_flyby` | Whether the Online direct connection is enabled as expected |
 | `main_channel` | `ddr_en`, `rawds_en`, `format`, `pack_mode`, ROI parameters | Whether the main frame is writing to DDR |
-| `roi_channel` / `emb_channel` | `emb_en`, `emb_dep`, `emb_width`, `emb_height`, ROI parameters | Whether the two bypass channels are enabled and cropping where they should |
-| `statistics` | `fs_cnt` / `fe_cnt`, `ipi_drop_cnt`, `drop_done_cnt`, `w_err_cnt` / `h_err_cnt`, `emb_size_error_cnt` | Read them against the table below |
-| | `dma_done_cnt` / `dma_drop_cnt` / `dma_disable_cnt` for main / `roi` / `emb`, plus the `buf queue`'s `free` / `request` / `process` / `done` / `used` (a `rdma` line appears when `ddr_in` feedback is active) | How each path is moving data, and the five buffer states |
+| `roi_channel` / `emb_channel` | `emb_en`, `emb_dep`, `emb_width`, `emb_height`, ROI parameters | Whether the two bypass channels are enabled and whether the crop position is correct |
+| `statistics` | `fs_cnt` / `fe_cnt`, `ipi_drop_cnt`, `drop_done_cnt`, `w_err_cnt` / `h_err_cnt`, `emb_size_error_cnt` | See the table below for interpretation |
+| | `dma_done_cnt` / `dma_drop_cnt` / `dma_disable_cnt` for main / `roi` / `emb` respectively, and `free` / `request` / `process` / `done` / `used` of `buf queue` (an extra `rdma` line appears during `ddr_in` feedback) | Transfer status of each path and the five buffer states |
 
-How to read them:
+Interpretation:
 
 | Symptom | Meaning and next step |
 | --- | --- |
-| `fs_cnt` / `fe_cnt` not increasing | No frames are arriving. Look upstream at MIPI and the sensor |
-| `w_err_cnt` / `h_err_cnt` increasing | The actual image width/height disagrees with `vin_ichn_attr`. Compare `input_size` against the sensor output |
-| `drop_done_cnt` increasing | Most likely an IPI overflow, i.e. not enough IPI bandwidth. Recompute in [Bring-up Sizing](#bring-up-sizing) |
-| `ipi_drop_cnt` increasing | Frames dropped on the IPI side |
-| The `buf queue`'s `used` never comes down | The application is not returning frames — check that `hbn_vnode_getframe` / `hbn_vnode_releaseframe` are paired |
+| `fs_cnt` / `fe_cnt` not increasing | Frames are not coming in. Check MIPI and the sensor upstream |
+| `w_err_cnt` / `h_err_cnt` increasing | Actual image width/height does not match `vin_ichn_attr`; check `input_size` against the sensor output |
+| `drop_done_cnt` increasing | Most likely IPI overflow, i.e. insufficient IPI bandwidth. Go back to [Access Assessment](./sensor_bringup/02_serdes_solution.md#integration-assessment) and recalculate |
+| `ipi_drop_cnt` increasing | Frame drops on the IPI side |
+| `buf queue`'s `used` does not come down for a long time | Frames are not returned on the application side; check whether `hbn_vnode_getframe` / `hbn_vnode_releaseframe` are paired |
 
-The same directory also has `cim_capability` (the width ceiling of each IPI on that CIM) and `regdump` (a register snapshot).
+The same directory also provides `cim_capability` (width limit of each IPI on that CIM) and `regdump` (register snapshot).
 
 ### MIPI Status Nodes
 ```bash
-cat /sys/class/vps/mipi_host0/status/cfg    # the MIPI configuration actually in effect
-cat /sys/class/vps/mipi_host0/status/icnt   # interrupt error counters
-cat /sys/class/vps/mipi_host0/status/regs   # register snapshot
+cat /sys/class/vps/mipi_host0/status/cfg    # 实际生效的 MIPI 配置
+cat /sys/class/vps/mipi_host0/status/icnt   # 中断错误分类计数
+cat /sys/class/vps/mipi_host0/status/regs   # 寄存器快照
 ```
 
-`status/cfg` confirms whether the board is really running the parameters you set; the error counters in `status/icnt` should all be 0 in normal operation. The nodes are numbered per host: `mipi_host<hw_id>` (valid `hw_id` values in [MIPI RX](#mipi-rx)).
+`status/cfg` is used to confirm whether the board is actually running the parameters you configured; the error counters in `status/icnt` should all be 0 under normal conditions. Nodes are distinguished by host number, i.e. `mipi_host<hw_id>` (valid `hw_id` values in [MIPI RX](#mipi-rx)).
 
-Under `param/` are writable debug switches, the common ones being `irq_cnt` (interrupt count threshold, past which the driver disables that interrupt to prevent an interrupt storm), `dbg_value` (turn on debug logging) and `ipi_overst`. **These change the driver's runtime behaviour — do not adjust them on a production configuration.**
-
-## Related Documentation
-- [Framework - HBN](/Advanced_development/multimedia_development/multimedia_api/hbn_api) — generic vnode interfaces and the `vin_attr_t` field tables
-- [Camera](/Advanced_development/multimedia_development/multimedia_api/camera_api) — the sensor-side `hbn_camera_*` interfaces
-- [Video Processing Framework - VPF/PYM](/Advanced_development/multimedia_development/multimedia_api/vpf_pym_api) — the `hbn_vflow_*` create-and-bind interfaces
+Under `param/` are writable debug switches, the common ones being `irq_cnt` (interrupt count threshold, after which the driver disables that interrupt to prevent an interrupt storm), `dbg_value` (enable debug logging), and `ipi_overst`. **These parameters change the driver's runtime behavior; do not adjust them casually on production configurations.**

@@ -783,10 +783,3 @@ ls -lt /app/chip_base_test/log/
 **Solution**: First check the available cores with `cat /sys/class/boardinfo/pg_map`, then specify them explicitly with `-c`.
 
 </DocScope>
-
-## Related Documentation
-
-- [Driver Functional Unit Test](/Advanced_development/driver_development/hardware_unit_test)
-- [Overview](./01_overview.md)
-- [AutoTest Usage](./02_auto_test.md)
-- [Set Up the Development Environment](../../06_environment_build/01_environment_build.md)

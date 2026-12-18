@@ -16,7 +16,7 @@ The example source code is pre-installed in the `/app/pydev_demo/` directory on 
 import DocScope from '@site/src/components/DocScope';
 ```
 
-## Prerequisites
+## Environment Preparation
 
 - The development board is flashed with RDK OS and booted (see [Getting Started with RDK](../../../01_Quick_start/02_getting_started.md))
 - A MIPI camera or USB camera is connected (depending on the example)
@@ -43,40 +43,66 @@ pip install -r /app/pydev_demo/requirements.txt
 
 On-board path: `/app/pydev_demo/`
 
-```
+<DocScope products="RDK S600">
+
+```text
 pydev_demo/
-├── mipi_camera_sample/           # MIPI camera capture/scale/crop/streaming
-│   ├── 02_mipi_camera_dump.py    #   capture and save YUV
-│   ├── 03_mipi_camera_scale.py   #   VPS scale
-│   ├── 04_mipi_camera_crop_scale.py # VPS crop + scale
-│   ├── 05_mipi_camera_streamer.py   # capture → HDMI display
-│   └── 01_mipi_camera_yolov5x.py    # object detection (see algorithm examples)
-├── usb_camera_sample/            # USB camera + object detection
-├── rtsp_yolov5x_display_sample/  # RTSP pull stream + object detection + display
-├── web_display_camera_sample/    # Web display + object detection
+├── mipi_camera_sample/              # MIPI 摄像头采集/缩放/裁剪/推流
+│   ├── 02_mipi_camera_dump.py       #   采集并保存 YUV
+│   ├── 03_mipi_camera_scale.py      #   VPS 缩放
+│   ├── 04_mipi_camera_crop_scale.py # VPS 裁剪 + 缩放
+│   ├── 05_mipi_camera_streamer.py   # 采集 → HDMI 显示
+│   └── 01_mipi_camera_yolov5x.py    # 目标检测（见算法示例）
+├── usb_camera_sample/               # USB 摄像头 + 目标检测
+├── rtsp_yolov5x_display_sample/     # RTSP 拉流 + 目标检测 + 显示
+├── web_display_camera_sample/       # Web 显示 + 目标检测
 └── requirements.txt
 ```
 
-> The object detection examples (`01_mipi_camera_yolov5x.py`, `usb_camera_sample`, etc.) are covered in [Model Zoo Overview](../../03_algorithm_demo/01_summary.md). This section focuses on multimedia capture / display / encoding & decoding.
+</DocScope>
+
+<DocScope products="RDK S100">
+
+```text
+pydev_demo/
+├── 09_usb_camera_sample/            # USB 摄像头 + 目标检测
+├── 10_mipi_camera_sample/           # MIPI 摄像头采集/缩放/裁剪/推流
+│   ├── 01_mipi_camera_yolov5x.py    #   目标检测（见算法示例）
+│   ├── 02_mipi_camera_dump.py       #   采集并保存 YUV
+│   ├── 03_mipi_camera_scale.py      #   VPS 缩放
+│   ├── 04_mipi_camera_crop_scale.py #   VPS 裁剪 + 缩放
+│   └── 05_mipi_camera_streamer.py   #   采集 → HDMI 显示
+├── 11_web_display_camera_sample/    # Web 显示 + 目标检测
+├── 12_rtsp_yolov5x_display_sample/  # RTSP 拉流 + 目标检测 + 显示
+└── requirements.txt
+```
+
+</DocScope>
+
+> The object detection examples (`01_mipi_camera_yolov5x.py`, `usb_camera_sample`, etc.) are covered in [Algorithm Examples](../../03_algorithm_demo/01_summary.md). This section focuses on multimedia capture / display / encoding & decoding.
 
 ## Usage
 
 Python examples do not need compilation — just run them directly:
 
 ```bash
-# capture → HDMI display (connectivity test, requires desktop environment)
+# 采集 → HDMI 显示（连通性测试，需桌面环境）
 cd /app/pydev_demo/mipi_camera_sample
 python3 05_mipi_camera_streamer.py -w 1920 -h 1080
 
-# capture and save YUV
+# 采集并保存 YUV
 python3 02_mipi_camera_dump.py -f 30 -c 10 -w 1920 -h 1080
 
-# VPS scale (input is a YUV file in NV12 format)
-python3 03_mipi_camera_scale.py -i input.yuv -o output.yuv \
+# VPS 缩放（输入为 NV12 格式 YUV 文件）
+python3 03_mipi_camera_scale.py \
+  -i /app/res/assets/nv12_1920x1080.yuv \
+  -o output.yuv \
   -w 640 -h 360 --iwidth 1920 --iheight 1080
 
-# VPS crop + scale
-python3 04_mipi_camera_crop_scale.py -i input.yuv -o output.yuv \
+# VPS 裁剪 + 缩放
+python3 04_mipi_camera_crop_scale.py \
+  -i /app/res/assets/nv12_1920x1080.yuv \
+  -o output.yuv \
   -w 640 -h 480 --iwidth 1920 --iheight 1080 \
   -x 304 -y 304 --crop_w 896 --crop_h 592
 ```
@@ -88,14 +114,14 @@ The Python examples use the object interface of `hobot_vio`. Core flow:
 ```python
 from hobot_vio import libsrcampy
 
-# create objects
-cam = libsrcampy.Camera()      # Camera object: capture + VPS
-disp = libsrcampy.Display()    # Display object: HDMI output
+# 创建对象
+cam = libsrcampy.Camera()      # Camera 对象：采集 + VPS
+disp = libsrcampy.Display()    # Display 对象：HDMI 输出
 
-# capture → display
-cam.open_cam(0, -1, 30, 1920, 1080)  # open the MIPI camera
-disp.display(0, 1920, 1080)          # open the display channel
-libsrcampy.bind(cam, disp)           # bind capture to display
+# 采集 → 显示
+cam.open_cam(0, -1, 30, 1920, 1080)  # 打开 MIPI 摄像头
+disp.display(0, 1920, 1080)          # 打开显示通道
+libsrcampy.bind(cam, disp)           # 绑定采集到显示
 ```
 
 - `Camera` object — wraps VIO capture and VPS, see [Camera Object](../../../04_Simple_API/01_multimedia_api/pydev/02_object_camera.md) for details
@@ -121,11 +147,3 @@ libsrcampy.bind(cam, disp)           # bind capture to display
 **Cause**: Display-type scripts must be run in a desktop environment.
 
 **Solution**: Use the desktop image and run them within a desktop session.
-
-## Related Documentation
-
-- [C Language Examples](../01_cdev/01_vio_capture.md)
-- [Multimedia Interface Description](../../../04_Simple_API/01_multimedia_api/pydev/01_pydev_multimedia_api.md)
-- [Camera Object](../../../04_Simple_API/01_multimedia_api/pydev/02_object_camera.md)
-- [Display Object](../../../04_Simple_API/01_multimedia_api/pydev/05_object_display.md)
-- [Model Zoo Overview](../../03_algorithm_demo/01_summary.md)

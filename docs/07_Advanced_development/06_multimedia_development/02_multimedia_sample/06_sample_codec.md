@@ -246,4 +246,4 @@ Encode idx: 0, frame= 100
 
 **原因**：`frame_num` 配置过小、输出 buffer 未正确 queue 回、或码率参数极端。
 
-**解决**：确认 `frame_num` 大于 0；检查 `hb_mm_mc_dequeue_output_buffer`/`queue_output_buffer` 配对；适当调整码率。
+**解决**：确认 `frame_num` 大于 0；检查 `hb_mm_mc_dequeue_output_buffer`/`queue_output_buffer` 配对；按编码器支持范围设置码率。

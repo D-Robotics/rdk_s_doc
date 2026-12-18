@@ -32,11 +32,13 @@ The GPIO test routines are located in the on-board `/app/40pin_samples/` directo
 
 ```text
 /app/40pin_samples/
-├── simple_out.py        # GPIO output example
-├── simple_input.py      # GPIO input example
-├── button_led.py        # Example of controlling LED output with button input
-├── button_event.py      # Edge event detection example
-└── button_interrupt.py  # Example of handling edge events with interrupts
+├── button_event.py      # 边沿事件检测示例
+├── button_interrupt.py  # 中断方式处理边沿事件示例
+├── button_led.py        # 按键输入控制 LED 输出示例
+├── gpio_rw_demo.py      # GPIO 读写演示
+├── simple_input.py      # GPIO 输入示例
+├── simple_out.py        # GPIO 输出示例
+└── simple_pwm.py        # PWM 输出示例
 ```
 
 ## Setting the Pin Numbering Scheme
@@ -85,12 +87,21 @@ GPIO.setwarnings(False)
 
 :::info
 
-On the `RDK S100` platform, `40-pin` GPIO expansion is supported. The `40-pin` header has the following limitations during use:
+The RDK S100 40-pin header has the following limitations during use:
 
-- A group of pins on the `40-pin` header involves a two-way selection (UART2, I2C5).
-- The PCM-related pins on the `40-pin` header require toggling the DIP switch to be used.
+- A group of pins on the 40-pin header involves a two-way selection (UART2, I2C5).
+- The PCM-related pins on the 40-pin header require toggling the DIP switch to be used.
 
-See the figure below for the details:
+The pins used by the GPIO examples in this document are as follows:
+
+| Pin | Board Silkscreen | Description |
+| --------------- | ------------------ | -------------------------- |
+| Pin 23 | `SPI0_CLK_3V3` | SPI0 clock, can be multiplexed as GPIO |
+| Pin 24 | `SPI0_CS0_3V3` | SPI0 chip select 0, can be multiplexed as GPIO |
+| Pin 37 | `40PIN_GPIO5_3V3` | Provided by GPIO expander IC |
+| Pin 15 / 16 | `40PIN_GPIO2_3V3`, `40PIN_GPIO6_3V3` | Provided by GPIO expander IC |
+
+See the figure below for details on the above limitations:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin.png" alt="Pin configuration photo" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -156,9 +167,9 @@ GPIO.cleanup()
 To clean up only specific channels, use:
 
 ```python
-# Clean up a single channel
+# 清除单个通道
 GPIO.cleanup(channel)
-# Clean up a group of channels
+# 清除一组通道
 GPIO.cleanup( (channel1, channel2) )
 GPIO.cleanup( [channel1, channel2] )
 ```
@@ -175,11 +186,11 @@ This function returns IN or OUT.
 
 ## Edge Detection and Interrupts
 
-An edge is a change of an electrical signal `from low to high` (rising edge) or `from high to low` (falling edge). This change can be regarded as the occurrence of an event, which can be used to trigger a CPU interrupt signal.
+An edge is a change of an electrical signal `从低到高` (rising edge) or `从高到低` (falling edge). This change can be regarded as the occurrence of an event, which can be used to trigger a CPU interrupt signal.
 
 :::info
 
-On the `RDK S100` platform, the pins named PERI_GPIO on the `40-pin` header do not support interrupt usage; their numbers in the `BOARD` numbering mode are: **11**, **13**, **15**, **16**, **18**, **22**, **29**, **31**, **36**, **37**;
+On the `RDK S100` platform, the `40-pin` header's `40PIN_GPIO[x]_3V3` pins provided by the I2C expander IO device are not managed by Pinctrl, have no multiplexing functions, and do not support hardware-triggered interrupts. Their numbers in `BOARD` numbering mode are: **11**, **13**, **15**, **16**, **18**, **22**, **29**, **31**, **36**, **37**. We strongly recommend against using these pins to implement interrupts; if they must be used for interrupts, the software supports at most 200 Hz.
 
 For pin definitions, refer to [Pin Configuration and Definitions](./01_40pin_define.md#40pin_define)
 
@@ -195,10 +206,10 @@ This function blocks the calling thread until the corresponding edge change is d
 GPIO.wait_for_edge(channel, GPIO.RISING)
 ```
 
-The second parameter specifies the edge to detect, and can be `GPIO.RISING, GPIO.FALLING or GPIO.BOTH`. To specify a waiting time, you can set a timeout:
+The second parameter specifies the edge to detect, and can be `GPIO.RISING、GPIO.FALLING 或 GPIO.BOTH`. To specify a waiting time, you can set a timeout:
 
 ```python
-# Timeout is in milliseconds
+# 超时以毫秒为单位
 GPIO.wait_for_edge(channel, GPIO.RISING, timeout=500)
 ```
 
@@ -209,7 +220,7 @@ If an external signal change occurs within the timeout, the function returns the
 This function can be used to periodically check whether an event has occurred since the last call. The function can be set up and called as follows:
 
 ```python
-# Set rising edge detection on the GPIO channel
+# 在通道GPIO上设置上升沿检测
 GPIO.add_event_detect(channel, GPIO.RISING)
 if GPIO.event_detected(channel):
     print("Rising edge event detected")
@@ -265,15 +276,16 @@ GPIO.remove_event_detect(channel)
 
 The main test routines are provided under the `/app/40pin_samples/` directory:
 
-| Test routine name             | Description                                          |
-| ---------------------- | --------------------------------------------- |
-| simple_out.py          | Single-pin `output` test                            |
-| simple_input.py        | Single-pin `input` test                            |
-| button_led.py          | One pin as button input, another pin as output controlling an LED |
-| button_event.py        | Capture rising/falling edge events of a pin                  |
-| button_interrupt.py    | Handle rising/falling edge events of a pin with interrupts          |
+| Test Routine | Function | Pin Used (40-pin) |
+| --------------------- | ---------------------------------------- | ----------------------------------- |
+| `gpio_rw_demo.py` | Read/write demo: `output` mode toggles the output level and prints it; `input` mode reads the input level and prints only when it changes | Output: pin 23 (`SPI0_CLK_3V3`)<br />Input: pin 24 (`SPI0_CS0_3V3`) |
+| `simple_out.py` | Output test: toggles the output pin level once per second | Output: pin 37 (`40PIN_GPIO5_3V3`) |
+| `simple_input.py` | Input test: reads the input pin level and prints when it changes | Input: pin 37 (`40PIN_GPIO5_3V3`) |
+| `button_led.py` | Button-controlled LED: mirrors the input level to the output pin | Output: pin 23 (`SPI0_CLK_3V3`)<br />Input: pin 24 (`SPI0_CS0_3V3`) |
+| `button_event.py` | Edge event: detects the falling edge on the input and pulls the output high for 1 second | Output: pin 23 (`SPI0_CLK_3V3`)<br />Input: pin 24 (`SPI0_CS0_3V3`) |
+| `button_interrupt.py` | Interrupt: detects the falling edge on the input to trigger a callback; the other two pins output | Input: pin 24 (`SPI0_CS0_3V3`)<br />Output: pin 15 (`40PIN_GPIO2_3V3`), pin 16 (`40PIN_GPIO6_3V3`) |
 
-- Set GPIO to `output mode` and toggle the output level every 1 second, which can be used to control an LED blinking cyclically; test code `simple_out.py`:
+- GPIO is set to `输出模式`; the output level is toggled every 1 second, which can be used to control an LED blinking cyclically. Test code `simple_out.py`:
 
 ```python
 #!/usr/bin/env python3
@@ -287,7 +299,7 @@ def signal_handler(signal, frame):
     sys.exit(0)
 
 
-# Define the GPIO channel to use as output_pin
+# 定义使用的GPIO通道为output_pin
 
 
 def determine_pins():
@@ -300,15 +312,15 @@ def determine_pins():
 
 def main():
     output_pin = determine_pins()
-    # Set the pin numbering mode to the hardware numbering BOARD
+    # 设置管脚编码模式为硬件编号 BOARD
     GPIO.setmode(GPIO.BOARD)
-    # Set as output mode and initialize to high level
+    # 设置为输出模式，并且初始化为高电平
     GPIO.setup(output_pin, GPIO.OUT, initial=GPIO.HIGH)
-    # Record the current pin state
+    # 记录当前管脚状态
     curr_value = GPIO.HIGH
     print("Starting demo now! Press CTRL+C to exit")
     try:
-        # Toggle the LED on/off cyclically at 1-second intervals
+        # 间隔1秒时间，循环控制LED灯亮灭
         while True:
             time.sleep(1)
             GPIO.output(output_pin, curr_value)
@@ -322,7 +334,7 @@ if __name__ == '__main__':
     main()
 ```
 
-- Set GPIO to `input mode` and read the pin level by busy polling; test code `simple_input.py`:
+- GPIO is set to `输入模式`; the pin level is read by busy polling. Test code `simple_input.py`:
 
 ```python
 #!/usr/bin/env python3
@@ -336,7 +348,7 @@ def signal_handler(signal, frame):
     sys.exit(0)
 
 
-# Define the GPIO channel to use as input_pin
+# 定义使用的GPIO通道为input_pin
 
 
 GPIO.setwarnings(False)
@@ -353,15 +365,15 @@ def determine_pins():
 def main():
     prev_value = None
     input_pin = determine_pins()
-    # Set the pin numbering mode to the hardware numbering BOARD
+    # 设置管脚编码模式为硬件编号 BOARD
     GPIO.setmode(GPIO.BOARD)
-    # Set as input mode
+    # 设置为输入模式
     GPIO.setup(input_pin, GPIO.IN)
 
     print("Starting demo now! Press CTRL+C to exit")
     try:
         while True:
-            # Read the pin level
+            # 读取管脚电平
             value = GPIO.input(input_pin)
             if value != prev_value:
                 if value == GPIO.HIGH:
@@ -381,7 +393,7 @@ if __name__=='__main__':
 
 ```
 
-- Set GPIO to input mode and capture the rising/falling edge events of a pin; test code `button_event.py`, which detects the falling edge of pin 24 and then controls the output of pin 23:
+- GPIO is set to input mode and captures the rising/falling edge events of a pin. Test code `button_event.py`. This example detects the falling edge of `SPI0_CS0_3V3` (pin 24, input) and then controls `SPI0_CLK_3V3` (pin 23, output):
 
 ```python
 #!/usr/bin/env python3
@@ -395,13 +407,13 @@ def signal_handler(signal, frame):
     sys.exit(0)
 
 
-# Define the GPIO channels to use:
-# led_pin as output, can light up an LED
-# but_pin as input, can connect a button
+# 定义使用的GPIO通道：
+# led_pin作为输出，可以点亮一个LED
+# but_pin作为输入，可以接一个按钮
 BOARD_ID_PATH = "/sys/class/boardinfo/adc_boardid"
 
 
-# Disable warning messages
+# 禁用警告信息
 GPIO.setwarnings(False)
 
 
@@ -416,7 +428,7 @@ def determine_pins():
 def main():
 
     led_pin, but_pin = determine_pins()
-    # Set the pin numbering mode to the hardware numbering BOARD
+    # 设置管脚编码模式为硬件编号 BOARD
     GPIO.setmode(GPIO.BOARD)
     GPIO.setup(led_pin, GPIO.OUT)  # LED pin set as output
     GPIO.setup(but_pin, GPIO.IN)  # button pin set as input
@@ -445,9 +457,9 @@ if __name__ == '__main__':
 
 ```
 
-- Set GPIO to input mode, enable the gpio interrupt function and respond to the rising/falling edge events of a pin; test code `button_interrupt.py`, which implements:
-  - Controls pin 15 to toggle high/low with a period of 4s and a duty cycle of 50%, i.e. 2s high followed by 2s low, running continuously while the program is running;
-  - Detects the falling edge of pin 24 to trigger an interrupt; the interrupt handler controls pin 16 to toggle high/low rapidly 5 times. As long as the user pulls pin 24 low, they can see pin 16 toggling with a 1s period and a 50% duty cycle, i.e. 0.5s high and 0.5s low, running for 5 cycles in total.
+- GPIO is set to input mode, the GPIO interrupt function is enabled, and it responds to rising/falling edge events of the pin. Test code `button_interrupt.py`. This example implements:
+  - Controls `40PIN_GPIO2_3V3` (pin 15) to pull high and low with a 4s period and a 50% duty cycle, i.e., high for 2s then low for 2s, running continuously while the program runs;
+  - Detects the falling edge of `SPI0_CS0_3V3` (pin 24) to trigger an interrupt; the interrupt handler controls `40PIN_GPIO6_3V3` (pin 16) to toggle high/low rapidly 5 times. As long as the user pulls `SPI0_CS0_3V3` low, they can see `40PIN_GPIO6_3V3` toggle with a 1s period and a 50% duty cycle, i.e., 0.5s high and 0.5s low, running for 5 cycles in total.
 
 ```python
 #!/usr/bin/env python3
@@ -461,14 +473,14 @@ def signal_handler(signal, frame):
     sys.exit(0)
 
 
-# Define the GPIO channels to use:
-# Pin 15 as output, can light up an LED
-# Pin 16 as output, can light up an LED
-# but_pin as input, can connect a button
-led_pin_1 = 15  # BOARD numbering 15
-led_pin_2 = 16  # BOARD numbering 16
+# 定义使用的GPIO通道：
+# 15号作为输出，可以点亮一个LED
+# 16号作为输出，可以点亮一个LED
+# but_pin作为输入，可以接一个按钮
+led_pin_1 = 15  # BOARD 编码 15
+led_pin_2 = 16  # BOARD 编码 16
 
-# Disable warning messages
+# 禁用警告信息
 GPIO.setwarnings(False)
 
 
@@ -480,7 +492,7 @@ def determine_pins():
         return 27
 
 
-# LED 2 blinks rapidly 5 times when the button is pressed
+# 按下按钮时 LED 2 快速闪烁 5 次
 def blink(channel):
     print("Blink LED 2")
     for i in range(5):
@@ -501,9 +513,9 @@ def main():
     GPIO.output(led_pin_1, GPIO.LOW)
     GPIO.output(led_pin_2, GPIO.LOW)
 
-    # Register the blink function as the interrupt handler for the button falling edge event
+    # 把blink函数注册为按钮下降沿事件的中断处理函数
     GPIO.add_event_detect(but_pin, GPIO.FALLING, callback=blink, bouncetime=10)
-    # Start the test; Led1 blinks slowly
+    # 开始测试， Led1 缓慢闪烁
     print("Starting demo now! Press CTRL+C to exit")
     try:
         while True:
@@ -523,7 +535,7 @@ if __name__ == '__main__':
 ```
 ## hb_gpioinfo Tool Introduction
 
-hb_gpioinfo is a gpio helper tool adapted for the RDK S100. It can show the correspondence between PinName and PinNum of the current development board. Example command output is as follows:
+hb_gpioinfo is a GPIO helper tool adapted for the RDK S100. It can show the correspondence between PinName and PinNum of the current development board. Example command output is as follows:
 ```shell
 sunrise@ubuntu:/root$ sudo hb_gpioinfo
 |--- ---------------- --------------------|
@@ -678,24 +690,22 @@ sunrise@ubuntu:/root$ sudo hb_gpioinfo
 |--- ---------------- --------------------|
 ```
 
-<!-- TODO(S3): pending board verification -->
-
 ## FAQ
 
-### Running the GPIO example produces no output or the level does not change
+### Running the GPIO example produces no output
 
-**Cause**: The 40-pin digital IOs of the RDK S100 are 3.3V level; the pin numbers used in the examples are automatically adapted to the board type (see `determine_pins()`).
+**Cause**: Some examples (such as `simple_out.py`) produce no output themselves and only toggle the output pin level. Other examples (such as `simple_input.py` and `button_led.py`) print only when the input level changes, and produce no output when the level is unchanged.
 
-**Solution**: Confirm that the peripheral levels match 3.3V; input pins must be connected to a definite level, and output pins can be observed with a multimeter or an LED.
+**Solution**: Confirm whether the script produces no output by design; for examples that print only on change, manually toggle the input pin level.
+
+### The pin level does not change with operations
+
+**Cause**: When the input pin is floating, its level is indeterminate and the reading does not change with operations; if no measurement point is connected to the output pin, level changes cannot be observed.
+
+**Solution**: Connect the input pin to a defined level (GND or 3.3V) and do not leave it floating; connect a multimeter or LED to the output pin for observation. The 40-pin digital IOs use **3.3V** levels; when connecting external devices, confirm that the levels match.
 
 ### The pin is reported as already occupied
 
 **Cause**: The GPIO is already used by another process.
 
 **Solution**: Terminate the occupying process and retry; the examples automatically call `GPIO.cleanup()` on exit to release the pins. You can also use `GPIO.setwarnings(False)` to suppress warnings.
-
-## Related Documentation
-
-- [Pin Definitions](./01_40pin_define.md)
-- [GPIO Usage](../../../../07_Advanced_development/04_driver_development/04_driver_gpio_dev.md)
-- [C/C++ Demo Programming Guide](../../../04_demo_support/02_c_cpp_build.md)

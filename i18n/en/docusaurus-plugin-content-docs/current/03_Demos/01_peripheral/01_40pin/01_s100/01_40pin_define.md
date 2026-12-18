@@ -8,89 +8,128 @@ description: "RDK S100 40-pin expansion pin definitions and GPIO read/write exam
 
 # Pin Definitions and Applications
 
+## Overview
 
-The development board has an expansion pin header, making peripheral expansion easy. See this chapter for the interface definitions.
+The development board has a 40-pin expansion header for convenient peripheral expansion. This chapter introduces its interface definitions and how to use the GPIO read/write examples.
+
+The board's `/app/40pin_samples/` directory provides predefined test code for multiple pin functions, including GPIO input/output tests, PWM, I2C, SPI, UART, and more. All examples are written in Python. For details, see the other modules in this chapter.
+
+:::tip
+The pins mentioned below are for illustration only. Port values vary by platform, and the actual situation on your board prevails. You can also directly use the code in the `/app/40pin_samples/` directory, which has been verified on the board.
+:::
 
 ## Expansion Pin Header Definition{#40pin_define}
 
-The RDK S100 has 40 pins, making peripheral expansion easy. The digital IOs are designed with 3.3V levels. The interface definitions are as follows:
+The RDK S100 has a 40-pin header for convenient peripheral expansion. Its digital IOs are designed for 3.3V logic levels. The interface definitions are as follows:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_mainboard_40pin.png" alt="Expansion pin header definition diagram" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::info
-In the interface definitions, the pins named `40PIN_GPIO[x]_3V3` are GPIOs provided by an I2C IO expander chip. They are not managed by the chip's Pinctrl controller, have no other functions to reuse, and do not require Pinmux configuration in the dts. They can only be used as **GPIOs**.
+In the interface definitions, pins named `40PIN_GPIO[x]_3V3` are GPIOs provided by an I2C IO expander device. They are not managed by the Pinctrl controller, have no other functions to multiplex, do not require Pinmux configuration in the dts, and can only be used as **GPIO**.
 :::
 
-## GPIO Read/Write Operation Examples
-
-:::tip
-The pins mentioned below are for illustration only; port values differ across platforms, and the actual situation prevails. You can also directly use the code under the `/app/40pin_samples/` directory, which has been verified on the board.
+:::warning
+When the `I2C4_SDA_3V3`, `I2C4_SCL_3V3`, `I2C5_SDA_3V3`, `I2C5_SCL_3V3`, `UART2_TX_3V3`, and `UART2_RX_3V3` signals are used as **GPIO**, do not connect external pull-down resistors.
 :::
-
-
-
-Under the development board's `/app/40pin_samples/` directory, functional test code for multiple PIN pins is provided, including gpio input/output tests, PWM, I2C, SPI, UART, etc. All test programs are written in Python; see the other modules in this chapter for details.
-
-Take `/app/40pin_samples/button_led.py` as an example: this program configures pin `24` as input and pin `23` as output, and controls the output state of pin `23` according to the input state of pin `24`.
-
-## Code Location
-
-All example code in this chapter is located in the on-board `/app/40pin_samples/` directory, containing 9 Python scripts:
-
-```text
-/app/40pin_samples/
-├── button_event.py      # Edge event detection example
-├── button_interrupt.py  # Example of handling edge events with interrupts
-├── button_led.py        # Example of controlling LED output with button input
-├── simple_input.py      # GPIO input example
-├── simple_out.py        # GPIO output example
-├── simple_pwm.py        # PWM output example
-├── test_i2c.py          # I2C bus scan and read/write example
-├── test_serial.py       # UART loopback test example
-└── test_spi.py          # SPI loopback test example
-```
 
 ## Environment Preparation
 
-Use dupont wires to connect pin `24` to 3.3V or GND to control its high/low level.
+Use dupont wires to connect two pins on the 40-pin header:
 
-## How to Run
+- `SPI0_CS0_3V3` (pin 24): input pin, connected to a button or level source;
+- `SPI0_CLK_3V3` (pin 23): output pin, connected to an LED or multimeter.
 
-Run the `button_led.py` program to start the GPIO read/write program
+## Code Location
+
+All example code in this chapter is located in the on-board `/app/40pin_samples/` directory and includes 10 Python scripts:
+
+```text
+/app/40pin_samples/
+├── button_event.py      # 边沿事件检测示例
+├── button_interrupt.py  # 中断方式处理边沿事件示例
+├── button_led.py        # 按键输入控制 LED 输出示例
+├── gpio_rw_demo.py      # GPIO 读写演示（本文使用）
+├── simple_input.py      # GPIO 输入示例
+├── simple_out.py        # GPIO 输出示例
+├── simple_pwm.py        # PWM 输出示例
+├── test_i2c.py          # I2C 总线扫描与读写示例
+├── test_serial.py       # UART 回环测试示例
+└── test_spi.py          # SPI 回环测试示例
+```
+
+## How to Use
+
+This document uses `/app/40pin_samples/gpio_rw_demo.py` to demonstrate GPIO read/write in output mode and input mode respectively.
 
 ```bash
 root@ubuntu:~# cd /app/40pin_samples/
-root@ubuntu:/app/40pin_samples# sudo python3 ./button_led.py
 ```
+
+**Output mode**: cyclically toggles and prints the level of the `SPI0_CLK_3V3` (pin 23) output pin. The default interval is 3 seconds:
+
+```bash
+root@ubuntu:/app/40pin_samples# python3 gpio_rw_demo.py output
+```
+
+You can append an interval in seconds to the command, for example, to change it to 5 seconds:
+
+```bash
+root@ubuntu:/app/40pin_samples# python3 gpio_rw_demo.py output 5
+```
+
+**Input mode**: reads the level of the `SPI0_CS0_3V3` (pin 24) input pin and **prints only when the level changes**:
+
+```bash
+root@ubuntu:/app/40pin_samples# python3 gpio_rw_demo.py input
+```
+
+Press `Ctrl+C` to exit either mode.
 
 ## Expected Result
 
-By controlling the high/low level of pin `24`, you can change the output level of pin `23`.
+**Output mode**: the serial port prints the current output level every 3 seconds. You can also use a multimeter to measure the voltage of `SPI0_CLK_3V3` relative to GND; it should toggle synchronously between 0V and 3.3V.
 
 ```bash
-root@ubuntu:/app/40pin_samples# sudo python3 ./button_led.py
-Starting demo now! Press CTRL+C to exit
-Outputting 1 to Pin 23
-Outputting 0 to Pin 23
-Outputting 1 to Pin 23
+root@ubuntu:/app/40pin_samples# python3 gpio_rw_demo.py output
+Output mode: pin 23 (SPI_SCLK), interval 3s. Press CTRL+C to exit
+Output pin 23 (SPI_SCLK): LOW
+Output pin 23 (SPI_SCLK): HIGH
+Output pin 23 (SPI_SCLK): LOW
 ```
+
+**Input mode**: the text in brackets is the board silkscreen name. Connect `SPI0_CS0_3V3` to 3.3V to read a high level, then switch it to GND to read a low level. Each switch prints one line:
+
+```bash
+root@ubuntu:/app/40pin_samples# python3 gpio_rw_demo.py input
+Input mode: pin 24 (SPI_CSN). Press CTRL+C to exit
+Input pin 24 (SPI_CSN): HIGH
+Input pin 24 (SPI_CSN): LOW
+```
+
+:::info
+In the output, `pin 23` and `pin 24` are BOARD-coded numbers. The text in parentheses is the pin's board silkscreen name (without the `_3V3` suffix), which is consistent with the Pin Name displayed by `hb_gpioinfo`.
+:::
+
+:::note
+`SPI0_CS0_3V3` is routed through an onboard level shifter and **has a weak pull-up**: when left floating or disconnected from any level, it still reads a high level. To read a low level, you must actively connect it to GND.
+:::
 
 ## FAQ
 
-### Running the example script shows insufficient permissions
+### No serial output when toggling the level in input mode
 
-**Cause**: Accessing peripherals such as GPIO requires root privileges.
+**Cause**: The input mode of `gpio_rw_demo.py` prints only when the level changes; the input pin remains at the same level continuously (floating or fixed to 3.3V/GND).
 
-**Solution**: Run with `sudo python3 ./button_led.py`, or run `sudo -s` first to switch to the root user.
+**Solution**: Confirm that the wire is indeed switched between GND and 3.3V. On the 40-pin header, you can directly use 3.3V; **never connect 5V, as it will damage the 3.3V IO**.
 
-### Pin level does not change
+### Input level always reads high
 
-**Cause**: The input pin is not connected to a level correctly, or the output pin has no measurement point attached.
+**Cause**: `SPI0_CS0_3V3` is routed through an onboard level shifter and has a weak pull-up. After the external level is disconnected, the pin is pulled up to a high level and will not automatically fall back to a low level.
 
-**Solution**: Confirm the dupont wire connection is correct; pin `24` is an input and must be connected to 3.3V or GND; pin `23` is an output, and can be observed with a multimeter or by connecting an LED.
+**Solution**: To read a low level, actively connect `SPI0_CS0_3V3` to GND.
 
-## Related Documentation
+### No level change measured on the output pin
 
-- [Expansion Pin Application (S100)](./01_40pin_define.md)
-- [GPIO Usage](../../../../07_Advanced_development/04_driver_development/04_driver_gpio_dev.md)
-- [Hardware Introduction](../../../../01_Quick_start/01_hardware_introduction/01_rdk_s100.md)
+**Cause**: No external measurement point is connected to the output pin, or the multimeter is not properly grounded.
+
+**Solution**: Confirm that the dupont wire connection is correct. `SPI0_CLK_3V3` is an output; connect one lead of the multimeter to the pin and the other to GND to observe the 0V/3.3V toggle, or connect an LED to observe it turning on and off.

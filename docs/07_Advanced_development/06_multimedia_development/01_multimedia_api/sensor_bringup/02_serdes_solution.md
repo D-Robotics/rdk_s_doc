@@ -93,7 +93,7 @@ Camera 部分包括 Sensor/SerDes/Poc，Pipeline 则有 VIN/ISP/PYM/GDC/STITCH�
 有 4 路 Link，与 MAX96712 功能类同，但只有 4 个 pipe，同时 GPIO 数量更少。
 
 :::note SerDes 速率说明
-Maxim 的 SerDes 的 Link 速率有 3G/6G，为传输速率 Gbps，实际有效带宽大概为 2.6G/5.2G，接入 Sensor 时需注意满足带宽需求。
+Maxim 的 SerDes 的 Link 速率有 3G/6G，为传输速率 Gbps，实际有效带宽约为 2.6G/5.2G，接入 Sensor 时需注意满足带宽需求。
 - 8M@30fps 带宽需求：`3840 * 2160 * 30 * 12(raw12) = 2.99Gbps`。
 - 2M@30fps 带宽需求：`1920 * 1080 * 30 * 12(raw12) = 746.50Mbps`。
 :::

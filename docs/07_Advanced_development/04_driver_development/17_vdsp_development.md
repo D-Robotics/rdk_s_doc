@@ -364,7 +364,7 @@ VDSP FW 的日志会通过串口输出。
 echo 0 > /proc/sys/kernel/printk
 ```
 
-当没有串口可用的情况下，用户可通过 ssh 登录板子，后台默认会启动 hrut_remoteproc_log 服务。开机服务链为 `hobot-log-dsp0.service` → `/usr/bin/hobot-log-start dsp0` → `hrut_remoteproc_log`，其中 `-r` 取自 `hobot-utils` 的 `/usr/bin/hobot-log` 中定义的 `ROTATESIZE_REMOTE=1024`（KB），即开机实际执行的命令如下（S100/S600）：
+当没有串口可用的情况下，用户可通过 ssh 登录开发板，后台默认会启动 hrut_remoteproc_log 服务。开机服务链为 `hobot-log-dsp0.service` → `/usr/bin/hobot-log-start dsp0` → `hrut_remoteproc_log`，其中 `-r` 取自 `hobot-utils` 的 `/usr/bin/hobot-log` 中定义的 `ROTATESIZE_REMOTE=1024`（KB），即开机实际执行的命令如下（S100/S600）：
 
 ``` shell
 #VDSP0 默认开机执行的启动命令，日志保存路径：/log/dsp0/message

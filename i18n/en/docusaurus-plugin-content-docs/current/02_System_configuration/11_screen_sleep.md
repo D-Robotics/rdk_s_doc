@@ -8,6 +8,12 @@ description: "Desktop/console screen sleep and power management"
 
 Disabling screen sleep prevents the screen from going black during demos / production testing; power management involves thermal policies and power consumption modes.
 
+**Target readers**: Mode 1 Desktop edition users — developers who need to keep the screen on for demos or production testing for extended periods.
+
+**Prerequisites**: The board has booted and entered the desktop or console; modifying system-level configurations requires `sudo` permission.
+
+**Relation to other modules**: For display output configuration, see [Display Configuration](./09_display_config.md); for power consumption and thermal policies, see "Power Consumption and Thermal" below.
+
 ## Disable Sleep on the Desktop Edition
 
 By default, the GNOME desktop turns off the screen after 5 minutes of inactivity. Check the current setting:
@@ -71,9 +77,3 @@ For Thermal and CPU frequency policies, see [Thermal and CPU Frequency Managemen
 
 - Desktop blanking delay: `gsettings get org.gnome.desktop.session idle-delay` outputs the current value in seconds (`uint32 300` = 5 minutes, `0` = disabled).
 - Console blanking: after running `setterm --blank 0`, the console no longer blanks automatically; to disable it permanently, confirm the kernel command line contains `consoleblank=0` (`cat /proc/cmdline`).
-
-## Related Documentation
-
-- [Display Configuration](./09_display_config.md)
-- [Thermal and CPU Frequency Management](./08_frequency_management.md)
-- [Boot Auto-Start Configuration](./06_self_start.md)
