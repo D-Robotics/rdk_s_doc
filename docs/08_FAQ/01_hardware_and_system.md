@@ -150,14 +150,16 @@ import DocScope from '@site/src/components/DocScope';
    cat /etc/apt/sources.list.d/sunrise.list
    ```
 
-   正确的配置由「源类型 + 签名选项 + 软件源地址 + Ubuntu 版本代号 + 组件 + 可选注释」组成，字段顺序如下（`<...>` 为占位符，仅说明格式，**请勿直接复制**；实际配置以板端命令输出为准）：
+   正确的配置由「源类型 + 签名选项 + 软件源地址 + Ubuntu 版本代号 + 组件 + 可选注释」组成，字段顺序如下（`<...>` 为占位符，仅说明格式，**请勿直接复制**）：
 
    `deb [signed-by=/usr/share/keyrings/sunrise.gpg] <软件源地址> <Ubuntu 版本代号> <组件> # <产品注释>`
 
-   - 软件源地址：域名为 `archive.d-robotics.cc`，仓库路径随板卡型号和发布阶段变化（RDK S100、RDK X5、RDK X3 各不相同），以板端实际配置为准
-   - Ubuntu 版本代号：如 `jammy`、`noble`、`focal`，需与板端系统版本一致，可用 `lsb_release -cs` 查看
-   - 组件：`main` 或 `universe`，以板端实际配置为准
-   - 注释：可选，例如 `# RDK S100`
+   判断配置是否正确时，可对照以下规则：
+   - 软件源域名应为 `archive.d-robotics.cc`（旧域名 `archive.sunrisepi.tech`、`sunrise.horizon.cc` 需替换）
+   - 官方软件源目录 `http://archive.d-robotics.cc/` 中应能看到配置的仓库目录（如 `ubuntu-rdk-...`）；不在目录列表中的仓库路径当前无法使用
+   - 对应仓库下应有 `dists/<版本代号>/` 目录及 `Release` 文件，且版本代号与板端系统版本一致，可用 `lsb_release -cs` 查看（如 `jammy`、`noble`、`focal`）
+   - 组件应为该仓库 `dists/<版本代号>/` 下实际存在的组件目录（如 `main`）
+   - 注释可选，用于标识对应产品，例如 `# RDK S100`
 
 2. **更新域名配置**
 

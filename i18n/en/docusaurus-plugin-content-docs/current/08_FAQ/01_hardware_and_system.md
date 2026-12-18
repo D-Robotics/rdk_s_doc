@@ -150,14 +150,16 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    cat /etc/apt/sources.list.d/sunrise.list
    ```
 
-   A correct entry consists of "source type + signing option + repository address + Ubuntu codename + component + optional comment" in the following order (`<...>` are placeholders; this only illustrates the format — **do not copy directly**. Use the actual output of the command above as the source of truth):
+   A correct entry consists of "source type + signing option + repository address + Ubuntu codename + component + optional comment" in the following order (`<...>` are placeholders; this only illustrates the format — **do not copy directly**):
 
    `deb [signed-by=/usr/share/keyrings/sunrise.gpg] <repository-address> <ubuntu-codename> <component> # <product-comment>`
 
-   - Repository address: the domain must be `archive.d-robotics.cc`; the repository path depends on the board model and release stage (RDK S100, RDK X5, and RDK X3 differ) and may change over time. Use the value configured on your board.
-   - Ubuntu codename: such as `jammy`, `noble`, or `focal`; it must match the board OS and can be checked with `lsb_release -cs`.
-   - Component: `main` or `universe`; use the value configured on your board.
-   - Comment: optional, for example `# RDK S100`.
+   To check whether a configuration is correct, use the following criteria:
+   - The repository domain should be `archive.d-robotics.cc` (legacy domains `archive.sunrisepi.tech` and `sunrise.horizon.cc` need to be replaced).
+   - The configured repository directory (for example `ubuntu-rdk-...`) should appear in the official repository directory at `http://archive.d-robotics.cc/`; a repository path not listed there is currently unavailable.
+   - The repository should contain a `dists/<ubuntu-codename>/` directory with a `Release` file, and the codename must match the board OS. Check it with `lsb_release -cs` (for example `jammy`, `noble`, `focal`).
+   - The component should be one of the component directories that actually exist under `dists/<ubuntu-codename>/` in that repository (for example `main`).
+   - The comment is optional and labels the product, for example `# RDK S100`.
 
 2. **Update hostname configuration**
 
