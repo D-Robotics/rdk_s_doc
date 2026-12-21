@@ -27,7 +27,7 @@ The `05_mipi_camera_streamer.py` program is installed on the development board t
 <DocScope versions=">=5.1.1" products="RDK-S600">
 
   - Connect the MIPI camera module to the MIPI CSI interface on the development board. For specific connection instructions, please refer to [MIPI Camera Interface](../../01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600.md#mipi-camera-interface-j11j13)
-  - Currently, this sample supports MIPI sensors: IMX219, SC230AI, shw3hstd_amsl-60fps
+  - Currently, this sample supports MIPI sensors: IMX219, SC230AI, `shw3hstd_amsl-60fps`
   - Connect the development board to a display using an HDMI cable
 
 </DocScope>
