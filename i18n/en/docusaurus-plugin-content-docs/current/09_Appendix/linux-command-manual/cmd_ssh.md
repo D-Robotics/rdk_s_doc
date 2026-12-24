@@ -23,6 +23,8 @@ ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface]
 
 ## Option Explanation
 
+> This section lists common options only. For the complete list, see the [OpenSSH ssh(1) manual](https://man.openbsd.org/ssh.1).
+
 - `-4`: Force use of IPv4 addresses.
 - `-6`: Force use of IPv6 addresses.
 - `-A`: Enable authentication agent connection forwarding.
@@ -41,7 +43,8 @@ ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface]
 - `-q`: Quiet mode.
 - `-X`: Enable X11 forwarding.
 - `-x`: Disable X11 forwarding.
-- `-y`: Enable trusted X11 forwarding.
+- `-Y`: Enable trusted X11 forwarding.
+- `-y`: Send log information using the syslog module.
 
 ## Common Commands
 
