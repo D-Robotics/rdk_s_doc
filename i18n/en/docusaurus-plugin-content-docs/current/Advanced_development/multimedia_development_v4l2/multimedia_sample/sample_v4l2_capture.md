@@ -56,9 +56,10 @@ Before the verification run, the following scripts were executed in turn as root
 cd /app/multimedia_samples_v4l2
 sh script/switch_hbn_to_v4l2.sh                         # Unload the HBN drivers, load the V4L2 drivers and start isp_service
 sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # Load the deserializer, serializers and sensor drivers of the KANKAN modules
-sh script/scene_preset.sh gdc_disable                   # Load scene table T1, which has no GDC
-sh script/switch_scene.sh -s 0                          # Optional: built-in scene table 0, direct CIM output, the node outputs the sensor's raw format
+sh script/switch_scene.sh -s 0                          # Built-in scene table 0: direct CIM output without ISP or GDC, the node outputs the sensor's raw format
 ```
+
+`sample_capture` was verified with built-in scene table 0, so it uses `switch_scene.sh -s 0` instead of the `sh script/scene_preset.sh gdc_disable` (T1, NV12 through the ISP on every stream) used by the other samples; the difference between the two scenes is described in [Scene selection](./overview.md#场景指定).
 
 #### Changing the environment
 

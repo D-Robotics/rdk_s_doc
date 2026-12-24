@@ -56,9 +56,10 @@ make
 cd /app/multimedia_samples_v4l2
 sh script/switch_hbn_to_v4l2.sh                         # 卸载 HBN 驱动、加载 V4L2 驱动并启动 isp_service
 sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # 加载 KANKAN 模组的解串器、串行器与 sensor 驱动
-sh script/scene_preset.sh gdc_disable                   # 加载不含 GDC 的场景表 T1
-sh script/switch_scene.sh -s 0                          # 可选：内置场景表 0，CIM 直出，节点输出 Sensor 原始格式
+sh script/switch_scene.sh -s 0                          # 内置场景表 0：CIM 直出，不经 ISP 与 GDC，节点输出 Sensor 原始格式
 ```
+
+`sample_capture` 验证时使用内置场景表 0，因此用 `switch_scene.sh -s 0` 代替其他示例的 `sh script/scene_preset.sh gdc_disable`（T1，每路经 ISP 输出 NV12）；两种场景的区别见 [场景指定](./overview.md#场景指定)。
 
 #### 更换验证环境
 
