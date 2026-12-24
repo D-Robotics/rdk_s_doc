@@ -137,233 +137,232 @@ Config/McalCdd/gen_xxxx/Adc/src/Adc_PBcfg.c
 
 <DocScope products="RDK S100">
 上述 `gen_xxxx` 为 `gen_s100_sip_B_mcu1`（MCU1 侧）或 `gen_s100_sip_B`（MCU0 侧）。
-
-Sample 代码：
-
-```bash
-samples/Adc/S100/src/Adc_Cmd.c                    # 单次采样，基于 Adc_Private 实现
-samples/Adc/S100/src/Adc_SoftTrigerContinuous.c  # 连续采样，基于标准驱动实现
-```
 </DocScope>
 <DocScope products="RDK S600">
 上述 `gen_xxxx` 为 `gen_s600_md_mcu1`（MCU1 侧）或 `gen_s600_md`（MCU0 侧）。
+</DocScope>
 
-Sample 代码：
+Sample 代码（S100 与 S600 共用同一份源码，编译时按目标平台宏 `S100_SIP_B_ADAPTATION` / `MATRIX6P_*_ADAPTATION` 区分平台行为）：
 
 ```bash
-samples/Adc/S600/src/Adc_Cmd.c    # 单次采样，基于 Adc_Private 实现
-samples/Adc/S600/src/Adc_Test.c   # 连续采样，基于标准驱动实现
+samples/Adc/src/Adc_Cmd.c                    # 单次采样，基于 Adc_Private 实现
+samples/Adc/src/Adc_SoftTrigerContinuous.c  # 连续采样，基于标准驱动实现
 ```
-</DocScope>
 
 ## 应用 sample
 
+两个平台共用同一份 sample 源码，命令形态与输出格式一致；实例数、通道数和转换组数量由板级配置（`Adc_Cfg.h` / `Adc_PBcfg.c`）决定，不需要在命令里区分平台。
 
+- 单次采样 `Adc_Test`：基于私有 ADC 驱动（`Adc_Private`），每次读一个通道，读前初始化、读后反初始化。
+- 连续采样 `Adc_TestNormal`：基于标准 ADC 驱动（`Adc.c`），启动后按转换组循环转换，通过轮询 `Adc_ReadGroup()` 读取结果。
 
-<DocScope products="RDK S100">
+### 单次采样 Adc_Test
 
-### ADC 软件触发单次转换应用
+#### 命令语法
 
-`Adc_Test` 应用用于对设备执行 ADC 单次采样测试，通过 Adc_Private 的实现，能够读取特定通道或多个通道的 ADC 值，获取这些值并以原始值和毫伏 (mv) 格式显示结果。
+```bash
+Adc_Test                    # 扫描所有实例的所有通道
+Adc_Test <instance> <channel>   # 读取指定实例的指定通道
+```
 
+| 参数 | 取值范围 | 说明 |
+|---|---|---|
+| `instance` | `0` ～ `实例数 - 1` | ADC 硬件实例编号。S100 只有 1 个实例，必须填 `0`；S600 有 2 个实例，填 `0` 或 `1` |
+| `channel` | `0` ～ `通道数 - 1`，或 `15` | ADC 通道编号。S100 可用 `0` ～ `13`，S600 可用 `0` ～ `7`；`15` 为自检通道，两个平台通用 |
+
+两个参数必须同时提供或同时省略。只提供一个参数、或参数超出取值范围时，命令打印用法提示并返回错误，不执行采样。
+
+`instance` 与 `channel` 的上限由配置宏给出：实例数取 `ADC_MAX_COUNT`（`McalCdd/Common/Register/inc/Adc_Register.h`），通道数取 `ADC_CFGSET_GROUP_0_CHANNELS`（`Config/McalCdd/gen_xxxx/Adc/inc/Adc_Cfg.h`）。
+
+#### 输出格式
+
+每采一个通道输出一行：
+
+```text
+ADC[<instance>] channel[<channel>]: raw=<raw> mv=<mv>
+```
+
+`raw` 为 12 位转换原始值，`mv = raw * 1800 / 4095`，单位 mV。
+
+S100 的 Channel 0 ～ 2 接扩展板的板卡识别电阻，这三个通道在采样行之后额外输出一行 4 位编码：
+
+| 通道 | 编码含义 | 输出示例 |
+|---|---|---|
+| Channel 0 | 板卡 ID 高位 | `BoardIdMsb code=6` |
+| Channel 1 | 板卡 ID 低位 | `BoardIdLsb code=10` |
+| Channel 2 | DDR 类型 | `DdrType code=8` |
+
+采样值落在编码表的空隙时输出 `code=255`。S600 没有这部分电路，不输出编码行。
 
 #### 使用示例
 
+<DocScope products="RDK S100">
 
-- 语法
-
-```bash
-Adc_Test [instance] [ch_num]
-```
-
-`instance`、`ch_num` 需成对提供（指定采样通道）；全部省略时扫描所有通道。仅提供部分参数时命令打印用法提示，不执行采样。
-
-- 示例
-
-参数不完整时打印用法提示（`Adc_Test 1` 仅提供了 1 个参数）：
-```bash
-D-Robotics:/$ Adc_Test 1
-[0514.648277 0]--------------Adc_PrivateApiTest start-----------!
-[0514.648841 0]Usage: Adc_Test [instance] [ch_num]
-[0514.649405 0]       Adc_Test (scan all channels)
-```
-
-
-扫描所有通道（不带参数）：
+扫描全部通道（1 个实例 × 14 通道）：
 
 ```bash
 D-Robotics:/$ Adc_Test
-[0521.273588 0]--------------Adc_PrivateApiTest start-----------!
+[0521.273588 0]--------------Adc_PrivateApiTest start-----------
 [0521.274154 0]ADC0x9
-[0521.289699 0]AdcCurrentValue Instance[0] Channel[0]: 1115 -> 490 mv
-[0521.290302 0]BoradIdMsb code: 6!
-[0521.290691 0]
-[0521.290885 0]AdcCurrentValue Instance[0] Channel[1]: 2392 -> 1051 mv
-[0521.291658 0]BoradIdLsb code: 10!
-[0521.292058 0]
-[0521.292252 0]AdcCurrentValue Instance[0] Channel[2]: 1752 -> 770 mv
-[0521.293014 0]DDR TYPE code: 8!
-[0521.293382 0]
-[0521.293576 0]AdcCurrentValue Instance[0] Channel[3]: 1717 -> 754 mv
-[0521.294338 0]
-[0521.294531 0]AdcCurrentValue Instance[0] Channel[4]: 1102 -> 484 mv
-[0521.295293 0]
-[0521.295486 0]AdcCurrentValue Instance[0] Channel[5]: 2086 -> 916 mv
-[0521.296247 0]
-[0521.296440 0]AdcCurrentValue Instance[0] Channel[6]: 2138 -> 939 mv
-[0521.297202 0]
-[0521.297395 0]AdcCurrentValue Instance[0] Channel[7]: 2031 -> 892 mv
-[0521.298157 0]
-[0521.298350 0]AdcCurrentValue Instance[0] Channel[8]: 2138 -> 939 mv
-[0521.299112 0]
-[0521.299305 0]AdcCurrentValue Instance[0] Channel[9]: 2148 -> 944 mv
-[0521.300067 0]
-[0521.300260 0]AdcCurrentValue Instance[0] Channel[10]: 2121 -> 932 mv
-[0521.301032 0]
-[0521.301225 0]AdcCurrentValue Instance[0] Channel[11]: 2159 -> 949 mv
-[0521.301998 0]
-[0521.302191 0]AdcCurrentValue Instance[0] Channel[12]: 2038 -> 895 mv
-[0521.302964 0]
-[0521.303157 0]AdcCurrentValue Instance[0] Channel[13]: 2139 -> 940 mv
-[0521.303929 0]
+[0521.289699 0]ADC[0] channel[0]: raw=1115 mv=490
+[0521.290302 0]BoardIdMsb code=6
+[0521.290885 0]ADC[0] channel[1]: raw=2392 mv=1051
+[0521.291658 0]BoardIdLsb code=10
+[0521.292252 0]ADC[0] channel[2]: raw=1752 mv=770
+[0521.293014 0]DdrType code=8
+[0521.293576 0]ADC[0] channel[3]: raw=1717 mv=754
+[0521.294531 0]ADC[0] channel[4]: raw=1102 mv=484
+[0521.295486 0]ADC[0] channel[5]: raw=2086 mv=916
+[0521.296440 0]ADC[0] channel[6]: raw=2138 mv=939
+[0521.297395 0]ADC[0] channel[7]: raw=2031 mv=892
+[0521.298350 0]ADC[0] channel[8]: raw=2138 mv=939
+[0521.299305 0]ADC[0] channel[9]: raw=2148 mv=944
+[0521.300260 0]ADC[0] channel[10]: raw=2121 mv=932
+[0521.301225 0]ADC[0] channel[11]: raw=2159 mv=949
+[0521.302191 0]ADC[0] channel[12]: raw=2038 mv=895
+[0521.303157 0]ADC[0] channel[13]: raw=2139 mv=940
 [0521.304112 0]PASS.
 [0521.304351 0]--------------Adc_PrivateApiTest end!-----------
-
 ```
 
-其中 Channel 0-2 的采样值用于识别扩展板信息，分别打印 `BoradIdMsb`、`BoradIdLsb` 与 `DDR TYPE` 的编码值。
+读取自检通道：
+
+```bash
+D-Robotics:/$ Adc_Test 0 15
+[0521.273588 0]--------------Adc_PrivateApiTest start-----------
+[0521.274154 0]ADC[0] channel[15]: raw=0 mv=0
+[0521.274351 0]PASS.
+[0521.274500 0]--------------Adc_PrivateApiTest end!-----------
+```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-### ADC Private API 测试
-
-private API 属于 oneshot API，用于测试 ADC 驱动。
-
-#### 使用示例
-
-
-- 语法
+扫描全部通道（2 个实例 × 8 通道）：
 
 ```bash
-Adc_Test [instance] [ch_num]
+D-Robotics:/$ Adc_Test
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675300 0]ADC[0] channel[0]: raw=2478 mv=1089
+[085232.675500 0]ADC[0] channel[1]: raw=590 mv=259
+[085232.675700 0]ADC[0] channel[2]: raw=1046 mv=459
+[085232.675900 0]ADC[0] channel[3]: raw=776 mv=341
+[085232.676100 0]ADC[0] channel[4]: raw=796 mv=349
+[085232.676300 0]ADC[0] channel[5]: raw=818 mv=359
+[085232.676500 0]ADC[0] channel[6]: raw=796 mv=349
+[085232.676700 0]ADC[0] channel[7]: raw=801 mv=352
+[085232.676900 0]ADC[1] channel[0]: raw=1789 mv=786
+[085232.677100 0]ADC[1] channel[1]: raw=1779 mv=781
+[085232.677300 0]ADC[1] channel[2]: raw=1768 mv=777
+[085232.677500 0]ADC[1] channel[3]: raw=1758 mv=772
+[085232.677700 0]ADC[1] channel[4]: raw=1751 mv=769
+[085232.677900 0]ADC[1] channel[5]: raw=1745 mv=767
+[085232.678100 0]ADC[1] channel[6]: raw=1740 mv=764
+[085232.678300 0]ADC[1] channel[7]: raw=1735 mv=762
+[085232.678500 0]PASS.
+[085232.678700 0]--------------Adc_PrivateApiTest end!-----------
 ```
 
-**instance:** ADC 实例编号（必需）
-**ch_num:** ADC 通道编号（必需）
-
-
-- 示例
+读取单个通道：
 
 ```bash
-# 测试 ADC0 通道 0
-D-Robotics:/$ Adc_Test 0 0
-[085232.675058 0]Adc[0] channel[0] adcvalue:2478 voltage:1088mv
-
-# 测试 ADC0 通道 1
-D-Robotics:/$ Adc_Test 0 1
-[085268.763903 0]Adc[0] channel[1] adcvalue:590 voltage:259mv
-
-# 测试 ADC0 通道 2
-D-Robotics:/$ Adc_Test 0 2
-[085276.004467 0]Adc[0] channel[2] adcvalue:1046 voltage:459mv
+D-Robotics:/$ Adc_Test 1 7
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675258 0]ADC[1] channel[7]: raw=1735 mv=762
+[085232.675458 0]PASS.
+[085232.675608 0]--------------Adc_PrivateApiTest end!-----------
 ```
-
 
 </DocScope>
 
-### ADC 软件触发连续转换应用
+参数非法时的输出（两平台一致，下面以 S600 传了不存在的实例 2 为例）：
 
-ADC 软件触发连续采样的应用基于标准 ADC 驱动实现。其特点为自动重复转换：完成一次转换后立即开始下一次转换，无需额外触发。该模式适用于需要持续监控信号的场景；由于持续工作，功耗相对较高。
+```bash
+D-Robotics:/$ Adc_Test 2 0
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675158 0]ERROR: invalid instance 2 or channel 0 (instance < 2, channel < 8 or == 15)
+[085232.675258 0]FAIL.
+[085232.675358 0]--------------Adc_PrivateApiTest end!-----------
 
+D-Robotics:/$ Adc_Test 1
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675158 0]Usage: Adc_Test <instance> <channel>
+[085232.675258 0]       instance: 0 ~ 1
+[085232.675358 0]       channel : 0 ~ 7, or 15 for self-test channel
+[085232.675458 0]       Adc_Test                  scan all channels of all instances
+[085232.675558 0]--------------Adc_PrivateApiTest end!-----------
+```
+
+### 连续采样 Adc_TestNormal
+
+#### 命令语法
+
+```bash
+Adc_TestNormal             # 启动 → 读一次 → 停止，完整流程
+Adc_TestNormal start       # 启动所有转换组的连续转换
+Adc_TestNormal read        # 读取所有转换组的当前结果（需先 start）
+Adc_TestNormal stop        # 停止转换并反初始化（需先 start）
+```
+
+`start` 之后可以反复执行 `read`，每次 `read` 等待当前轮转换结束后取走全部通道的结果。未 `start` 就执行 `read` 或 `stop`、重复 `start`、或传入未知参数时，命令打印用法提示并返回错误。
+
+转换组和通道集合由板级配置决定，命令不接受通道参数：
+
+| 平台 | 转换组数 | 每组通道 | 配置文件 |
+|---|---|---|---|
+| S100 | 1（`AdcGroup_0`，ADC0） | Channel 0 ～ 13 | `Config/McalCdd/gen_s100_sip_B_mcu1/Adc/src/Adc_PBcfg.c` |
+| S600 | 2（`AdcGroup_0` 对应 ADC0，`AdcGroup_1` 对应 ADC1） | Channel 0 ～ 7 | `Config/McalCdd/gen_s600_md_mcu1/Adc/src/Adc_PBcfg.c` |
 
 #### 关键配置
 
-连续采样需要将转换模式配置为 `ADC_CONV_MODE_CONTINUOUS`，并通过通知函数在每轮转换完成时通知上层。
+连续采样需要 `Adc_GroupsCfg[]` 中转换组的 `Mode` 配置为连续转换（S100 为 `ADC_CONV_MODE_CONTINUOUS`，S600 为 `ADC_CONV_MODE_ONESHOT`，后者在无中断模式下每读一次由驱动自动重启一轮转换，效果等同连续）。`AdcWithoutInterrupt` 保持 `STD_ON`。
+
+:::note 注意
+`read` 只通过轮询 `Adc_ReadGroup()` 取数，不依赖中断。当前 S100 与 S600 的 MCU1 固件均未接入 ADC 正常转换完成中断（`ADC_UNIT_x_NORMAL_ISR_USED` 未定义，向量表无对应条目），因此不存在中断通知式的读取路径。
+:::
 
 <DocScope products="RDK S100">
-编辑 `Config/McalCdd/gen_s100_sip_B_mcu1/Adc/src/Adc_PBcfg.c`：
+S100 的板级配置（`Config/McalCdd/gen_s100_sip_B_mcu1/Adc/src/Adc_PBcfg.c`）中 `Adc_GroupsCfg[0]` 的关键字段：
 
 ```c
 static const Adc_GroupCfg Adc_GroupsCfg[] =
 {
-    /**< @brief Group0 -- Logical Unit Id 0 -- Hardware Unit ADC0 */
     {
-        /**< @brief Index of group */
         0U, /* GroupId */
-        /**< @brief ADC Logical Unit Id that the group belongs to */
         (uint8)0, /* UnitId */
-        /**< @brief Access mode */
         ADC_ACCESS_MODE_SINGLE, /* AccessMode */
-        /**< @brief Conversion mode */
-        ADC_CONV_MODE_CONTINUOUS, /* Mode */  // 使用连续转换方式
-        /**< @brief Conversion type */
-        ADC_NORMAL_CONV, /* Type */ // 可选择正常转换或注入转换
-#if (ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE)
-        /**< @brief Priority configured */
-        (Adc_GroupPriorityType)ADC_GROUP_PRIORITY(0), /* Priority */
-#endif /* (ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE) */
-        /**< @brief Trigger source configured */
-        ADC_TRIGG_SRC_SW, /* TriggerSource */  // 软件触发
-#if (STD_ON == ADC_HW_TRIGGER_API)
-        /**< @brief Hardware trigger source for the group */
-        0U, /* HwTriggerSource */
-#endif /* (STD_ON == ADC_HW_TRIGGER_API) */
-#if (STD_ON == ADC_GRP_NOTIF_CAPABILITY)
-        /**< @brief Notification function */
-        Adc_TestNormal_Notification_0, /* Notification */ // 转换完成通知函数
-#endif /* (STD_ON == ADC_GRP_NOTIF_CAPABILITY) */
-    ............
-        /**< @brief Enables or Disables the ADC and DMA interrupts */
-        (uint8)(STD_ON), /* AdcWithoutInterrupt */  // STD_ON：非中断方式；STD_OFF：中断方式
-#if (ADC_ENABLE_LIMIT_CHECK == STD_ON)
-        /**< @brief Enables or disables the usage of limit checking for an ADC group. */
-        (boolean)FALSE, /* AdcGroupLimitcheck */
-#endif /* (STD_ON == ADC_ENABLE_LIMIT_CHECK) */
+        ADC_CONV_MODE_CONTINUOUS, /* Mode */
+        ADC_NORMAL_CONV, /* Type */
+        ADC_TRIGG_SRC_SW, /* TriggerSource */
+        Adc_TestNormal_Notification_0, /* Notification，由 sample 提供，当前不会被调用 */
+        // ...
+        (uint8)(STD_ON), /* AdcWithoutInterrupt */
         { { 0x3FFFU } }, /* AssignedChannelMask */
-#if (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF)
-        &AdcLldGroupConfig_0 /* AdcLldGroupConfigPtr */
-#endif /* (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF) */
     }
 };
 ```
 </DocScope>
-
 <DocScope products="RDK S600">
-编辑 `Config/McalCdd/gen_s600_md_mcu1/Adc/src/Adc_PBcfg.c`：
+S600 的板级配置（`Config/McalCdd/gen_s600_md_mcu1/Adc/src/Adc_PBcfg.c`）中两个转换组的 `Mode` 均为单次，由驱动在每次读取后重启：
 
 ```c
 static const Adc_GroupCfg Adc_GroupsCfg[] =
 {
-    /**< @brief Group0 -- Logical Unit Id 0 -- Hardware Unit ADC0 */
     {
-        /**< @brief Index of group */
         0U, /* GroupId */
-        /**< @brief ADC Logical Unit Id that the group belongs to */
         (uint8)0, /* UnitId */
-        /**< @brief Access mode */
         ADC_ACCESS_MODE_SINGLE, /* AccessMode */
-        /**< @brief Conversion mode */
-        ADC_CONV_MODE_CONTINUOUS, /* Mode */  // 使用连续转换方式
-        /**< @brief Conversion type */
-        ADC_NORMAL_CONV, /* Type */ // S600 仅支持正常转换
-#if (ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE)
-        /**< @brief Priority configured */
-        (Adc_GroupPriorityType)ADC_GROUP_PRIORITY(0), /* Priority */
-#endif /* (ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE) */
-        /**< @brief Trigger source configured */
-        ADC_TRIGG_SRC_SW, /* TriggerSource */  // 软件触发
-    ............
-        /**< @brief Enables or Disables the ADC and DMA interrupts */
-        (uint8)(STD_ON), /* AdcWithoutInterrupt */  // STD_ON：非中断方式；STD_OFF：中断方式
-#if (ADC_ENABLE_LIMIT_CHECK == STD_ON)
-        /**< @brief Enables or disables the usage of limit checking for an ADC group. */
-        (boolean)FALSE, /* AdcGroupLimitcheck */
-#endif /* (STD_ON == ADC_ENABLE_LIMIT_CHECK) */
+        ADC_CONV_MODE_ONESHOT, /* Mode */
+        ADC_NORMAL_CONV, /* Type */
+        ADC_TRIGG_SRC_SW, /* TriggerSource */
+        // ...
+        (uint8)(STD_ON), /* AdcWithoutInterrupt */
         { { 0xFFU } }, /* AssignedChannelMask */
-#if (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF)
-        &AdcLldGroupConfig_0 /* AdcLldGroupConfigPtr */
-#endif /* (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF) */
+    },
+    {
+        1U, /* GroupId */
+        (uint8)1, /* UnitId */
+        // ...
     }
 };
 ```
@@ -371,37 +370,17 @@ static const Adc_GroupCfg Adc_GroupsCfg[] =
 
 #### 使用示例
 
-- 语法
+step1：启动连续采集
 
 <DocScope products="RDK S100">
-```bash
-Adc_TestNormal start          # 启动连续采集
-Adc_TestNormal read [irq|noirq]   # 读取采集结果，irq/noirq 选择是否走中断方式读取
-Adc_TestNormal stop           # 停止连续采集
-```
-</DocScope>
-<DocScope products="RDK S600">
-```bash
-Adc_TestNormal           # 无参数：依次执行 启动 → 读取 → 停止 的完整流程
-Adc_TestNormal start     # 启动连续采集
-Adc_TestNormal read      # 读取采集结果（需先执行 start）
-Adc_TestNormal stop      # 停止连续采集
-```
-</DocScope>
 
-:::tip
-注意将 `Adc_GroupsCfg` 中的 `AdcWithoutInterrupt` 字段配置为 `STD_ON`。
-:::
-
-step1：启动 ADC 连续采集
-
-<DocScope products="RDK S100">
 ```bash
 D-Robotics:/$ Adc_TestNormal start
 [0549.078616 0]Adc test running...
 ```
 </DocScope>
 <DocScope products="RDK S600">
+
 ```bash
 D-Robotics:/$ Adc_TestNormal start
 [085362.080136 0]AdcBank8Value:0x4088858e, AdcBank9Value:0x81880404
@@ -418,71 +397,72 @@ D-Robotics:/$ Adc_TestNormal start
 
 step2：读取采集结果
 
+`read` 的输出格式与 `Adc_Test` 一致，外层用 `#` 和 `=` 分隔线包住。不带参数执行 `Adc_TestNormal` 时也会走一遍相同的读取流程。
+
 <DocScope products="RDK S100">
-S100 的读取命令带可选参数 `irq`/`noirq`，用于选择是否走中断方式读取：
 
 ```bash
-D-Robotics:/$ Adc_TestNormal read noirq
-[0913.626655 0]not use irq
+D-Robotics:/$ Adc_TestNormal read
 [0913.626802 0]##############################
-[0913.627303 0] ResultBuffer0[0]: 1089 : 478 mv
-[0913.627835 0] ResultBuffer0[1]: 2332 : 1025 mv
-[0913.628377 0] ResultBuffer0[2]: 1720 : 756 mv
-[0913.628909 0] ResultBuffer0[3]: 1689 : 742 mv
-[0913.629440 0] ResultBuffer0[4]: 1087 : 477 mv
-[0913.629972 0] ResultBuffer0[5]: 1114 : 489 mv
-[0913.630504 0] ResultBuffer0[6]: 1138 : 500 mv
-[0913.631035 0] ResultBuffer0[7]: 1161 : 510 mv
-[0913.631567 0] ResultBuffer0[8]: 1178 : 517 mv
-[0913.632099 0] ResultBuffer0[9]: 1195 : 525 mv
-[0913.632630 0] ResultBuffer0[10]: 1213 : 533 mv
-[0913.633173 0] ResultBuffer0[11]: 1229 : 540 mv
-[0913.633715 0] ResultBuffer0[12]: 1240 : 545 mv
-[0913.634258 0] ResultBuffer0[13]: 1253 : 550 mv
-[0913.634800 0]==============================
-
+[0913.627303 0]ADC[0] channel[0]: raw=1089 mv=478
+[0913.627835 0]ADC[0] channel[1]: raw=2332 mv=1025
+[0913.628377 0]ADC[0] channel[2]: raw=1720 mv=756
+[0913.628937 0]ADC[0] channel[3]: raw=1689 mv=742
+[0913.629440 0]ADC[0] channel[4]: raw=1087 mv=477
+[0913.629994 0]ADC[0] channel[5]: raw=1114 mv=489
+[0913.630540 0]ADC[0] channel[6]: raw=1138 mv=500
+[0913.631086 0]ADC[0] channel[7]: raw=1161 mv=510
+[0913.631632 0]ADC[0] channel[8]: raw=1178 mv=517
+[0913.632178 0]ADC[0] channel[9]: raw=1195 mv=525
+[0913.632724 0]ADC[0] channel[10]: raw=1213 mv=533
+[0913.633270 0]ADC[0] channel[11]: raw=1229 mv=540
+[0913.633816 0]ADC[0] channel[12]: raw=1240 mv=545
+[0913.634362 0]ADC[0] channel[13]: raw=1253 mv=550
+[0913.634802 0]==============================
 ```
 </DocScope>
 <DocScope products="RDK S600">
+
 ```bash
 D-Robotics:/$ Adc_TestNormal read
 [085382.593168 0]##############################
-[085382.593191 0]ADC0 channel: 0, sample: 1264 -> 555 mv
-[085382.593637 0]ADC0 channel: 1, sample: 788 -> 346 mv
-[085382.594256 0]ADC0 channel: 2, sample: 817 -> 359 mv
-[085382.594874 0]ADC0 channel: 3, sample: 776 -> 341 mv
-[085382.595493 0]ADC0 channel: 4, sample: 796 -> 349 mv
-[085382.596111 0]ADC0 channel: 5, sample: 818 -> 359 mv
-[085382.596730 0]ADC0 channel: 6, sample: 796 -> 349 mv
-[085382.597348 0]ADC0 channel: 7, sample: 801 -> 352 mv
-[085382.597967 0]ADC1 channel: 0, sample: 1789 -> 786 mv
-[085382.598596 0]ADC1 channel: 1, sample: 1779 -> 781 mv
-[085382.599225 0]ADC1 channel: 2, sample: 1768 -> 777 mv
-[085382.599854 0]ADC1 channel: 3, sample: 1758 -> 772 mv
-[085382.600484 0]ADC1 channel: 4, sample: 1751 -> 769 mv
-[085382.601113 0]ADC1 channel: 5, sample: 1745 -> 767 mv
-[085382.601742 0]ADC1 channel: 6, sample: 1740 -> 764 mv
-[085382.602372 0]ADC1 channel: 7, sample: 1735 -> 762 mv
-[085382.603001 0]==============================
-
+[085382.593240 0]ADC[0] channel[0]: raw=1264 mv=555
+[085382.593440 0]ADC[0] channel[1]: raw=788 mv=346
+[085382.593640 0]ADC[0] channel[2]: raw=817 mv=359
+[085382.593840 0]ADC[0] channel[3]: raw=776 mv=341
+[085382.594040 0]ADC[0] channel[4]: raw=796 mv=349
+[085382.594240 0]ADC[0] channel[5]: raw=818 mv=359
+[085382.594440 0]ADC[0] channel[6]: raw=796 mv=349
+[085382.594640 0]ADC[0] channel[7]: raw=801 mv=352
+[085382.594840 0]ADC[1] channel[0]: raw=1789 mv=786
+[085382.595040 0]ADC[1] channel[1]: raw=1779 mv=781
+[085382.595240 0]ADC[1] channel[2]: raw=1768 mv=777
+[085382.595440 0]ADC[1] channel[3]: raw=1758 mv=772
+[085382.595640 0]ADC[1] channel[4]: raw=1751 mv=769
+[085382.595840 0]ADC[1] channel[5]: raw=1745 mv=767
+[085382.596040 0]ADC[1] channel[6]: raw=1740 mv=764
+[085382.596240 0]ADC[1] channel[7]: raw=1735 mv=762
+[085382.596440 0]==============================
 ```
 </DocScope>
 
-step3：停止 ADC 连续采集
+step3：停止连续采集
 
-<DocScope products="RDK S100">
-```bash
-D-Robotics:/$ Adc_TestNormal stop
-[0604.487186 0]Adc test exit.
-```
-</DocScope>
-<DocScope products="RDK S600">
 ```bash
 D-Robotics:/$ Adc_TestNormal stop
 [085396.352902 0]Adc test exit.
 ```
-</DocScope>
 
+stop 之后再执行 `read`：
+
+```bash
+D-Robotics:/$ Adc_TestNormal read
+[085396.352902 0]Error: Adc is not running!
+[085396.353002 0]Usage: Adc_TestNormal                 start, read once, stop
+[085396.353102 0]       Adc_TestNormal start           start continuous conversion
+[085396.353202 0]       Adc_TestNormal read            read all groups (polling)
+[085396.353302 0]       Adc_TestNormal stop            stop and de-init
+```
 
 ## 应用程序接口
 
