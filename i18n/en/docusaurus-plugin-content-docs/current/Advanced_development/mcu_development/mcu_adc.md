@@ -114,222 +114,323 @@ The codebase actually contains two ADC drivers, with the following differences:
 | `Config/McalCdd/gen_xxxx/Adc/inc/Adc_PBcfg.h` | Defines board-level peripheral configuration parameters (such as channels and sampling rate). |
 | `Config/McalCdd/gen_xxxx/Adc/inc/Adc_Cfg.h` | Provides general configuration macros or default configuration parameters (such as maximum channel count and interrupt priority). |
 | `Config/McalCdd/gen_xxx/Adc/src/Adc_PBcfg.c` | Implements board-level configuration data (such as channel mapping and hardware parameters). |
-| `samples/Adc/xxx/src/Adc_Cmd.c` | Sample code for ADC software-triggered single sampling via `Adc_Private`; can be used directly in simple scenarios. |
-| `samples/Adc/S100/src/Adc_SoftTrigerContinuous.c` | S100-specific sample code for ADC software-triggered continuous sampling via standard functions; suitable for complex scenarios. |
-| `samples/Adc/S600/src/Adc_Test.c` | S600-specific sample code implemented with standard ADC functions; suitable for complex scenarios; continuous sampling can be enabled by modifying `Adc_PBcfg.h`. |
+| `samples/Adc/src/Adc_Cmd.c` | Sample code for ADC software-triggered single sampling via `Adc_Private`; shared by S100 and S600, can be used directly in simple scenarios. |
+| `samples/Adc/src/Adc_SoftTrigerContinuous.c` | Sample code for ADC software-triggered continuous sampling via standard functions; shared by S100 and S600, suitable for complex scenarios. Platform-specific behavior (notification vs. polling read, group counts) is selected at build time by the target adaptation macros (`S100_SIP_B_ADAPTATION` / `MATRIX6P_*_ADAPTATION`). |
 
 ## Application Sample
 
+Both platforms share one set of sample sources. Command syntax and output format are identical; the number of instances, channels and conversion groups comes from the board configuration (`Adc_Cfg.h` / `Adc_PBcfg.c`), so no platform switch is needed on the command line.
 
+- Single-shot sampling `Adc_Test`: based on the private ADC driver (`Adc_Private`). Each call reads one channel, initializing the driver before the read and de-initializing it afterwards.
+- Continuous sampling `Adc_TestNormal`: based on the standard ADC driver (`Adc.c`). After start, every conversion group converts repeatedly; results are fetched by polling `Adc_ReadGroup()`.
 
-<DocScope products="RDK S100">
+### Single-Shot Sampling Adc_Test
 
-### ADC Software-Triggered Single Conversion Application
+#### Command Syntax
 
-The `AdcTest` application performs ADC single-sampling tests on the device. Implemented via `Adc_Private`, it can read ADC values from a specific channel or multiple channels and display the results in both raw values and millivolt (mV) format.
+```bash
+Adc_Test                        # scan every channel of every instance
+Adc_Test <instance> <channel>   # read one channel of one instance
+```
 
+| Parameter | Range | Description |
+|---|---|---|
+| `instance` | `0` ～ `number of instances - 1` | ADC hardware instance. S100 has one instance and only accepts `0`; S600 has two and accepts `0` or `1` |
+| `channel` | `0` ～ `number of channels - 1`, or `15` | ADC channel. S100 accepts `0` ～ `13`, S600 accepts `0` ～ `7`; `15` is the self-test channel on both platforms |
+
+Both parameters must be given together or omitted together. If only one is given, or a value is out of range, the command prints its usage and returns an error without sampling.
+
+The upper bounds come from configuration macros: instance count from `ADC_MAX_COUNT` (`McalCdd/Common/Register/inc/Adc_Register.h`), channel count from `ADC_CFGSET_GROUP_0_CHANNELS` (`Config/McalCdd/gen_xxxx/Adc/inc/Adc_Cfg.h`).
+
+#### Output Format
+
+One line per sampled channel:
+
+```text
+ADC[<instance>] channel[<channel>]: raw=<raw> mv=<mv>
+```
+
+`raw` is the 12-bit conversion value; `mv = raw * 1800 / 4095`, in mV.
+
+On S100, Channel 0 ～ 2 are wired to the board-ID resistor ladders on the expansion board. After each of these three sampling lines one extra line with a 4-bit code is printed:
+
+| Channel | Meaning | Example |
+|---|---|---|
+| Channel 0 | Board ID, most significant part | `BoardIdMsb code=6` |
+| Channel 1 | Board ID, least significant part | `BoardIdLsb code=10` |
+| Channel 2 | DDR type | `DdrType code=8` |
+
+If the sampled value falls into a gap of the code table, `code=255` is printed. S600 has no such circuitry and prints no code lines.
 
 #### Usage Example
 
+<DocScope products="RDK S100">
 
-- Syntax
-
-```bash
-AdcTest [ADC channel]
-```
-
-ADC channel (optional): The specific ADC channel to read. If not provided, the command reads multiple channels.
-
-- Example
-
-Read the ADC value of channel 1:
-```bash
-D-Robotics:/$ Adc_Test 1
-[01513.529013 0]---Adc_PrivateApiTest start---!
-[01513.529588 0]Usage: Adc_Test [instance] [ch_num]
-[01513.530162 0]    Adc_Test (scan all channels)
-```
-
-
-Read ADC values of all channels:
+Scan all channels (1 instance × 14 channels):
 
 ```bash
 D-Robotics:/$ Adc_Test
-[038.836359 0]--------------Adc_PrivateApiTest start-----------!
-[038.852268 0]AdcCurrentValue [0]: 1117 -> 490 mv
-[038.852648 0]BoradIdMsb code: 6!
-[038.853028 0]
-[038.853212 0]AdcCurrentValue [1]: 2393 -> 1051 mv
-[038.854451 0]BoradIdLsb code: 10!
-[038.854842 0]
-[038.855026 0]AdcCurrentValue [2]: 1754 -> 770 mv
-[038.856320 0]DDR TYPE code: 8!
-[038.856634 0]
-[038.856819 0]AdcCurrentValue [3]: 1725 -> 758 mv
-[038.858210 0]
-[038.858306 0]AdcCurrentValue [4]: 630 -> 276 mv
-[038.858760 0]
-[038.858945 0]AdcCurrentValue [5]: 2515 -> 1105 mv
-[038.860273 0]
-[038.860391 0]AdcCurrentValue [6]: 2492 -> 1095 mv
-[038.860925 0]
-[038.861109 0]AdcCurrentValue [7]: 2156 -> 947 mv
-[038.862341 0]
-[038.862525 0]AdcCurrentValue [8]: 2163 -> 950 mv
-[038.863067 0]
-[038.863252 0]AdcCurrentValue [9]: 2161 -> 949 mv
-[038.864483 0]
-[038.864667 0]AdcCurrentValue [10]: 2169 -> 953 mv
-[038.865220 0]
-[038.866262 0]AdcCurrentValue [11]: 2223 -> 977 mv
-[038.866665 0]
-[038.866850 0]AdcCurrentValue [12]: 1837 -> 807 mv
-[038.868234 0]
-[038.868331 0]AdcCurrentValue [13]: 2101 -> 923 mv
-[038.868825 0]
-[038.868999 0]PASS.
-[038.869226 0]--------------Adc_PrivateApiTest end!-----------
+[0521.273588 0]--------------Adc_PrivateApiTest start-----------
+[0521.274154 0]ADC0x9
+[0521.289699 0]ADC[0] channel[0]: raw=1115 mv=490
+[0521.290302 0]BoardIdMsb code=6
+[0521.290885 0]ADC[0] channel[1]: raw=2392 mv=1051
+[0521.291658 0]BoardIdLsb code=10
+[0521.292252 0]ADC[0] channel[2]: raw=1752 mv=770
+[0521.293014 0]DdrType code=8
+[0521.293576 0]ADC[0] channel[3]: raw=1717 mv=754
+[0521.294531 0]ADC[0] channel[4]: raw=1102 mv=484
+[0521.295486 0]ADC[0] channel[5]: raw=2086 mv=916
+[0521.296440 0]ADC[0] channel[6]: raw=2138 mv=939
+[0521.297395 0]ADC[0] channel[7]: raw=2031 mv=892
+[0521.298350 0]ADC[0] channel[8]: raw=2138 mv=939
+[0521.299305 0]ADC[0] channel[9]: raw=2148 mv=944
+[0521.300260 0]ADC[0] channel[10]: raw=2121 mv=932
+[0521.301225 0]ADC[0] channel[11]: raw=2159 mv=949
+[0521.302191 0]ADC[0] channel[12]: raw=2038 mv=895
+[0521.303157 0]ADC[0] channel[13]: raw=2139 mv=940
+[0521.304112 0]PASS.
+[0521.304351 0]--------------Adc_PrivateApiTest end!-----------
+```
 
+Read the self-test channel:
+
+```bash
+D-Robotics:/$ Adc_Test 0 15
+[0521.273588 0]--------------Adc_PrivateApiTest start-----------
+[0521.274154 0]ADC[0] channel[15]: raw=0 mv=0
+[0521.274351 0]PASS.
+[0521.274500 0]--------------Adc_PrivateApiTest end!-----------
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-### ADC Private API Test
-
-The private API is a oneshot API used to test the ADC driver.
-
-#### Usage Example
-
-
-- Syntax
+Scan all channels (2 instances × 8 channels):
 
 ```bash
-Adc_Test [instance] [ch_num]
+D-Robotics:/$ Adc_Test
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675300 0]ADC[0] channel[0]: raw=2478 mv=1089
+[085232.675500 0]ADC[0] channel[1]: raw=590 mv=259
+[085232.675700 0]ADC[0] channel[2]: raw=1046 mv=459
+[085232.675900 0]ADC[0] channel[3]: raw=776 mv=341
+[085232.676100 0]ADC[0] channel[4]: raw=796 mv=349
+[085232.676300 0]ADC[0] channel[5]: raw=818 mv=359
+[085232.676500 0]ADC[0] channel[6]: raw=796 mv=349
+[085232.676700 0]ADC[0] channel[7]: raw=801 mv=352
+[085232.676900 0]ADC[1] channel[0]: raw=1789 mv=786
+[085232.677100 0]ADC[1] channel[1]: raw=1779 mv=781
+[085232.677300 0]ADC[1] channel[2]: raw=1768 mv=777
+[085232.677500 0]ADC[1] channel[3]: raw=1758 mv=772
+[085232.677700 0]ADC[1] channel[4]: raw=1751 mv=769
+[085232.677900 0]ADC[1] channel[5]: raw=1745 mv=767
+[085232.678100 0]ADC[1] channel[6]: raw=1740 mv=764
+[085232.678300 0]ADC[1] channel[7]: raw=1735 mv=762
+[085232.678500 0]PASS.
+[085232.678700 0]--------------Adc_PrivateApiTest end!-----------
 ```
 
-**instance:** ADC instance number (required)
-**ch_num:** ADC channel number (required)
-
-
-- Example
+Read a single channel:
 
 ```bash
-# Test channel 0
-D-Robotics:/$ Adc_Test 0 0
-Adc[0] channel[0] adcvalue:1117 voltage:490mv
-
-# Test channel 1
-D-Robotics:/$ Adc_Test 0 1
-Adc[0] channel[1] adcvalue:2393 voltage:1051mv
-
-# Test channel 2
-D-Robotics:/$ Adc_Test 0 2
-Adc[0] channel[2] adcvalue:1500 voltage:659mv
+D-Robotics:/$ Adc_Test 1 7
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675258 0]ADC[1] channel[7]: raw=1735 mv=762
+[085232.675458 0]PASS.
+[085232.675608 0]--------------Adc_PrivateApiTest end!-----------
 ```
-
 
 </DocScope>
 
-### ADC Software-Triggered Continuous Conversion Application
+Output for invalid parameters (identical on both platforms; S600 with a non-existent instance 2 shown):
 
-The ADC software-triggered continuous sampling application is implemented based on the standard ADC driver. It automatically repeats conversions and starts the next conversion immediately after one completes, without additional triggers. It is suitable for scenarios that require continuous signal monitoring, but power consumption is relatively higher due to continuous operation.
+```bash
+D-Robotics:/$ Adc_Test 2 0
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675158 0]ERROR: invalid instance 2 or channel 0 (instance < 2, channel < 8 or == 15)
+[085232.675258 0]FAIL.
+[085232.675358 0]--------------Adc_PrivateApiTest end!-----------
 
+D-Robotics:/$ Adc_Test 1
+[085232.675058 0]--------------Adc_PrivateApiTest start-----------
+[085232.675158 0]Usage: Adc_Test <instance> <channel>
+[085232.675258 0]       instance: 0 ~ 1
+[085232.675358 0]       channel : 0 ~ 7, or 15 for self-test channel
+[085232.675458 0]       Adc_Test                  scan all channels of all instances
+[085232.675558 0]--------------Adc_PrivateApiTest end!-----------
+```
+
+### Continuous Sampling Adc_TestNormal
+
+#### Command Syntax
+
+```bash
+Adc_TestNormal             # start, read once, stop (full sequence)
+Adc_TestNormal start       # start continuous conversion of all groups
+Adc_TestNormal read        # read the current results of all groups (requires start)
+Adc_TestNormal stop        # stop conversion and de-initialize (requires start)
+```
+
+`read` may be issued repeatedly after `start`; each call waits for the current conversion round to finish and fetches all channels. Running `read` or `stop` before `start`, running `start` twice, or passing an unknown argument prints the usage and returns an error.
+
+Conversion groups and their channel sets are fixed by the board configuration; the command takes no channel argument:
+
+| Platform | Groups | Channels per group | Configuration file |
+|---|---|---|---|
+| S100 | 1 (`AdcGroup_0`, ADC0) | Channel 0 ～ 13 | `Config/McalCdd/gen_s100_sip_B_mcu1/Adc/src/Adc_PBcfg.c` |
+| S600 | 2 (`AdcGroup_0` on ADC0, `AdcGroup_1` on ADC1) | Channel 0 ～ 7 | `Config/McalCdd/gen_s600_md_mcu1/Adc/src/Adc_PBcfg.c` |
 
 #### Key Configuration
+
+The `Mode` field of each group in `Adc_GroupsCfg[]` selects how the group repeats: S100 uses `ADC_CONV_MODE_CONTINUOUS`; S600 uses `ADC_CONV_MODE_ONESHOT`, and in non-interrupt mode the driver restarts a round on every read, which behaves the same. Keep `AdcWithoutInterrupt` at `STD_ON`.
+
+:::note
+`read` fetches data only by polling `Adc_ReadGroup()` and does not depend on interrupts. The ADC normal-conversion-end interrupt is not routed in the current S100 or S600 MCU1 firmware (`ADC_UNIT_x_NORMAL_ISR_USED` is undefined and the vector table has no entry), so there is no notification-based read path.
+:::
+
+<DocScope products="RDK S100">
+Key fields of `Adc_GroupsCfg[0]` in `Config/McalCdd/gen_s100_sip_B_mcu1/Adc/src/Adc_PBcfg.c`:
+
 ```c
-// McalCdd/gen_xxxx/Adc/src/Adc_PBcfg.c
 static const Adc_GroupCfg Adc_GroupsCfg[] =
 {
-    /**< @brief Group0 -- Logical Unit Id 0 -- Hardware Unit ADC0 */
     {
-        /**< @brief Index of group */
         0U, /* GroupId */
-        /**< @brief ADC Logical Unit Id that the group belongs to */
         (uint8)0, /* UnitId */
-        /**< @brief Access mode */
         ADC_ACCESS_MODE_SINGLE, /* AccessMode */
-        /**< @brief Conversion mode */
-        ADC_CONV_MODE_CONTINUOUS, /* Mode */  // Use continuous conversion mode
-        /**< @brief Conversion type */
-        ADC_NORMAL_CONV, /* Type */ // Normal conversion or inject conversion can be selected
-#if (ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE)
-        /**< @brief Priority configured */
-        (Adc_GroupPriorityType)ADC_GROUP_PRIORITY(0), /* Priority */
-#endif /* ADC_PRIORITY_IMPLEMENTATION != ADC_PRIORITY_NONE */
-        /**< @brief Trigger source configured */
-        ADC_TRIGG_SRC_SW, /* TriggerSource */  // Software trigger
-#if (STD_ON == ADC_HW_TRIGGER_API)
-        /**< @brief Hardware trigger source for the group */
-        0U, /* HwTriggerSource */
-#endif /* (STD_ON == ADC_HW_TRIGGER_API) */
-#if (STD_ON == ADC_GRP_NOTIF_CAPABILITY)
-        /**< @brief Notification function */
-        Adc_TestNormal_Notification_0, /* Notification */ // Notification function to notify upper-layer applications that conversion is complete
-#endif /* (STD_ON == ADC_GRP_NOTIF_CAPABILITY) */
-    ............
-        /**< @brief Enables or Disables the ADC and DMA interrupts */
-        (uint8)(STD_ON), /* AdcWithoutInterrupt */  // STD_ON: non-interrupt mode; STD_OFF: interrupt mode; S100 uses non-interrupt mode by default
-#if (ADC_ENABLE_LIMIT_CHECK == STD_ON)
-        /**< @brief Enables or disables the usage of limit checking for an ADC group. */
-        (boolean)FALSE, /* AdcGroupLimitcheck */
-#endif /* (STD_ON == ADC_ENABLE_LIMIT_CHECK) */
+        ADC_CONV_MODE_CONTINUOUS, /* Mode */
+        ADC_NORMAL_CONV, /* Type */
+        ADC_TRIGG_SRC_SW, /* TriggerSource */
+        Adc_TestNormal_Notification_0, /* Notification, provided by the sample, never invoked */
+        // ...
+        (uint8)(STD_ON), /* AdcWithoutInterrupt */
         { { 0x3FFFU } }, /* AssignedChannelMask */
-#if (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF)
-        &AdcLldGroupConfig_0 /* AdcLldGroupConfigPtr */
-#endif /* (ADC_SET_ADC_CONV_TIME_ONCE == STD_OFF) */
     }
 };
 ```
+</DocScope>
+<DocScope products="RDK S600">
+Both groups in `Config/McalCdd/gen_s600_md_mcu1/Adc/src/Adc_PBcfg.c` are single-shot; the driver restarts them on every read:
+
+```c
+static const Adc_GroupCfg Adc_GroupsCfg[] =
+{
+    {
+        0U, /* GroupId */
+        (uint8)0, /* UnitId */
+        ADC_ACCESS_MODE_SINGLE, /* AccessMode */
+        ADC_CONV_MODE_ONESHOT, /* Mode */
+        ADC_NORMAL_CONV, /* Type */
+        ADC_TRIGG_SRC_SW, /* TriggerSource */
+        // ...
+        (uint8)(STD_ON), /* AdcWithoutInterrupt */
+        { { 0xFFU } }, /* AssignedChannelMask */
+    },
+    {
+        1U, /* GroupId */
+        (uint8)1, /* UnitId */
+        // ...
+    }
+};
+```
+</DocScope>
 
 #### Usage Example
 
-- Syntax
+Step 1: start continuous acquisition
 
-```text
-Adc_TestNormal [Action]
-```
+<DocScope products="RDK S100">
 
-:::tip
-Make sure the `AdcWithoutInterrupt` field in `Adc_GroupsCfg` is configured as `STD_ON`. The example below uses S600.
-:::
-
-Step 1: Start ADC continuous acquisition
-```text
+```bash
 D-Robotics:/$ Adc_TestNormal start
-[053.313330 0]Adc test running...
+[0549.078616 0]Adc test running...
+```
+</DocScope>
+<DocScope products="RDK S600">
+
+```bash
+D-Robotics:/$ Adc_TestNormal start
+[085362.080136 0]AdcBank8Value:0x4088858e, AdcBank9Value:0x81880404
+[085362.080198 0]Adc0EnableFlag:0x1, Adc1EnableFlag:0x1
+[085362.080816 0]Adc0 CTRL_TOP_CTRL1:0x8
+[085362.097187 0]AdcBank8Value:0x4088858e, AdcBank9Value:0x81880404
+[085362.097249 0]Adc0EnableFlag:0x1, Adc1EnableFlag:0x1
+[085362.097867 0]Adc1 CTRL_TOP_CTRL1:0x8
+[085362.120057 0]Adc test running...
 ```
 
-Step 2: Read acquisition results
-```text
+Starting prints the eFuse calibration data of both ADCs (`AdcBank8Value`/`AdcBank9Value` are the source data; `Adc0/Adc1 CTRL_TOP_CTRL1` are the values written to the registers).
+</DocScope>
+
+Step 2: read the results
+
+`read` prints one line per channel in the same format as `Adc_Test`, wrapped in `#` and `=` separator lines. Running `Adc_TestNormal` without arguments goes through the same read once.
+
+<DocScope products="RDK S100">
+
+```bash
 D-Robotics:/$ Adc_TestNormal read
-[058.068598 0]##############################
-[058.069085 0]ADC0 channel: 0, sample: 2466 -> 1083 mv
-[058.069692 0]ADC0 channel: 1, sample: 595 -> 261 mv
-[058.070278 0]ADC0 channel: 2, sample: 585 -> 257 mv
-[058.070864 0]ADC0 channel: 3, sample: 120 -> 52 mv
-[058.071439 0]ADC0 channel: 4, sample: 574 -> 252 mv
-[058.072025 0]ADC0 channel: 5, sample: 591 -> 259 mv
-[058.072630 0]ADC0 channel: 6, sample: 596 -> 261 mv
-[058.073216 0]ADC0 channel: 7, sample: 671 -> 294 mv
-[058.073802 0]ADC1 channel: 0, sample: 1997 -> 877 mv
-[058.074398 0]ADC1 channel: 1, sample: 1955 -> 859 mv
-[058.074997 0]ADC1 channel: 2, sample: 112 -> 49 mv
-[058.075572 0]ADC1 channel: 3, sample: 214 -> 94 mv
-[058.076147 0]ADC1 channel: 4, sample: 384 -> 168 mv
-[058.076739 0]ADC1 channel: 5, sample: 504 -> 221 mv
-[058.077325 0]ADC1 channel: 6, sample: 612 -> 269 mv
-[058.077923 0]ADC1 channel: 7, sample: 695 -> 305 mv
-[058.078509 0]==============================
-
+[0913.626802 0]##############################
+[0913.627303 0]ADC[0] channel[0]: raw=1089 mv=478
+[0913.627835 0]ADC[0] channel[1]: raw=2332 mv=1025
+[0913.628377 0]ADC[0] channel[2]: raw=1720 mv=756
+[0913.628937 0]ADC[0] channel[3]: raw=1689 mv=742
+[0913.629440 0]ADC[0] channel[4]: raw=1087 mv=477
+[0913.629994 0]ADC[0] channel[5]: raw=1114 mv=489
+[0913.630540 0]ADC[0] channel[6]: raw=1138 mv=500
+[0913.631086 0]ADC[0] channel[7]: raw=1161 mv=510
+[0913.631632 0]ADC[0] channel[8]: raw=1178 mv=517
+[0913.632178 0]ADC[0] channel[9]: raw=1195 mv=525
+[0913.632724 0]ADC[0] channel[10]: raw=1213 mv=533
+[0913.633270 0]ADC[0] channel[11]: raw=1229 mv=540
+[0913.633816 0]ADC[0] channel[12]: raw=1240 mv=545
+[0913.634362 0]ADC[0] channel[13]: raw=1253 mv=550
+[0913.634802 0]==============================
 ```
+</DocScope>
+<DocScope products="RDK S600">
 
-Step 3: Stop ADC continuous acquisition
-```text
+```bash
+D-Robotics:/$ Adc_TestNormal read
+[085382.593168 0]##############################
+[085382.593240 0]ADC[0] channel[0]: raw=1264 mv=555
+[085382.593440 0]ADC[0] channel[1]: raw=788 mv=346
+[085382.593640 0]ADC[0] channel[2]: raw=817 mv=359
+[085382.593840 0]ADC[0] channel[3]: raw=776 mv=341
+[085382.594040 0]ADC[0] channel[4]: raw=796 mv=349
+[085382.594240 0]ADC[0] channel[5]: raw=818 mv=359
+[085382.594440 0]ADC[0] channel[6]: raw=796 mv=349
+[085382.594640 0]ADC[0] channel[7]: raw=801 mv=352
+[085382.594840 0]ADC[1] channel[0]: raw=1789 mv=786
+[085382.595040 0]ADC[1] channel[1]: raw=1779 mv=781
+[085382.595240 0]ADC[1] channel[2]: raw=1768 mv=777
+[085382.595440 0]ADC[1] channel[3]: raw=1758 mv=772
+[085382.595640 0]ADC[1] channel[4]: raw=1751 mv=769
+[085382.595840 0]ADC[1] channel[5]: raw=1745 mv=767
+[085382.596040 0]ADC[1] channel[6]: raw=1740 mv=764
+[085382.596240 0]ADC[1] channel[7]: raw=1735 mv=762
+[085382.596440 0]==============================
+```
+</DocScope>
+
+Step 3: stop continuous acquisition
+
+```bash
 D-Robotics:/$ Adc_TestNormal stop
-[096.167557 0]Adc test exit.
+[085396.352902 0]Adc test exit.
 ```
 
+`read` after `stop`:
+
+```bash
+D-Robotics:/$ Adc_TestNormal read
+[085396.352902 0]Error: Adc is not running!
+[085396.353002 0]Usage: Adc_TestNormal                 start, read once, stop
+[085396.353102 0]       Adc_TestNormal start           start continuous conversion
+[085396.353202 0]       Adc_TestNormal read            read all groups (polling)
+[085396.353302 0]       Adc_TestNormal stop            stop and de-init
+```
 
 ### Application Programming Interface
 

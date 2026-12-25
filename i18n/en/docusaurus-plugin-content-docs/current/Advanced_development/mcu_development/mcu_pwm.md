@@ -42,14 +42,14 @@ The S600 default configuration is as follows:
 
 
 - Each channel is independent and supports IRQ request and DMA request.
-- Supports configuration of two operating modes: general operating mode (PWM pulse output) and input capture mode.
+- Supports two operating modes: PWM pulse output and input capture. Input capture is implemented by the ICU (Input Capture Unit) module; the `Pwm` driver provides output functions only. For configuration and usage, see "PWM Input Capture" below.
 - Each channel has its own independent clock divider register.
 - All channels of each IP share one interrupt.
 - When the target edge or pulse type arrives, an interrupt or DMA request is triggered.
 - Supports DMA update of period and duty cycle.
 - Supports setting the period edge alignment mode, which can be set to edge-aligned or center-aligned.
 - Supports configuring the period and duty cycle for each PWM channel, subject to the following constraint:
-    - Period configuration granularity is clk_PWM, i.e., the PWM peripheral clock, with a maximum clock count value of 4294967295.
+    - Period configuration is in clk_PWM cycles (ticks), where clk_PWM is the PWM peripheral clock; the maximum count value is 4294967295.
 
 The IP configurations for S600 and S100 are as follows:
 
@@ -57,6 +57,42 @@ The IP configurations for S600 and S100 are as follows:
 |----------|-------------------|---------------------------|--------------------------|
 | S600     | 3                 | 12 Channels               | 36 Channels              |
 | S100     | 1                 | 12 Channels               | 12 Channels              |
+
+### PWM IP and Pin Signal Mapping
+
+S100 and S600 use the same numbering rule for PWM IPs and Port function numbers. Each PWM IP has 12 channels. The Port function number for a PWM channel is calculated as:
+
+```text
+PORT_FUNC_PWMn = PORT_FUNC_PWM0 + hwchid + hwipid * 12
+```
+
+`hwipid` is the PWM IP index and `hwchid` is the channel number within the IP (0-11). S600 has three PWM IPs (`hwipid` 0-2), and S100 has one (`hwipid=0`). For pin routing, see the [Port User Guide](mcu_port/user_manual.md); the PWM functions defined by the current SDK are listed in `McalCdd/Port/inc/Port_Func.h`.
+
+<DocScope products="RDK S600">
+
+The three S600 PWM IPs correspond to `hwipid` 0, 1, and 2. Each IP has 12 channels (`hwchid` 0-11); the pin signal groups are:
+
+| PWM IP | hwipid | Channel Range | Pin Signal Group |
+|---|---|---|---|
+| S600_PWM0 | 0 | 0-11 | `PWM0_IO` to `PWM11_IO` |
+| S600_PWM1 | 1 | 0-11 | `USS_PWM0` to `USS_PWM11` |
+| S600_PWM2 | 2 | 0-11 | `USS_PWM12` to `USS_PWM23` |
+
+For example, the `PWM10_IO` function of SPI13_MISO (MCU pin 21) corresponds to `PORT_FUNC_PWM10` (`hwipid=0`, `hwchid=10`); the `USS_PWM9` function of SPI4_MISO (MCU pin 44) corresponds to `PORT_FUNC_PWM21` (`hwipid=1`, `hwchid=9`). The S600 Port configuration (`Config/McalCdd/gen_s600_md/Port/src/Port_FuncCfg.c`) defines 36 pin-level PWM signals (`PWM0_IO` to `PWM11_IO`, `USS_PWM0` to `USS_PWM23`), one pin per channel.
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+S100 has only one PWM IP (`hwipid=0`); all 12 channels map to `PWM0_IO` to `PWM11_IO`:
+
+| PWM IP | hwipid | Channel Range | Pin Signal Group |
+|---|---|---|---|
+| S100_PWM0 | 0 | 0-11 | `PWM0_IO` to `PWM11_IO` |
+
+For example, `PWM0_IO` (MCU pin 86) corresponds to `PORT_FUNC_PWM0` (`hwipid=0`, `hwchid=0`); `PWM10_IO` (MCU pin 84) corresponds to `PORT_FUNC_PWM10` (`hwipid=0`, `hwchid=10`). The S100 provides 12 pin-level PWM signals, one pin per channel; for the channels brought out on the board, see the S100 channel table under Application Sample below.
+
+</DocScope>
 
 ## Software Driver
 
@@ -94,6 +130,8 @@ flowchart LR
 ## Important Configuration Instructions
 
 The configuration source file in the PWM driver is `Pwm_PBCfg.c`, which supports individual configuration for each channel. The drivers and configurations for S600 and S100 are compatible. The following uses S600 as an example.
+
+`Period` and `DutyCycle` in `Pwm_HwChannelConfig_PB` are written directly to the PWM channel registers in units of the channel counting-clock cycles (ticks). When `ClockRatio=0`, the counting clock is `clk_PWM`; after division it is `clk_PWM/(ClockRatio+1)`. `ClockRatio` ranges from 0 to 255, corresponding to division factors of 1 to 256. The `DutyCycle` argument of `Pwm_SetDutyCycle()` and `Pwm_SetPeriodAndDuty()` is a duty ratio from 0x0000 to 0x8000 (0%-100%); the driver converts it to the high-time tick value for the current period. Whether the period register value maps one-to-one to the counting period must be confirmed with R&D.
 
 1. `Pwm_HwChannelConfig_PB` contains the specific hardware configuration for PWM. Some configurations take effect immediately during PWM initialization.
 ```c
@@ -176,6 +214,11 @@ const Pwm_ConfigType Pwm_Config = {
 
 ## Application Sample
 
+- Period Calculation
+
+PWM period (time) = period register value × (`ClockRatio` + 1) / clock source frequency. `ClockRatio` defaults to 0 (no division).
+
+Example: with clock source frequency f and target period T, `ClockRatio=0` requires writing f × T (ticks).
 
 <DocScope products="RDK S100">
 
@@ -216,15 +259,11 @@ pwmtest 0 0 0x30d40 0x4000
 ```sh
 pwm_id: PWM hardware IP instance ID.
 <pwm_channel>: The PWM channel number to configure or stop.
-<period>: The period of the PWM signal.
+<period>: The period of the PWM signal, in PWM clock cycles (ticks).
 <duty_cycle>: The duty cycle of the PWM signal, must be in the range of 0x0000 (0%) to 0x8000 (100%).
 ```
 
-- Period Calculation
-
-PWM period = period register value / clock source frequency.
-
-Example: To output a wave with a period of 1000us, and the PWM clock source is 200MHz by default, write 200000000/1000=200000 (0x30d40) into the register.
+Example: To output a 1 kHz PWM (period 1000us) with the PWM clock source at 200MHz by default and `ClockRatio=0`, write 200000000/1000=200000 (0x30d40) into the register.
 
 
 ### Debug Sample
@@ -302,7 +341,7 @@ pwmtest stop <pwm_hwipid> <pwm_hwchid>
 **Parameter Description**  
 **pwm_hwipid:** PWM hardware IP instance ID (0 ~ 2)  
 **pwm_hwchid:** PWM hardware channel ID (0 ~ 11)  
-**period:** PWM signal period value, 32-bit value  
+**period:** PWM signal period value, in PWM clock cycles (ticks), 32-bit value  
 **duty_cycle:** PWM signal duty cycle, must be in the range of 0x0000 (0%) to 0x8000 (100%)
 
 For example, to set PWM0 channel4 with a period of 0x600000 and a duty cycle of 0x4000 (50%):
@@ -317,6 +356,7 @@ D-Robotics:/$ pwmtest stop 0x0 0x4
 INFO: Stopping PWM0-Ch0004
 ```
 
+The S600 PWM clock source frequency depends on the platform clock configuration and must be confirmed with R&D.
 
 ### Debug Sample
 
@@ -377,8 +417,64 @@ D-Robotics:/$ pwmdumpregs 0 4
 
 </DocScope>
 
+### PWM Input Capture
+
+The PWM hardware supports input capture. In the MCU SDK, the configuration and interfaces for input capture are in the ICU module; the `Pwm` driver provides only output functions. The ICU driver implements PWM channel capture on both S100 and S600; the main platform differences are the PWM IP, channel number, pin multiplexing, and interrupt.
+
+The basic flow is:
+
+1. Configure a PWM ICU channel in `Config/McalCdd/gen_xxx/Icu/src/Icu_PBCfg.c` for the corresponding platform. In `Pwm_Icu_ChannelConfigType`, set `HwIpId` to the PWM IP index and `HwChannelId` to the channel number within that IP; set both `Icu_Lld_ChannelConfigType.instanceNo` and `Pwm_Icu_IpConfigType.instanceNo` to the PWM IP index (the existing configurations use the same value as `HwIpId`), the former selects the IP instance at run time and the latter is used at initialization; `Icu_ChannelConfigType` binds the ICU logical channel to that PWM configuration.
+2. Register the interrupt handler for the corresponding PWM controller in the Target, and call `Icu_Lld_PwmXIsr()` in the handler.
+3. Multiplex the target pin to the corresponding PWM function through Port.
+4. Initialize ICU, start signal measurement, and read the edge count or period and duty-cycle measurement values for the channel's measurement mode. The ICU interface definitions are in `McalCdd/Icu/inc/Icu.h`; for general ICU configuration, see the [ICU Usage Guide](mcu_ICU.md).
+
+Three more conditions must be met in the configuration: `Icu_Lld_IpConfig_PB` must contain an entry with `InstanceMode = ICU_PWM_MODULE`, `PwmConfig = &Icu_Pwm_IpConfig_PB[0]`, and `Core_ID` matching the running core, because `Icu_Lld_Init` initializes only those entries (S100 MCU0 already has one; the S600 MCU1 configuration does not, so it must be added and `ICU_CONF_IPS_PB` increased accordingly); when a new ICU logical channel is added, increase `ICU_CONF_CHS_PB` (currently 2 for S600 MCU1 and 3 for S100 MCU0) and add an entry to `Icu_ChConfig_PB`, otherwise `Icu_Config.NumChannels` does not cover the new channel; the mode bits of `Icu_ChannelConfigType` must match the interfaces used: `Icu_EnableEdgeCount()` requires `Icu_ChannelMode` to include `ICU_MODE_EDGE_COUNTER`, `Icu_StartSignalMeasurement()` and `Icu_GetDutyCycleValues()` require it to include `ICU_MODE_SIGNAL_MEASUREMENT`, and the latter also requires `Icu_ChannelProperty` to include `ICU_DUTY_CYCLE`. In the current SDK, `ICU_DEV_ERROR_DETECT` is `STD_OFF` on all platforms, so these mode checks are not active and a mismatch does not raise an error.
+
+The period and duty cycle are computed in the PWM controller interrupt (`Icu_Lld_PwmXIsr()`). The current SDK does not connect that interrupt to the ICU driver, so step 2 must be completed first. The edge count `Icu_GetEdgeNumbers()` reads the `CAP_CNT` register directly and does not depend on the interrupt.
+
+`Icu_GetDutyCycleValues()` returns `PeriodTime` and `ActiveTime`, the captured count differences (ticks) of the period and the active-level time; converting them to time requires multiplying by the counting-clock period, and the conversion factor must be confirmed with R&D. Wait for the measurement to complete before reading; `PeriodTime` of 0 means a full period has not been measured yet. After a read, `PeriodTime` and `ActiveTime` are cleared, so wait for the next measurement to complete before reading again. `Icu_GetEdgeNumbers()` returns the edge count since the last `Icu_ResetEdgeCount()`.
+
+<DocScope products="RDK S600">
+
+The following is one set of example configuration values for S600 MCU1. The SDK does not preset them; configure them for the actual pin: PWM IP1 channel 9 (`HwIpId=1`, `HwChannelId=9`) and ICU logical channel 2, with `Icu_PBCfg.c` at `Config/McalCdd/gen_s600_md_mcu1/Icu/src/`; the interrupt is `Pwm_Generic1Isr`, whose handler calls `Icu_Lld_Pwm1Isr()`; pin multiplexing uses `PORT_FUNC_PWM21` (MCU pin 44). The call sequence after configuration is:
+
+```c
+Icu_DutyCycleType DutyCycleValues;
+
+Icu_Init(&Icu_Config);
+Icu_SetMode(ICU_MODE_NORMAL);
+Icu_EnableEdgeCount(2);                 /* ICU logical channel 2 */
+Port_SetFunctionPins(PORT_FUNC_PWM21);  /* PWM IP1 channel 9 */
+Icu_StartSignalMeasurement(2);
+
+Icu_GetEdgeNumbers(2);
+Icu_GetDutyCycleValues(2, &DutyCycleValues);
+```
+
+</DocScope>
+
+<DocScope products="RDK S100">
+
+S100 has only one PWM IP (`hwipid=0`). Taking the MCU0 configuration as an example, the following values are not preset in the SDK and must be configured for the actual pin: PWM IP0 channel 0 (`HwIpId=0`, `HwChannelId=0`) and a new ICU logical channel 3, with `Icu_PBCfg.c` at `Config/McalCdd/gen_s100_sip_B/Icu/src/` (MCU1 uses `Config/McalCdd/gen_s100_sip_B_mcu1/Icu/src/`, which contains GPIO channels only); the interrupt is `Pwm_Generic0Isr`, whose handler calls `Icu_Lld_Pwm0Isr()` (that ISR is currently an empty function in the S100 Target); pin multiplexing uses `PORT_FUNC_PWM0` (MCU pin 86 in the Port configuration). The existing configuration already uses ICU logical channels 0 and 1 (GPIO) and 2 (PWM0 channel 6, `ICU_MODE_EDGE_COUNTER`, used for fan speed feedback), so a new channel needs a new logical channel number. The call sequence after configuration is:
+
+```c
+Icu_DutyCycleType DutyCycleValues;
+
+Icu_Init(&Icu_Config);
+Icu_SetMode(ICU_MODE_NORMAL);
+Icu_EnableEdgeCount(3);                 /* new ICU logical channel 3 */
+Port_SetFunctionPins(PORT_FUNC_PWM0);   /* PWM IP0 channel 0 */
+Icu_StartSignalMeasurement(3);
+
+Icu_GetEdgeNumbers(3);
+Icu_GetDutyCycleValues(3, &DutyCycleValues);
+```
+
+</DocScope>
 
 ### Application Interface
+
+This section describes the output interfaces provided by the PWM driver. The PWM input capture interfaces belong to the ICU module; for configuration and usage, see "PWM Input Capture" above. The interface definitions are in `McalCdd/Icu/inc/Icu.h`.
 
 #### void Pwm_Init(const Pwm_ConfigType* ConfigPtr)
 
@@ -434,7 +530,7 @@ Description:Service sets the period and duty cycle of the PWM channel.
 Sync/Async:Asynchronous
 Parameters(in)
     ChannelNumber: Numeric identifier of PWM
-    Period: Period of the PWM signal
+    Period: Period of the PWM signal, in PWM clock cycles (ticks)
     DutyCycle: Min=0x0000 Max=0x8000
 Parameters(inout)
     None
@@ -521,7 +617,7 @@ Return value:None
 
 - **Output verification**: Use `pwmtest <pwm_id> <channel> <period> <duty_cycle>` to output a waveform, and use an oscilloscope or logic analyzer to verify the period and duty cycle.
 - **Register check**: Use `pwmdumpregs <pwm_id> <channel>` to dump channel registers and verify the period, duty cycle, interrupt/DMA mask, and other configurations.
-- **Period conversion check**: Verify the conversion relationship between the period register value and the clock frequency (period = register value / clock source frequency).
+- **Period conversion check**: Verify the conversion relationship between the period register value and the clock frequency (period = register value × (ClockRatio + 1) / clock source frequency).
 
 ## FAQ
 
