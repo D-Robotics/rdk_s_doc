@@ -48,21 +48,6 @@ To avoid malfunction or damage to this expansion board, strictly follow these gu
 
 :::
 
-:::danger
-
-1. Install the board only when the development board is powered off and the DC plug is disconnected.
-2. During installation, ensure the **connectors remain parallel**, **the interface is evenly engaged**, and the connection is tight to avoid damaging the connector.
-
-:::
-
-:::info Tip
-
-The side with the "CB" silkscreen on the front of the FPC corresponds to the J15 interface on the RDK S600 mainboard, and the side with the "SUB" silkscreen corresponds to the J301 interface on this expansion board.
-
-:::
-
-
-
 ## Product Specifications  
 <!-- :::warning Note
 
@@ -99,6 +84,26 @@ In hardware version V0P1, the 2x SPI interfaces are temporarily unavailable.
 | J405      | MCU-CAN10 Interface         |
 | J501      | 30-Pin Interface            |
 | SW401     | MCU CAN 120Ω Switch         |
+
+### Assembly Instructions
+
+:::danger
+
+1. Install the board only when the development board is powered off and the DC plug is disconnected.
+2. During installation, ensure the **connectors remain parallel**, **the interface is evenly engaged**, and the connection is tight to avoid damaging the connector.
+
+:::
+
+:::info Tip
+
+The side with the "CB" silkscreen on the front of the FPC corresponds to the J15 interface on the RDK S600 mainboard, and the side with the "SUB" silkscreen corresponds to the J301 interface on this expansion board.
+
+:::
+
+<video controls width="100%" preload="metadata">
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/rdk_s600_mcu_port_expansion_board_assembly_guide.mp4" type="video/mp4" />
+  Your browser does not support the video tag.
+</video>
 
 ## Interface Details
 
