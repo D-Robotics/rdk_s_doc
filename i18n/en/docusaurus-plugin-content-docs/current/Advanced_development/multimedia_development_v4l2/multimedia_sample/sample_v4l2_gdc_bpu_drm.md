@@ -99,7 +99,7 @@ cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 ./sample_capture_gdc_display -d 0                              # mesh selected automatically, with display
 ./sample_capture_gdc_display -d 0 -m 1280x720                  # specify the display mode, CPU scaling
 ./sample_capture_gdc_display -d 6 --gdc-file /path/to/mesh.bin # specify the mesh
-./sample_capture_gdc_display -d 0 --no-display --save /tmp/first.nv12   # capture only, save the first frame
+./sample_capture_gdc_display -d 0 --no-display --save /tmp/frame.nv12   # capture only, save one frame every 30 seconds as frame_<n>.nv12
 ./sample_capture_gdc_display -l                                # list the display modes
 ```
 
@@ -111,7 +111,7 @@ cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 | `-m WxH` | Display mode; must be among the resolutions listed by `-l`. Defaults to the preferred mode of the monitor's EDID (Extended Display Identification Data) |
 | `--gdc-file BIN` | Mesh used instead of the automatically selected one; its size must match the node frame size |
 | `--no-display` | Capture without display; does not claim the DRM master |
-| `--save FILE` | Save the first frame as raw NV12 (Y plane followed by the UV plane, stride padding preserved) |
+| `--save FILE` | Every 30 seconds, save the current frame as raw NV12 with the sequence number inserted before the extension (FILE_1, FILE_2, ...; Y plane followed by the UV plane, stride padding preserved) |
 | `-l` | List the display modes and exit |
 
 Exit code: 1 when the mesh is not found or fails to be delivered, the DRM master cannot be acquired, the mode is not in the EDID list or no frame is captured; otherwise 0.
@@ -139,11 +139,12 @@ scaling 1920x1080 -> 1280x720 on the CPU, 3 output buffers
 fps=30.0, 130 frames captured, 130 presented, 0 failures
 ```
 
-`--no-display --save /tmp/first.nv12` only captures; the stream keeps running after the first frame is written to disk, and no presentation statistics are printed on exit:
+`--no-display --save /tmp/frame.nv12` only captures; every 30 seconds it writes the current frame to `/tmp/frame_1.nv12`, `/tmp/frame_2.nv12`, ...; the first image appears about 30 seconds after the first frame and the second about 60 seconds after, and no presentation statistics are printed on exit. Output after about 65 seconds (observed on 2026-12-25; a 70-second test produces the same first two images):
 
 ```shell
-saved /tmp/first.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
-fps=30.0, 118 frames captured
+saved /tmp/frame_1.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+saved /tmp/frame_2.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+fps=30.0, 1921 frames captured
 ```
 
 ## Troubleshooting

@@ -99,7 +99,7 @@ cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 ./sample_capture_gdc_display -d 0                              # 自动选 mesh，显示
 ./sample_capture_gdc_display -d 0 -m 1280x720                  # 指定显示模式，CPU 缩放
 ./sample_capture_gdc_display -d 6 --gdc-file /path/to/mesh.bin # 指定 mesh
-./sample_capture_gdc_display -d 0 --no-display --save /tmp/frame1s.nv12   # 只采集，保存首帧后 1 秒的帧
+./sample_capture_gdc_display -d 0 --no-display --save /tmp/frame.nv12   # 只采集，每 30 秒保存一帧为 frame_<序号>.nv12
 ./sample_capture_gdc_display -l                                # 列出显示模式
 ```
 
@@ -111,7 +111,7 @@ cd /app/multimedia_samples_v4l2/sample_capture_gdc_display
 | `-m WxH` | 显示模式，须在 `-l` 列出的分辨率之中；默认显示器 EDID（Extended Display Identification Data）的首选模式 |
 | `--gdc-file BIN` | 替代自动选择的 mesh，尺寸须与节点帧尺寸一致 |
 | `--no-display` | 只采集不显示，不占用 DRM master |
-| `--save FILE` | 把首帧后 1 秒的帧保存为裸 NV12（Y 平面后接 UV 平面，保留 stride 填充） |
+| `--save FILE` | 每 30 秒把当前帧保存为裸 NV12，文件名在扩展名前插入序号（FILE_1、FILE_2，…；Y 平面后接 UV 平面，保留 stride 填充） |
 | `-l` | 列出显示模式后退出 |
 
 退出码：mesh 找不到或下发失败、拿不到 DRM master、模式不在 EDID 列表或没有采到帧时为 1，否则为 0。
@@ -139,11 +139,12 @@ scaling 1920x1080 -> 1280x720 on the CPU, 3 output buffers
 fps=30.0, 130 frames captured, 130 presented, 0 failures
 ```
 
-`--no-display --save /tmp/frame1s.nv12` 只采集，首帧后 1 秒的帧落盘后持续出流，停止时不打印上屏统计：
+`--no-display --save /tmp/frame.nv12` 只采集，每 30 秒把当前帧保存到 `/tmp/frame_1.nv12`、`/tmp/frame_2.nv12`，…；首帧后约 30 秒出现第一张，约 60 秒出现第二张，停止时不打印上屏统计。运行约 65 秒后的输出示例（2026-12-25 实测，测试用例运行 70 秒会得到同样的前两张）：
 
 ```shell
-saved /tmp/frame1s.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
-fps=30.0, 118 frames captured
+saved /tmp/frame_1.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+saved /tmp/frame_2.nv12: NV12 1920x1080 stride 1920, 3110400 bytes
+fps=30.0, 1921 frames captured
 ```
 
 ## 常见问题
