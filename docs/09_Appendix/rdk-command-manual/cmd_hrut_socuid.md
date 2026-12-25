@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## 语法说明
 
-```
+```bash
 hrut_socuid
 ```
 

@@ -10,7 +10,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK-S100">
 
-基于 BPU 的 Ultralytics YOLOv5x 实时推理示例，支持通过 MIPI 摄像头读取画面并进行目标检测，并以全屏方式可视化检测结果，本示例代码位于`/app/cdev_demo/bpu/10_mipi_camera_sample/`目录下。
+基于 BPU 的 Ultralytics YOLOv5x 实时推理示例，支持通过 MIPI 摄像头读取画面并进行目标检测，并以全屏方式可视化检测结果，本示例代码位于 `/app/cdev_demo/bpu/10_mipi_camera_sample/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
@@ -66,16 +66,16 @@ sudo apt install libgflags-dev
 
 <DocScope products="RDK-S100">
 
-- mipi camera的接口使用的自动检测模式，该sample运行时只能接入一个mipi摄像头（任意mipi接口都可以），同时接入多个会报错。
-- 目前该sample仅支持MIPI sensor: IMX219, SC230AI
-- mipi摄像头的安装方法可参考[相机扩展板-MIPI 相机接口](../../01_Quick_start/01_hardware_introduction/01_rdk_s100/02_rdk_s100_camera_expansion_board/01_rdk_s100_camera_expansion_board.md#mipi-相机接口j2200-j2201)部分。
+- mipi camera 的接口使用的自动检测模式，该 sample 运行时只能接入一个 mipi 摄像头（任意 mipi 接口都可以），同时接入多个会报错。
+- 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
+- mipi 摄像头的安装方法可参考 [相机扩展板-MIPI 相机接口](../../01_Quick_start/01_hardware_introduction/01_rdk_s100/02_rdk_s100_camera_expansion_board/01_rdk_s100_camera_expansion_board.md#mipi-相机接口j2200-j2201) 部分。
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-- mipi camera的接口使用的自动检测模式，该sample运行时只能接入一个mipi摄像头（任意mipi接口都可以），同时接入多个会报错。
-- 目前该sample仅支持MIPI sensor: IMX219, SC230AI
-- mipi摄像头的安装方法可参考[MIPI 相机接口](../../01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600.md#mipi-相机接口j11j13)部分。
+- mipi camera 的接口使用的自动检测模式，该 sample 运行时只能接入一个 mipi 摄像头（任意 mipi 接口都可以），同时接入多个会报错。
+- 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
+- mipi 摄像头的安装方法可参考 [MIPI 相机接口](../../01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600.md#mipi-相机接口j11j13) 部分。
 </DocScope>
 
 ## 目录结构
@@ -143,7 +143,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 ## 快速运行
 注意：该程序需运行在桌面环境。
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./mipi_camera
@@ -174,7 +174,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
         </DocScope>
 - 退出运行
 
-    在命令行输入`Ctrl+C`
+    在命令行输入 `Ctrl+C`
 
 - 查看结果
 

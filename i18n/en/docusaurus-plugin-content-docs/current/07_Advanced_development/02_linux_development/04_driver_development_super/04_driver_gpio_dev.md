@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 <DocScope products="RDK S100">
-The S100 Acore chip has a total of 3 sys with gpio devices, namely peri, cam, and video. Each device supports up to 32 gpio pins, and each gpio pin supports interrupts.
+The S100 Acore chip has a total of 3 sys with GPIO devices, namely peri, cam, and video. Each device supports up to 32 GPIO pins, and each GPIO pin supports interrupts.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/gpio_devs.png" alt="GPIO Usage diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -18,7 +18,7 @@ The S100 Acore chip has a total of 3 sys with gpio devices, namely peri, cam, an
 <DocScope products="RDK S600">
 ## S600 GPIO Overview
 
-The S600 chip has a total of 3 sys with gpio devices, namely hsi, cam, and peri, totaling 110 gpio pins, and each gpio pin supports interrupts.
+The S600 chip has a total of 3 sys with GPIO devices, namely hsi, cam, and peri, totaling 110 GPIO pins, and each GPIO pin supports interrupts.
 
 | GPIO Controller | Number of Pins | Base Address | Device Node |
 |-----------|---------|--------|----------|
@@ -145,7 +145,7 @@ int gpio_to_irq(unsigned int gpio);
 
 #### Control Interface
 
-In user space, you can use the /sys/class/gpio node to perform related gpio operations.
+In user space, you can use the /sys/class/gpio node to perform related GPIO operations.
 
 The following nodes exist under the sys node:
 
@@ -182,13 +182,13 @@ cat /sys/kernel/debug/pinctrl/<pinctrl_dev>/gpio-ranges
 
 /sys/class/gpio/export and /sys/class/gpio/unexport, these two nodes can only be written to, not read.
 
-User programs write the gpio number to request the kernel to export control of a certain gpio to user space, provided that no kernel code has requested this gpio port. For example, the command to request GPIO number 480:
+User programs write the GPIO number to request the kernel to export control of a certain GPIO to user space, provided that no kernel code has requested this GPIO port. For example, the command to request GPIO number 480:
 
 ``` {.shell}
 echo 480 > export
 ```
 
-The above operation will create a node gpio480 for gpio 480. At this time, a gpio480 directory will be generated under the /sys/class/gpio directory.
+The above operation will create a node gpio480 for GPIO 480. At this time, a gpio480 directory will be generated under the /sys/class/gpio directory.
 
 /sys/class/gpio/unexport has the opposite effect. For example, the command to remove the gpio480 node:
 
@@ -198,7 +198,7 @@ echo 480 > unexport # This operation will remove the gpio480 node and release gp
 
 #### direction
 
-direction indicates the direction of the gpio port, and the read result is in or out. You can also write to this file. When writing out, the gpio is set as output; when writing in, the gpio is set as input.
+direction indicates the direction of the GPIO port, and the read result is in or out. You can also write to this file. When writing out, the GPIO is set as output; when writing in, the GPIO is set as input.
 
 #### value
 
@@ -255,12 +255,12 @@ root@ubuntu:~#
 
 kernel_index = base + offset, base is obtained via "/sys/class/gpio" or "/sys/kernel/debug/gpio", offset is obtained via dts.
 
-Taking pin sensor8_err as an example: By checking drobot-s100-pinctrl.dtsi, you can know that the gpio chip corresponding to sensor8_err is video_port0: gpio\@360b0000, and the corresponding offset is 13.
-Check /sys/kernel/debug/gpio, you can see that the base corresponding to "video_port0: gpio\@360b0000" is 439. Then the gpio kernel index corresponding to sensor8_err is: 439+13 = 452
+Taking pin sensor8_err as an example: By checking drobot-s100-pinctrl.dtsi, you can know that the GPIO chip corresponding to sensor8_err is video_port0: GPIO\@360b0000, and the corresponding offset is 13.
+Check /sys/kernel/debug/gpio, you can see that the base corresponding to "video_port0: GPIO\@360b0000" is 439. Then the GPIO kernel index corresponding to sensor8_err is: 439+13 = 452
 
 ### Check drobot-s100-pinctrl.dtsi to get offset and base
 
-From the device tree below, we can see that sensor8_err corresponds to video_sensor8_err, and the corresponding gpio chip is "video_port0: gpio\@360b0000".
+From the device tree below, we can see that sensor8_err corresponds to video_sensor8_err, and the corresponding GPIO chip is "video_port0: GPIO\@360b0000".
 The offset of video_gnss_int is 0, incrementing by count, so the offset of video_sensor8_err is 13.
 
 ``` {.shell}
@@ -337,12 +337,12 @@ gpio-503 (                    |io-ext-reset        ) out lo
 
 ### Determining gpio-index
 
-Taking pin cam_sensor0_err as an example: By checking drobot-s600-pinctrl.dtsi, you can know that the gpio chip corresponding to cam_sensor0_err is cam_port0: gpio\@37130000, and the corresponding offset is 8 (the position of cam_lpwm2_dout0 in the cam_gpio list).
-Check /sys/kernel/debug/gpio, you can see the base corresponding to "cam_gpio0: gpio\@37130000". Then the gpio kernel index corresponding to cam_sensor0_err is: base + 8
+Taking pin cam_sensor0_err as an example: By checking drobot-s600-pinctrl.dtsi, you can know that the GPIO chip corresponding to cam_sensor0_err is cam_port0: GPIO\@37130000, and the corresponding offset is 8 (the position of cam_lpwm2_dout0 in the cam_gpio list).
+Check /sys/kernel/debug/gpio, you can see the base corresponding to "cam_gpio0: GPIO\@37130000". Then the GPIO kernel index corresponding to cam_sensor0_err is: base + 8
 
 ### Check drobot-s600-pinctrl.dtsi to get offset and base
 
-From the device tree below, we can see that cam_sensor0_err uses the cam_lpwm2_dout0 pin, and the corresponding gpio chip is "cam_port0: gpio\@37130000".
+From the device tree below, we can see that cam_sensor0_err uses the cam_lpwm2_dout0 pin, and the corresponding GPIO chip is "cam_port0: GPIO\@37130000".
 The position of cam_lpwm2_dout0 in the cam_gpio list is the 9th (counting from 0 as 8).
 
 ``` {.shell}

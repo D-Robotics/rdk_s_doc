@@ -485,11 +485,11 @@ erDiagram
     }
 ```
 
-Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardware instance, which determines which SPI interface is used for communication. Since the RDKS100 platform provides a total of 8 SPI controllers, with the MAIN domain containing 2 (SPI0, SPI1) and the MCU domain containing 6 (SPI2 to SPI7), the SPI in the MCU domain actually starts numbering from SPI2. The table below shows the mapping between SPI sequence configurations (Spi SeqCfg) and the corresponding hardware resources (Spi BusId, HWUnit, Instance) in <font color='green'>**green**</font> font.
+Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardware instance, which determines which SPI interface is used for communication. Since the RDK S100 platform provides a total of 8 SPI controllers, with the MAIN domain containing 2 (SPI0, SPI1) and the MCU domain containing 6 (SPI2 to SPI7), the SPI in the MCU domain actually starts numbering from SPI2. The table below shows the mapping between SPI sequence configurations (SPI SeqCfg) and the corresponding hardware resources (SPI BusId, HWUnit, Instance) in <font color='green'>**green**</font> font.
 
 <DocScope products="RDK S100">
 
-| **SPI SeqCfg** | <font color='green'>**Spi BusId**</font> | <font color='green'>**HWUnit**</font> | <font color='green'>**Instance**</font> | **Spi Baudrate** | **Spi Cs** | **Frame size**|
+| **SPI SeqCfg** | <font color='green'>**SPI BusId**</font> | <font color='green'>**HWUnit**</font> | <font color='green'>**Instance**</font> | **SPI Baudrate** | **SPI Cs** | **Frame size**|
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | SpiSequence_0 | <font color='green'>SPI2</font> | <font color='green'>CSIB0</font> | <font color='green'>0</font> | 2000000 | CS0 | 16 bit |
 | SpiSequence_1 | <font color='green'>SPI3</font> | <font color='green'>CSIB1</font> | <font color='green'>1</font> | 2000000 | CS0 | 16 bit |
@@ -509,7 +509,7 @@ Both `SPI_HWUNIT` and `SPI_EXTERNAL_DEVICE` need to be associated with a hardwar
 </DocScope>
 <DocScope products="RDK S600">
 
-| **SPI SeqCfg** | <font color='green'>**Spi BusId**</font> | <font color='green'>**HWUnit**</font> | <font color='green'>**Instance**</font> | **Spi Baudrate** | **Spi Cs** | **Frame size**|
+| **SPI SeqCfg** | <font color='green'>**SPI BusId**</font> | <font color='green'>**HWUnit**</font> | <font color='green'>**Instance**</font> | **SPI Baudrate** | **SPI Cs** | **Frame size**|
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | SpiSequence_0 | <font color='green'>SPI6</font> | <font color='green'>CSIB2</font> | <font color='green'>2</font> | 2000000 | CS0 | 16 bit |
 | SpiSequence_1 | <font color='green'>SPI6</font> | <font color='green'>CSIB2</font> | <font color='green'>2</font> | 2000000 | CS1 | 16 bit |

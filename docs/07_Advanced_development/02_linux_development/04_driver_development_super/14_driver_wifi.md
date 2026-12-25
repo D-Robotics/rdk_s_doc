@@ -18,7 +18,7 @@ RDK S600 的 Wi-Fi 接在由 PCIe 拓展出来的 M.2 接口上。本章节会�
 
 ## 用户层调试
 ### 确认 PCIe ep 设备
-可以通过用户层命令`lspci`来确认 Wi-Fi 模组是否正常被识别。
+可以通过用户层命令 `lspci` 来确认 Wi-Fi 模组是否正常被识别。
 ```bash
 # 确认当前有哪些ep节点
 root@ubuntu:~# lspci -vt
@@ -52,10 +52,10 @@ root@ubuntu:~# lspci -v -s 04:00.0
         Kernel modules: brcmfmac
 ```
 ## 模组驱动代码
-AW-XM612模组的驱动代码由模组厂提供，地瓜集成，集成的代码路径在：`source/kernel/drivers/net/wireless/broadcom/brcm80211/`文件夹内。
+AW-XM612 模组的驱动代码由模组厂提供，D-Robotics 集成，集成的代码路径在：`source/kernel/drivers/net/wireless/broadcom/brcm80211/` 文件夹内。
 
 ## 模组内核配置
-AW-XM612模组的驱动需要使能以下配置：
+AW-XM612 模组的驱动需要使能以下配置：
 ```defconfig
 CONFIG_CFG80211=m
 CONFIG_BRCMFMAC=m
@@ -84,7 +84,7 @@ PCIe 拓展的 Wi-Fi 模组一般需要 Host 端对模组的 reset 信号/reg_on
 			<&gpio_exp_20 5 GPIO_ACTIVE_LOW>;	/* USBHUB2_PERSTB */
 };
 ```
-S100的 PCIe 驱动会在初始化时，申请这些 GPIO 并作解复位等操作。
+S100 的 PCIe 驱动会在初始化时，申请这些 GPIO 并作解复位等操作。
 
 </DocScope>
 <DocScope products="RDK S600">
@@ -111,6 +111,6 @@ PCIe 拓展的 Wi-Fi 模组一般需要 Host 端对模组的 reset 信号/reg_on
                         <&gpio_exp_24 2 GPIO_ACTIVE_LOW>;               /* m2.e perst(wifi perst) */
 };
 ```
-S600的 PCIe 驱动会在初始化时，申请这些 GPIO 并作解复位等操作。
+S600 的 PCIe 驱动会在初始化时，申请这些 GPIO 并作解复位等操作。
 
 </DocScope>

@@ -31,7 +31,7 @@ Note: The minimum resolution output by PYM is 32. If the scaled width or height 
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_vpu`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_vpu.c
@@ -64,13 +64,13 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 #### Program Parameter Options Description
 
 - `-s`: Specify the Camera Sensor model and configuration.
-- `-m`: Specify the mipi host connected to the Serdes Sensor.
-- `-l`: Specify the Link Port for the Serdes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
+- `-m`: Specify the mipi host connected to the SerDes Sensor.
+- `-l`: Specify the Link Port for the SerDes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi.
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the specified port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
 - Currently, only mipi hosts 0, 2, 4, and 5 can be used.
 :::
 
@@ -82,11 +82,11 @@ The output of `single_pipe_vin_isp_ynr_pym_vpu` includes:
 
 Example: With imx219 as the sensor input, run `./single_pipe_vin_isp_ynr_pym_vpu -s 0`.
 
-Example: With an ovx3cstd Serdes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_vpu -s 4 -m 2 -l 1`.
+Example: With an ovx3cstd SerDes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_vpu -s 4 -m 2 -l 1`.
 
 Sample log output is as follows:
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_vpu -s 0
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -285,7 +285,7 @@ The `single_pipe_vin_isp_ynr_pym_gdc` example chains the `VIN`, `ISP`, `PYM`, an
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc.c
@@ -319,13 +319,13 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 #### Program Parameter Options Description
 
 - `-s`: Specify the Camera Sensor model and configuration.
-- `-m`: This option is used to specify the mipi host connected to the Serdes Sensor.
-- `-l`: Specify the Link Port for the Serdes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
+- `-m`: This option is used to specify the mipi host connected to the SerDes Sensor.
+- `-l`: Specify the Link Port for the SerDes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi.
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the specified port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
 - Currently, only mipi hosts 0, 2, 4, and 5 can be used.
 :::
 
@@ -336,11 +336,11 @@ The output of `single_pipe_vin_isp_ynr_pym_gdc` includes:
 
 Example: With imx219 as the sensor input, run `./single_pipe_vin_isp_ynr_pym_gdc -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin`.
 
-Example: With an ovx3cstd Serdes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_gdc -s 4 -m 2 -l 1 -f ../../vp_sensors/gdc_bin/ovx3cstd.bin`.
+Example: With an ovx3cstd SerDes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_gdc -s 4 -m 2 -l 1 -f ../../vp_sensors/gdc_bin/ovx3cstd.bin`.
 
 Sample log output is as follows:
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_gdc -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -397,7 +397,7 @@ The `single_pipe_vin_isp_ynr_pym_gdc_vpu` example chains the `VIN`, `ISP`, `YNR`
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -431,13 +431,13 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 #### Program Parameter Options Description
 
 - `-s`: Specify the Camera Sensor model and configuration.
-- `-m`: Specify the mipi host connected to the Serdes Sensor.
-- `-l`: Specify the Link Port for the Serdes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
+- `-m`: Specify the mipi host connected to the SerDes Sensor.
+- `-l`: Specify the Link Port for the SerDes type Sensor, e.g., if connected to Port A, specify as 0: `-l 0`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi.
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the specified port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
 - Currently, only mipi hosts 0, 2, 4, and 5 can be used.
 :::
 
@@ -449,7 +449,7 @@ The output of `single_pipe_vin_isp_ynr_pym_gdc_vpu` includes:
 
 Example: With imx219 as the sensor input, run `./single_pipe_vin_isp_ynr_pym_gdc_vpu -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin`.
 
-Example: With an ovx3cstd Serdes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_gdc_vpu -s 4 -m 2 -l 1 -f ../../vp_sensors/gdc_bin/ovx3cstd.bin`.
+Example: With an ovx3cstd SerDes sensor connected to mipi host 2 and link port 1 as input, run `./single_pipe_vin_isp_ynr_pym_gdc_vpu -s 4 -m 2 -l 1 -f ../../vp_sensors/gdc_bin/ovx3cstd.bin`.
 
 Sample log output is as follows:
 
@@ -514,7 +514,7 @@ Notes:
 ### Code Location and Directory Structure
 - Code location `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_gdc_vpu`
 - Directory structure
-```
+```text
 multi_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── multi_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -556,8 +556,8 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
   - Configure the parameters for each video pipeline. This option can be repeated multiple times.
   - `sensor` is a mandatory parameter, while `channel`, `type`, and `output` are optional. If the user does not configure them, the program will use default values.
   - `sensor`: Sensor index, mandatory parameter, can have multiple parameters. Refer to the sensor list.
-  - `link`: The Link Port for Serdes type Sensors (ignored for MIPI type Sensors). For example, if connected to Port A, specify as 0: `-l 0`.
-  - `mipi`: The mipi host connected to the Serdes Sensor.
+  - `link`: The Link Port for SerDes type Sensors (ignored for MIPI type Sensors). For example, if connected to Port A, specify as 0: `-l 0`.
+  - `mipi`: The mipi host connected to the SerDes Sensor.
   - `channel`: VSE channel index, optional, default is 0, can be set to [0~5].
   - `type`: Encoding type, optional, default is h264, can be set to [h264, h265].
   - `output`: Save encoded stream data to a file, optional, default is `pipeline[xx]_[width]x[height]_[xxx]fps.[type]`.
@@ -569,18 +569,18 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
   - Show help message.
 
 Notes:
-1. Serdes type sensors must specify the Link Port.
+1. SerDes type sensors must specify the Link Port.
 2. To adjust the number of video pipelines, increase or decrease the number of `-c` parameter sets.
 3. Non-Serdes sensors do not need to set link and mipi.
-4. The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the specified port.
-5. The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
+4. The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+5. The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
 6. Currently, only mipi hosts 0 and 2 can be used.
 
 #### Execution Effect
 Output of `multi_pipe_vin_isp_ynr_pym_gdc_vpu`: Each video processing pipeline encodes the processed video stream into H.264/H.265 format and saves it.
 
 Example:
-1. Use imx219 (MIPI type) and an ovx3cstd (Serdes type) connected to mipi host 2 and link port 1 as sensor inputs.
+1. Use imx219 (MIPI type) and an ovx3cstd (SerDes type) connected to mipi host 2 and link port 1 as sensor inputs.
 2. Execute the command `./multi_pipe_vin_isp_ynr_pym_gdc_vpu -c "sensor=0" -c "sensor=4 mipi=2 link=1"`.
 
 Sample log output is as follows:
@@ -669,7 +669,7 @@ All deserial link info:
 
 The following files will be saved during execution:
 
-```
+```text
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```

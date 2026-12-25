@@ -10,12 +10,12 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK-S100">
 
-本示例基于 Ultralytics YOLO11 模型，通过C/C++完成图像的目标检测。支持图像预处理、推理、后处理（包含解码、置信度过滤、NMS）以及结果图像保存，本示例代码位于`/app/cdev_demo/bpu/02_detection_sample/02_ultralytics_yolo11/`目录下。
+本示例基于 Ultralytics YOLO11 模型，通过 C/C++完成图像的目标检测。支持图像预处理、推理、后处理（包含解码、置信度过滤、NMS）以及结果图像保存，本示例代码位于 `/app/cdev_demo/bpu/02_detection_sample/02_ultralytics_yolo11/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-本示例基于 Ultralytics YOLO11 模型，通过C/C++完成图像的目标检测。支持图像预处理、推理、后处理（包含解码、置信度过滤、NMS）以及结果图像保存，本示例代码位于 `/app/cdev_demo/bpu/detection_sample/ultralytics_yolo11/` 目录下。
+本示例基于 Ultralytics YOLO11 模型，通过 C/C++完成图像的目标检测。支持图像预处理、推理、后处理（包含解码、置信度过滤、NMS）以及结果图像保存，本示例代码位于 `/app/cdev_demo/bpu/detection_sample/ultralytics_yolo11/` 目录下。
 
 </DocScope>
 
@@ -172,13 +172,13 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
         </DocScope>
 - 查看结果
 
-    运行成功后，会将目标检测框绘制在原图上，并保存到`build/result.jpg`
+    运行成功后，会将目标检测框绘制在原图上，并保存到 `build/result.jpg`
     ```bash
     [Saved] Result saved to: result.jpg
     ```
 
 ## 注意事项
-- 输出结果存储为`result.jpg`，用户可自行查看。
+- 输出结果存储为 `result.jpg`，用户可自行查看。
 
 - 如需了解更多部署方式或模型支持情况，请参考官方文档或联系平台技术支持。
 

@@ -6,7 +6,7 @@ sidebar_position: 2
 
 :::note
 - 此升级方式仅适用于**非 OTA** 镜像下的在线 miniboot 更新；OTA 镜像请走 [系统 OTA 升级](./01_ota_system.md) 的完整流程。
-- 流程**不经过 `ota_tool` 状态机**，而是直接通过 `dd` 烧写，升级后**需重启生效**。
+- 流程**不经过 `ota_tool` 状态机**，而是直接通过 `dd` 烧录，升级后**需重启生效**。
 :::
 
 ## 概述
@@ -16,7 +16,7 @@ sidebar_position: 2
 - 脚本：`/usr/bin/rdk-miniboot-update`（由 `hobot-miniboot` deb 包提供）
 - 升级包所在目录：`/usr/lib/firmware/rdk/miniboot/stable/<release|debug>/img_packages/`
 
-本方案采用**直接烧写（direct flash）**策略：
+本方案采用**直接烧录（direct flash）**策略：
 
 - **NOR** 走一张按 FPT 顺序预排好的整盘镜像，`dd` 一次性覆盖整片（一次调用更新所有 miniboot 相关 NOR 分区，包括 BAK 分区和 A/B 两个 slot）。
 - **eMMC / UFS** 上对若干 AB 分区逐个 `dd`，只写**当前 slot**。
@@ -32,15 +32,15 @@ sidebar_position: 2
 1. **OHP 生命周期检查**：若设备已进入 `OHP` 阶段，在线升级被拒绝，必须用 factory 工具整片重烧。
 2. **读取当前 AB slot**：通过 `ota_tool -g` 获取 A / B；eMMC 阶段按当前 slot 写入 `<part>_<slot>`。
 3. **选择 NOR 镜像**：内核 cmdline 含 `hobotboot.secureboot=1` 时使用 `miniboot_flash.img`（签名版），否则使用 `miniboot_flash_nose.img`。
-4. **NOR 整片烧写**：对 `/dev/block/platform/by-name/hb_vspiflash` 做一次 `dd`（`bs=2M`），一次性覆盖整片 NOR，22MB 约需 3.5 分钟。
-5. **eMMC / UFS 逐个烧写**：对 `acore_cfg_<slot>`、`bl31_<slot>`、`optee_<slot>`、`uboot_<slot>` 四个 AB 分区分别 `dd`（`bs=4M`）。**只写当前 slot，不做跨 slot 同步**，也**不触碰其它 AB 分区**（例如 RDK S600 的 `vbmeta`，本流程不升级；需要时请走系统 OTA 完整流程）。
+4. **NOR 整片烧录**：对 `/dev/block/platform/by-name/hb_vspiflash` 做一次 `dd`（`bs=2M`），一次性覆盖整片 NOR，22MB 约需 3.5 分钟。
+5. **eMMC / UFS 逐个烧录**：对 `acore_cfg_<slot>`、`bl31_<slot>`、`optee_<slot>`、`uboot_<slot>` 四个 AB 分区分别 `dd`（`bs=4M`）。**只写当前 slot，不做跨 slot 同步**，也**不触碰其它 AB 分区**（例如 RDK S600 的 `vbmeta`，本流程不升级；需要时请走系统 OTA 完整流程）。
 6. **可选重启**：按 `--reboot y|n` 或交互输入决定是否立即 `reboot`。**重启后新 miniboot 才会生效。**
 
 ## 使用方法
 
 ### 自动升级（apt 安装 `hobot-miniboot` 时触发）
 
-板端运行以下命令后，`hobot-miniboot` deb 包在安装/升级阶段会**自动调用** `rdk-miniboot-update` 完成 miniboot 烧写：
+板端运行以下命令后，`hobot-miniboot` deb 包在安装/升级阶段会**自动调用** `rdk-miniboot-update` 完成 miniboot 烧录：
 
 ```bash
 sudo apt update
@@ -100,4 +100,4 @@ Error: N step(s) failed to flash.
 
 ## 注意事项
 
-- 升级过程中**禁止**拔电源、断电、重启或对分区执行任何其它写入操作——`dd` 整片烧写被打断会直接导致变砖。
+- 升级过程中**禁止**拔电源、断电、重启或对分区执行任何其它写入操作——`dd` 整片烧录被打断会直接导致变砖。

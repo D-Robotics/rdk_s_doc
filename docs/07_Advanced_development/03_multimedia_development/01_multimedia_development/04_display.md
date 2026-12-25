@@ -22,11 +22,11 @@ S100 有两个功能完全相同的 IDU（Image Display Unit）硬件模块
 
 ## IDU 支持的功能
 
--   IDU 模块共支持6个通道，通道0、通道1、通道4、通道5作为 YUV 图层通道，通道2、通道3作为 RGB 图层通道
+-   IDU 模块共支持 6 个通道，通道 0、通道 1、通道 4、通道 5 作为 YUV 图层通道，通道 2、通道 3 作为 RGB 图层通道
 
--   每个通道支持最大输入分辨率为2880x2160
+-   每个通道支持最大输入分辨率为 2880x2160
 
--   6个通道都支持 Crop 功能，支持 Crop 宽高配置，支持 crop 顶点坐标配置
+-   6 个通道都支持 Crop 功能，支持 Crop 宽高配置，支持 crop 顶点坐标配置
 
 -   YUV 图层支持 UYVY Interleaved YUV422、VYUY Interleaved YUV422、YUYV
     Interleaved YUV422、YVYU Interleaved YUV422、UV Semi-planar YUV422、VU
@@ -34,15 +34,15 @@ S100 有两个功能完全相同的 IDU（Image Display Unit）硬件模块
     YUV422(YU YV)、Planar YUV422(YV YU)、Planar YUV420(YU YV)、Planar YUV420(YV
     YU)
 
--   RGB 图层支持8-bpp (CLUT、调色盘)、RGB565、Unpacked RGB888、Packed
-    RGB888、ARGB、RGBA。其中8-bpp 格式沒有 endian 问题，RGB565、Unpacked
+-   RGB 图层支持 8-bpp (CLUT、调色盘)、RGB565、Unpacked RGB888、Packed
+    RGB888、ARGB、RGBA。其中 8-bpp 格式沒有 endian 问题，RGB565、Unpacked
     RGB888、Packed
-    RGB888只支持 little-endian 格式，ARGB、RGBA 支持 little-endian 或 big-endian 格式。(主流图像格式皆为 big-endian)
+    RGB888 只支持 little-endian 格式，ARGB、RGBA 支持 little-endian 或 big-endian 格式。(主流图像格式皆为 big-endian)
 
--   支持6个图层与背景（Background）层及光标（HW Cursor）进行叠加（Overlay &
+-   支持 6 个图层与背景（Background）层及光标（HW Cursor）进行叠加（Overlay &
     Alpha-Blending, Key-color），可配置 a 值和叠加层优先级
 
--   YUV 图层支持 Up-Scale，最大放大倍数6倍
+-   YUV 图层支持 Up-Scale，最大放大倍数 6 倍
 
 -   输出支持 Color-Adjust(对比度，饱和度，亮度，色度，gamma，Dithering)
 
@@ -63,7 +63,7 @@ S100 有两个功能完全相同的 IDU（Image Display Unit）硬件模块
 
 -   IDE 中共有两路 MIPI TX 输出，可配置 CSI 或 DSI 输出，两种控制器共用一个 D-PHY
 
--   MIPI D-PHY 最大支持4 lanes x 2.5Gbps 速率
+-   MIPI D-PHY 最大支持 4 lanes x 2.5Gbps 速率
 
 ## IDU 的调试方法
 

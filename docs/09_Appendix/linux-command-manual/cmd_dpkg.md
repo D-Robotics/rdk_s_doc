@@ -10,7 +10,7 @@ Debian Linux 系统上安装、创建和管理软件包。
 
 ## 语法说明
 
-```
+```text
 dpkg [`option` ...] `command`
 ```
 
@@ -54,60 +54,60 @@ dpkg 命令不仅有选项可以设置，还需要设置命令来执行不同的
 
 - 安装包
 
-```
+```text
 dpkg -i package.deb
 ```
 
 - 删除包
 
-```
+```text
 dpkg -r package
 ```
 
 - 删除包（包括配置文件）
 
-```
+```text
 dpkg -P package
 ```
 
 - 列出与该包关联的文件
 
-```
+```text
 dpkg -L package
 ```
 
 - 显示该包的版本
 
-```
+```text
 dpkg -l package
 ```
 
 - 解开 deb 包的内容
 
-```
+```text
 dpkg --unpack package.deb
 ```
 
 - 搜索所属的包内容
 
-```
+```text
 dpkg -S keyword
 ```
 
 - 列出当前已安装的包
 
-```
+```text
 dpkg -l
 ```
 
 - 列出 deb 包的内容
 
-```
+```text
 dpkg -c package.deb
 ```
 
 - 配置包
 
-```
+```text
 dpkg --configure package
 ```

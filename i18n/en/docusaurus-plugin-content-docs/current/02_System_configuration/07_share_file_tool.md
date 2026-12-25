@@ -131,7 +131,7 @@ To make Ubuntu automatically mount the NFS shared directory at each boot, execut
 
    - Create the mount service
 
-      ```
+      ```bash
       cat > /etc/systemd/system/mount-windows-nfs.service << 'EOF'
       [Unit]
       Description=Mount Windows NFS Share
@@ -152,7 +152,7 @@ To make Ubuntu automatically mount the NFS shared directory at each boot, execut
 
    - Start the service
 
-      ```
+      ```bash
       // Reload the systemd configuration file
       systemctl daemon-reload
 

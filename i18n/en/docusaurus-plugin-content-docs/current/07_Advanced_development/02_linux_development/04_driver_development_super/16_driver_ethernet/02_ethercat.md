@@ -2,6 +2,9 @@
 sidebar_position: 2
 ---
 
+# EtherCAT
+
+
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
 ```
@@ -67,13 +70,13 @@ In the default image, `/etc/ethercat.conf` is pre-configured for Native mode. To
 <font color="red">**The Native driver only supports MAC address configuration.**</font> The default `MASTER0_DEVICE` value is `ff:ff:ff:ff:ff:ff`, which uses the eth0 port by default when enabled. Please modify it according to your needs.
 :::
 
-```
+```text
 MASTER0_DEVICE="xx:xx:xx:xx:01:18"  # MAC address of eth0
 DEVICE_MODULES="hobot"
 ```
 
 To use eth1 as the EtherCAT port:
-```
+```text
 MASTER0_DEVICE="xx:xx:xx:xx:01:19"  # MAC address of eth1
 DEVICE_MODULES="hobot"
 ```
@@ -93,7 +96,7 @@ sudo ethercatctl status
 ```
 
 Example of normal output:
-```
+```text
 ● ethercat.service - EtherCAT Master Kernel Modules
      Loaded: loaded (/usr/lib/systemd/system/ethercat.service; disabled; preset: enabled)
     Drop-In: /etc/systemd/system/ethercat.service.d
@@ -148,7 +151,7 @@ sudo systemctl stop ethercat
 To switch the network port used by EtherCAT, simply modify `MASTER0_DEVICE` in `/etc/ethercat.conf` to the MAC address of the corresponding port, then restart the EtherCAT service:
 
 1. Modify the configuration (e.g., switch from eth0 to eth1):
-   ```
+   ```text
    MASTER0_DEVICE="xx:xx:xx:xx:01:19"  # Change to MAC of eth1
    DEVICE_MODULES="hobot"
    ```
@@ -372,7 +375,7 @@ Host-side build supports two methods:
    sudo make modules_install
    ```
 3. Edit `/usr/local/etc/ethercat.conf` and add the following content:
-   ```
+   ```text
    MASTER0_DEVICE="eth0" // Device or MAC
    DEVICE_MODULES="generic"
    ```
@@ -451,7 +454,7 @@ Choose the appropriate network interface configuration scheme for eth0 based on 
     vim /etc/NetworkManager/conf.d/99-unmanaged-devices.conf
     ```
     Change the content to:
-    ```
+    ```text
     [device-eth0-unmanaged]
     match-device=interface-name:eth0
     managed=0
@@ -849,7 +852,7 @@ Note: The RDK S600 uses eth0 as the DHCP port by default, and eth1 is configured
     vim /etc/NetworkManager/conf.d/99-unmanaged-devices.conf
     ```
     Change the content to:
-    ```
+    ```text
     [device-eth1-unmanaged]
     match-device=interface-name:eth1
     managed=0
@@ -1042,7 +1045,7 @@ This feature requires system version **V5.1.0 or later**. If `/etc/ethercat.conf
 
 Edit `/etc/ethercat.conf` and set `RUN_ON_CPU` to the target CPU core number (counting from 0):
 
-```
+```bash
 # Bind the EtherCAT master kernel threads to CPU 1
 RUN_ON_CPU="1"
 ```

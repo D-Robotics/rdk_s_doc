@@ -75,7 +75,7 @@ sudo systemctl disable hobot-bluetooth
 
 蓝牙初始化脚本 `/usr/bin/startbt.sh` 会按以下顺序检测和初始化蓝牙设备：
 
-```
+```text
 ┌─────────────────────────────┐
 │    蓝牙初始化开始             │
 └──────────────┬──────────────┘
@@ -142,7 +142,7 @@ hciconfig hci0 piscan
 
 ### UART 蓝牙初始化
 
-当检测到 UART 蓝牙设备时，初始化流程如下（以 XM612为例，如果用户选择了不同的蓝牙模组，请联系蓝牙模组厂提供）：
+当检测到 UART 蓝牙设备时，初始化流程如下（以 XM612 为例，如果用户选择了不同的蓝牙模组，请联系蓝牙模组厂提供）：
 
 ```bash
 # 配置参数
@@ -208,7 +208,7 @@ hciconfig hci0
 ```
 
 输出示例：
-```
+```text
 hci0:   Type: Primary  Bus: USB
         BD Address: 00:11:22:33:44:55  ACL MTU: 1021:8  SCO MTU: 64:1
         UP RUNNING PSCAN ISCAN

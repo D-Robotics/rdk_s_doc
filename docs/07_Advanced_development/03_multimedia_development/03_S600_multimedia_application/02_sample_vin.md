@@ -1,7 +1,7 @@
 # sample_vin 使用说明
 
 ## 功能概述
-`sample_vin`完成 Camera Sensor 、MIPI CSI 和 SIF 模块的初始化，实现从 vin 模块获取视频帧数据的功能，支持从 VIN 模块获取 Raw 或者 YUV 格式的图像。
+`sample_vin` 完成 Camera Sensor 、MIPI CSI 和 SIF 模块的初始化，实现从 vin 模块获取视频帧数据的功能，支持从 VIN 模块获取 Raw 或者 YUV 格式的图像。
 
 ### sample_vin 架构说明
 
@@ -57,7 +57,7 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 
 以 imx219 sensor 为例，则执行 `./get_vin_data -s 0` 。
 
-以 连接到 mipi host 2，link port 1 的 ovx3cstd Serdes sensor 为例，则执行`./get_vin_data -s 4 -m 2 -l 1`。
+以 连接到 mipi host 2，link port 1 的 ovx3cstd Serdes sensor 为例，则执行 `./get_vin_data -s 4 -m 2 -l 1`。
 
 :::caution 注意
 - 非 Serdes sensor 无需设置 link 和 mipi 
@@ -206,4 +206,4 @@ Dumping YUV data: handle 100197, resolution: 3840x2160 (stride: 3840), size: 829
 Dump successful: handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv (size: 256)
 ```
 
-执行程序后会获取到 imx219 `handle_34661_chn-1_1920x1080_stride_2400_frameid_1_ts_1317321489925.raw` 命名格式的 RAW 图像 和 ar0820std 对应的`handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv` 命名格式的 YUV 图像。
+执行程序后会获取到 imx219 `handle_34661_chn-1_1920x1080_stride_2400_frameid_1_ts_1317321489925.raw` 命名格式的 RAW 图像 和 ar0820std 对应的 `handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv` 命名格式的 YUV 图像。

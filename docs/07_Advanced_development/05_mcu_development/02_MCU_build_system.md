@@ -11,9 +11,9 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 ## 编译系统基本说明
-MCU 的编译系统基于 Scons3.0.0创建（[Scons 3.0.0用户手册官网](https://scons.org/doc/3.0.0/HTML/scons-user.html)）。
+MCU 的编译系统基于 Scons3.0.0 创建（[Scons 3.0.0 用户手册官网](https://scons.org/doc/3.0.0/HTML/scons-user.html)）。
 
-## MCU1编译系统
+## MCU1 编译系统 {#mcu1编译系统}
 <DocScope products="RDK S100">
 
 MCU1 编译系统位于 mcu/Build/FreeRtos_mcu1，具体目录结构，如下图所示：
@@ -87,7 +87,7 @@ build_freertos.py 是编译的整体入口，但是实际调度到 scons 时，�
 4. lite-matrix-B-mcu1.yaml：被编译的文件夹，在该文件中增删编译涉及到的文件夹；其中 `LinkFIle` 字段指向 `Linker/gcc/S600/link_freertos_mcu1.ld`
 </DocScope>
 
-## MCU1镜像 layout
+## MCU1 镜像 layout {#mcu1镜像-layout}
 
 <DocScope products="RDK S100">
 
@@ -101,9 +101,9 @@ build_freertos.py 是编译的整体入口，但是实际调度到 scons 时，�
 | SCMI_IPC_Reserved| 0x0CD5D000|12K |SCMI IPC 通信需要的空间，用于 buffer 及关键数据 |
 | ATCM_Reserved| 0x0A000000|64K |Can 模块代码、数据的运行使用区域 |
 
-在上述内存排布中，强烈不建议客户修改 **LOG_SHARE_Reserved**、**SCMI_IPC_Reserved**、**FREERTOS_HEAP** 等区域，以及链接脚本中定义的 **MCU_STATE_START_ADDR**（`0x0C800800`）等 MCU0/MCU1 共享关键地址。ATCM_Reserved 用于 Can 运行时数据，修改需谨慎。若要调整 FLASH、CAN_Reserved 等区域，请先咨询地瓜相关支持人员。
+在上述内存排布中，强烈不建议客户修改 **LOG_SHARE_Reserved**、**SCMI_IPC_Reserved**、**FREERTOS_HEAP** 等区域，以及链接脚本中定义的 **MCU_STATE_START_ADDR**（`0x0C800800`）等 MCU0/MCU1 共享关键地址。ATCM_Reserved 用于 Can 运行时数据，修改需谨慎。若要调整 FLASH、CAN_Reserved 等区域，请先咨询 D-Robotics 相关支持人员。
 
-下面是地瓜版本中的链接文件（`Linker/gcc/S100/link_freertos_mcu1.ld`），解释了链接脚本中提供的一些变量作用：
+下面是 D-Robotics 版本中的链接文件（`Linker/gcc/S100/link_freertos_mcu1.ld`），解释了链接脚本中提供的一些变量作用：
 ```c
 MEMORY
 {
@@ -400,9 +400,9 @@ SECTIONS
 | FREERTOS_HEAP| 0x0CE00000|512K |FreeRTOS 堆空间 |
 | ATCM_Reserved| 0x0A000000|64K |Can 模块代码、数据的运行使用区域 |
 
-在上述内存排布中，强烈不建议客户修改 **LOG_SHARE_Reserved**、**SCMI_IPC_Reserved**、**FREERTOS_HEAP** 等区域，以及链接脚本中定义的 **MCU_STATE_START_ADDR**（`0x0C800800`）等 MCU0/MCU1 共享关键地址。ATCM_Reserved 用于 Can 运行时数据，修改需谨慎。若要调整 FLASH、CAN_Reserved 等区域，请先咨询地瓜相关支持人员。
+在上述内存排布中，强烈不建议客户修改 **LOG_SHARE_Reserved**、**SCMI_IPC_Reserved**、**FREERTOS_HEAP** 等区域，以及链接脚本中定义的 **MCU_STATE_START_ADDR**（`0x0C800800`）等 MCU0/MCU1 共享关键地址。ATCM_Reserved 用于 Can 运行时数据，修改需谨慎。若要调整 FLASH、CAN_Reserved 等区域，请先咨询 D-Robotics 相关支持人员。
 
-下面是地瓜版本中的链接文件（`Linker/gcc/S600/link_freertos_mcu1.ld`），解释了链接脚本中提供的一些变量作用：
+下面是 D-Robotics 版本中的链接文件（`Linker/gcc/S600/link_freertos_mcu1.ld`），解释了链接脚本中提供的一些变量作用：
 ```c
 MEMORY
 {
@@ -731,12 +731,12 @@ EL2_Reset_Handler:
 ```
 3. 在做其他操作前，通过 MPU 配置后续可能用到的各个地址空间。RDK S100 当前 `startup.s` 在 `MPU_Init` 标号处配置了 region 0 至 region 10。其中 region 1 至 region 5 按链接脚本符号（`__HEAP_START`、`__STACK_START`、`__COPY_TABLE`）将 MCU SRAM 划分为 cacheable / non-cacheable 区域；region 6 至 region 10 覆盖 GIC、外设寄存器、CPUSYS、DDR、XSPI 等固定地址空间。若需调整 SRAM 切分，应同步修改链接脚本与 MPU 配置，并参考上一节 MCU1 镜像 layout。
 
-4. 地瓜版本中重要的 MPU region 说明如下：
+4. D-Robotics 版本中重要的 MPU region 说明如下：
 
 :::caution
-- ARM R52 的 background region 和 RDK-S100 芯片上实际实现的 memory map 存在差异。例如 `0x22000000` 在 ARM background region 中默认可能属于 normal memory，但在 RDK S100 上对应 MCU GIC 等 device 寄存器空间。因此，访问前必须通过 MPU 将 memory 类型与芯片实际实现保持一致，否则可能导致访问异常。
+- ARM R52 的 background region 和 RDK S100 芯片上实际实现的 memory map 存在差异。例如 `0x22000000` 在 ARM background region 中默认可能属于 normal memory，但在 RDK S100 上对应 MCU GIC 等 device 寄存器空间。因此，访问前必须通过 MPU 将 memory 类型与芯片实际实现保持一致，否则可能导致访问异常。
 
-- 固定外设 /DDR/XSPI 区域请保持与地瓜代码一致；SRAM 区域如需调整，必须同步修改链接脚本与 MPU 配置。
+- 固定外设 /DDR/XSPI 区域请保持与 D-Robotics 代码一致；SRAM 区域如需调整，必须同步修改链接脚本与 MPU 配置。
 :::
 
 | MPU region | 起始地址 | 结束地址 | memory 类型 | 说明 |
@@ -898,14 +898,14 @@ MPU_Init:
 
           //.....region 0、2~5、7~9 及其他省略，见 startup.s
 ```
-4. 地瓜版本中重要的 MPU region 说明如下（对照 `startup.s`）：
+4. D-Robotics 版本中重要的 MPU region 说明如下（对照 `startup.s`）：
 
 :::caution
-ARM R52 的 background region 和 RDK-S600 芯片上实际实现的 memory map 是有差异的。
+ARM R52 的 background region 和 RDK S600 芯片上实际实现的 memory map 是有差异的。
 
-比如 0x2200_0000 在 ARM 的 background region 中默认属于 normal memory，但在 RDK-S600 上对应 GIC 等 **device** 寄存器空间。
+比如 0x2200_0000 在 ARM 的 background region 中默认属于 normal memory，但在 RDK S600 上对应 GIC 等 **device** 寄存器空间。
 
-因此，访问前须通过 MPU 将 memory 类型与芯片实际实现保持一致，否则会导致访问异常。region 6 至 9 等固定外设/DDR 区域请保持与地瓜代码一致；region 1 至 5 的 SRAM 切分若需调整，须同时修改链接脚本与 MPU 配置。
+因此，访问前须通过 MPU 将 memory 类型与芯片实际实现保持一致，否则会导致访问异常。region 6 至 9 等固定外设/DDR 区域请保持与 D-Robotics 代码一致；region 1 至 5 的 SRAM 切分若需调整，须同时修改链接脚本与 MPU 配置。
 :::
 
 | MPU region | 起始地址 | 结束地址 | memory 类型 | 说明 |
@@ -921,7 +921,7 @@ ARM R52 的 background region 和 RDK-S600 芯片上实际实现的 memory map �
 | 8 | 0x8000_0000 | 0xFFFF_FFFF | normal memory（non-cacheable） | DDR 空间 |
 | 9 | 0x1800_0000 | 0x1FFF_FFFF | device memory | XSPI 寄存器空间 |
 
-5. 启动代码接下来配置 EL2与 EL1异常中断向量表，根据 Core ID 选择并设置 EL1异常向量表；
+5. 启动代码接下来配置 EL2 与 EL1 异常中断向量表，根据 Core ID 选择并设置 EL1 异常向量表；
 ```c
 /* Init HVBAR (Hypervisor Vector Base Address Register) */
     ldr r0, =EL2_core_exceptions_table

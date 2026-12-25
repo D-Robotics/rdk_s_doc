@@ -8,7 +8,7 @@ sidebar_position: 1
 
 ## 语法说明
 
-```
+```bash
 ps [options]
 ```
 
@@ -91,7 +91,7 @@ ps [options]
 
 将目前属于您自己这次登入的 PID 与相关信息列示出来
 
-```
+```bash
 sunrise@ubuntu:~$ ps -l
 F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
 4 S  1000    4295    4294  8  80   0 -  3304 do_wai pts/0    00:00:00 bash
@@ -122,7 +122,7 @@ F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
 
 列出目前所有的正在内存当中的程序
 
-```
+```bash
 sunrise@ubuntu:~$ ps aux
 USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 root           1  0.4  0.4 167592 10076 ?        Ss   10:16   0:02 /sbin/init
@@ -166,7 +166,7 @@ sunrise@ubuntu:~$ ps -axjf
 
 其他命令
 
-```
+```bash
 ps axo pid,comm,pcpu # 查看进程的PID、名称以及CPU 占用率
 ps aux | sort -rnk 4 # 按内存资源的使用量对进程进行排序
 ps aux | sort -nk 3  # 按 CPU 资源的使用量对进程进行排序

@@ -16,13 +16,13 @@ This interface encapsulates low-level model runtime details so Python users can 
 
 In addition, the new interface releases the Python GIL on the C++ side during inference, allowing multiple Python threads to call `run()` concurrently. For multi-model inference, the runtime automatically schedules each model’s inference task in parallel using multiple threads to improve throughput.
 
-### Use Cases
+## Use Cases
 - Quickly integrate and call hbm_runtime capabilities in Python environments.
 - Applications with high demands on inference efficiency and scheduling flexibility, such as robot vision and intelligent edge computing.
 - Scenarios that need to load and manage multiple models simultaneously and configure task scheduling parameters (priority, core binding, device ID, etc.) per inference call as needed.
 - Scenarios that need to query compile-time BPU information (for example, compile-time BPU core count) to assist runtime resource configuration and consistency checks.
 
-### Key Features
+## Key Features
 - Multi-model support
   - Supports loading a single model or a group of multiple models; each model can independently expose input/output metadata and run inference.
   - `run()` supports one-shot inference over multi-model inputs and returns results keyed by model name (even for a single model, the nested structure `{model_name: {...}}` is returned).

@@ -69,7 +69,7 @@ The following uses `samples/Eth/Eth_Test/Eth_test.c` sending an ARP packet as an
 
 The `Eth_test.c` test program sends a constructed ARP packet. Use Wireshark on a PC to capture packets and verify that data is received correctly. IP addresses are fixed by default and cannot be modified dynamically.
 
-```
+```text
 0xd4, 0xfd, 0x9b, 0xae, 0x48, 0xf5, //Sender MAC address: d4:fd:9b:ae:48:f5  //MCU
 0xC0, 0xA8, 0x01, 0x32,             //Sender IP address: 192.168.1.50
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, //Target MAC address: 00:00:00:00:00:00  //PC
@@ -78,7 +78,7 @@ The `Eth_test.c` test program sends a constructed ARP packet. Use Wireshark on a
 
 - Pseudocode call flow
 
-```
+```text
 Eth_ProvideTxBuffer // Allocate buffer
 Eth_Transmit // Send data
 Eth_TxConfirmation // Release buffer
@@ -88,7 +88,7 @@ Eth_TxConfirmation // Release buffer
 
 After system startup, only Eth initialization is completed by default. Data transmission steps:
 
-```
+```bash
 # Enable periodic EthTest_Mainfunc calls
 setvar Eth_Test 1
 
@@ -104,7 +104,7 @@ setvar eth_testCase 14
 
 Print received packets through the serial port in `EthIf_RxIndication`. Reference:
 
-```
+```text
 if(eth_getIngressTsFlag)
 {
     eth_getIngressTsFlag = FALSE;
@@ -149,7 +149,7 @@ if(FrameType==0x800)
 
 #### void Eth_Init( const Eth_ConfigType* CfgPtr )
 
-```
+```text
 Description: Initializes the Ethernet Driver.
 
 Sync/Async: Synchronous
@@ -164,7 +164,7 @@ Return value: None
 
 #### Std_ReturnType Eth_SetControllerMode(uint8 CtrlIdx, Eth_ModeType CtrlMode)
 
-```
+```text
 Description: Enables / disables the indexed controller.
 
 Sync/Async: Asynchronous
@@ -182,7 +182,7 @@ Return value: Std_ReturnType
 
 #### Std_ReturnType Eth_GetControllerMode(uint8 CtrlIdx, Eth_ModeType* CtrlModePtr)
 
-```
+```text
 Description: Enables / disables the indexed controller.
 
 Sync/Async: Synchronous
@@ -199,7 +199,7 @@ Return value: Std_ReturnType
 
 #### void Eth_GetPhysAddr(uint8 CtrlIdx, uint8* PhysAddrPtr)
 
-```
+```text
 Description: Obtains the physical source address used by the indexed controller.
 
 Sync/Async: Synchronous
@@ -214,7 +214,7 @@ Return value: None
 
 #### void Eth_SetPhysAddr(uint8 CtrlIdx, const uint8* PhysAddrPtr)
 
-```
+```text
 Description: Sets the physical source address used by the indexed controller.
 
 Sync/Async: Synchronous
@@ -234,7 +234,7 @@ Return value: None
 Eth_GetCurrentTime may be called within an exclusive area.
 :::
 
-```
+```text
 Description: Returns a time value out of the HW registers according to the capability of the HW. Is the HW resolution is lower than the Eth_TimeStampType resolution resp.range, than an the remaining bits will be filled with 0.
 
 Sync/Async: Synchronous
@@ -253,7 +253,7 @@ Return value: Std_ReturnType
 
 #### BufReq_ReturnType Eth_ProvideTxBuffer(uint8 CtrlIdx, uint8 Priority, Eth_BufIdxType *BufIdxPtr, uint8 **BufPtr, uint16 *LenBytePtr)
 
-```
+```text
 Description: Provides access to a transmit buffer of the FIFO related to the specified priority.
 
 Sync/Async: Synchronous
@@ -274,7 +274,7 @@ Return value: BufReq_ReturnType
 
 #### Std_ReturnType Eth_Transmit(uint8 CtrlIdx, Eth_BufIdxType BufIdx, Eth_FrameType FrameType, boolean TxConfirmation, uint16 LenByte, const uint8* PhysAddrPtr)
 
-```
+```text
 Description: Description: Triggers transmission of a previously filled transmit buffer.
 
 Sync/Async: Synchronous
@@ -296,7 +296,7 @@ Return value: Std_ReturnType
 
 #### Void Eth_Receive(uint8 CtrlIdx, uint8 FifoIdx, Eth_RxStatusType* RxStatusPtr)
 
-```
+```text
 Description: Receive a frame from the related fifo.
 
 Sync/Async: Synchronous
@@ -312,7 +312,7 @@ Return value: None
 
 #### void Eth_TxConfirmation(uint8 CtrlIdx)
 
-```
+```text
 Description: Triggers frame transmission confirmation.
 
 Sync/Async: Synchronous
@@ -327,7 +327,7 @@ Return value: None
 
 #### Std_ReturnType Eth_EnableSnapshot(uint8 CtrlIdx, GMAC_PPS_SOURCE PpsSource)
 
-```
+```text
 Description: Set snapshot source.
 
 Sync/Async: Asynchronous
@@ -345,7 +345,7 @@ Return value: Std_ReturnType
 
 #### Std_ReturnType Eth_GetSnapshotTime(uint8 CtrlIdx, Eth_TimeStampType * TimeStampPtr)
 
-```
+```text
 Description: Get snapshot time of PHC.
 
 Sync/Async: Asynchronous

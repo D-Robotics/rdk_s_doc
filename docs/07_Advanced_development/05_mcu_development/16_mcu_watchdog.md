@@ -13,11 +13,11 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 本用户文档旨在提供 WDG 驱动的相关信息，包括功能、配置参数、API。
-文档每一处提及的 Wdgx，x 为索引，有效范围为0、1、2。
+文档每一处提及的 Wdgx，x 为索引，有效范围为 0、1、2。
 </DocScope>
 <DocScope products="RDK S600">
 本用户文档旨在提供 WDG 驱动的相关信息，包括功能、配置参数、API。
-文档每一处提及的 Wdgx，x 为索引，有效范围为0、1、2、3、4。
+文档每一处提及的 Wdgx，x 为索引，有效范围为 0、1、2、3、4。
 </DocScope>
 
 ## 2. 概览
@@ -367,33 +367,33 @@ RDK S600 的 MCU 侧存在两类看门狗，二者相互独立：
 </DocScope>
 
 ### 3.4 临界区
-使用`SchM_Enter_Wdg_ExclusiveZone_XX`和`SchM_Exit_Wdg_ExclusiveZone_XX`来定义进入和退出临界区的操作，WDG 驱动程序需要用户结合实际应用部署情况来处理临界区，其函数已在驱动中调用。
+使用 `SchM_Enter_Wdg_ExclusiveZone_XX` 和 `SchM_Exit_Wdg_ExclusiveZone_XX` 来定义进入和退出临界区的操作，WDG 驱动程序需要用户结合实际应用部署情况来处理临界区，其函数已在驱动中调用。
 
-保护`Wdg_LastMode`:
+保护 `Wdg_LastMode`:
 - SchM_Enter_Wdg_ExclusiveZone_00
 - SchM_Exit_Wdg_ExclusiveZone_00
 
-保护`Wdg_CurrMode`:
+保护 `Wdg_CurrMode`:
 - SchM_Enter_Wdg_ExclusiveZone_01
 - SchM_Exit_Wdg_ExclusiveZone_01
 
-保护`Wdg_State`:
+保护 `Wdg_State`:
 - SchM_Enter_Wdg_ExclusiveZone_02
 - SchM_Exit_Wdg_ExclusiveZone_02
 
-保护`Wdg_GptPeriod`:
+保护 `Wdg_GptPeriod`:
 - SchM_Enter_Wdg_ExclusiveZone_03
 - SchM_Exit_Wdg_ExclusiveZone_03
 
-保护`Wdg_Timeout`:
+保护 `Wdg_Timeout`:
 - SchM_Enter_Wdg_ExclusiveZone_04
 - SchM_Exit_Wdg_ExclusiveZone_04
 
-保护`Wdg_PausePtr`:
+保护 `Wdg_PausePtr`:
 - SchM_Enter_Wdg_ExclusiveZone_05
 - SchM_Exit_Wdg_ExclusiveZone_05
 
-保护`Wdg_Lld_Rst`:
+保护 `Wdg_Lld_Rst`:
 - SchM_Enter_Wdg_ExclusiveZone_06
 - SchM_Exit_Wdg_ExclusiveZone_06
 
@@ -411,7 +411,7 @@ RDK S600 的 MCU 侧存在两类看门狗，二者相互独立：
 
 ### 4.2 MCU 侧处理流程
 
-Acore 侧看门狗超时触发中断送到 MCU0侧，由 MCU0侧在延时后发起复位，以便 Acore 打印栈等信息。
+Acore 侧看门狗超时触发中断送到 MCU0 侧，由 MCU0 侧在延时后发起复位，以便 Acore 打印栈等信息。
 
 流程为 中断置标志 → 专用任务里延时 → 触发长复位，执行长复位的责任在 OS 任务。
 
@@ -436,7 +436,7 @@ Acore 侧看门狗超时触发中断送到 MCU0侧，由 MCU0侧在延时后发�
 
 ### 4.2 MCU 侧处理流程
 
-Acore 侧看门狗超时触发中断送到 MCU0侧，由 MCU0侧在延时后发起复位，以便 Acore 打印栈等信息。
+Acore 侧看门狗超时触发中断送到 MCU0 侧，由 MCU0 侧在延时后发起复位，以便 Acore 打印栈等信息。
 
 流程为 中断置标志 → 专用任务里延时 → 触发长复位，执行长复位的责任在 OS 任务。
 

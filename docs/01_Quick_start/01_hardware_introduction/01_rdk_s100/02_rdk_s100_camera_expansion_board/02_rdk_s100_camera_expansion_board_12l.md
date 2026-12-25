@@ -7,7 +7,7 @@ sidebar_position: 2
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_smooth_hole_support_board_12l.png" alt="RDK S100 相机扩展板 12 通道" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-地瓜机器人RDK S100 相机扩展板（12 通道）是 RDK S100 开发者套件的的核心扩展模块 Camera 扩展板，其基于 RDK S100 Camera Expansion Connector 进行二次开发，提供了 12 个 GMSL 相机接口。
+地瓜机器人 RDK S100 相机扩展板（12 通道）是 RDK S100 开发者套件的的核心扩展模块 Camera 扩展板，其基于 RDK S100 Camera Expansion Connector 进行二次开发，提供了 12 个 GMSL 相机接口。
 
 :::warning
 
@@ -89,7 +89,7 @@ sidebar_position: 2
 #### 扩展板组装说明
 
 <video controls width="100%" preload="metadata">
-  <source src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/camera_expansion_board_assembly_guide_12l.mp4" type="video/mp4" />
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/camera_expansion_board_assembly_guide_12l.mp4" type="video/mp4" />
   您的浏览器不支持 video 标签。
 </video>
 
@@ -193,5 +193,5 @@ Camera 扩展板集成了 3pcs MAX96712 解串芯片，每 pcs 能够接入 4 �
 
 ## 适配模组
 
-参考[配件清单](../../../../07_Advanced_development/01_hardware_development/02_accessory.md)
+参考 [配件清单](../../../../07_Advanced_development/01_hardware_development/02_accessory.md)
 

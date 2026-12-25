@@ -116,7 +116,7 @@ static Std_ReturnType Pmu_MainDomainPeriOn(void)
 
 ### Cancel SLEEP KEY Handling
 
-In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the system to sleep and entering the U-Boot fastboot state upon startup. The SLEEP KEY uses PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
+In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the system to sleep and entering the U-Boot Fastboot state upon startup. The SLEEP KEY uses PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
 
 In the MCU0 code, the interrupt status of AON GPIO 11 is checked to determine whether to enter sleep mode. The interrupt is registered in the ICU module, so the interrupt for AON GPIO 11 needs to be disabled in the ICU module.
 
@@ -141,15 +141,15 @@ In the `Icu_Gpio_ChannelConfig_PB` array in the MCU code file `mcu/Config/McalCd
 - Change `IntEnable` to `FALSE`
 - Change `IntMask` to `TRUE`
 
-## Adding Hardware Under spl and Uboot
+## Adding Hardware Under spl and U-Boot {#adding-hardware-under-spl-and-uboot}
 
 spl refers to the spl under Uboot.
 
 ### Adding Configuration Files
 
-The Uboot configuration files are located in the SDK directory `source/bootloader/uboot/configs`. The configuration file for debug mode is `hobot_s100_defconfig`, and for release mode it is `hobot_s100_rel_defconfig`.
+The U-Boot configuration files are located in the SDK directory `source/bootloader/uboot/configs`. The configuration file for debug mode is `hobot_s100_defconfig`, and for release mode it is `hobot_s100_rel_defconfig`.
 
-The Uboot configuration file is specified in the bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s100/board_s100_debug.mk`, and the variable `HR_UBOOT_CONFIG_FILE` specifies the Uboot configuration file.
+The U-Boot configuration file is specified in the Bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s100/board_s100_debug.mk`, and the variable `HR_UBOOT_CONFIG_FILE` specifies the U-Boot configuration file.
 
 ```shell
 # hobot_s100_defconfig
@@ -160,11 +160,11 @@ export HR_ARCH_UBOOT="arm"
 ...
 ```
 
-If customers have requirements, they can generate their own Uboot config file and replace it as described above. Generally, reusing Donggua's configuration is sufficient.
+If customers have requirements, they can generate their own U-Boot config file and replace it as described above. Generally, reusing Donggua's configuration is sufficient.
 
 ### Adding Device Trees
 
-The Uboot device tree file is located in the SDK directory `source/bootloader/uboot/arch/arm/dts/drobot-s100-rdk.dts`. The device tree is specified by the variable `CONFIG_DEFAULT_DEVICE_TREE` in the configuration file.
+The U-Boot device tree file is located in the SDK directory `source/bootloader/uboot/arch/arm/dts/drobot-s100-rdk.dts`. The device tree is specified by the variable `CONFIG_DEFAULT_DEVICE_TREE` in the configuration file.
 
 ```shell
 # hobot_s100_defconfig
@@ -280,9 +280,9 @@ In `hb_super_btype_node`, `fdt_feat` is the name of the Kernel dtb, and `pxe_lab
 
 ### Handling the Cancellation of the SLEEP KEY
 
-In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the device to sleep when pressed and entering the uboot fastboot mode during startup. The SLEEP KEY uses the PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
+In the RDK S100/S100P design, there is a SLEEP KEY whose functions include putting the device to sleep when pressed and entering the U-Boot Fastboot mode during startup. The SLEEP KEY uses the PIN AON GPIO 11. Other functions of this PIN include LIN2_RXD, UART6_RXD, or SPI6_CSN3. If any of these functions are used, the following modifications need to be made in the RDK SDK code to ensure normal startup.
 
-In the uboot code `source/bootloader/uboot/arch/arm/mach-hobot/super/boot_info.c`, for the function `hb_get_fb_key_status`, force the return value to `1`.
+In the U-Boot code `source/bootloader/uboot/arch/arm/mach-hobot/super/boot_info.c`, for the function `hb_get_fb_key_status`, force the return value to `1`.
 
 ```c
 static uint32_t hb_get_fb_key_status(void)
@@ -320,7 +320,7 @@ The naming of the dtb needs to correspond to the fdt_feat in the `hb_super_btype
 
 ### extlinux Configuration
 
-In the S100, Uboot parses the Kernel configuration based on extlinux and selects the corresponding dtb, Kernel image, and initramfs to load.
+In the S100, U-Boot parses the Kernel configuration based on extlinux and selects the corresponding dtb, Kernel image, and initramfs to load.
 
 The extlinux file is located at `source/kernel/scripts/package/rdk_extlinux`.
 
@@ -409,7 +409,7 @@ boot_flags.boardid_adc_ch4 0x4
 ...
 ```
 
-- The Uboot log will print the Model, which can determine whether it is consistent with the definition in the Uboot dts.
+- The U-Boot log will print the Model, which can determine whether it is consistent with the definition in the U-Boot dts.
 
 ```shell
 U-Boot 2022.04-00905-g5272120b20 (Feb 28 2026 - 08:51:01 +0800)
@@ -418,7 +418,7 @@ Model: D-Robotics S100 SIP Board
 ...
 ```
 
-- The Uboot log will print the boardid, for example, 6a84 below.
+- The U-Boot log will print the boardid, for example, 6a84 below.
 
 ```shell
 U-Boot 2022.04-00905-g5272120b20 (Feb 28 2026 - 08:51:01 +0800)
@@ -427,7 +427,7 @@ system_slot: 0 adc_boardinfo: 6a84
 ...
 ```
 
-- The Uboot log will print the label corresponding to extlinux, as well as the Kernel image, dtb, and initramfs.
+- The U-Boot log will print the label corresponding to extlinux, as well as the Kernel image, dtb, and initramfs.
 
 ```shell
 U-Boot 2022.04-00905-g5272120b20 (Feb 28 2026 - 08:51:01 +0800)

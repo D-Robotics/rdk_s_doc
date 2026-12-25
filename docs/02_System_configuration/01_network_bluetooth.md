@@ -19,11 +19,11 @@ import DocScope from '@site/src/components/DocScope';
  默认使用 `NetworkManager + Netplan` 管理网络，其它平台请以对应系统文档为准。
 
 <DocScope products="RDK S100">
-  - `RDK S100`根文件系统基于 Ubuntu-22.04 构建，默认不支持采用 ifup/ifdown 这种方式来对网络接口进行启用或停用操作。
+  - `RDK S100` 根文件系统基于 Ubuntu-22.04 构建，默认不支持采用 ifup/ifdown 这种方式来对网络接口进行启用或停用操作。
 </DocScope>
 
 <DocScope products="RDK S600">
-  - `RDK S600`根文件系统基于 Ubuntu-24.04 构建，默认不支持采用 ifup/ifdown 这种方式来对网络接口进行启用或停用操作。
+  - `RDK S600` 根文件系统基于 Ubuntu-24.04 构建，默认不支持采用 ifup/ifdown 这种方式来对网络接口进行启用或停用操作。
 </DocScope>
 
 :::
@@ -92,13 +92,13 @@ Station 模式下，开发板作为客户端，接入路由器无线热点进行
 
 - 对于使用 Ubuntu Server 版本系统的用户，可通过命令行完成无线网络配置，步骤如下：
 
-1. 使用`sudo nmcli device wifi rescan`命令扫描热点。如返回如下信息，说明扫描过于频繁，需要稍后再试
+1. 使用 `sudo nmcli device wifi rescan` 命令扫描热点。如返回如下信息，说明扫描过于频繁，需要稍后再试
    ```shell
    root@ubuntu:~# sudo nmcli device wifi rescan
    Error: Scanning not allowed immediately following previous scan.
    ```
-2. 使用`sudo nmcli device wifi list`命令列出扫描到的热点
-3. 使用 `sudo wifi_connect "SSID" "PASSWD"`命令连接热点，返回如下信息，说明网络连接成功
+2. 使用 `sudo nmcli device wifi list` 命令列出扫描到的热点
+3. 使用 `sudo wifi_connect "SSID" "PASSWD"` 命令连接热点，返回如下信息，说明网络连接成功
 
    ```shell
    root@ubuntu:~# sudo wifi_connect "WiFi-Test" "12345678"
@@ -106,7 +106,7 @@ Station 模式下，开发板作为客户端，接入路由器无线热点进行
    ```
 
    :::tip
-   如果连接热点后，返回如下信息，说明热点没有找到，可以执行`sudo nmcli device wifi rescan`命令重新扫描后再次连接
+   如果连接热点后，返回如下信息，说明热点没有找到，可以执行 `sudo nmcli device wifi rescan` 命令重新扫描后再次连接
 
    ```shell
    root@ubuntu:~# sudo wifi_connect "WiFi-Test" "12345678"
@@ -134,7 +134,7 @@ Wi-Fi AP 模式暂不可用
 <DocScope versions=">=5.1.1" products="RDK S600">
   rtl8852ce 驱动默认会开启两个 WLAN 接口：`wlan0` 和 `wlan1`。其中，`wlan0` 作为 STA 接口，`wlan1` 作为 AP 接口。
 
-  - 开启sta+ap功能命令
+  - 开启 sta+ap 功能命令
   ```shell
   nmcli device wifi hotspot ifname wlan1 con-name wifi-hotspot ssid d-robotics-ap password 12345678 band a channel 36
   ```
@@ -150,7 +150,7 @@ Wi-Fi AP 模式暂不可用
   | `channel 36`| 工作信道，这里为信道 `36`                |
 
 
-  - sta+ap模式关闭命令
+  - sta+ap 模式关闭命令
   ```shell
   # 关闭热点连接（按连接名关闭）
   nmcli connection down wifi-hotspot
@@ -322,9 +322,9 @@ Wi-Fi AP 模式暂不可用
 
 DNS(Domain Name Server)是进行域名(domain name)和与之相对应的 IP 地址转换的服务器。
 
-开发板 DNS 配置通过`/etc/systemd/resolved.conf`文件管理，用户可通过修改该文件完成 DNS 相关配置，步骤如下：
+开发板 DNS 配置通过 `/etc/systemd/resolved.conf` 文件管理，用户可通过修改该文件完成 DNS 相关配置，步骤如下：
 
-1. 修改`resolved.conf`文件，添加 DNS 服务器地址，例如：
+1. 修改 `resolved.conf` 文件，添加 DNS 服务器地址，例如：
 
    ```bash
    DNS=8.8.8.8 114.114.114.114
@@ -347,7 +347,7 @@ Proxy 配置指的是对网络代理进行设置。在网络通信中，代理�
 
 在文件中添加以下内容（以 HTTP 代理为例）：
 
-```
+```text
 http_proxy=http://proxy_server_address:port
 https_proxy=http://proxy_server_address:port
 ftp_proxy=http://proxy_server_address:port
@@ -356,16 +356,16 @@ no_proxy=localhost,127.0.0.1
 
 保存文件后，执行以下命令使配置生效：
 
-```
+```bash
 source ~/.bashrc
 ```
 
 ## 系统更新
 
 
-出于系统安全、稳定性的考虑，推荐用户安装完系统后，通过`apt`命令对系统进行更新。
+出于系统安全、稳定性的考虑，推荐用户安装完系统后，通过 `apt` 命令对系统进行更新。
 
-在`/etc/apt/source.list`文件中，保存了`apt`命令的软件源列表，在安装软件前，需要先通过`apt`命令更新 package 列表。
+在 `/etc/apt/source.list` 文件中，保存了 `apt` 命令的软件源列表，在安装软件前，需要先通过 `apt` 命令更新 package 列表。
 
 首先打开终端命令行，输入如下命令：
 
@@ -380,12 +380,12 @@ sudo apt full-upgrade
 ```
 
 :::tip
-推荐使用`full-upgrade`而不是`upgrade`选项，这样当相关依赖发生变动时，也会同步更新依赖包。
+推荐使用 `full-upgrade` 而不是 `upgrade` 选项，这样当相关依赖发生变动时，也会同步更新依赖包。
 
-当运行`sudo apt full-upgrade`命令时，系统会提示数据下载和磁盘占用大小，但是`apt`不会检查磁盘空间是否充足，建议用户通过`df -h`命令手动检查。此外，升级过程中下载的 deb 文件会保存在`/var/cache/apt/archives`目录中，用户可以通过`sudo apt clean`命令删除缓存文件以释放磁盘空间。
+当运行 `sudo apt full-upgrade` 命令时，系统会提示数据下载和磁盘占用大小，但是 `apt` 不会检查磁盘空间是否充足，建议用户通过 `df -h` 命令手动检查。此外，升级过程中下载的 deb 文件会保存在 `/var/cache/apt/archives` 目录中，用户可以通过 `sudo apt clean` 命令删除缓存文件以释放磁盘空间。
 :::
 
-执行`apt full-upgrade`命令后，可能会重新安装驱动、内核文件和部分系统软件，建议用户手动重启设备使更新生效，命令如下：
+执行 `apt full-upgrade` 命令后，可能会重新安装驱动、内核文件和部分系统软件，建议用户手动重启设备使更新生效，命令如下：
 
 ```bash
 sudo reboot
@@ -404,7 +404,7 @@ ps ax | grep "/usr/bin/dbus-daemon\|/usr/lib/bluetooth/bluetoothd"
 /usr/lib/bluetooth/bluetoothd
 ```
 
-用户可以使用命令查询蓝牙控制器是否正常，命令如下（注意以下命令示例中的`Controller <MAC Addr>`的`<MAC Addr>`会随实际蓝牙控制器变化而变化）：
+用户可以使用命令查询蓝牙控制器是否正常，命令如下（注意以下命令示例中的 `Controller <MAC Addr>` 的 `<MAC Addr>` 会随实际蓝牙控制器变化而变化）：
 ```bash
 bluetoothctl list
 Controller F0:68:E3:22:7E:91 ubuntu [default]
@@ -412,7 +412,7 @@ Controller F0:68:E3:22:7E:91 ubuntu [default]
 
 ### 配网连接
 
-执行`sudo bluetoothctl`进入交互模式下的蓝牙配置界面，出现了类似下图的设备信息表示蓝牙被识别到了，然后用`show`来查看蓝牙信息，留意蓝牙的`powered`和`discoverable`状态。
+执行 `sudo bluetoothctl` 进入交互模式下的蓝牙配置界面，出现了类似下图的设备信息表示蓝牙被识别到了，然后用 `show` 来查看蓝牙信息，留意蓝牙的 `powered` 和 `discoverable` 状态。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601172604051.png" alt="bluetoothctl show命令查看蓝牙信息" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -420,7 +420,7 @@ Controller F0:68:E3:22:7E:91 ubuntu [default]
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601172501882.png" alt="bluetoothctl power on使能蓝牙" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-为了能够使蓝牙被附近的设备发现，需要执行`discoverable on`使能蓝牙并打开蓝牙可发现属性，如下图所示：
+为了能够使蓝牙被附近的设备发现，需要执行 `discoverable on` 使能蓝牙并打开蓝牙可发现属性，如下图所示：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601172648853.png" alt="bluetoothctl discoverable on开启蓝牙可发现模式" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -428,7 +428,7 @@ Controller F0:68:E3:22:7E:91 ubuntu [default]
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601175322650.png" alt="手机扫描发现名为ubuntu的蓝牙设备" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-接下来测试蓝牙的主动扫描功能，在`bluetoothctl`的交互界面输入`scan on`即可打开主动扫描，它会周期性地打印附近的设备，可以看到已经发现了我的手机设备，`scan off`关闭扫描功能并汇总打印扫描到的蓝牙设备：
+接下来测试蓝牙的主动扫描功能，在 `bluetoothctl` 的交互界面输入 `scan on` 即可打开主动扫描，它会周期性地打印附近的设备，可以看到已经发现了我的手机设备，`scan off` 关闭扫描功能并汇总打印扫描到的蓝牙设备：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601154131158.png" alt="bluetoothctl scan on主动扫描附近蓝牙设备" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -436,10 +436,10 @@ Controller F0:68:E3:22:7E:91 ubuntu [default]
 
 然后就是和其他蓝牙的配对：
 
-- 配对命令：`pair [targetMAC] `，输入该命令后，根据提示输入`yes`，对端蓝牙设备选择`配对`选项完成配对。
+- 配对命令：`pair [targetMAC] `，输入该命令后，根据提示输入 `yes`，对端蓝牙设备选择 `配对` 选项完成配对。
 
-- 配对成功后可以使用`trust [targetMAC]`来让下次自动连接
+- 配对成功后可以使用 `trust [targetMAC]` 来让下次自动连接
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601154414717.png" alt="bluetoothctl pair和trust命令完成蓝牙配对与信任" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-经过以上操作后，蓝牙的扫描、配对的基本功能就完成了，如需使用更多功能，可查阅 `BlueZ`的官方帮助说明。
+经过以上操作后，蓝牙的扫描、配对的基本功能就完成了，如需使用更多功能，可查阅 `BlueZ` 的官方帮助说明。

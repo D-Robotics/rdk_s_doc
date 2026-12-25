@@ -12,7 +12,7 @@ apt 命令执行需要超级管理员权限(root)。
 
 ## 语法说明
 
-```
+```bash
   apt [options] [command] [package ...]
 ```
 

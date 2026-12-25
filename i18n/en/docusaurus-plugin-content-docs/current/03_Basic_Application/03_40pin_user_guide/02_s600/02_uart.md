@@ -29,7 +29,7 @@ Before testing, short-circuit TXD and RXD:
 
 Press Enter to confirm, and enter the baud rate parameter:
 
-```
+```bash
 root@ubuntu:/app/40pin_samples# ./test_serial.py
 List of enabled UART:
 /dev/ttyS0  /dev/ttyS2  /dev/ttyS4  /dev/ttyS6
@@ -42,7 +42,7 @@ Serial<id=0xfffe64a537f0, open=True>(port='/dev/ttyS6', baudrate=921600, bytesiz
 
 - After the program runs correctly, it will continuously print `Send: AA55` and `Recv: AA55`:
 
-```
+```text
 Starting demo now! Press CTRL+C to exit
 Send:  AA55
 Recv:  AA55
@@ -51,7 +51,7 @@ Recv:  AA55
 ## Test Code
 
 :::caution Note
-The pin mapping between ttyS and uart hardware controllers in the device tree is as follows: ttyS0 uses uart2 pins, ttyS1 uses uart0 pins, ttyS2 uses uart1 pins. For example, when testing ttyS1, you should use pins 2 and 3 (uart0 TX/RX) of the J19 header.
+The pin mapping between ttyS and UART hardware controllers in the device tree is as follows: ttyS0 uses uart2 pins, ttyS1 uses uart0 pins, ttyS2 uses uart1 pins. For example, when testing ttyS1, you should use pins 2 and 3 (uart0 TX/RX) of the J19 header.
 For specific pins, please refer to section [Pin Definition and Application](./01_ext_io.md).
 :::
 

@@ -130,7 +130,7 @@ To restore it, use the command `uarttest 0 5 921600 0 1 8`, or call `Port_SetFun
     - `ResponseType`: Response type (0=TX, 1=RX)
     - `DataLen`: Data length (1-8)
     - `loop_times`: Number of loops
-```
+```text
 LinTest <case> <channel> <Pid> <ChecksumType> <ResponseType> <DataLen> <loop_times>
 ```
 
@@ -193,7 +193,7 @@ To restore it, use the command `uarttest 0 10/11 921600 0 1 8`, or call `Port_Se
     - `ResponseType`: Response type (0=TX, 1=RX)
     - `DataLen`: Data length (1-8)
     - `loop_times`: Number of loops
-```
+```text
 LinTest <case> <channel> <Pid> <ChecksumType> <ResponseType> <DataLen> <loop_times>
 ```
 
@@ -232,7 +232,7 @@ D-Robotics:/$ LinTest 2 0 16 0 0 8 1
 
 ## Application Programming Interface
 
-#### void Lin_Init(const Lin_ConfigType *Config)
+### void Lin_Init(const Lin_ConfigType *Config)
 
 ```shell
 Description: LIN driver initialization. Pass NULL to use the default configuration in Lin_PBcfg.c.
@@ -247,7 +247,7 @@ Return value: None
 ```
 
 
-#### Std_ReturnType Lin_SendFrame(uint8 Channel, const Lin_PduType *PduInfoPtr)
+### Std_ReturnType Lin_SendFrame(uint8 Channel, const Lin_PduType *PduInfoPtr)
 
 ```shell
 Description: Master starts a frame transfer on the given channel (TX: send data / RX: send header and receive the slave response).
@@ -264,7 +264,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### Lin_StatusType Lin_GetStatus(uint8 Channel, uint8 \*\*Lin_SduPtr)
+### Lin_StatusType Lin_GetStatus(uint8 Channel, uint8 \*\*Lin_SduPtr)
 
 ```shell
 Description: Get the transfer status of a channel; on receive completion the received data buffer is returned through Lin_SduPtr.
@@ -279,7 +279,7 @@ Return value: Lin_StatusType
     Current channel status (LIN_TX_OK / LIN_RX_OK / LIN_TX_BUSY / LIN_RX_BUSY, etc.)
 ```
 
-#### Std_ReturnType Lin_GoToSleep(uint8 Channel)
+### Std_ReturnType Lin_GoToSleep(uint8 Channel)
 
 ```shell
 Description: Send a go-to-sleep command on the channel and enter sleep.
@@ -295,7 +295,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### Std_ReturnType Lin_GoToSleepInternal(uint8 Channel)
+### Std_ReturnType Lin_GoToSleepInternal(uint8 Channel)
 
 ```shell
 Description: Set the channel to sleep directly, without sending a command on the bus.
@@ -311,7 +311,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### Std_ReturnType Lin_Wakeup(uint8 Channel)
+### Std_ReturnType Lin_Wakeup(uint8 Channel)
 
 ```shell
 Description: Send a wakeup pulse on the bus.
@@ -327,7 +327,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### Std_ReturnType Lin_WakeupInternal(uint8 Channel)
+### Std_ReturnType Lin_WakeupInternal(uint8 Channel)
 
 ```shell
 Description: Set the channel to operational, without sending a wakeup pulse.
@@ -343,7 +343,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### Std_ReturnType Lin_CheckWakeup(uint8 Channel)
+### Std_ReturnType Lin_CheckWakeup(uint8 Channel)
 
 ```shell
 Description: Check the wakeup event of the given channel.
@@ -359,7 +359,7 @@ Return value: Std_ReturnType
     E_NOT_OK: failed
 ```
 
-#### void Lin_GetVersionInfo(Std_VersionInfoType *versioninfo)
+### void Lin_GetVersionInfo(Std_VersionInfoType *versioninfo)
 
 ```shell
 Description: Get LIN driver version information.
@@ -373,7 +373,7 @@ Parameters(out)
 Return value: None
 ```
 
-#### Std_ReturnType Port_SetFunctionPins(PinFunc_e PinFunc)
+### Std_ReturnType Port_SetFunctionPins(PinFunc_e PinFunc)
 
 ```shell
 Description: Configure the pin mux for the given function. Must be called before using LIN.

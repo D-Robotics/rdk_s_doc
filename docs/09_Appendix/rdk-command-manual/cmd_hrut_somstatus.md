@@ -8,7 +8,7 @@ sidebar_position: 5
 
 ## 语法说明
 
-```
+```bash
 sudo hrut_somstatus
 ```
 

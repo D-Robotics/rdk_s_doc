@@ -723,7 +723,7 @@ EL2_Reset_Handler:
 4. Description of important MPU regions in the D-Robotics version:
 
 :::caution
-- The ARM R52 background region and the actual memory map implemented on RDK-S100 are different. For example, `0x22000000` may default to normal memory in ARM background settings, but on RDK-S100 it maps to MCU GIC and other device register space. Therefore, MPU memory attributes must match the chip implementation before access, or access exceptions may occur.
+- The ARM R52 background region and the actual memory map implemented on RDK S100 are different. For example, `0x22000000` may default to normal memory in ARM background settings, but on RDK S100 it maps to MCU GIC and other device register space. Therefore, MPU memory attributes must match the chip implementation before access, or access exceptions may occur.
 
 - Keep fixed peripheral/DDR/XSPI regions consistent with the D-Robotics reference code. If SRAM partitioning is adjusted, both linker script and MPU configuration must be updated together.
 :::
@@ -889,9 +889,9 @@ MPU_Init:
 4. Description of important MPU regions in the D-Robotics version (refer to `startup.s`):
 
 :::caution
-There are differences between the ARM R52 background region and the actual memory map implemented on the RDK-S600 chip.
+There are differences between the ARM R52 background region and the actual memory map implemented on the RDK S600 chip.
 
-For example, 0x2200_0000 belongs to normal memory space by default in the ARM background region, but on the RDK-S600 chip corresponds to **device** register space such as GIC.
+For example, 0x2200_0000 belongs to normal memory space by default in the ARM background region, but on the RDK S600 chip corresponds to **device** register space such as GIC.
 
 Therefore, before accessing such areas, you must use the MPU to make the memory type consistent with the actual chip implementation; otherwise, access exceptions will occur. Keep regions 6 through 9 and other fixed peripheral/DDR regions consistent with the D-Robotics code. If you need to adjust regions 1 through 5 SRAM partitioning, update both the linker script and MPU configuration.
 :::

@@ -11,7 +11,7 @@ sidebar_position: 6
 | sp_module_bind | **绑定数据源、目标模块** |
 | sp_module_unbind | **解除模块间的绑定** |
 
-### sp_module_bind  
+## sp_module_bind  
 
 **【函数原型】**  
 
@@ -19,7 +19,7 @@ sidebar_position: 6
 
 **【功能描述】**  
 
-本接口可以把 `VIO`，`ENCODER`，`DECODER`，`DISPLAY`, 这四个模块的输出与输入进行内部绑定，绑定后的两个模块的数据会在内部自动流转，无需用户操作。比如绑定 `VIO` 和 `DISPLAY` 后，打开的 mipi 摄像头的数据会直接显示到显示屏上，不需要调用`VIO`的`sp_vio_get_frame`接口获取数据，之后再调用`DISPLAY`的`sp_display_set_image`接口进行显示。
+本接口可以把 `VIO`，`ENCODER`，`DECODER`，`DISPLAY`, 这四个模块的输出与输入进行内部绑定，绑定后的两个模块的数据会在内部自动流转，无需用户操作。比如绑定 `VIO` 和 `DISPLAY` 后，打开的 mipi 摄像头的数据会直接显示到显示屏上，不需要调用 `VIO` 的 `sp_vio_get_frame` 接口获取数据，之后再调用 `DISPLAY` 的 `sp_display_set_image` 接口进行显示。
 
 支持绑定的模块关系如下：
 
@@ -41,7 +41,7 @@ sidebar_position: 6
 
 成功返回 0，失败返回其他值。
 
-### sp_module_unbind  
+## sp_module_unbind  
 
 **【函数原型】**  
 

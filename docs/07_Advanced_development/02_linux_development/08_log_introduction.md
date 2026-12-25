@@ -17,29 +17,29 @@ import DocScope from '@site/src/components/DocScope';
 |---|---|---|---|---|---|---|
 | 基础系统 log | kernel | `/var/log/` | NA | 4 | 是 | 内核、驱动、syslog 的 log 信息 |
 | 基础系统 log | pstore | `/log/pstore` | 4M | 100 | 否 | 内核 crash 的 log 信息 |
-| 基础系统 log | coredump | `/log/coredump` | NA | NA | 否 | 应用 crash 的 coredump 文件，目录大小限制2G |
+| 基础系统 log | coredump | `/log/coredump` | NA | NA | 否 | 应用 crash 的 coredump 文件，目录大小限制 2G |
 | 基础系统 log | coredump | `/log/stackdump` | NA | 20 | 否 | 应用 crash 的 log 信息 |
-| 基础系统 log | remoteproc | `/log/dsp0` | 1M | 200 | 否 | DSP0固件输出的 log 信息 |
-| 基础系统 log | remoteproc | `/log/bl31` | 1M | 200 | 否 | BL31固件输出的 log 信息 |
+| 基础系统 log | remoteproc | `/log/dsp0` | 1M | 200 | 否 | DSP0 固件输出的 log 信息 |
+| 基础系统 log | remoteproc | `/log/bl31` | 1M | 200 | 否 | BL31 固件输出的 log 信息 |
 | 基础系统 log | remoteproc | `/log/optee` | 1M | 200 | 否 | optee 固件输出的 log 信息 |
 | 基础系统 log | remoteproc | `/log/mcu*` | 2M | 200 | 否 | mcu 固件输出的 log 信息 |
-| 基础系统 log | remoteproc | `/log/bpu0` | 1M | 200 | 否 | bpu0固件输出的 log 信息 |
+| 基础系统 log | remoteproc | `/log/bpu0` | 1M | 200 | 否 | bpu0 固件输出的 log 信息 |
 | 基础系统 log | remoteproc | `/log/hsm` | 1M | 200 | 否 | hsm 固件输出的 log 信息 |
-| 基础系统 log | remoteproc | `/log/uboot` | 8KB | 100 | 否 | uboot 输出的 log 信息 |
+| 基础系统 log | remoteproc | `/log/uboot` | 8KB | 100 | 否 | U-Boot 输出的 log 信息 |
 | 基础系统 log | reset | `/log/reset_reason.txt` | 1M | 1 | 否 | 记录每次系统启动原因 |
 | 基础系统 log | reset | `/log/reset_count.txt` | 4KB | 1 | 否 | 记录当前系统重启次数 |
 | ALOG 系统 | ALOG | `/log/usr` | 2M | 200 | 否 | ALOG 接口的 log 信息 |
-| systemd | journal | `/log/journal` | NA | NA | 否 | systemd journal，总大小约100MB |
+| systemd | journal | `/log/journal` | NA | NA | 否 | systemd journal，总大小约 100MB |
 
 ### Log 内容
 
 1.  Kernel Log
-    -   内核 log：通过 rsyslog 转存到`/var/log/`目录下
+    -   内核 log：通过 rsyslog 转存到 `/var/log/` 目录下
     -   pstore
-        log：当内核 crash 重启时，移动`/sys/fs/pstore`目录日志到`/log/pstore`目录下，记录系统 panic 前后的内核日志
+        log：当内核 crash 重启时，移动 `/sys/fs/pstore` 目录日志到 `/log/pstore` 目录下，记录系统 panic 前后的内核日志
 2.  启动原因 log
     -   reset_reason.txt 信息介绍：
-        -   poweroff：断电后等待30s 后正常上电（零下10度以下需要断电时间更长）
+        -   poweroff：断电后等待 30s 后正常上电（零下 10 度以下需要断电时间更长）
         -   hwreset：拉 reset pin 重启
         -   ddrtrainfail：ddr training 失败重启
         -   pmicwdt：pmic watchdog 重启
@@ -52,12 +52,12 @@ import DocScope from '@site/src/components/DocScope';
         -   scpreboot：scp 正常重启
         -   splreboot：spl 正常重启
         -   splpanic：spl panic 重启
-        -   freboot：bl31正常重启
+        -   freboot：bl31 正常重启
         -   fpanic：bl31 panic 重启
         -   oreboot：optee 正常重启
         -   opanic：optee panic 重启
-        -   ureboot：uboot 正常重启
-        -   upanic：uboot panic 重启
+        -   ureboot：U-Boot 正常重启
+        -   upanic：U-Boot panic 重启
         -   kreboot：kernel 正常重启
         -   kpanic：kernel panic 重启
         -   lmbistfail：硬件 bist 失败重启
@@ -66,21 +66,21 @@ import DocScope from '@site/src/components/DocScope';
         -   offsleep：main off + mcu sleep 重启
         -   mainreboot：main reboot 重启
         -   invalidtemp：异常温度重启
-    -   reset_count.txt：当前系统重启次数，0到9999循环计数
+    -   reset_count.txt：当前系统重启次数，0 到 9999 循环计数
 3.  remoteproc log
     -   dsp*：dsp*固件输出的 log 信息
-    -   bl31：bl31固件输出的 log 信息
+    -   bl31：bl31 固件输出的 log 信息
     -   optee：optee 固件输出的 log 信息
     -   mcu：mcu 固件输出的 log 信息
     -   bpu*：bpu*固件输出的 log 信息
     -   hsm：hsm 固件输出的 log 信息，加密保存
-    -  uboot：uboot 输出的 log 信息
+    -  U-Boot：U-Boot 输出的 log 信息
 
 4.  ALOG 系统
     -   使用 libalog 库的 pr_*接口打印的 log 信息
     -   应用软件推荐使用 libalog 库的 pr_*接口
 5.  systemd journal log
-    -   systemd 运行过程中的日志，目前配置大小100MB，实际占用会更大，大约达到102MB
+    -   systemd 运行过程中的日志，目前配置大小 100MB，实际占用会更大，大约达到 102MB
     -   systemd
         journal 在应对异常掉电、系统时间异常等情况时，可能会出现丢失本次启动日志的情况
 6.  应用 crash log
@@ -132,9 +132,9 @@ import DocScope from '@site/src/components/DocScope';
 
     -  日志管理：hobot-log 和 hobot-log-rename.py
 
-        -  log 记录：记录 reset，pstore，uboot 的 log 信息
+        -  log 记录：记录 reset，pstore，U-Boot 的 log 信息
 
-        -  log 管理：定期每10分钟将原始 log 文件转存成固定格式文件，管控各个分区目录的存储空间，
+        -  log 管理：定期每 10 分钟将原始 log 文件转存成固定格式文件，管控各个分区目录的存储空间，
          超过固定容量会进行删除，删除时间比较早产生的文件
 
 2.  启动顺序
@@ -160,36 +160,36 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
 
 1.  log 管理
     -   容量管控：
-        -   在 hobot-log 脚本中配置了各个模块的日志文件大小和数量限制，这些限制会通过入参传递给各个模块日志进程。每个模块日志文件限制说明见：[log分区](#log-分区)
+        -   在 hobot-log 脚本中配置了各个模块的日志文件大小和数量限制，这些限制会通过入参传递给各个模块日志进程。每个模块日志文件限制说明见：[log 分区](#log-分区)
         -   各个模块的进程管理各自的日志文件大小和数量限制，超过限制后会删除产生时间比较早的文件
     -   log 文件重命名归档：
-        -   启动时，转存 uboot 和 pstore log，命名格式如下：
-            -   SuperSoC_Uboot-count-time.Log：当系统启动时，将 uboot
-                log 转存到 uboot 的 archive 目录下
+        -   启动时，转存 U-Boot 和 pstore log，命名格式如下：
+            -   SuperSoC_Uboot-count-time.Log：当系统启动时，将 U-Boot
+                log 转存到 U-Boot 的 archive 目录下
             -   SuperSoC_Pstore-count-time（文件夹）：当系统启动时，如果检测到上次系统是异常重启，则创建该格式文件夹，并将对应的异常 log 信息记录到该文件夹下
-        -   运行时，log 文件通过 hobot-log-rename.py 进程重命名归档，每10分钟各模块目录下的 message.*文件重命名归档到模块的 archive 目录下，并根据容量管控删除 archive 目录下旧文件
-            -   该进程由 hobot-log-rename.service 服务启动，根据 hobot-log 生成的配置文件`/log/hb_log_rename.conf`管理各模块
-            -   如果不希望运行过程中重命名日志文件，通过修改`hbre/boot-utils/hb-init-scripts/DEBIAN/postinst`文件，关闭该服务自启
+        -   运行时，log 文件通过 hobot-log-rename.py 进程重命名归档，每 10 分钟各模块目录下的 message.*文件重命名归档到模块的 archive 目录下，并根据容量管控删除 archive 目录下旧文件
+            -   该进程由 hobot-log-rename.service 服务启动，根据 hobot-log 生成的配置文件 `/log/hb_log_rename.conf` 管理各模块
+            -   如果不希望运行过程中重命名日志文件，通过修改 `hbre/boot-utils/hb-init-scripts/DEBIAN/postinst` 文件，关闭该服务自启
             -   关闭后如果还希望对当前的 log 文件重命名归档，可以手动执行如下命令：`python3 /usr/bin/hobot-log-rename.py /log -m manual`
             -   log 文件重命名格式如下：
                 -   示例：SuperSoC_Usr-0003~2025_05_06_08_01_00_131599.Log
                 -   命名说明：[board]_[module]-[count]-[time]\_\<inode>.Log
                     -   board：SuperSoC
-                    -   module：Usr，Uboot，Pstore 等首字母大写
-                    -   count：4位数字，0000到9999，示例中代表第3次重启
-                    -   time：如2025_05_06_08_01_00
-                    -   inode：如131599，但正常情况下没有，只有当出现同一秒转存多个文件命名存在重合时，加入 inode 号来做区分
+                    -   module：Usr，U-Boot，Pstore 等首字母大写
+                    -   count：4 位数字，0000 到 9999，示例中代表第 3 次重启
+                    -   time：如 2025_05_06_08_01_00
+                    -   inode：如 131599，但正常情况下没有，只有当出现同一秒转存多个文件命名存在重合时，加入 inode 号来做区分
 
     -   内核日志使用 ubuntu 系统自带的 rsyslog 服务管理，因此这里对内核 log 管理方式做单独介绍。
         -   容量管控：
             -   不会限制单个 kern.log 的大小
             -   日志每周进行一次轮转
-            -   系统最多保留4个历史日志文件
+            -   系统最多保留 4 个历史日志文件
         -   log 归档：
             -   当日志轮转发生时，当前日志文件会按照编号进行重命名归档。归档原则：kern.log 达到轮转周期，logrotate 将 kern.log 重命名为 kern.log.1，创建新的 kern.log，rsyslog 继续写入日志。当超过最大数量限制后，最开始产生的日志文件会被删除
             -   为减少磁盘占用，系统会对历史日志进行压缩。压缩策略：最近一次轮转日志延迟一轮再解压缩
         - 参数配置：
-            -   如果用不想使用 ubuntu 默认配置参数来配置日志管理策略，可以通过修改`/etc/logrotate.d/rsyslog`文件中的配置实现。
+            -   如果用不想使用 ubuntu 默认配置参数来配置日志管理策略，可以通过修改 `/etc/logrotate.d/rsyslog` 文件中的配置实现。
             ```text
             {
                 rotate 4  //最大保留历史日志文件个数
@@ -207,15 +207,15 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
 
 2.  定制 log 系统
     -   log 大小和数量修改
-        -   日志大小在 hobot-log 中修改，修改`ROTATESIZE`和`ROTATESIZE_REMOTE`变量的定义，单位是 KB
-        -   日志数量在 hobot-log 中修改，修改`ROTATEGENS_USR、ROTATEGENS_REMOTE、UBOOT_LOGMAX、PSTORE_LOGMAX`变量的定义，对应的分别是 usr、remoteproc_log、uboot、pstore 的日志数量限制，当前值分别是200、200、100、100
+        -   日志大小在 hobot-log 中修改，修改 `ROTATESIZE` 和 `ROTATESIZE_REMOTE` 变量的定义，单位是 KB
+        -   日志数量在 hobot-log 中修改，修改 `ROTATEGENS_USR、ROTATEGENS_REMOTE、UBOOT_LOGMAX、PSTORE_LOGMAX` 变量的定义，对应的分别是 usr、remoteproc_log、U-Boot、pstore 的日志数量限制，当前值分别是 200、200、100、100
         -   systemd journal
-            log 大小配置在源码`debian/source/scripts/general.sh`脚本中修改 SystemMaxUse 值，同时需要注意文件大小 SystemMaxFileSize 和文件数量 SystemMaxFiles 限制相乘要大于 SystemMaxUse
+            log 大小配置在源码 `debian/source/scripts/general.sh` 脚本中修改 SystemMaxUse 值，同时需要注意文件大小 SystemMaxFileSize 和文件数量 SystemMaxFiles 限制相乘要大于 SystemMaxUse
     -   log 命名修改
-        -   当前命名规范是[board]_[module]-[count]-[time]\_\<inode>.Log，在 hobot-log 脚本中修改前缀和尾缀，即[board]\_[module]和.Log。在 hobot-log-rename.py 脚本中修改[count]和[time]，涉及`get_reset_count`和`get_file_time`两个函数
+        -   当前命名规范是[board]_[module]-[count]-[time]\_\<inode>.Log，在 hobot-log 脚本中修改前缀和尾缀，即[board]\_[module]和.Log。在 hobot-log-rename.py 脚本中修改[count]和[time]，涉及 `get_reset_count` 和 `get_file_time` 两个函数
     -   log 进程的裁剪
         -   可以通过增减 systemd 的 log
-            service，来增减 log 进程，通过修改`hbre/boot-utils/hb-init-scripts/DEBIAN/postinst`文件实现。部分 log 相关服务如下：
+            service，来增减 log 进程，通过修改 `hbre/boot-utils/hb-init-scripts/DEBIAN/postinst` 文件实现。部分 log 相关服务如下：
 
             ```Shell
             /etc/systemd/system/basic.target.wants/hobot-log-bl31.service
@@ -244,7 +244,7 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
             systemctl stop hobot-log-logcat.service
             ```
 3.  log 时间
-    -   hobot-log 提供了等待时间同步完成的功能，以确保日志中的时间戳准确。该功能可通过``YEAR_LIMIT 和 WAIT_FOR_TIMESYNC_TIMEOUT 两``个变量进行配置，分别用于设定时间同步成功的阈值以及超时时间。需要注意的是，Debian 系统的默认时间为其发行版本的发布时间。因此，在每次更新 Debian 版本时，应相应修改``YEAR_LIMIT``的值，使其大于该版本的发布时间。通常情况下，将其配置为最新日期即可。
+    -   hobot-log 提供了等待时间同步完成的功能，以确保日志中的时间戳准确。该功能可通过 ``YEAR_LIMIT 和 WAIT_FOR_TIMESYNC_TIMEOUT 两`` 个变量进行配置，分别用于设定时间同步成功的阈值以及超时时间。需要注意的是，Debian 系统的默认时间为其发行版本的发布时间。因此，在每次更新 Debian 版本时，应相应修改 ``YEAR_LIMIT`` 的值，使其大于该版本的发布时间。通常情况下，将其配置为最新日期即可。
 
 ## Log 接口使用推荐
 
@@ -262,14 +262,14 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
         /sys/kernel/debug/dynamic_debug/control``
 4.  对于出错后可能重复非常多次的打印，用如下接口。
     -   printk_once： 只打印一次
-    -   printk_ratelimited： 限制每秒打印次数，默认每5秒最多打印10次
+    -   printk_ratelimited： 限制每秒打印次数，默认每 5 秒最多打印 10 次
 5.  内核敏感地址打印方法。
     -   内核敏感地址使用%pK 替代%p,
-        配置`/proc/sys/kernel/kptr_restrict`为2后，打印地址为全0
+        配置 `/proc/sys/kernel/kptr_restrict` 为 2 后，打印地址为全 0
 
 ### 应用程序
 
-1.  推荐使用 pr 的接口，对应的打印级别有`pr_verbose、pr_debug、pr_info、pr_warn、pr_err、pr_fatal、pr_verbose_with_tag、pr_debug_with_tag、pr_info_with_tag、pr_warn_with_tag、pr_err_with_tag、pr_fatal_with_tag`。
+1.  推荐使用 pr 的接口，对应的打印级别有 `pr_verbose、pr_debug、pr_info、pr_warn、pr_err、pr_fatal、pr_verbose_with_tag、pr_debug_with_tag、pr_info_with_tag、pr_warn_with_tag、pr_err_with_tag、pr_fatal_with_tag`。
 
 2.  使用 pr*
     接口时，各个模块在输出 Log 时，可以通过定义 LOG_TAG 宏来打印自身模块名，logcat 支持使用 tag 筛选日志。其可通过 Makefile 传入，如：`DLOG_TAG=camera`；或者在代码开头声明。
@@ -277,7 +277,7 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
 3.  使用 pr*
     _tag 接口时，各个模块在输出 Log 时，可以通过第一个参数来打印自身模块名，logcat 支持使用 tag 筛选日志。
 
-4.  log 系统支持1个2MB 的 log_main 缓冲区，1个256KB 的 log_radio 缓冲区，建议使用 log_main 缓冲区。
+4.  log 系统支持 1 个 2MB 的 log_main 缓冲区，1 个 256KB 的 log_radio 缓冲区，建议使用 log_main 缓冲区。
 
     -   当 LOG_TAG 是"HTC_RIL"、"RIL"、"IMS"、"AT"、"GSM"、"STK"、"CDMA"、"PHONE"、"SMS"时，日志保存到 log_radio 缓冲区，其他的都保存到 log_main 缓冲区。
 
@@ -346,11 +346,11 @@ log 的文件生成和目录空间管控主要是由 hobot-log 和 hobot-log-ren
 
 ### MCU
 
-`LogSync/LogNotice/LogAsync`接口支持将 log 输出到串口以及转存到 Acore。
+`LogSync/LogNotice/LogAsync` 接口支持将 log 输出到串口以及转存到 Acore。
 
-其中，转存到 Acore 的临时文件节点在：`/proc/remoteproc_mcu0`和`/proc/remoteproc_mcu1`，Acore 会启动 hrut_remoteproc_log 进程周期性的获取 proc 节点中的日志写入`/log/mcu*`的 messag 文件实现转存。
+其中，转存到 Acore 的临时文件节点在：`/proc/remoteproc_mcu0` 和 `/proc/remoteproc_mcu1`，Acore 会启动 hrut_remoteproc_log 进程周期性的获取 proc 节点中的日志写入 `/log/mcu*` 的 messag 文件实现转存。
 
-由于单个文件可以存储的日志大小有限，加上重启后上一次存储的 message 日志会被启动的 log 进程重写覆盖。所以实现了 log 管理机制支持对 log 文件重命名归档，具体描述见：[log管理](#log-管理)。
+由于单个文件可以存储的日志大小有限，加上重启后上一次存储的 message 日志会被启动的 log 进程重写覆盖。所以实现了 log 管理机制支持对 log 文件重命名归档，具体描述见：[log 管理](#log-管理)。
 
 1.  LogSync 用于同步打印优先级较低的日志。
 
@@ -366,9 +366,9 @@ LogAsync 输出原则同 LogSync。
 
 **接口使用说明**
 
-编译路径添加`Service/Log`，代码引用`Service/Log/Common/inc/`下的头文件`Log.h`，即可调用 LogSync、LogNotice 以及 LogAsync 接口。
+编译路径添加 `Service/Log`，代码引用 `Service/Log/Common/inc/` 下的头文件 `Log.h`，即可调用 LogSync、LogNotice 以及 LogAsync 接口。
 
-串口打印和转存 Acore 的功能由`Service/Log/Config/inc/Log_Cfg.h`中的两个宏`LOG_SEND_TO_UART`和`LOG_SEND_TO_ACORE`控制：
+串口打印和转存 Acore 的功能由 `Service/Log/Config/inc/Log_Cfg.h` 中的两个宏 `LOG_SEND_TO_UART` 和 `LOG_SEND_TO_ACORE` 控制：
 
 ```c
 #define LOG_SEND_TO_ACORE  (STD_ON)
@@ -379,11 +379,11 @@ LogAsync 输出原则同 LogSync。
 #endif
 ```
 
-MCU Log 使用注意事项，请参考：[MCU Log简介](../05_mcu_development/01_basic_information.md#mcu-log-简介)。
+MCU Log 使用注意事项，请参考：[MCU Log 简介](../05_mcu_development/01_basic_information.md#mcu-log-简介)。
 
 ### DSP
 
-1.  推荐使用`DSP_ERR、DSP_WARN、DSP_INFO、DSP_DBG`接口。
+1.  推荐使用 `DSP_ERR、DSP_WARN、DSP_INFO、DSP_DBG` 接口。
 
 ## Log 使用注意
 
@@ -400,16 +400,16 @@ MCU Log 使用注意事项，请参考：[MCU Log简介](../05_mcu_development/0
         message"，则说明有日志丢失。
 
 <DocScope products="RDK S100">
-4.  S100日志写入存储设备保存。考虑到存储设备的寿命有限和大量存储日志对
+4.  S100 日志写入存储设备保存。考虑到存储设备的寿命有限和大量存储日志对
     IO/CPU 性能的影响，应只输出必要的日志，正式版本不应输出大量调试日志。
-    -   比如当 S100 存储设备是 eMMC（64GB、MLC、3000次擦写）时，若每分钟写入10MB
-        日志，则连续工作十年消耗27%寿命，考虑写入放大，消耗更多。
+    -   比如当 S100 存储设备是 eMMC（64GB、MLC、3000 次擦写）时，若每分钟写入 10MB
+        日志，则连续工作十年消耗 27%寿命，考虑写入放大，消耗更多。
 </DocScope>
 <DocScope products="RDK S600">
-4.  S600日志写入存储设备保存。考虑到存储设备的寿命有限和大量存储日志对
+4.  S600 日志写入存储设备保存。考虑到存储设备的寿命有限和大量存储日志对
     IO/CPU 性能的影响，应只输出必要的日志，正式版本不应输出大量调试日志。
-    -   比如当 S600 存储设备是 eMMC（64GB、MLC、3000次擦写）时，若每分钟写入10MB
-        日志，则连续工作十年消耗27%寿命，考虑写入放大，消耗更多。
+    -   比如当 S600 存储设备是 eMMC（64GB、MLC、3000 次擦写）时，若每分钟写入 10MB
+        日志，则连续工作十年消耗 27%寿命，考虑写入放大，消耗更多。
 </DocScope>
 
 ### logcat 使用
@@ -432,7 +432,7 @@ MCU Log 使用注意事项，请参考：[MCU Log简介](../05_mcu_development/0
 
 ### 死机情况如何保存有效日志记录
 
-1.  在出现系统 panic 死机的时候，pstore 的机制是可以将发生 panic 的内核 log 信息存储到 pstore 的目录中的，但 BL31和 mcu 的 panic 信息没法保存，需要注意。
+1.  在出现系统 panic 死机的时候，pstore 的机制是可以将发生 panic 的内核 log 信息存储到 pstore 的目录中的，但 BL31 和 mcu 的 panic 信息没法保存，需要注意。
 
 ### 有效获取问题时刻日志
 

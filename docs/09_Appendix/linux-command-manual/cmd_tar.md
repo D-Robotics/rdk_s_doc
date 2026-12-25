@@ -8,17 +8,17 @@ sidebar_position: 1
 
 首先要弄清两个概念：打包和压缩。打包是指将一大堆文件或目录变成一个总的文件；压缩则是将一个大的文件通过一些压缩算法变成一个小文件。
 
-为什么要区分这两个概念呢？这源于 Linux 中很多压缩程序只能针对一个文件进行压缩，这样当你想要压缩一大堆文件时，你得先将这一大堆文件先打成一个包（tar 命令），然后再用压缩程序进行压缩（gzip bzip2命令）。
+为什么要区分这两个概念呢？这源于 Linux 中很多压缩程序只能针对一个文件进行压缩，这样当你想要压缩一大堆文件时，你得先将这一大堆文件先打成一个包（tar 命令），然后再用压缩程序进行压缩（gzip bzip2 命令）。
 
 ## 语法说明
 
-```
+```bash
 tar [OPTION...] [FILE]...
 ```
 
 ## 选项说明
 
-```
+```text
 -A, --catenate, --concatenate   追加 tar 文件至归档
 -c, --create               创建一个新归档
 -d, --diff, --compare      找出归档和文件系统的差异
@@ -319,27 +319,27 @@ tar [OPTION...] [FILE]...
 
 压缩文件 非打包
 
-```
+```bash
 touch a.c       
 tar -czvf test.tar.gz a.c   //压缩 a.c文件为test.tar.gz
 ```
 
 - z：有 gzip 属性的
-- j： 有 bz2属性的
+- j： 有 bz2 属性的
 - Z：有 compress 属性的
 - v：显示所有过程
 - O：将文件解开到标准输出
 
 列出压缩文件内容
 
-```
+```bash
 tar -tzvf test.tar.gz 
 -rw-r--r-- root/root     0 2010-05-24 16:51:59 a.c
 ```
 
 解压文件
 
-```
+```bash
 tar -xzvf test.tar.gz 
 a.c
 ```

@@ -11,7 +11,7 @@ import DocScope from '@site/src/components/DocScope';
 Port 整体分为对外接口和"Low Level Driver(LLD)"两大部分，这里只介绍用户接口开发部分。
 
 ## Port_Func 模块
-地瓜 MCU 系统提供针对功能整体配置的 Port_Func 模块。
+D-Robotics MCU 系统提供针对功能整体配置的 Port_Func 模块。
 
 在 McalCdd 的路径中，定义了 Port_Func 模块的对外接口：
 ``` bash
@@ -88,7 +88,7 @@ Config/McalCdd/gen_s600_md_mcu1/Port/src/Port_FuncCfg.c
 
 ...
 ```
-地瓜根据各个功能的实际情况，提供了一套默认的 PIN 属性定义，客户可以根据自己的实际需求进行修改：
+D-Robotics 根据各个功能的实际情况，提供了一套默认的 PIN 属性定义，客户可以根据自己的实际需求进行修改：
 
 <DocScope products="RDK S100">
 `Config/McalCdd/gen_s100_sip_B_mcu1/Port/src/Port_FuncCfg.c`
@@ -98,15 +98,15 @@ Config/McalCdd/gen_s600_md_mcu1/Port/src/Port_FuncCfg.c
 </DocScope>
 
 ## Port 模块
-Port 模块是地瓜 MCU 底层的 PinCtrl 模块，一般用户使用 Port_Func 模块对需要使用的外设进行功能的初始化配置即可。以下部分属于进阶 Port 开发的内容，部分功能仅在商业版代码开放。
+Port 模块是 D-Robotics MCU 底层的 PinCtrl 模块，一般用户使用 Port_Func 模块对需要使用的外设进行功能的初始化配置即可。以下部分属于进阶 Port 开发的内容，部分功能仅在商业版代码开放。
 
 ### Pin 初始状态配置
-MCU0在启动时，会调度`Port_Init()`接口对 MCU 的所有 PIN 进行初始状态配置，MCU1在启动时默认不会再次`Port_Init()`接口。
+MCU0 在启动时，会调度 `Port_Init()` 接口对 MCU 的所有 PIN 进行初始状态配置，MCU1 在启动时默认不会再次 `Port_Init()` 接口。
 :::warning
-不建议用户在 MCU1二次调度`Port_Init()`接口，二次初始化 PIN 状态可能会导致 S100 SIP 的供电等基础功能异常。
+不建议用户在 MCU1 二次调度 `Port_Init()` 接口，二次初始化 PIN 状态可能会导致 S100 SIP 的供电等基础功能异常。
 :::
 
-在`Port_PBcfg.c`中定义了各个 pin 的初始状态，示例如下：
+在 `Port_PBcfg.c` 中定义了各个 pin 的初始状态，示例如下：
 
 <DocScope products="RDK S100">
 
@@ -134,8 +134,8 @@ MCU0在启动时，会调度`Port_Init()`接口对 MCU 的所有 PIN 进行初�
 代码分为两行：
 - 第一行“注释行”标注了代码行每一个参数所代表的含义；
 - 第二行“代码行”定义了每一根 PIN 的状态，下面介绍几个重点配置：
-  - `PinMode`：定义了 PIN 的具体功能，功能定义可以参考对应平台的`Port_PBcfg.h`
-  - `Config Type`：定义了 PIN 的 SlewRate 控制，具体定义，商业版可以参考`Port/Inc/Port_Lld.h`，社区版可以参考：`Include/Port_Lld.h`
+  - `PinMode`：定义了 PIN 的具体功能，功能定义可以参考对应平台的 `Port_PBcfg.h`
+  - `Config Type`：定义了 PIN 的 SlewRate 控制，具体定义，商业版可以参考 `Port/Inc/Port_Lld.h`，社区版可以参考：`Include/Port_Lld.h`
   - `IsUsed`：定义 Port 模块是否会在初始化时对该 PIN 进行配置；
   - `ModeChange`：定义了调度 Port 模块（不包括 Port_Func 模块）API 时，是否允许该 PIN 的功能在 Runtime 被修改；
   - `IsUsedGpio`：定义 Port 模块是否会在初始化时对该 PIN 进行 GPIO 的方向及输出配置；

@@ -24,7 +24,7 @@ This is a real-time Ultralytics YOLOv5x inference sample based on `hbm_runtime`.
 
 - Camera capture
 
-    Automatically scan devices under `/dev/video*`, open the first available USB camera, and configure MJPEG encoding, 1080p resolution, and 30 FPS.
+    Automatically scan devices under `/dev/video*`, open the first available USB camera, and configure MJPEG encoding, 1080p resolution, and 30 fps.
 
 - Image preprocessing
 

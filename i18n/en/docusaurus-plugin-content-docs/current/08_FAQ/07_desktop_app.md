@@ -14,7 +14,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ``` -->
 
-### Q1: Visual Studio Code fails to open after installation?
+## Q1: Visual Studio Code fails to open after installation?
 
 <!-- <Tabs groupId="accessory">
 <TabItem value="rdk_s600" label="rdk_s600"> -->

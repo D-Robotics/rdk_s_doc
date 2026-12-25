@@ -10,19 +10,19 @@ import TabItem from '@theme/TabItem';
 import DocScope from '@site/src/components/DocScope';
 ```
 
-### 40-PIN Interface
+## 40-PIN Interface
 
-#### Q1: Does the development board support using VDD_5V on the 40-PIN header as a power input?
+### Q1: Does the development board support using VDD_5V on the 40-PIN header as a power input?
 **A:** Development boards with version V1.2 and above support this feature. You can usually confirm the version by checking the silkscreen on the PCB. Proceed with caution and verify that your board version actually supports this function. An incorrect power supply method may cause hardware damage.
 
-#### Q2: Does the development board support controlling 40-PIN GPIO interfaces using C/C++?
+### Q2: Does the development board support controlling 40-PIN GPIO interfaces using C/C++?
 **A:** Yes, it is supported. You can refer to related articles and code examples in the Horizon developer community forum, for example:
 * C/C++ GPIO libraries: Prefer the interfaces and examples provided in the current documentation and SDK.
 * Consult the GPIO development chapter in the official documentation for your RDK model. It usually provides low-level operation methods or recommended libraries.
 
-### Serial Port
+## Serial Port
 
-#### Q3: After powering on the development board, no logs appear on the debug serial port. What should I do?
+### Q3: After powering on the development board, no logs appear on the debug serial port. What should I do?
 **A:** Follow these troubleshooting steps:
 1.  **Power indicator:** Check whether the red power indicator on the development board is lit normally. If not, resolve the power supply issue first.
 2.  **Serial cable connection:**
@@ -41,9 +41,9 @@ import DocScope from '@site/src/components/DocScope';
 4.  **USB-to-serial module driver:** Ensure the driver for the USB-to-serial module is installed correctly on your PC.
 5.  **Try another serial module or USB port:** Rule out faults in the module or USB interface.
 
-### Network Interface
+## Network Interface
 
-#### Q4: The development board is connected to the network but cannot access the Internet. How should I handle this?
+### Q4: The development board is connected to the network but cannot access the Internet. How should I handle this?
 **A:**
 1.  **Check the physical connection:**
     * **Wired network:** Ensure the Ethernet cable is connected correctly to the board's Ethernet port and the router/switch, and that the corresponding port indicator status is normal.
@@ -63,7 +63,7 @@ import DocScope from '@site/src/components/DocScope';
     [RDK S100 Network Configuration](/System_configuration/network_bluetooth)
     </DocScope>
 
-#### Q5: The development board cannot be connected remotely via SSH. What could be the cause?
+### Q5: The development board cannot be connected remotely via SSH. What could be the cause?
 **A:**
 * **Message `Connection timed out`:**
     * **Cause:** This usually indicates a network communication issue. Your PC cannot find or connect to the SSH service port on the development board (default port 22) over the network.
@@ -83,7 +83,7 @@ import DocScope from '@site/src/components/DocScope';
         3.  Try using the board's default account and password (if they have not been changed).
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/interface/image-20221124201544978.png" alt="SSH authentication failure example" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### Q6: When using wireless networking, the connection is unstable or the transfer speed is slow. What should I do?
+### Q6: When using wireless networking, the connection is unstable or the transfer speed is slow. What should I do?
 **A:**
 1.  **Signal strength and interference:**
     * The onboard Wi-Fi antenna performance of the development board may be limited, especially when there is a metal enclosure, large heatsink, or interference from other electronic devices. Wi-Fi signal strength may be reduced.
@@ -95,7 +95,7 @@ import DocScope from '@site/src/components/DocScope';
 4.  **Network load:** Check whether other devices on the LAN are consuming a large amount of bandwidth.
 5.  **2.4GHz vs 5GHz:** If both your development board and router support 5GHz Wi-Fi, try connecting to the 5GHz band. It usually has less interference and higher speed (but weaker wall penetration than 2.4GHz).
 
-#### Q7: Wireless networking does not work, and the `wlan0` device (or similar wireless network interface name) cannot be found with the `ifconfig` command. How should I handle this?
+### Q7: Wireless networking does not work, and the `wlan0` device (or similar wireless network interface name) cannot be found with the `ifconfig` command. How should I handle this?
 **A:** If the output of `ifconfig` or `ip addr` does not show a wireless network interface (such as `wlan0`), possible causes and solutions include:
 1.  **Wireless module soft-disabled (RFKill):**
     * The system may have disabled the wireless module at the software level through the RFKill mechanism.
@@ -111,16 +111,16 @@ import DocScope from '@site/src/components/DocScope';
 3.  **Hardware issue:** In rare cases, the wireless module itself may be faulty.
 4.  **System image or configuration issue:** Ensure the system image you are using supports the onboard wireless module and that the related kernel configuration is enabled.
 
-### USB Interface
+## USB Interface
 
-#### Q8: After connecting a USB camera to the development board, what is the default device node?
+### Q8: After connecting a USB camera to the development board, what is the default device node?
 **A:** On RDK boards, when you connect a standard UVC (USB Video Class) camera, the video device node created in the Linux system is usually **not** the common `/dev/video0` seen on PCs.
 * **The default device node is usually: `/dev/video8`**
 * It may also be `/dev/video9`, `/dev/video10`, etc., if there are other video devices or multiple USB cameras in the system.
 
 After connecting the USB camera, run `ls /dev/video*` to view the actual device nodes generated. When using the camera in programs such as OpenCV, specify the correct device node number (for example, `cv2.VideoCapture(8)`).
 
-#### Q9: After inserting a USB camera into the development board, the expected `/dev/video8` (or other) device node is not created. What should I do?
+### Q9: After inserting a USB camera into the development board, the expected `/dev/video8` (or other) device node is not created. What should I do?
 **A:**
 1.  **Confirm that the USB camera itself is working:**
     * Connect the USB camera to a PC and check whether it is recognized and works correctly. This helps determine whether the issue is with the camera or the board.
@@ -137,7 +137,7 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
 6.  **Driver compatibility:**
     * Most USB cameras follow the UVC standard, and the RDK Linux kernel usually includes the UVC driver built in. However, a very small number of non-standard or special USB cameras may have driver compatibility issues.
 
-#### Q10: After connecting a USB game controller (Gamepad/Joystick) to the development board, it does not work and no `/dev/input/js0` device node is created. How can I resolve this?
+### Q10: After connecting a USB game controller (Gamepad/Joystick) to the development board, it does not work and no `/dev/input/js0` device node is created. How can I resolve this?
 **A:** If no `/dev/input/jsX` (such as `js0`) device node is automatically created after connecting a USB game controller, the corresponding kernel driver or userspace tools are usually missing.
 1.  **Update the system:** First, ensure your development board system is up to date, because newer systems may include more driver support.
     ```bash
@@ -160,9 +160,9 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
     While `jstest` is running, press buttons or move the joystick. You should see corresponding event output in the terminal.
 5.  **Check the kernel log:** If the steps above do not work, check the `dmesg` log after inserting the controller for error messages related to USB device recognition or driver loading.
 
-### MIPI CSI Interface
+## MIPI CSI Interface
 
-#### Q11: After connecting a MIPI camera to the development board, it does not work and the `i2cdetect` command cannot detect the camera's I2C address. What could be the cause?
+### Q11: After connecting a MIPI camera to the development board, it does not work and the `i2cdetect` command cannot detect the camera's I2C address. What could be the cause?
 **A:**
 1.  **Incorrect camera connection:**
     * **FPC cable orientation:** MIPI cameras are connected via FPC flexible cables. Make sure the cable is inserted in the correct orientation (usually the blue reinforcement side on both ends of the cable should face the latch side of the connector, or follow the markings on the board and camera module). Incorrect insertion will prevent communication.
@@ -181,7 +181,7 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
 5.  **Camera module or FPC cable damage:** If you have checked all the factors above and still cannot detect the device, the camera module itself or the FPC cable may be physically damaged.
 6.  **Device tree configuration:** Ensure the Linux kernel device tree correctly configures the MIPI interface and the driver information for the connected camera model.
 
-#### Q12: When running a MIPI camera sample program, the error `ValueError: invalid literal for int() with base 10: b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'` occurs. How can I resolve this?
+### Q12: When running a MIPI camera sample program, the error `ValueError: invalid literal for int() with base 10: b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'` occurs. How can I resolve this?
 **A:** This error message `ValueError: invalid literal for int() with base 10: b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'` usually indicates that the program tried to parse a string expected to contain only digits but received a string containing both error information and numbers mixed together. In this specific example, in `b'open device /dev/lt8618_ioctl failed\ndevice not open\n1080'`, the program may have expected to obtain only resolution-related digits (such as '1080'), but because opening the display-related device (`/dev/lt8618_ioctl`, which appears to be an HDMI-related control interface) failed, an error message was returned instead.
 
 **Main causes and solutions:**
@@ -195,9 +195,9 @@ After connecting the USB camera, run `ls /dev/video*` to view the actual device 
     * Ensure the HDMI display is connected correctly and recognized by the system (if the sample requires HDMI output).
     * Check the related kernel log (`dmesg`) for errors related to `lt8618` or display initialization.
 
-### Display Interface
+## Display Interface
 
-#### Q13: What resolutions does the development board's HDMI interface support?
+### Q13: What resolutions does the development board's HDMI interface support?
 **A:** The specific resolution types supported by the HDMI interface on RDK development boards vary depending on the **board model, SoC model, and the RDK OS system version running on the board**.
 * **General support:** Most RDK boards support at least some common resolutions, such as:
     * 1920x1080 (1080p) @ 60Hz/50Hz/30Hz

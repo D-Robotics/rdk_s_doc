@@ -10,7 +10,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK-S100">
 
-本示例展示了如何在 BPU 上运行 Ultralytics YOLO11 姿态估计模型，实现人体关键点检测与可视化。支持模型预处理、推理执行与后处理（含关键点解码、边界框绘制、关键点标注），本示例代码位于`/app/cdev_demo/bpu/04_pose_sample/01_ultralytics_yolo11_pose/`目录下。
+本示例展示了如何在 BPU 上运行 Ultralytics YOLO11 姿态估计模型，实现人体关键点检测与可视化。支持模型预处理、推理执行与后处理（含关键点解码、边界框绘制、关键点标注），本示例代码位于 `/app/cdev_demo/bpu/04_pose_sample/01_ultralytics_yolo11_pose/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
@@ -145,7 +145,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 ## 快速运行
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./ultralytics_yolo11_pose
@@ -179,13 +179,13 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 - 查看结果
 
-    运行成功后，会将结果绘制在原图上，并保存到`build/result.jpg`
+    运行成功后，会将结果绘制在原图上，并保存到 `build/result.jpg`
     ```bash
     [Saved] Result saved to: result.jpg
     ```
 
 ## 注意事项
-- 输出结果存储为`result.jpg`，用户可自行查看。
+- 输出结果存储为 `result.jpg`，用户可自行查看。
 
 - 如需了解更多部署方式或模型支持情况，请参考官方文档或联系平台技术支持。
 

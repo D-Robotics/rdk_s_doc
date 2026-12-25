@@ -28,7 +28,7 @@ import DocScope from '@site/src/components/DocScope';
 ## 休眠唤醒
 
 :::warning
-**注意：以下介绍的唤醒源的 API 及命令，Light sleep 模式下的唤醒 API 及命令，只能在 MCU0内调用**
+**注意：以下介绍的唤醒源的 API 及命令，Light sleep 模式下的唤醒 API 及命令，只能在 MCU0 内调用**
 :::
 
 ### 设置休眠模式
@@ -60,10 +60,10 @@ light
 ### 设置唤醒源
 
 <DocScope products="RDK S100">
-唤醒源默认是 RTC，时间为15秒。
+唤醒源默认是 RTC，时间为 15 秒。
 </DocScope>
 <DocScope products="RDK S600">
-唤醒源默认是 RTC，时间为10秒。
+唤醒源默认是 RTC，时间为 10 秒。
 </DocScope>
 
 #### 通过 MCU 命令设置唤醒源
@@ -79,7 +79,7 @@ D-Robotics:/$ wakeupsource
 ```
 目前仅支持设置 RTC 和 GPIO 作为唤醒源，以下是使用示例：
 
-- 设置 RTC 作为唤醒源，时间是60秒
+- 设置 RTC 作为唤醒源，时间是 60 秒
 ```Shell
 D-Robotics:/$ wakeupsource rtc 60
 [01620.452562 0]rtc init alarm time 60.
@@ -126,7 +126,7 @@ Return: 0, 0x00000000
 | Description | Set rtc wakeup time |
 | Available via | as extern function |
 
-**RTC 唤醒时间设置后，从 MCU 实际开始做休眠动作才会计时；即 SysPower_Suspend 调用后，core0进入休眠再开始计时**
+**RTC 唤醒时间设置后，从 MCU 实际开始做休眠动作才会计时；即 SysPower_Suspend 调用后，core0 进入休眠再开始计时**
 
 ##### GPIO 唤醒源设置
 
@@ -165,7 +165,7 @@ AON GPIO0 ~ GPIO20
 ### 休眠命令
 
 - 通过按键（WAKE 按键）休眠（短按）
-- Acore 输入`systemctl suspend`
+- Acore 输入 `systemctl suspend`
 
 ### 唤醒命令
 
@@ -278,7 +278,7 @@ int wakefromll(void)
 }
 ```
 
-以上休眠唤醒 API 调用 sample 在```Service/Cmd_Utility/power_sample_cmd/src/PowerControl.c```
+以上休眠唤醒 API 调用 sample 在 ```Service/Cmd_Utility/power_sample_cmd/src/PowerControl.c```
 
 </DocScope>
 
@@ -323,7 +323,7 @@ esac
 exit 0
 ```
 
-目前在 RDK 代码 source/hobot-configs/debian/usr/lib/systemd/system-sleep/suspend_resume.sh 中实现了地瓜软件休眠唤醒的回调逻辑
+目前在 RDK 代码 source/hobot-configs/debian/usr/lib/systemd/system-sleep/suspend_resume.sh 中实现了 D-Robotics 软件休眠唤醒的回调逻辑
 
 :::warning
 在休眠前要关闭所有上层服务，否则可能导致系统无法正常进行休眠唤醒。

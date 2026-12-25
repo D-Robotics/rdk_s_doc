@@ -230,7 +230,6 @@ GPIO.remove_event_detect(channel)
 ```
 
 ## Test Examples
-TODO
 The main test examples are provided in the `/app/40pin_samples/` directory:
 
 | Test Example Name   | Description                                                          |

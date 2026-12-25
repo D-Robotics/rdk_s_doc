@@ -14,7 +14,7 @@ import DocScope from '@site/src/components/DocScope';
 
 :::warning 注意
 
-RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
+RDK S100 商业资料请切换至 **FTP 下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
 
 :::
 
@@ -56,7 +56,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                   | 最新版本    | 上传日期   | 说明文档                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
+| [XBurn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
 | [MCU 交叉编译工具链](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU 交叉编译工具链。 |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | 图像浏览工具。 |
 | [CH340 串口驱动程序](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | 串口驱动程序。 |
@@ -179,7 +179,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                                            | 版本   | 上传日期   | 说明文档                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
-| [RDK S100规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_zh_v1_2.pdf)    | V1.2 | 2026-02-10 | 产品规格、特色、尺寸及型号等详细信息。 |                |
+| [RDK S100 规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_zh_v1_2.pdf)    | V1.2 | 2026-02-10 | 产品规格、特色、尺寸及型号等详细信息。 |                |
 | [典型场景功耗（中文）](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818.xlsx) | V1.1 | 2026-08-18 | S100E/P SIP 典型场景功耗数据。 |
 | [Typical Scenario Power Consumption (EN)](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/v4_1_0/S100_SIP_Typical_Scenario_Power_Consumption_V1P1_20260818-en.xlsx) | V1.1 | 2026-08-18 | S100E/P SIP 典型场景功耗数据（英文）。 |
 
@@ -206,7 +206,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                                                                                                          | 版本   | 上传日期   | 说明文档                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | ------------------------------------------------------------- |
-| [MCU接口扩展板规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100_mcu_port_expansion_board/d_robotics_rdk_s100_mcu_port__expansion_board_zh_v1_1.pdf)            | V1.1 | 2025-12-16 | 产品规格、特色、尺寸及型号等详细信息。   |
+| [MCU 接口扩展板规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100_mcu_port_expansion_board/d_robotics_rdk_s100_mcu_port__expansion_board_zh_v1_1.pdf)            | V1.1 | 2025-12-16 | 产品规格、特色、尺寸及型号等详细信息。   |
 
 </div>
 
@@ -215,7 +215,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 ## 认证资料
 
 :::tip 认证资料总仓
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
 :::
 
 <div className="table-responsive">
@@ -345,7 +345,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <!-- <td>V1.2.2</td> -->
         <td>[下载地址](https://archive.d-robotics.cc/downloads/software_tools/download_tools/)</td>
       </tr>
@@ -502,7 +502,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 :::warning 注意
 
-RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
+RDK S100 商业资料请切换至 **FTP 下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
 
 :::
 
@@ -531,7 +531,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                   | 最新版本    | 上传日期   | 说明文档                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.0      | 2026-05-13 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
+| [XBurn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.0      | 2026-05-13 | 系统镜像烧录工具，包含 windows-x64、linux-x64 和 darwin-arm64 版本。 |
 | [MCU 交叉编译工具链](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU 交叉编译工具链。 |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | 图像浏览工具。 |
 | [CH340 串口驱动程序](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | 串口驱动程序。 |
@@ -654,7 +654,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                                            | 版本   | 上传日期   | 说明文档                                                  |
 | --------------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------------------------------------------------------- |
-| [RDK S100规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_zh_v1_2.pdf)    | V1.2 | 2026-02-10 | 产品规格、特色、尺寸及型号等详细信息。 |                |
+| [RDK S100 规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100/d_robotics_rdk_s100_board_zh_v1_2.pdf)    | V1.2 | 2026-02-10 | 产品规格、特色、尺寸及型号等详细信息。 |                |
 
 </div>
 
@@ -679,7 +679,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 | 名称                                                                                                                                                                          | 版本   | 上传日期   | 说明文档                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | ------------------------------------------------------------- |
-| [MCU接口扩展板规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100_mcu_port_expansion_board/d_robotics_rdk_s100_mcu_port__expansion_board_zh_v1_1.pdf)            | V1.1 | 2025-12-16 | 产品规格、特色、尺寸及型号等详细信息。   |
+| [MCU 接口扩展板规格书](https://archive.d-robotics.cc/downloads/hardware/rdk_s100/rdk_s100_mcu_port_expansion_board/d_robotics_rdk_s100_mcu_port__expansion_board_zh_v1_1.pdf)            | V1.1 | 2025-12-16 | 产品规格、特色、尺寸及型号等详细信息。   |
 
 </div>
 
@@ -688,7 +688,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 ## 认证资料
 
 :::tip 认证资料总仓
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
 :::
 
 <div className="table-responsive">
@@ -818,7 +818,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <!-- <td>V1.2.1</td> -->
         <td>[下载地址](https://archive.d-robotics.cc/downloads/software_tools/download_tools/)</td>
       </tr>
@@ -993,7 +993,7 @@ RDK S100 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 :::warning 注意
 
-RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
+RDK S600 商业资料请切换至 **FTP 下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
 
 :::
 
@@ -1020,7 +1020,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
         <td>[系统镜像](https://archive.d-robotics.cc/downloads/os_images/rdk_s600/)</td>
         <td>V5.1.0</td>
         <td>2026-06-22</td>
-        <td>预编译镜像与deb包。</td>
+        <td>预编译镜像与 deb 包。</td>
       </tr>
        <tr>
         <td>[BSP 源码](https://developer.d-robotics.cc/resource)</td>
@@ -1060,7 +1060,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">Xburn</a></td>
+        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">XBurn</a></td>
         <td>V1.2.1</td>
         <td>2026-06-12</td>
         <td>镜像烧录工具。</td>
@@ -1215,7 +1215,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 ## 认证资料
 
 :::tip 认证资料总仓
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
 :::
 
 <div className="table-responsive">
@@ -1281,11 +1281,11 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     <tbody>
       <tr>
         <td rowspan="3">BSP</td>
-        <td>预编译镜像与deb包</td>
+        <td>预编译镜像与 deb 包</td>
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/board_support_package/firmwares</td>
       </tr>
       <tr>
-        <td>BSP源码</td>
+        <td>BSP 源码</td>
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/board_support_package/platform_source_code.tar.gz</td>
       </tr>
       <tr>
@@ -1321,7 +1321,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <td>V1.2.1</td>
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/software_tools/xburn</td>
       </tr>
@@ -1534,7 +1534,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 
 :::warning 注意
 
-RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
+RDK S600 商业资料请切换至 **FTP 下载** 选项，根据表格中的路径，在 FTP 服务器中获取。
 
 :::
 
@@ -1561,7 +1561,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
         <td>[系统镜像](https://archive.d-robotics.cc/downloads/os_images/rdk_s600/)</td>
         <td>V5.1.1</td>
         <td>2026-10-23</td>
-        <td>预编译镜像与deb包。</td>
+        <td>预编译镜像与 deb 包。</td>
       </tr>
        <tr>
         <td>[BSP 源码](https://developer.d-robotics.cc/resource)</td>
@@ -1601,7 +1601,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">Xburn</a></td>
+        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">XBurn</a></td>
         <td>V1.2.2</td>
         <td>2026-10-15</td>
         <td>镜像烧录工具。</td>
@@ -1756,7 +1756,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
 ## 认证资料
 
 :::tip 认证资料总仓
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - 包含所有产品的认证文件
 :::
 
 <div className="table-responsive">
@@ -1822,11 +1822,11 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     <tbody>
       <tr>
         <td rowspan="3">BSP</td>
-        <td>预编译镜像与deb包</td>
+        <td>预编译镜像与 deb 包</td>
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/board_support_package/firmwares</td>
       </tr>
       <tr>
-        <td>BSP源码</td>
+        <td>BSP 源码</td>
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/board_support_package/platform_source_code.tar.gz</td>
       </tr>
       <tr>
@@ -1862,7 +1862,7 @@ RDK S600 商业资料请切换至 **FTP下载** 选项，根据表格中的路�
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <td>V1.2.1</td>
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/software_tools/xburn</td>
       </tr>

@@ -94,8 +94,8 @@ import DocScope from '@site/src/components/DocScope';
 | `Config/McalCdd/gen_xxxx/Adc/inc/Adc_Cfg.h`   | 提供通用配置宏或默认配置参数（如最大通道数、中断优先级）。                  |
 | `Config/McalCdd/gen_xxx/Adc/src/Adc_PBcfg.c`  | 实现板级配置数据（如通道映射、硬件参数）。                                  |
 | `samples/Adc/xxx/src/Adc_Cmd.c`                   | ADC 软件触发单次采样的 sample 代码，通过 Adc_Private 的实现，简单场景可以直接使用。 |
-| `samples/Adc/S100/src/Adc_SoftTrigerContinuous.c` | S100平台专属，ADC 软件触发连续采样的 sample 代码，通过标准函数实现，适用于复杂场景。          |
-| `samples/Adc/S600/src/Adc_Test.c`             | S600平台专属，ADC 标准函数实现的 sample 代码，适用于复杂场景，可通过修改`Adc_PBcfg.h`实现连续采样。|
+| `samples/Adc/S100/src/Adc_SoftTrigerContinuous.c` | S100 平台专属，ADC 软件触发连续采样的 sample 代码，通过标准函数实现，适用于复杂场景。          |
+| `samples/Adc/S600/src/Adc_Test.c`             | S600 平台专属，ADC 标准函数实现的 sample 代码，适用于复杂场景，可通过修改 `Adc_PBcfg.h` 实现连续采样。|
 
 ## 应用 sample
 
@@ -105,7 +105,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ### ADC 软件触发单次转换应用
 
-`AdcTest`应用用于对设备执行 ADC 单次采样测试，通过 Adc_Private 的实现，能够读取特定通道或多个通道的 ADC 值，获取这些值并以原始值和毫伏 (mv) 格式显示结果。
+`AdcTest` 应用用于对设备执行 ADC 单次采样测试，通过 Adc_Private 的实现，能够读取特定通道或多个通道的 ADC 值，获取这些值并以原始值和毫伏 (mv) 格式显示结果。
 
 
 #### 使用示例
@@ -265,22 +265,22 @@ static const Adc_GroupCfg Adc_GroupsCfg[] =
 
 - 语法
 
-```
+```text
 Adc_TestNormal [Action]
 ```
 
 :::tip
-注意将 Adc_GroupsCfg 中的 AdcWithoutInterrupt 字段配置为 STD_ON，下面以 S600为例
+注意将 Adc_GroupsCfg 中的 AdcWithoutInterrupt 字段配置为 STD_ON，下面以 S600 为例
 :::
 
 step1：启动 ADC 连续采集
-```
+```text
 D-Robotics:/$ Adc_TestNormal start
 [053.313330 0]Adc test running...
 ```
 
 step2：读取采集结果
-```
+```text
 D-Robotics:/$ Adc_TestNormal read
 [058.068598 0]##############################
 [058.069085 0]ADC0 channel: 0, sample: 2466 -> 1083 mv
@@ -304,7 +304,7 @@ D-Robotics:/$ Adc_TestNormal read
 ```
 
 step3：停止 ADC 连续采集
-```
+```text
 D-Robotics:/$ Adc_TestNormal stop
 [096.167557 0]Adc test exit.
 ```

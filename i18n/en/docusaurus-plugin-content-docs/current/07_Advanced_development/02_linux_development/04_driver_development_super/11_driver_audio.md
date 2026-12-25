@@ -59,7 +59,7 @@ Add the codec driver file to the sound/soc/codecs/ directory.
 
 Refer to the following for additions to Kconfig:
 
-```
+```text
 config SND_SOC_ES7210
         tristate "ES7210 Audio Codec"
         depends on I2C
@@ -67,13 +67,13 @@ config SND_SOC_ES7210
 
 Refer to the following for additions to the Makefile:
 
-```
+```text
 obj-$(CONFIG_SND_SOC_ES7210)   += snd-soc-es7210.o
 ```
 
 - Modify the config configuration via menuconfig to enable compilation.
 
-```
+```bash
 sudo ./mk_kernel.sh menuconfig
 ```
 
@@ -85,7 +85,7 @@ Modifying the DTS generally involves the following:
 
 - Adding the codec driver node. The codec registers are typically controlled via I2C. Knowing which I2C bus the codec is mounted on, add the codec information to the corresponding I2C node. Refer to the following:
 
-```
+```dts
 i2c5: i2c@39470000 {
     es7210_0: es7210_0@40 {
             compatible = "MicArray_0";
@@ -100,7 +100,7 @@ i2c5: i2c@39470000 {
 
 - Adding the sound card node. Establish the DAI link binding relationship between the codec and I2S. Refer to the following:
 
-```
+```dts
 snd2: snd2 {
         status = "okay";
         model = "s100snd2";
@@ -149,7 +149,7 @@ The sound card debugging in this section is based on the solution using an exter
 
 The sound card module exists as a ko file by default and is loaded dynamically. The driver loading commands are as follows:
 
-```
+```bash
 modprobe hobot_cpudai_super
 modprobe snd-soc-es8156
 modprobe snd-soc-es7210
@@ -160,7 +160,7 @@ Methods to verify if the sound card is loaded successfully after driver loading:
 
 - Check the /proc/asound/cards node
 
-```
+```bash
 root@ubuntu:/# cat /proc/asound/cards
  0 [s100snd2       ]: s100snd2 - s100snd2
                       s100snd2
@@ -168,7 +168,7 @@ root@ubuntu:/# cat /proc/asound/cards
 
 - Check the /dev/snd/ node
 
-```
+```bash
 root@ubuntu:/# ls -l /dev/snd
 total 0
 crw-rw-r--+ 1 root misc 116,  4 Apr 29 19:09 controlC0
@@ -178,7 +178,7 @@ crw-rw-r--+ 1 root misc 116,  3 Apr 29 19:09 pcmC0D1p
 
 Reference commands for functional testing after the sound card is loaded successfully:
 
-```
+```text
 arecord -Dhw:0,0 -c 2 -r 16000 -f S16_LE -t wav -d 5 test.wav
 aplay -Dhw:0,1 test.wav
 ```
@@ -196,7 +196,7 @@ For arecord/aplay, the corresponding parameter configuration is: --period-size=X
 
 #### Adjusting Debug Log Levels
 
-```
+```bash
 echo "8 4 1 7" > /proc/sys/kernel/printk
 echo -n "file hhobot-cpudai-super.c +p" > /sys/kernel/debug/dynamic_debug/control
 echo -n "file hobot-i2s-super.c +p" > /sys/kernel/debug/dynamic_debug/control
@@ -228,7 +228,7 @@ General information about the PCM stream, such as sound card number, device numb
 
 When the PCM stream is open, you can view the basic parameter configuration of the PCM, such as sampling rate, bit width, number of channels, period_size, buffer_size, etc. The configured period_size and buffer_size may differ from the values printed here. The actual hardware parameters are those shown here.
 
-```
+```bash
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat hw_params
 access: RW_INTERLEAVED
 format: S16_LE
@@ -246,7 +246,7 @@ start_threshold: If this value is set too high, the delay from the start of play
 
 stop_threshold: Condition for determining whether an xrun is triggered. When the available space size exceeds this value, an xrun is triggered.
 
-```
+```bash
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat sw_params
 tstamp_mode: ENABLE
 period_step: 1
@@ -278,7 +278,7 @@ Check if the xrun is caused by the time consumption of IO operations.
 
 - Write audio files to a ram disk or a specific device file. Reference commands:
 
-```
+```text
 Write to ram disk
 mkdir /data/audio_test
 tinycap /data/audio_test/test.wav
@@ -298,7 +298,7 @@ Taking recording as an example, create a separate thread for writing files and c
 
 Enable the xrun_debug configuration option in the kernel config. Compile and re-flash the image. (If xrun_debug exists, it indicates the feature is enabled; this step is not needed.)
 
-```
+```text
 CONFIG_SND_PCM_XRUN_DEBUG=y
 CONFIG_SND_VERBOSE_PROCFS=y
 CONFIG_SND_DEBUG=y
@@ -308,7 +308,7 @@ The corresponding proc node location is ```/proc/asound/cardX/pcmY[c,p]/xrun_deb
 
 For example, writing 3 to xrun_debug enables basic debugging and stack dumping functionality, allowing you to see if the PCM stream has stopped for some reason.
 
-```
+```bash
 # Enable basic debugging and dump stack
 # Useful to just see if the PCM stream is stopped for a reason (usually wrong audio process timing from the scheduler)
 echo 3 > /proc/asound/card0/pcm0p/xrun_debug
@@ -333,7 +333,7 @@ Possible reasons for no device node being generated under /dev/snd:
 
   - I2S/codec driver loading failed. Check dmesg for the following prints:
 
-  ```
+  ```text
   soc:sndcard@0: BUG: Can't get codec
   soc:sndcard@0: BUG: Can't get cpu
   probe of soc:sndcard@0 failed with error -22
@@ -355,7 +355,7 @@ The ALSA framework allows a single device to be opened only once at a time. Chec
 
 Adjust the ALSA framework log print level to check if the issue is caused by missing interrupts due to interrupts or hardware links.
 
-```
+```bash
 echo "8 4 1 7" > /proc/sys/kernel/printk
 echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
 ```

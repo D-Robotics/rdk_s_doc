@@ -38,14 +38,14 @@ sound card driver：用来负责连接 cpu dai 和 codec dai，比如 sound/soc/
 
 I2S 芯片支持能力说明：
 
-- 通道支持：支持1/2/4/8/16通道；
+- 通道支持：支持 1/2/4/8/16 通道；
 - 采样率支持：8k/16k/32k/48k/44.1k/96k/192k；
 - 采样精度支持：8bit/16bit/24bit/32bit；
 - 传输协议支持：I2S/DSP(TDM);
 - I2S 支持配置 master 或者 slave 模式；
-- I2S 模块的 sysclk 需要为 bclk 的6倍及以上；
-- 支持全双工模式。在全双工模式时 sdio0为输入，sdio1为输出，不能更改；
-- bclk 输出不能超过25MHz
+- I2S 模块的 sysclk 需要为 bclk 的 6 倍及以上；
+- 支持全双工模式。在全双工模式时 sdio0 为输入，sdio1 为输出，不能更改；
+- bclk 输出不能超过 25MHz
 
 ### 新增 Codec 说明
 
@@ -59,7 +59,7 @@ I2S 芯片支持能力说明：
 
 其中 Kconfig 添加内容参考如下：
 
-```
+```text
 config SND_SOC_ES7210
         tristate "ES7210 Audio Codec"
         depends on I2C
@@ -67,16 +67,16 @@ config SND_SOC_ES7210
 
 Makefile 添加内容参考：
 
-```
+```text
 obj-$(CONFIG_SND_SOC_ES7210)   += snd-soc-es7210.o
 ```
 
 - 通过 menuconfig 修改 config 配置，使能编译
 
-```
+```bash
 sudo ./mk_kernel.sh menuconfig
 ```
-执行以上命令后，打开 Kernel Configuration 配置界面，输入```CONFIG_SND_SOC_ES7210```并使能。
+执行以上命令后，打开 Kernel Configuration 配置界面，输入 ```CONFIG_SND_SOC_ES7210``` 并使能。
 
 #### 修改 dts
 
@@ -84,7 +84,7 @@ dts 修改一般涉及以下：
 
 - 增加 codec 驱动节点。一般通过 i2c 控制 codec 寄存器，知道 codec 挂载在哪个 i2c 上，在 i2c 对应节点增加 codec 信息即可。参考如下：
 
-```
+```dts
 i2c5: i2c@39470000 {
     es7210_0: es7210_0@40 {
             compatible = "MicArray_0";
@@ -99,7 +99,7 @@ i2c5: i2c@39470000 {
 
 - 增加 sound card 节点。建立 codec 与 i2s 的 dai link 绑定关系，参考如下：
 
-```
+```dts
 snd2: snd2 {
         status = "okay";
         model = "s100snd2";
@@ -148,7 +148,7 @@ snd2: snd2 {
 
 声卡模块默认以 ko 形式存在，以动态加载方式挂载。驱动加载命令如下：
 
-```
+```bash
 modprobe hobot_cpudai_super
 modprobe snd-soc-es8156
 modprobe snd-soc-es7210
@@ -159,7 +159,7 @@ modprobe hobot_snd_super_ac_fdx_host
 
 - 检查/proc/asound/cards 节点
 
-```
+```bash
 root@ubuntu:/# cat /proc/asound/cards
  0 [s100snd2       ]: s100snd2 - s100snd2
                       s100snd2
@@ -167,7 +167,7 @@ root@ubuntu:/# cat /proc/asound/cards
 
 - 检查/dev/snd/节点
 
-```
+```bash
 root@ubuntu:/# ls -l /dev/snd
 total 0
 crw-rw-r--+ 1 root misc 116,  4 Apr 29 19:09 controlC0
@@ -177,14 +177,14 @@ crw-rw-r--+ 1 root misc 116,  3 Apr 29 19:09 pcmC0D1p
 
 声卡加载成功后功能测试参考命令：
 
-```
+```text
 arecord -Dhw:0,0 -c 2 -r 16000 -f S16_LE -t wav -d 5 test.wav
 aplay -Dhw:0,1 test.wav
 ```
 
 :::info 注意
 
-PDMA 驱动限制数据大小满足64字节对齐。
+PDMA 驱动限制数据大小满足 64 字节对齐。
 
 这里特别强调在配置 period-size 值时，设置值需满足字节对齐要求。
 
@@ -196,7 +196,7 @@ arecord/aplay 对应参数配置：--period-size=X
 
 #### 调整 debug log 等级
 
-```
+```bash
 echo "8 4 1 7" > /proc/sys/kernel/printk
 echo -n "file hhobot-cpudai-super.c +p" > /sys/kernel/debug/dynamic_debug/control
 echo -n "file hobot-i2s-super.c +p" > /sys/kernel/debug/dynamic_debug/control
@@ -205,9 +205,9 @@ echo -n "file hobot-platform-super.c +p" > /sys/kernel/debug/dynamic_debug/contr
 
 #### ALSA profs 节点说明
 
-profs 是 linux 的一个文件系统，提供关于内核数据结构的接口。挂载目录为`/proc`。
+profs 是 linux 的一个文件系统，提供关于内核数据结构的接口。挂载目录为 `/proc`。
 
-ALSA procfs 挂载目录为：`/proc/asound`，ALSA 使用`/proc/asound`目录下的文件保存设备信息和控制目的。通过 proc 节点，我们可以快速查看某些信息用于定位调试遇到的问题。
+ALSA procfs 挂载目录为：`/proc/asound`，ALSA 使用 `/proc/asound` 目录下的文件保存设备信息和控制目的。通过 proc 节点，我们可以快速查看某些信息用于定位调试遇到的问题。
 
 ##### /proc/asound/cards
 
@@ -229,7 +229,7 @@ pcm 流的一般信息，比如声卡号、设备号、流类型、所绑定的 
 
 pcm 流打开状态下，可以查看 pcm 的基础参数配置。比如采样率、位宽、通道数、period_size、buffer_size 等。配置的 period_size、buffer_size 可能与这里打印的值不同。实际以这里查看为准，对应的是硬件的实际参数
 
-```
+```bash
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat hw_params
 access: RW_INTERLEAVED
 format: S16_LE
@@ -247,7 +247,7 @@ start_threshold: 该值设置太大，从开始播放到声音出来延时太长
 
 stop_threshold: 判断是否触发 xrun 的条件。当可用空间大小超过该值时，会触发 xrun。
 
-```
+```bash
 root@ubuntu:/proc/asound/card0/pcm0c/sub0# cat sw_params
 tstamp_mode: ENABLE
 period_step: 1
@@ -280,7 +280,7 @@ boundary: 4611686018427387904
 
 - 音频文件写入 ram disk 或者特定的设备文件，参考命令
 
-```
+```text
 写入ram disk
 mkdir /data/audio_test
 tinycap /data/audio_test/test.wav
@@ -298,19 +298,19 @@ tinycap /dev/null
 
 - 依靠/proc 下配置功能查看信息
 
-开启编译 xrun_debug 的 config 配置项。编译并重新烧写镜像。（如果 xrun_debug 存在，表示该功能处于使能状态，不需要执行这一步）
+开启编译 xrun_debug 的 config 配置项。编译并重新烧录镜像。（如果 xrun_debug 存在，表示该功能处于使能状态，不需要执行这一步）
 
-```
+```text
 CONFIG_SND_PCM_XRUN_DEBUG=y
 CONFIG_SND_VERBOSE_PROCFS=y
 CONFIG_SND_DEBUG=y
 ```
 
-proc 节点对应位置```/proc/asound/cardX/pcmY[c,p]/xrun_debug```
+proc 节点对应位置 ```/proc/asound/cardX/pcmY[c,p]/xrun_debug```
 
-比如，往 xrun_debug 写入3，也就是启用基本调试和堆栈功能，可以查看 PCM 流是否由于某种原因而停止
+比如，往 xrun_debug 写入 3，也就是启用基本调试和堆栈功能，可以查看 PCM 流是否由于某种原因而停止
 
-```
+```bash
 # Enable basic debugging and dump stack
 # Usefull to just see, if PCM stream is stopped for a reason (usually wrong audio process timing from scheduler)
 echo 3 > /proc/asound/card0/pcm0p/xrun_debug
@@ -335,7 +335,7 @@ echo 3 > /proc/asound/card0/pcm0p/xrun_debug
 
   - i2s/codec 驱动加载失败，可以通过 dmesg 看是否有以下信息打印
 
-  ```
+  ```text
   soc:sndcard@0: BUG: Can't get codec
   soc:sndcard@0: BUG: Can't get cpu
   probe of soc:sndcard@0 failed with error -22
@@ -357,12 +357,12 @@ ALSA 框架允许单个设备同一时刻只能打开一次。检查应用实现
 
 调整 ALSA 框架 log 打印等级，检查是否由于中断或者硬件链接导致中断没有产生引起异常
 
-```
+```bash
 echo "8 4 1 7" > /proc/sys/kernel/printk
 echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
 ```
 
-出现```write error (DMA or IRQ trouble?)```打印，说明没有中断。需要检查寄存器配置以及硬件链接情况
+出现 ```write error (DMA or IRQ trouble?)``` 打印，说明没有中断。需要检查寄存器配置以及硬件链接情况
 
 - pcm_read/pcm_write 返回异常值为-32
 
@@ -371,17 +371,17 @@ echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
 - pcm_read 返回异常值为-16
 
 <DocScope products="RDK S100">
-正常录音(S100做 slave)时，时钟突然断掉或者硬件连接中断会发生该异常
+正常录音(S100 做 slave)时，时钟突然断掉或者硬件连接中断会发生该异常
 </DocScope>
 <DocScope products="RDK S600">
-正常录音(S600做 slave)时，时钟突然断掉或者硬件连接中断会发生该异常
+正常录音(S600 做 slave)时，时钟突然断掉或者硬件连接中断会发生该异常
 </DocScope>
 
-- 录制数据均为0或者播放没有声音
+- 录制数据均为 0 或者播放没有声音
 
   - 示波器测量 i2s 的时钟线频率是否正常，data 线是否有数据输出。
   - 如果时钟频率不符合预期或者量到某个时钟信号持续保持低电平的情况，检查 i2s 寄存器的配置是否符合预期。比如主从模式、时钟比值状态
-  - 如果以上没有问题，就需要检查 codec 芯片是否正常工作。播放一个正弦波，测量 codec 侧模拟信号的输出，如果这里没有输出，确认 codec 的时钟比值配置和 J5端是否匹配，以及当前 S100端的时钟比值是否在 codec 可支持范围。
+  - 如果以上没有问题，就需要检查 codec 芯片是否正常工作。播放一个正弦波，测量 codec 侧模拟信号的输出，如果这里没有输出，确认 codec 的时钟比值配置和 J5 端是否匹配，以及当前 S100 端的时钟比值是否在 codec 可支持范围。
   - 如果 codec 的输出也能量到准确的信号，检查功放芯片是否正常工作。确认功放芯片各管脚幅值是否正常
 
 - 录制/播放噪声
@@ -392,13 +392,13 @@ echo -n "file pcm_lib.c +p" > /sys/kernel/debug/dynamic_debug/control
 
 ### 音频子板介绍
 
-这里以 Audio Driver HAT REV2音频子板与**S100**开发板连接为例进行说明。
+这里以 Audio Driver HAT REV2 音频子板与**S100**开发板连接为例进行说明。
 
-音频子板包含2颗 es7210芯片，I2C 地址为0x40/0x42，可以录制8通道音频，其中4路接收模拟 mic，2路 aec 回采喇叭数据；
+音频子板包含 2 颗 es7210 芯片，I2C 地址为0x40/0x42，可以录制 8 通道音频，其中 4 路接收模拟 mic，2 路 aec 回采喇叭数据；
 
-包含1颗 es8156芯片，I2C 地址为0x8，可以播放2通道音频，连接耳机或者喇叭最终播放声音；
+包含 1 颗 es8156 芯片，I2C 地址为 0x8，可以播放 2 通道音频，连接耳机或者喇叭最终播放声音；
 
-实物如下图所示，其中红圈为 es7210，黄圈为 es8156，绿圈为4mic。
+实物如下图所示，其中红圈为 es7210，黄圈为 es8156，绿圈为 4mic。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio1.png" alt="音频子板实物图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 

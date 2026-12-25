@@ -15,10 +15,10 @@ import DocScope from '@site/src/components/DocScope';
 <DocScope products="RDK S100">
 Codec（Coder-Decoder）是指编解码器，用于压缩或解压缩视频、图像、音频等媒体数据；S100
 Soc 中存在两种硬件编解码单元，分别是 VPU（Video process unit）和 JPU（Jpeg process
-unit），可提供4K\@90fps 的视频编解码能力和4K\@90fps 的图像编解码能力。
+unit），可提供 4K\@90fps 的视频编解码能力和 4K\@90fps 的图像编解码能力。
 </DocScope>
 <DocScope products="RDK S600">
-Codec（Coder-Decoder）是指编解码器，用于压缩或解压缩视频、图像、音频等媒体数据。S600 SoC中存在两种硬件编解码单元，分别是VPU（Video Processing Unit）和JPU（JPEG Processing Unit），可提供3\*4K@80fps的视频编解码能力和3\*4K@50fps的图像编解码能力。
+Codec（Coder-Decoder）是指编解码器，用于压缩或解压缩视频、图像、音频等媒体数据。S600 SoC 中存在两种硬件编解码单元，分别是 VPU（Video Processing Unit）和 JPU（JPEG Processing Unit），可提供 3\*4K@80fps 的视频编解码能力和 3\*4K@50fps 的图像编解码能力。
 </DocScope>
 
 #### JPU 硬件特性
@@ -86,11 +86,11 @@ Codec（Coder-Decoder）是指编解码器，用于压缩或解压缩视频、�
 | GOP mode | 0: Custom GOP<br />1: I-I-I...I (all intra, gop_size=1)<br />2: I-P-P-P...P (consecutive P, gop_size=1)<br />3: I-B-B-B...B (consecutive B, gop_size=1)<br />4: I-B-P-B-P... (gop_size=2)<br />5: I-B-B-B-P... (gop_size=4)<br />6: I-P-P-P-P... (consecutive P, gop_size=4)<br />7: I-B-B-B-B... (consecutive B, gop_size=4)<br />8: I-B-B-B-B-B-B-B... (random access, gop_size=8)<br />9: I-P-P-P...P (consecutive P, gop_size = 1, with single reference) |
 
 注意：
-- VPU对YUV 4:2:2格式的特别说明：仅支持编码输入4:2:2，且硬件内部会进行降采样为4:2:0再编码。
+- VPU 对 YUV 4:2:2 格式的特别说明：仅支持编码输入 4:2:2，且硬件内部会进行降采样为 4:2:0 再编码。
 
-- VPU对YUV 10bit性能的特别说明：由于总线outstanding瓶颈，10bit解码输出帧率的规格目标为4K@80fps。
+- VPU 对 YUV 10bit 性能的特别说明：由于总线 outstanding 瓶颈，10bit 解码输出帧率的规格目标为 4K@80fps。
 
-- JPU对非YUV420 8bit性能的特别说明：JPU解码主要受限总线写带宽，解码非YUV420 8bit格式的规格目标需要按输出数据量等比例变化。比如YUV422 8bit的目标规格为YUV420 8bit的0.75倍，YUV420 12bit的目标规格是YUV420 8bit的0.5倍。
+- JPU 对非 YUV420 8bit 性能的特别说明：JPU 解码主要受限总线写带宽，解码非 YUV420 8bit 格式的规格目标需要按输出数据量等比例变化。比如 YUV422 8bit 的目标规格为 YUV420 8bit 的 0.75 倍，YUV420 12bit 的目标规格是 YUV420 8bit 的 0.5 倍。
 
 </DocScope>
 <DocScope products="RDK S600">
@@ -117,22 +117,22 @@ Codec（Coder-Decoder）是指编解码器，用于压缩或解压缩视频、�
 | GOP mode | 0: Custom GOP<br />1: I-I-I-I,...I (all intra, gop_size=1)<br />2: I-P-P-P,...P (consecutive P, gop_size=1)<br />3: I-B-B-B,...B (consecutive B, gop_size=1)<br />4: I-B-P-B-P,... (gop_size=2)<br />5: I-B-B-B-P,... (gop_size=4)<br />6: I-P-P-P-P,... (consecutive P, gop_size=4)<br />7: I-B-B-B-B,... (consecutive B, gop_size=4)<br />8: I-B-B-B-B-B-B-B,... (random access, gop_size=8)<br />9: I-P-P-P,...P (consecutive P, gop_size = 1, with single reference) |
 
 注意：
-- VPU对YUV 4:2:2格式的特别说明：仅支持编码输入4:2:2，且硬件内部会进行降采样为4:2:0再编码。
+- VPU 对 YUV 4:2:2 格式的特别说明：仅支持编码输入 4:2:2，且硬件内部会进行降采样为 4:2:0 再编码。
 
-- JPU对非YUV420 8bit性能的特别说明：JPU解码主要受限总线写带宽，解码非YUV420 8bit格式的规格目标需要按输出数据量等比例变化。比如YUV422 8bit的目标规格为YUV420 8bit的0.75倍，YUV420 12bit的目标规格是YUV420 8bit的0.5倍。
+- JPU 对非 YUV420 8bit 性能的特别说明：JPU 解码主要受限总线写带宽，解码非 YUV420 8bit 格式的规格目标需要按输出数据量等比例变化。比如 YUV422 8bit 的目标规格为 YUV420 8bit 的 0.75 倍，YUV420 12bit 的目标规格是 YUV420 8bit 的 0.5 倍。
 </DocScope>
 
 ### 软件功能
 
 #### 整体框架
 
-MediaCodec 子系统会提供音视频和图像的编解码组件，原始流封装和视频录像等功能。该系统主要会封装底层 codec 硬件资源和软件编解码库，为上层提供编解码能力。开发者可以基于提供的编解码接口实现 H265和 H264视频的编解码功能，也可以使用 JPEG 编码功能将摄像头数据存成 JPEG 图片，还可以使用视频录像功能实现摄像头数据的录制。
+MediaCodec 子系统会提供音视频和图像的编解码组件，原始流封装和视频录像等功能。该系统主要会封装底层 codec 硬件资源和软件编解码库，为上层提供编解码能力。开发者可以基于提供的编解码接口实现 H265 和 H264 视频的编解码功能，也可以使用 JPEG 编码功能将摄像头数据存成 JPEG 图片，还可以使用视频录像功能实现摄像头数据的录制。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/2f8364ee5efbb8cb14136e0dc942248e.png" alt="MediaCodec子系统整体框架图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### 码率控制模式
 
-MediaCodec 支持对 H264/H265和 MJPEG 协议的码率控制，分别支持 H264/H265编码通道的 CBR、VBR、AVBR、FixQp 和 QpMap 五种码率控制方式，以及支持 MJPGE 编码通道的 FixQp 码率控制方式。
+MediaCodec 支持对 H264/H265 和 MJPEG 协议的码率控制，分别支持 H264/H265 编码通道的 CBR、VBR、AVBR、FixQp 和 QpMap 五种码率控制方式，以及支持 MJPGE 编码通道的 FixQp 码率控制方式。
 
 ##### CBR 说明
 
@@ -146,14 +146,14 @@ CBR 表示恒定码率，能够保证整体的编码码率稳定。下面是 CBR
 | frame_rate          | 目标帧率，单位是 fps                                                                                                                                                                                                                                            | [1,240]            | 30               |
 | initial_rc_qp       | 指定码率控制时的初始 QP 值，当该值不在[0,51]范围内,编码器内部会决定初始值                                                                                                                                                                                        | [0,63]             | 63               |
 | vbv_buffer_size     | 指定 VBV Buffer 的大小，单位是 ms；实际的 VBV buffer 的空间大小为 bit_rate\*vbv_buffer_size/1000(kb)，该 buffer 的大小会影响编码图像质量和码率控制精度。当该 buffer 比较小时，码率控制精确度高，但图像编码质量较差；当该 buffer 比较大时，图像编码质量高，但是码率波动大。 | [10,3000]          | 10               |
-| ctu_level_rc_enalbe | H264/H265的码率控制可以工作在 CTU 级别的控制，该模式可以达到更高精度的码率控制，但是会损失编码图像质量，该模式不可以和 ROI 编码一起工作，当使能 ROI 编码时，该功能自动失效。                                                                                         | [0,1]              | 0                |
+| ctu_level_rc_enalbe | H264/H265 的码率控制可以工作在 CTU 级别的控制，该模式可以达到更高精度的码率控制，但是会损失编码图像质量，该模式不可以和 ROI 编码一起工作，当使能 ROI 编码时，该功能自动失效。                                                                                         | [0,1]              | 0                |
 | min_qp_I            | I 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_I            | I 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
 | min_qp_P            | P 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_P            | P 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
 | min_qp_B            | B 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_B            | B 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
-| hvs_qp_enable       | H264/H265的码率控制可以工作在 subCTU 级别的控制，该模式会调整子宏块的 QP 值，进而提高主观图像质量。                                                                                                                                                                | [0,1]              | 1                |
+| hvs_qp_enable       | H264/H265 的码率控制可以工作在 subCTU 级别的控制，该模式会调整子宏块的 QP 值，进而提高主观图像质量。                                                                                                                                                                | [0,1]              | 1                |
 | hvs_qp_scale        | 当 hvs_qp_enable 使能后有效，该值表示 QP 缩放因子。                                                                                                                                                                                                                | [0,4]              | 2                |
 | max_delta_qp        | 当 hvs_qp_enable 使能后有效，指定 HVS qp 值的最大偏差范围。                                                                                                                                                                                                        | [0,51]             | 10               |
 | qp_map_enable       | 使能 ROI 编码时的 QP map                                                                                                                                                                                                                                          | [0,1]              | 0                |
@@ -181,14 +181,14 @@ ABR 表示恒定平均目标码率，简单场景分配较低码率，复杂场�
 | frame_rate          | 目标帧率，单位是 fps                                                                                                                                                                                                                                            | [1,240]            | 30               |
 | initial_rc_qp       | 指定码率控制时的初始 QP 值，当该值不在[0,51]范围内,编码器内部会决定初始值                                                                                                                                                                                        | [0,63]             | 63               |
 | vbv_buffer_size     | 指定 VBVBuffer 的大小，单位是 ms；实际的 VBVbuffer 的空间大小为 bit_rate\*vbv_buffer_size/1000（kb），该 buffer 的大小会影响编码图像质量和码率控制精度。当该 buffer 比较小时，码率控制精确度高，但图像编码质量较差；当该 buffer 比较大时，图像编码质量高，但是码率波动大。 | [10,3000]          | 3000             |
-| ctu_level_rc_enalbe | H264/H265的码率控制可以工作在 CTU 级别的控制，该模式可以达到更高精度的码率控制，但是会损失编码图像质量，该模式不可以和 ROI 编码一起工作，当使能 ROI 编码时，该功能自动失效。                                                                                         | [0,1]              | 0                |
+| ctu_level_rc_enalbe | H264/H265 的码率控制可以工作在 CTU 级别的控制，该模式可以达到更高精度的码率控制，但是会损失编码图像质量，该模式不可以和 ROI 编码一起工作，当使能 ROI 编码时，该功能自动失效。                                                                                         | [0,1]              | 0                |
 | min_qp_I            | I 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_I            | I 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
 | min_qp_P            | P 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_P            | P 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
 | min_qp_B            | B 帧的最小 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 8                |
 | max_qp_B            | B 帧的最大 QP 值                                                                                                                                                                                                                                                  | [0,51]             | 51               |
-| hvs_qp_enable       | H264/H265的码率控制可以工作在 subCTU 级别的控制，该模式会调整子宏块的 QP 值，进而提高主观图像质量。                                                                                                                                                                | [0,1]              | 1                |
+| hvs_qp_enable       | H264/H265 的码率控制可以工作在 subCTU 级别的控制，该模式会调整子宏块的 QP 值，进而提高主观图像质量。                                                                                                                                                                | [0,1]              | 1                |
 | hvs_qp_scale        | 当 hvs_qp_enable 使能后有效，该值表示 QP 缩放因子。                                                                                                                                                                                                                | [0,4]              | 2                |
 | max_delta_qp        | 当 hvs_qp_enable 使能后有效，指定 HVSqp 值的最大偏差范围。                                                                                                                                                                                                         | [0,51]             | 10               |
 | qp_map_enable       | 使能 ROI 编码时的 QPmap                                                                                                                                                                                                                                           | [0,1]              | 0                |
@@ -207,20 +207,20 @@ FixQp 表示固定每一个 I 帧、P 帧的 QP 值，对于 I/P 帧可以分别
 
 ##### QPMAP 说明
 
-QPMAP 表示为一帧图像中的每一个块指定 QP 值，其中 H265块大小为32x32,H264块大小为16x16。下面是 QPMAP 模式下各个参数含义：
+QPMAP 表示为一帧图像中的每一个块指定 QP 值，其中 H265 块大小为 32x32,H264 块大小为 16x16。下面是 QPMAP 模式下各个参数含义：
 
 | **数据项**   | **描述**                                                                                                       | **取值范围**                                                                 | **默认值** |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------- |
 | intra_period       | I 帧间隔                                                                                                              | [0,2047]                                                                           | 28               |
 | frame_rate         | 目标帧率，单位是 fps                                                                                                  | [1,240]                                                                            | 30               |
-| qp_map_array       | 指定 QPmap 表，H265的 subCTU 大小为32x32，需要为每一个 subCTU 指定一个 QP 值，每个 QP 值占一个字节，并且按照光栅扫描方向排序。 | 指针地址                                                                           | NULL             |
+| qp_map_array       | 指定 QPmap 表，H265 的 subCTU 大小为 32x32，需要为每一个 subCTU 指定一个 QP 值，每个 QP 值占一个字节，并且按照光栅扫描方向排序。 | 指针地址                                                                           | NULL             |
 | qp_map_array_count | 指定 QPmap 表的大小。                                                                                                  | [0, MC_VIDEO_MAX_SUB_CTU_NUM]&&(ALIGN64(picWidth)\>\>5)\*(ALIGN64(picHeight)\>\>5) | 0                |
 
 ### 调试方法
 
 #### 编码效果调优
 
-根据当前客户使用 codec 进行视频编码的场景，多将码率模式设置为 CBR，当编码的场景较为复杂时，为了保证视频质量，硬件会自动提高码率值，导致输出的视频较预期更大。因此为了兼顾视频质量和实际码率，需要统筹 bit_rate 和 max_qp_I/P 值的设置。下面给出了全 I 帧模式下，不同复杂场景下，码率设置为15000kbps 时，不同 max_qp_I 下实际码率和 qp 的情况（不同场景复杂程度不同，下列数据仅供参考）：
+根据当前客户使用 codec 进行视频编码的场景，多将码率模式设置为 CBR，当编码的场景较为复杂时，为了保证视频质量，硬件会自动提高码率值，导致输出的视频较预期更大。因此为了兼顾视频质量和实际码率，需要统筹 bit_rate 和 max_qp_I/P 值的设置。下面给出了全 I 帧模式下，不同复杂场景下，码率设置为 15000kbps 时，不同 max_qp_I 下实际码率和 qp 的情况（不同场景复杂程度不同，下列数据仅供参考）：
 
 | 场景&参数                              | 室外白天复杂场景 bitrate(15000) max_qp_I(35) | 室外白天复杂场景 bitrate(15000) max_qp_I(38) | 室外白天复杂场景 bitrate(15000) max_qp_I(39) |
 | -------------------------------------- | -------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
@@ -229,9 +229,9 @@ QPMAP 表示为一帧图像中的每一个块指定 QP 值，其中 H265块大�
 
 #### GOP 结构说明
 
-H264/H265编码支持 GOP 结构的设置，用户可从预置的3种 GOP 结构种选择，也可自定义 GOP 结构。
+H264/H265 编码支持 GOP 结构的设置，用户可从预置的 3 种 GOP 结构种选择，也可自定义 GOP 结构。
 
-GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整个编码过程。单个结构表中的元素如下表所示，其中可以指定该图像的参考帧，如果 IDR 帧后的其他帧指定的参考帧为 IDR 帧前的数据帧，编码器内部会自动处理这种情况使其不参考其他帧，用户无需关心这种情况。用户在自定义 GOP 结构时需要指明结构表的数量，最多可定义3个结构表，结构表的顺序需要按照解码顺序排列。
+GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整个编码过程。单个结构表中的元素如下表所示，其中可以指定该图像的参考帧，如果 IDR 帧后的其他帧指定的参考帧为 IDR 帧前的数据帧，编码器内部会自动处理这种情况使其不参考其他帧，用户无需关心这种情况。用户在自定义 GOP 结构时需要指明结构表的数量，最多可定义 3 个结构表，结构表的顺序需要按照解码顺序排列。
 下面表示了结构表中各个元素的含义：
 
 | 元素           | 描述                                                                                                                                                                                                 |
@@ -241,8 +241,8 @@ GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整
 | QPoffset       | 自定义 GOP 中图片的量化参数                                                                                                                                                                            |
 | NUM_REF_PIC_L0 | 标记为 P 帧使用多参考图片，仅在 PIC_TYPE 为 P 时有效。                                                                                                                                                     |
 | temporal_id    | 帧的时间层，帧无法从具有较高时间 id（0\~6）的帧进行预测。                                                                                                                                            |
-| 1st_ref_POC    | L0的第一张参考图片的 POC                                                                                                                                                                              |
-| 2nd_ref_POC    | Type 为 B 时，第一张参考图片的 POC 是 L1的； Type 为 P 时，第二张参考图片的 POC 是 L0的； 可以使 reference_L1和 B slice 中的参考图片具有相同的 POC， 但出于压缩效率的考虑，建议 reference_L1和 reference_L0的 POC 不同。 |
+| 1st_ref_POC    | L0 的第一张参考图片的 POC                                                                                                                                                                              |
+| 2nd_ref_POC    | Type 为 B 时，第一张参考图片的 POC 是 L1 的； Type 为 P 时，第二张参考图片的 POC 是 L0 的； 可以使 reference_L1 和 B slice 中的参考图片具有相同的 POC， 但出于压缩效率的考虑，建议 reference_L1 和 reference_L0 的 POC 不同。 |
 
 ##### GOP 预置结构
 
@@ -272,7 +272,7 @@ GOP Preset 1
 GOP Preset 2
 
 - 只有 I 帧和 P 帧；
-- P 帧参考2个前向参考帧；
+- P 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/e3c2f773a89f6ee2fe2dab03200b6fd0.png" alt="GOP Preset 2帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -282,7 +282,7 @@ GOP Preset 2
 GOP Preset 3
 
 - 只有 I 帧和 B 帧；
-- B 帧参考2个前向参考帧；
+- B 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/03bbdf35dc3e2a1b38f9e05d7038d064.png" alt="GOP Preset 3帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -292,8 +292,8 @@ GOP Preset 3
 GOP Preset 4
 
 - 只有 I 帧、P 帧和 B 帧；
-- P 帧参考2个前向参考帧；
-- B 帧参考1个前向参考帧和一个后向参考帧；
+- P 帧参考 2 个前向参考帧；
+- B 帧参考 1 个前向参考帧和一个后向参考帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/17e10e6a27db202fe9a0c2b5f3d5dd50.png" alt="GOP Preset 4帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -302,8 +302,8 @@ GOP Preset 4
 GOP Preset 5
 
 - 只有 I 帧、P 帧和 B 帧；
-- P 帧参考2个前向参考帧；
-- B 帧参考1个前向参考帧和一个后向参考帧，后向参考帧可为 P 帧或 B 帧；
+- P 帧参考 2 个前向参考帧；
+- B 帧参考 1 个前向参考帧和一个后向参考帧，后向参考帧可为 P 帧或 B 帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/16ad2d15f0b22a91fda1450747a18422.png" alt="GOP Preset 5帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -312,7 +312,7 @@ GOP Preset 5
 GOP Preset 6
 
 - 只有 I 帧和 P 帧；
-- P 帧参考2个前向参考帧；
+- P 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/a5fbffa7c85a3423729f06d45f83a601.png" alt="GOP Preset 6帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -322,7 +322,7 @@ GOP Preset 6
 GOP Preset 7
 
 - 只有 I 帧和 B 帧；
-- B 帧参考2个前向参考帧；
+- B 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/40cd6c4fa7cf66f9bf14c3675cb7ef20.png" alt="GOP Preset 7帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -332,7 +332,7 @@ GOP Preset 7
 GOP Preset 8
 
 - 只有 I 帧和 B 帧；
-- B 帧参考1个前向参考帧，一个后向参考帧；
+- B 帧参考 1 个前向参考帧，一个后向参考帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/9c46efaf2a9106bcee2468098e209b1f.png" alt="GOP Preset 8帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -341,7 +341,7 @@ GOP Preset 8
 GOP Preset 9
 
 - 只有 I 帧和 P 帧；
-- P 帧参考1个前向参考帧；
+- P 帧参考 1 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/0bc1b9d3e73b4037b64236650738b5cd.png" alt="GOP Preset 9帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -350,7 +350,7 @@ GOP Preset 9
 
 #### VPU 调试方式
 
-VPU（视频处理单元）是一种专用的视觉处理单元，可以高效处理视频内容。VPU 可以实现 H265视频格式的编解码处理。用户通过 Codec 提供的接口即可获得输入的编码/解码流。
+VPU（视频处理单元）是一种专用的视觉处理单元，可以高效处理视频内容。VPU 可以实现 H265 视频格式的编解码处理。用户通过 Codec 提供的接口即可获得输入的编码/解码流。
 
 ##### 编码状态
 
@@ -421,11 +421,11 @@ enc_idx  enc_id cur_input_buf_cnt cur_output_buf_cnt left_recv_frame left_enc_fr
 | encode intra refresh     | 帧内刷新参数        | enc_idx：编码实例值 enc_id：编码类型 intra_refresh_mode：帧内刷新模式 intra_refresh_arg：帧内刷新参数                                                                                                                                                                                                                                                                                                                                                                                                               |
 | encode longterm ref      | 长期参考帧参数      | enc_idx：编码实例值 enc_id：编码类型 use_longterm：使能长期参考帧 longterm_pic_period：长期参考帧周期 longterm_pic_using_period：参考长期参考帧的周期                                                                                                                                                                                                                                                                                                                                                               |
 | encode roi_params        | ROI 参数             | enc_idx：编码实例值 enc_id：编码类型 roi_enable：使能 ROI 编码 roi_map_array_count：ROI map 中元素的个数                                                                                                                                                                                                                                                                                                                                                                                                               |
-| encode mode_decision 1   | 块编码模式决策参数1 | 各种模式选择参数值，包括 pu04_delta_rate，pu08_delta_rate 等                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| encode mode_decision 2   | 块编码模式决策参数2 | 各种模式选择参数值，包括 pu32_intra_planar_delta_rate， pu32_intra_dc_delta_rate 等                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| encode mode_decision 1   | 块编码模式决策参数 1 | 各种模式选择参数值，包括 pu04_delta_rate，pu08_delta_rate 等                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| encode mode_decision 2   | 块编码模式决策参数 2 | 各种模式选择参数值，包括 pu32_intra_planar_delta_rate， pu32_intra_dc_delta_rate 等                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | encode h265_transform    | Transform 参数       | enc_idx：编码实例值 enc_id：编码类型 chroma_cb_qp_offset：指定 cb 分量的 QP 偏差 chroma_cr_qp_offset：指定 cr 分量的 QP 偏差 user_scaling_list_enable：使能用户指定的 scaling list                                                                                                                                                                                                                                                                                                                                           |
 | encode h265_pred_unit    | 预测单元参数        | enc_idx：编码实例值 enc_id：编码类型 intra_nxn_enable：使能 intra NXN PUs constrained_intra_pred_flag：帧内预测是否受限 strong_intra_smoothing_enabled_flag：滤波过程是否使用双向线性插值 max_num_merge：指定 merge 候选的数量                                                                                                                                                                                                                                                                                         |
-| encode h265 timing       | Timing 参数          | enc_idx：编码实例值 enc_id：编码类型 vui_num_units_in_tick：指定时间单位数 vui_time_scale：一秒内的时间单位数 vui_num_ticks_poc_diff_one_minus1：指定与等于1的图片顺序计数值之差对应的时钟滴答数                                                                                                                                                                                                                                                                                                                    |
+| encode h265 timing       | Timing 参数          | enc_idx：编码实例值 enc_id：编码类型 vui_num_units_in_tick：指定时间单位数 vui_time_scale：一秒内的时间单位数 vui_num_ticks_poc_diff_one_minus1：指定与等于 1 的图片顺序计数值之差对应的时钟滴答数                                                                                                                                                                                                                                                                                                                    |
 | encode h265 slice params | Slice 参数           | enc_idx：编码实例值 enc_id：编码类型 h265_independent_slice_mode：独立 slice 编码模式 h265_independent_slice_arg：独立 slice 的大小 h265_dependent_slice_mode：非独立 slice 编码模式 h265_dependent_slice_arg：非独立 slice 的大小                                                                                                                                                                                                                                                                                          |
 | encode h265 deblk filter | 去块滤波参数        | enc_idx：编码实例值 enc_id：编码类型 slice_deblocking_filter_disabled_flag：是否进行 slice 内部滤波 slice_beta_offset_div2：指定当前切片的β去块参数偏移量 slice_tc_offset_div2：指定当前切片的 tC 去块参数偏移量 slice_loop_filter_across_slices_enabled_flag：是否进行边界滤波                                                                                                                                                                                                                                        |
 | encode h265 sao param    | SAO 参数             | enc_idx：编码实例值 enc_id：编码类型 sample_adaptive_offset_enabled_flag：是否对经过去块滤波处理后的重构图像进行采样自适应偏移处理                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -457,7 +457,7 @@ dec_idx dec_id cur_input_buf_cnt cur_output_buf_cnt total_input_buf_cnt total_ou
 | 调试信息分组      | 状态参数         | 说明                                                                                                                                                                                                                                                                             |
 | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | decode param      | 基础解码参数     | dec_idx：解码实例值 dec_id：解码类型 feed_mode：数据填充类型 pix_fmt：输出像素类型 bitstream_buf_size：输入的 bitstream 缓存区大小 bitstream_buf_count：输入的 bitstream 缓存区个数 frame_buf_count：输出的 Framebuffer 缓存的个数                                                     |
-| h265 decode param | H265解码基础参数 | dec_idx：解码实例值 dec_id：解码类型 reorder_enable：使能解码器按显示顺序输出帧序列 skip_mode：使能帧解码忽略模式 bandwidth_Opt：使能节省带宽模式 cra_as_bla：使能 CRA 作为 BLA 处理 dec_temporal_id_mode：指定 temporal id 的选择模式 target_dec_temporal_id_plus1：指定 temporal id 值 |
+| h265 decode param | H265 解码基础参数 | dec_idx：解码实例值 dec_id：解码类型 reorder_enable：使能解码器按显示顺序输出帧序列 skip_mode：使能帧解码忽略模式 bandwidth_Opt：使能节省带宽模式 cra_as_bla：使能 CRA 作为 BLA 处理 dec_temporal_id_mode：指定 temporal id 的选择模式 target_dec_temporal_id_plus1：指定 temporal id 值 |
 | decode frameinfo  | 解码输出帧信息   | dec_idx：解码实例值 dec_id：解码类型 display_width：显示的宽度 display_height：显示的高度                                                                                                                                                                                        |
 | decode status     | 当前解码状态参数 | dec_idx：解码实例值 dec_id：解码类型 cur_input_buf_cnt：当前使用的 inputbuffer 数量 cur_output_buf_cnt：当前使用的 outputbuffer 数量 total_input_buf_cnt：当前总使用的 inputbuffer 数 total_output_buf_cnt：当前总使用的 outputbuffer 数 fps：当前帧率                                   |
 
@@ -525,25 +525,25 @@ dec_idx  dec_id cur_input_buf_cnt cur_output_buf_cnt total_input_buf_cnt total_o
 
 #### 单路编码
 
-单路编码场景如下图所示。Scenario0是简单场景，从 EMMC 中读取 YUV 视频/图像文件，经过 VPU 硬件编码输出的 H26x 码流或 JPU 硬件编码输出的 Jpeg 图像，最后保存为文件存储到 EMMC。Scenario1是串联前后级模块的复杂场景，将摄像头采集的数据编码压缩后进行保存或通过网络和 PCIE 传输。
+单路编码场景如下图所示。Scenario0 是简单场景，从 eMMC 中读取 YUV 视频/图像文件，经过 VPU 硬件编码输出的 H26x 码流或 JPU 硬件编码输出的 Jpeg 图像，最后保存为文件存储到 eMMC。Scenario1 是串联前后级模块的复杂场景，将摄像头采集的数据编码压缩后进行保存或通过网络和 PCIE 传输。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/788c1e3b839232111ccd53d35d25e278.png" alt="单路编码场景示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### 单路解码
 
-单路解码场景如下图所示。Scenario0是简单场景，从 EMMC 中读取 H26x 码流/Jpeg 图像文件，经过 VPU 或 JPU 硬件解码输出的 YUV 数据，最后保存为文件存储到 EMMC。Scenario1是串联前后级模块的复杂场景，通过网络或 PCIE 接收已编码的视频或图像数据，经过 VPU 或 JPU 硬件解码后使用 IDE 显示播放。
+单路解码场景如下图所示。Scenario0 是简单场景，从 eMMC 中读取 H26x 码流/Jpeg 图像文件，经过 VPU 或 JPU 硬件解码输出的 YUV 数据，最后保存为文件存储到 eMMC。Scenario1 是串联前后级模块的复杂场景，通过网络或 PCIE 接收已编码的视频或图像数据，经过 VPU 或 JPU 硬件解码后使用 IDE 显示播放。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/e50f9bf3c4d1ecfbd36b354f9009e8bc.png" alt="单路解码场景示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### 多路编码
 
-多路编码场景如下图所示，Scenario0是文件输入的简单场景，Scenario1是串联前后级模块的复杂场景，需要注意的是在 Scenario1场景要综合考虑链路中各个模块的能力限制。
+多路编码场景如下图所示，Scenario0 是文件输入的简单场景，Scenario1 是串联前后级模块的复杂场景，需要注意的是在 Scenario1 场景要综合考虑链路中各个模块的能力限制。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/272e3467c640af379d1b4c0a1de27eae.png" alt="多路编码场景示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 #### 多路解码
 
-多路解码场景如下图所示，Scenario0是文件输入的简单场景，Scenario1是串联前后级模块的复杂场景，需要注意的是在 Scenario1场景要综合考虑链路中各个模块的能力限制。
+多路解码场景如下图所示，Scenario0 是文件输入的简单场景，Scenario1 是串联前后级模块的复杂场景，需要注意的是在 Scenario1 场景要综合考虑链路中各个模块的能力限制。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/04f0aba90a1d65017dfeb90f9afa43e2.png" alt="多路解码场景示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -553,13 +553,13 @@ dec_idx  dec_id cur_input_buf_cnt cur_output_buf_cnt total_input_buf_cnt total_o
 
 ##### video 编码性能规格问题
 
-问题背景：对于4K@30FPS 的编码，是否支持编码成4路独立的1080p@30fps 码流？
+问题背景：对于 4K@30FPS 的编码，是否支持编码成 4 路独立的 1080p@30fps 码流？
 
-问题解答：不支持4K@30FPS 编码成4路独立的1080p@30fps 码流。codec 支持多路编码，但是本身不支持 crop，如果想实现1080p 4路的编码，输入的流就需要是4路1080p 的 size。
+问题解答：不支持 4K@30FPS 编码成 4 路独立的 1080p@30fps 码流。codec 支持多路编码，但是本身不支持 crop，如果想实现 1080p 4 路的编码，输入的流就需要是 4 路 1080p 的 size。
 
 ##### GOP 配置问题
 
-问题背景：H265帧每次 publish 的时候，每个 GOP 的组合是怎么样的呢？会使用到 P 帧吗？每帧里支持独立解码吗？会在每帧中插入 SPS 和 PPS 吗？
+问题背景：H265 帧每次 publish 的时候，每个 GOP 的组合是怎么样的呢？会使用到 P 帧吗？每帧里支持独立解码吗？会在每帧中插入 SPS 和 PPS 吗？
 
 问题解答：GOP 结构是需要用户配置的，可以支持全 I 帧和 IP 帧的模块；如果是全 IDR 帧的话，是支持独立解码的，需要配置全 I 帧的 gop 结构和 Intra period=1；
 每个 IDR 帧是否要插入 sps/pps/vps，可以通过接口 hb_mm_mc_request_idr_header 选择，默认都会加。
@@ -570,7 +570,7 @@ dec_idx  dec_id cur_input_buf_cnt cur_output_buf_cnt total_input_buf_cnt total_o
 
 问题解答：
 
-```
+```text
 //"+"后面部分为用户自己插入的信息
 uint8_t uuid[] = "dc45e9bd-e6d948b7-962cd820-d923eeef+HorizonAI";
 hb_u32 length = sizeof(uuid)/sizeof(uuid[0]);
@@ -581,7 +581,7 @@ ret = hb_mm_mc_insert_user_data(context, uuid, length);
 
 问题背景：每帧编解码信息都打印会产生海量日志
 
-问题解答：编解码进程初始化时会根据 LOGLEVEL 设置日志等级，当配置``LOGLEVEL<5``时不会输出帧信息。
+问题解答：编解码进程初始化时会根据 LOGLEVEL 设置日志等级，当配置 ``LOGLEVEL<5`` 时不会输出帧信息。
 
 ##### 外部输入 Buffer 映射失败问题
 
@@ -624,13 +624,13 @@ ret = hb_mm_mc_insert_user_data(context, uuid, length);
 
 问题背景：串行调用 dequeue/queue inputbuffer/outputbuffer 接口时，第一次 dequeue outputbuffer 必现 timeout 是什么原因？
 
-问题解答：由于硬件特性，h265解码时第一帧会输出一个空帧，会延迟一帧给出数据。
+问题解答：由于硬件特性，h265 解码时第一帧会输出一个空帧，会延迟一帧给出数据。
 
 ##### video 解码时首帧 pts 不对齐问题
 
-问题背景：解码时取出来的第一帧数据 pts 一直是0，和赋值不一致，获取到第二帧时，才和送进去第二帧中的 pts 对应上
+问题背景：解码时取出来的第一帧数据 pts 一直是 0，和赋值不一致，获取到第二帧时，才和送进去第二帧中的 pts 对应上
 
-问题解答：当首帧头信息和 IDR 帧分开送入时，可以支持第一帧 pts 对齐，一并送入时，由于和硬件处理特性关联，第一帧会是0.
+问题解答：当首帧头信息和 IDR 帧分开送入时，可以支持第一帧 pts 对齐，一并送入时，由于和硬件处理特性关联，第一帧会是 0.
 
 ##### 解码时出现 FAILED TO DEC_PIC_HDR: ret(1) SEQERR(00005000)报错
 
@@ -652,9 +652,9 @@ ret = hb_mm_mc_insert_user_data(context, uuid, length);
 
 ##### video color range 问题
 
-问题背景：请问SOC使用 VPU 进行 H265编码时，编码器是否会强制转换为 limit range(TVrange)输出？
+问题背景：请问 SOC 使用 VPU 进行 H265 编码时，编码器是否会强制转换为 limit range(TVrange)输出？
 
-测试方法：用一端SOC编码的265码流，直接用 ffmpeg 播放，发现解析出为 TV range
+测试方法：用一端 SOC 编码的 265 码流，直接用 ffmpeg 播放，发现解析出为 TV range
 
 问题处理：编解码器并没有办法区分 full range 和 limit range，也没法识别这张图是 full range 或 limit range，只有用户自己知道输入的是什么 range，然后编解码处理像素的范围都是[0,255]，是按照给入的像素直接做处理，不会有转换，解码的时候也不会做转换；
 但是对于 ffmpeg 他是有一个 swscaler 模块的他是可以转换的，yuv420p 是 limit range， yuvj420p 是 full range，他内部会根据 video full range 信息做输入和输出格式的转换的。
@@ -673,22 +673,22 @@ ret = hb_mm_mc_insert_user_data(context, uuid, length);
 
 ##### CBR 或 AVBR 模式编码输出码率不符合预期
 
-问题背景：用户使用 CBR 和 AVBR 模式时发现实际输出码流的码率和设置的目标码率偏差超过10%。
+问题背景：用户使用 CBR 和 AVBR 模式时发现实际输出码流的码率和设置的目标码率偏差超过 10%。
 
 问题解答：
 
-1.全 I 帧编码（gop_preset_idx=1）时需要将 I 帧间隔（intra_period）置1；
+1.全 I 帧编码（gop_preset_idx=1）时需要将 I 帧间隔（intra_period）置 1；
 
 2.检查目标码率设置是否合理，调整质量参数是有上下限的；
-（仅供测试参考：针对 h264的以1:100压缩率设置码率，针对 h265的以1:150压缩率设置码率）
+（仅供测试参考：针对 h264 的以 1:100 压缩率设置码率，针对 h265 的以 1:150 压缩率设置码率）
 
 3.编码帧数是否足够多，码率控制过程调节质量参数需要一定时间。
 
 ##### 高优先级编码限制问题
 
-多路编码场景中可以指定某一路优先级为高使其优先处理以获取最短延迟。方法是把要求低时延的编码任务的 priority 参数设置31（高优先级）。示例如下：
+多路编码场景中可以指定某一路优先级为高使其优先处理以获取最短延迟。方法是把要求低时延的编码任务的 priority 参数设置 31（高优先级）。示例如下：
 
-```
+```text
 media_codec_context_t context;
 context.priority = PRIO_31;
 ```
@@ -698,38 +698,38 @@ context.priority = PRIO_31;
 1.存在多路高优任务时无法保证低时延目标。
 
 2.用户需要确保高优任务程序的软件调度环境才能保证时延稳定。
-（建议：总 cpu 负载不超过90%，把创建高优编码任务的线程的调度策略改 FIFO，优先级改20。）
+（建议：总 cpu 负载不超过 90%，把创建高优编码任务的线程的调度策略改 FIFO，优先级改 20。）
 
 3.业务场景 DDR 负载过高且 VPU 在总线中为低优先级时，带宽竞争会影响硬件处理延迟。
-（建议：比 VPU 高优的写带宽流量不超过 DDR 负载45%。将 sysfs 节点中的 rt_task_expect_latency_ms 置0可减少指令排队。）
+（建议：比 VPU 高优的写带宽流量不超过 DDR 负载 45%。将 sysfs 节点中的 rt_task_expect_latency_ms 置 0 可减少指令排队。）
 
 #### JPU 编解码问题
 
-##### jpg 工具查看1080p 图片时出现绿边
+##### jpg 工具查看 1080p 图片时出现绿边 {#jpg-工具查看1080p-图片时出现绿边}
 
-问题背景：使用 jpg 工具查看1920x1080图片时，底下会出现绿边；
+问题背景：使用 jpg 工具查看 1920x1080 图片时，底下会出现绿边；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/image12.png" alt="1080p图片绿边问题示例图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-问题说明：这是因为当前 ip 进行编码时按照16位对齐进行，假如到最后如果是8位对齐而不是16位对齐，那么编码器就会在后面补齐，这部分补齐的数据是随机产生的，不属于有效数据；
+问题说明：这是因为当前 ip 进行编码时按照 16 位对齐进行，假如到最后如果是 8 位对齐而不是 16 位对齐，那么编码器就会在后面补齐，这部分补齐的数据是随机产生的，不属于有效数据；
 
-##### 1080p 图片多次编码后 md5不同
+##### 1080p 图片多次编码后 md5 不同 {#1080p-图片多次编码后-md5不同}
 
-问题背景：同一个1080p yuv 图片被多次编码后，即使编码的参数都相同，产生的 jpg 图片其 md5结果有可能不同
+问题背景：同一个 1080p yuv 图片被多次编码后，即使编码的参数都相同，产生的 jpg 图片其 md5 结果有可能不同
 
-问题原因：因为当前 ip 进行编码时按照16位对齐进行，假如到最后是8位对齐而不是16位对齐，那么编码器就会在后面进行补齐，这部分补齐的数据是随机产生的，不属于有效数据。
+问题原因：因为当前 ip 进行编码时按照 16 位对齐进行，假如到最后是 8 位对齐而不是 16 位对齐，那么编码器就会在后面进行补齐，这部分补齐的数据是随机产生的，不属于有效数据。
 
 ##### 外部输入 Buffer 映射个数限制
 
-问题背景：用户在使用外部输入 Buffer 模式（零拷贝）时，传入超过32个 Buffer 地址报异常"Fail to get map idx"
+问题背景：用户在使用外部输入 Buffer 模式（零拷贝）时，传入超过 32 个 Buffer 地址报异常"Fail to get map idx"
 
-问题解答：libmm 内部做了 jpg 输入 buffer 映射信息缓存，默认上限是32个，在退出时统一解映射。建议申请有限个 buffer 的内存然后循环使用。
+问题解答：libmm 内部做了 jpg 输入 buffer 映射信息缓存，默认上限是 32 个，在退出时统一解映射。建议申请有限个 buffer 的内存然后循环使用。
 
 ## Codec API
 
 ### MediaCodec 接口说明
 
-MediaCodec 模块主要用于音频、视频和 JPEG 图像的编解码。本模块将会提供一系列的接口便于用户输入待处理的数据和获取处理完的数据。本模块支持多路编码或解码实例同时工作，其中视频和 JPEG 图像的编解码由硬件实现，用户需要调用 libmultimedia.so，音频则基于 FFMPEG 的接口由软件实现，用户需要调用 libffmedia.so，如下所示为SOC支持的视频编解码规范和音频编解码规范，需要注意的是 AAC 的编解码需要 license 授权，因此用户需要获得授权后才能使能相关代码。
+MediaCodec 模块主要用于音频、视频和 JPEG 图像的编解码。本模块将会提供一系列的接口便于用户输入待处理的数据和获取处理完的数据。本模块支持多路编码或解码实例同时工作，其中视频和 JPEG 图像的编解码由硬件实现，用户需要调用 libmultimedia.so，音频则基于 FFMPEG 的接口由软件实现，用户需要调用 libffmedia.so，如下所示为 SOC 支持的视频编解码规范和音频编解码规范，需要注意的是 AAC 的编解码需要 license 授权，因此用户需要获得授权后才能使能相关代码。
 
 H265 profile 最高支持 Main profile，Level 最高支持 L5.1，Tier 支持 Main-tier。H264 profile 最高支持 High profile，Level 最高支持 L5.2。MJPEG/JPEG 支持 ISO/IEC 10918~1 Baseline sequential。音频支持：G.711 A-law/Mu-law，G.729 ADPCM，ADPCM IMA WAV，FLAC，AAC LC，AAC Main，AAC SSR，AAC LTP，AAC LD，AAC HE，AAC HEv2（AAC 需要 license 授权）。
 
@@ -737,11 +737,11 @@ H265 profile 最高支持 Main profile，Level 最高支持 L5.1，Tier 支持 M
 
 #### GOP
 
-H264/H265编码支持 GOP 结构的设置，用户可从预置的9种 GOP 结构中选择，也可自定义 GOP 结构。
+H264/H265 编码支持 GOP 结构的设置，用户可从预置的 9 种 GOP 结构中选择，也可自定义 GOP 结构。
 
 ##### GOP 结构表
 
-GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整个编码过程。单个结构表中的元素如下表所示，其中可以指定该图像的参考帧，如果 IDR 帧后的其他帧指定的参考帧为 IDR 帧前的数据帧，编码器内部会自动处理这种情况使其不参考其他帧，用户无需关心这种情况。用户在自定义 GOP 结构时需要指明结构表的数量，最多可定义3个结构表，结构表的顺序需要按照解码顺序排列。
+GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整个编码过程。单个结构表中的元素如下表所示，其中可以指定该图像的参考帧，如果 IDR 帧后的其他帧指定的参考帧为 IDR 帧前的数据帧，编码器内部会自动处理这种情况使其不参考其他帧，用户无需关心这种情况。用户在自定义 GOP 结构时需要指明结构表的数量，最多可定义 3 个结构表，结构表的顺序需要按照解码顺序排列。
 
 | Element        | Description                                                                                                                                                                                                                                                                                                                      |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -767,7 +767,7 @@ GOP 结构表可定义一组周期性的 GOP 结构，该 GOP 结构将用于整
 | 8     | BBBB BBBB      | Yes                                                   | 1        | B3-B2-B4- B1-B6-B5- B7-B0… | 12                          | 5                              | Multiple of 8                               |
 | 9     | P              | Yes                                                   | 1        | P0                          | 1                           | 2                              |                                             |
 
-以下会对9种预置的 GOP 结构进行说明。
+以下会对 9 种预置的 GOP 结构进行说明。
 
 GOP Preset 1
 
@@ -781,7 +781,7 @@ GOP Preset 1
 GOP Preset 2
 
 - 只有 I 帧和 P 帧；
-- P 帧参考2个前向参考帧；
+- P 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop3.png" alt="GOP Preset 2帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -791,7 +791,7 @@ GOP Preset 2
 GOP Preset 3
 
 - 只有 I 帧和 B 帧；
-- B 帧参考2个前向参考帧；
+- B 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop5.png" alt="GOP Preset 3帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -801,8 +801,8 @@ GOP Preset 3
 GOP Preset 4
 
 - 只有 I 帧、P 帧和 B 帧；
-- P 帧参考2个前向参考帧；
-- B 帧参考1个前向参考帧和一个后向参考帧；
+- P 帧参考 2 个前向参考帧；
+- B 帧参考 1 个前向参考帧和一个后向参考帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop7.png" alt="GOP Preset 4帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -811,8 +811,8 @@ GOP Preset 4
 GOP Preset 5
 
 - 只有 I 帧、P 帧和 B 帧；
-- P 帧参考2个前向参考帧；
-- B 帧参考1个前向参考帧和一个后向参考帧，后向参考帧可为 P 帧或 B 帧；
+- P 帧参考 2 个前向参考帧；
+- B 帧参考 1 个前向参考帧和一个后向参考帧，后向参考帧可为 P 帧或 B 帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop9.png" alt="GOP Preset 5帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -821,7 +821,7 @@ GOP Preset 5
 GOP Preset 6
 
 - 只有 I 帧和 P 帧；
-- P 帧参考2个前向参考帧；
+- P 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop11.png" alt="GOP Preset 6帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -831,7 +831,7 @@ GOP Preset 6
 GOP Preset 7
 
 - 只有 I 帧和 B 帧；
-- B 帧参考2个前向参考帧；
+- B 帧参考 2 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop13.png" alt="GOP Preset 7帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -841,7 +841,7 @@ GOP Preset 7
 GOP Preset 8
 
 - 只有 I 帧和 B 帧；
-- B 帧参考1个前向参考帧，一个后向参考帧；
+- B 帧参考 1 个前向参考帧，一个后向参考帧；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop15.png" alt="GOP Preset 8帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -850,7 +850,7 @@ GOP Preset 8
 GOP Preset 9
 
 - 只有 I 帧和 P 帧；
-- P 帧参考1个前向参考帧；
+- P 帧参考 1 个前向参考帧；
 - 低延时；
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/gop17.png" alt="GOP Preset 9帧参考关系图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -870,9 +870,9 @@ Refresh 模式通过在非 I 帧内部周期性的插入帧内编码的 MB/CTU �
 
 #### 码率控制
 
-MediaCodec 支持对 H264、H265和 MJPEG 协议的码率控制，分别支持 H264、H265编码通道的 CBR、VBR、AVBR、FixQp 和 QpMap 五种码率控制方式，以及支持 MJPEG 编码通道的 FixQp 码率控制方式。CBR 能够保证整体的编码码率稳定；VBR 则是保证编码图像的质量稳定；而 AVBR 会兼顾码率和图像质量，产生码率和图像质量相对稳定的码流；FixQp 则是固定每一个 I 帧、P 帧的 QP 值；QPMAP 则是为一帧图像中的每一个块指定 QP 值，其中 H265块大小为32x32，H264块大小为16x16。
+MediaCodec 支持对 H264、H265 和 MJPEG 协议的码率控制，分别支持 H264、H265 编码通道的 CBR、VBR、AVBR、FixQp 和 QpMap 五种码率控制方式，以及支持 MJPEG 编码通道的 FixQp 码率控制方式。CBR 能够保证整体的编码码率稳定；VBR 则是保证编码图像的质量稳定；而 AVBR 会兼顾码率和图像质量，产生码率和图像质量相对稳定的码流；FixQp 则是固定每一个 I 帧、P 帧的 QP 值；QPMAP 则是为一帧图像中的每一个块指定 QP 值，其中 H265 块大小为 32x32，H264 块大小为 16x16。
 
-对于 CBR 和 AVBR 来说，编码器内部会为每一帧图片找到合适的 QP 值，从而保证恒定码率。编码器内部支持三种级别的码率控制，分别为帧级别、CTU/MB 级别和 subCTU/subMB 级别。其中帧级别的控制主要会根据目标码率为每一帧图片产生一个 QP 值，从而保证码率恒定；CTU/MB 级别的控制则根据每一个64x64的 CTU 或16x16的 MB 的目标码率为每个 block 产生一个 QP 值，能够得到更好的码率控制，但是频繁的 QP 值调整会造成图像质量不稳定的问题；subCTU/subMB 级别的控制则为每一个32x32的 subCTU 或8x8的 subMB 产生一个 QP 值，其中复杂的块会得到较高的 QP 值，静态的块则会得到较低的 QP 值，因为相比于复杂的区域人眼对于静态的区域更敏感，复杂和静态区域的检测主要依赖于内部硬件模块，这个级别控制主要是为了提高主观图像质量同时保证码率恒定，该模式控制下 SSIM 得分较高，但是 PSNR 得分会降低。
+对于 CBR 和 AVBR 来说，编码器内部会为每一帧图片找到合适的 QP 值，从而保证恒定码率。编码器内部支持三种级别的码率控制，分别为帧级别、CTU/MB 级别和 subCTU/subMB 级别。其中帧级别的控制主要会根据目标码率为每一帧图片产生一个 QP 值，从而保证码率恒定；CTU/MB 级别的控制则根据每一个 64x64 的 CTU 或 16x16 的 MB 的目标码率为每个 block 产生一个 QP 值，能够得到更好的码率控制，但是频繁的 QP 值调整会造成图像质量不稳定的问题；subCTU/subMB 级别的控制则为每一个 32x32 的 subCTU 或 8x8 的 subMB 产生一个 QP 值，其中复杂的块会得到较高的 QP 值，静态的块则会得到较低的 QP 值，因为相比于复杂的区域人眼对于静态的区域更敏感，复杂和静态区域的检测主要依赖于内部硬件模块，这个级别控制主要是为了提高主观图像质量同时保证码率恒定，该模式控制下 SSIM 得分较高，但是 PSNR 得分会降低。
 
 #### ROI
 
@@ -880,8 +880,8 @@ ROI 编码的实现依赖于和 QPMAP 类似，需要用户按照光栅扫描的
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/codec/roi_map.png" alt="ROI编码QP配置示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-对于 H264编码来说，每一个块的大小为16x16，而 H265中则为32x32。在 ROI
-map 表中，每一个 QP 值占用一个字节，大小为0\~51。ROI 编码可以和 CBR 和 AVBR 一起工作，当不使能 CBR 或 AVBR 时，每个块区域的实际 QP 值就为 ROI
+对于 H264 编码来说，每一个块的大小为 16x16，而 H265 中则为 32x32。在 ROI
+map 表中，每一个 QP 值占用一个字节，大小为 0\~51。ROI 编码可以和 CBR 和 AVBR 一起工作，当不使能 CBR 或 AVBR 时，每个块区域的实际 QP 值就为 ROI
 map 中指定的值，当使能 CBR 或 AVBR 时，则每个块区域的实际值由以下公式得到：
 
 QP(i) = MQP(i)+ RQP(i) - ROIAvgQP
@@ -905,13 +905,13 @@ MediaCodec 内部目前不支持帧率控制，当用户不使用 hb\_mm\_mc\_se
 
 #### JPEG 编解码限制
 
-- JPEG/MJPEG 编码时，当输入为 yuv420和 yuv422格式时，要求输入的宽16对齐，输入的高8对齐，当输入为 yuv440、yuv444和 yuv400格式时，要求输入的宽和高8对齐，如果同时 crop，要求输入的 x 和 y 坐标8对齐；
-- JPEG/MJPEG 编码同时旋转90/270，当输入为 yuv420格式时，要求输入的宽16对齐，高8对齐，当输入的格式为 yuv422和 yuv440时，要求输入的宽16对齐，输入的高16对齐，当输入的格式为 yuv444和 yuv400时，要求输入的宽和高8对齐，如果同时 crop，当输入为 yuv420格式时，要求 crop 的宽16对齐，
+- JPEG/MJPEG 编码时，当输入为 yuv420 和 yuv422 格式时，要求输入的宽 16 对齐，输入的高 8 对齐，当输入为 yuv440、yuv444 和 yuv400 格式时，要求输入的宽和高 8 对齐，如果同时 crop，要求输入的 x 和 y 坐标 8 对齐；
+- JPEG/MJPEG 编码同时旋转 90/270，当输入为 yuv420 格式时，要求输入的宽 16 对齐，高 8 对齐，当输入的格式为 yuv422 和 yuv440 时，要求输入的宽 16 对齐，输入的高 16 对齐，当输入的格式为 yuv444 和 yuv400 时，要求输入的宽和高 8 对齐，如果同时 crop，当输入为 yuv420 格式时，要求 crop 的宽 16 对齐，
 
-crop 的高8对齐，当输入的格式为 yuv422和 yuv440时，要求 crop 的宽16对齐，crop 的高16对齐，当输入的格式为 yuv444和 yuv400时，要求 crop 的宽和高8对齐；
+crop 的高 8 对齐，当输入的格式为 yuv422 和 yuv440 时，要求 crop 的宽 16 对齐，crop 的高 16 对齐，当输入的格式为 yuv444 和 yuv400 时，要求 crop 的宽和高 8 对齐；
 
-- JPEG/MJPEG 编码同时旋转90/270，当输入格式为 yuv422格式时，旋转后的格式会变成 yuv440，当输入格式为 yuv440格式时，旋转后的格式变成 yuv422；
-- JPEG/MJPEG 解码同时旋转或镜像时，要求输出的 yuv 格式需要和输入的图像格式一致，但是 YUV422格式的 JPEG/MJPEG 旋转90/270解码时，要求输出的格式为 YUV440p/YUYV/YVYU/UYVY/VYUY；
+- JPEG/MJPEG 编码同时旋转 90/270，当输入格式为 yuv422 格式时，旋转后的格式会变成 yuv440，当输入格式为 yuv440 格式时，旋转后的格式变成 yuv422；
+- JPEG/MJPEG 解码同时旋转或镜像时，要求输出的 yuv 格式需要和输入的图像格式一致，但是 YUV422 格式的 JPEG/MJPEG 旋转 90/270 解码时，要求输出的格式为 YUV440p/YUYV/YVYU/UYVY/VYUY；
 - JPEG/MJPEG 解码时，旋转或镜像不能和 Crop 同时工作；
 - JPEG/MJPEG 解码时，输出 buffer 的宽高要求和输入格式的 MCU
 
@@ -919,10 +919,10 @@ width 和 height 对齐，如果使能了 Crop，crop 的参数（包括起始�
 width 和 height 对齐；（MCU size for 420: 16x16, 422: 16x8, 440: 8x16, 400: 8x8, 444: 8x8.）
 
 - JPEG/MJPEG 解码时，输出格式为 Packed
-  YUV444，要求输入格式为 YUV444格式；
+  YUV444，要求输入格式为 YUV444 格式；
 - JPEG/MJPEG 解码只支持 MC\_FEEDING\_MODE\_FRAME\_SIZE 模式；
-- JPEG 编码时，如果用户指定 bitstream buffer 得 size，需要额外分配4k 大小。
-- JPEG 编码时，由于编码器内部处理以16x16为单元做编码处理，当待编码数据为非16x16对齐时，编码完的数据最后一部分填充的部分会存在差异，但是不会影响有效数据，这个是硬件限制；因此做 md5比较时需要注意这点。
+- JPEG 编码时，如果用户指定 bitstream buffer 得 size，需要额外分配 4k 大小。
+- JPEG 编码时，由于编码器内部处理以 16x16 为单元做编码处理，当待编码数据为非 16x16 对齐时，编码完的数据最后一部分填充的部分会存在差异，但是不会影响有效数据，这个是硬件限制；因此做 md5 比较时需要注意这点。
 
 ### API 参考
 
@@ -949,7 +949,7 @@ codec\_id);
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 int main(int argc, char *argv[])
@@ -985,7 +985,7 @@ hb\_bool encoder, media\_codec\_context\_t \*context)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 int main(int argc, char *argv[])
@@ -1015,7 +1015,7 @@ hb\_s32 hb\_mm\_mc\_initialize(media\_codec\_context\_t \*context)
 - HB\_MEDIA\_ERR\_INVALID\_PARAMS：无效参数
 - HB\_MEDIA\_ERR\_OPERATION\_NOT\_ALLOWED：操作不允许
 - HB\_MEDIA\_ERR\_INSUFFICIENT\_RES：内部内存资源不足
-- HB\_MEDIA\_ERR\_NO\_FREE\_INSTANCE：没有可用的 instance（Video 最多32个，MJPEG/JPEG 最多64个，Audio 最多32个）
+- HB\_MEDIA\_ERR\_NO\_FREE\_INSTANCE：没有可用的 instance（Video 最多 32 个，MJPEG/JPEG 最多 64 个，Audio 最多 32 个）
 
 【功能描述】
 
@@ -1023,7 +1023,7 @@ hb\_s32 hb\_mm\_mc\_initialize(media\_codec\_context\_t \*context)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 static Uint64 osal_gettime(void)
@@ -1492,7 +1492,7 @@ hb\_s32 hb\_mm\_mc\_queue\_input\_buffer(media\_codec\_context\_t
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 
 #include "hb_media_error.h"
@@ -1803,7 +1803,7 @@ hb\_s32 hb\_mm\_mc\_get\_longterm\_ref\_mode(media\_codec\_context\_t
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 
@@ -2740,7 +2740,7 @@ hb\_s32 hb\_mm\_mc\_set\_slice\_config(media\_codec\_context\_t
 
 【功能描述】
 
-设置 slice 编码参数，该参数为动态参数，适用于 H264/H265。限制每帧 slice 个数小于等于1500。
+设置 slice 编码参数，该参数为动态参数，适用于 H264/H265。限制每帧 slice 个数小于等于 1500。
 
 【示例代码】
 
@@ -3135,7 +3135,7 @@ mc\_user\_data\_buffer\_t \*params , hb\_s32 timeout)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 static int check_and_init_test(MediaCodecTestContext *ctx) {
@@ -3845,7 +3845,7 @@ hb\_s32 hb\_mm\_mc\_get\_mjpeg\_config(media\_codec\_context\_t
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 int main(int argc, char *argv[])
@@ -3964,7 +3964,7 @@ hb\_s32 hb\_mm\_mc\_get\_jpeg\_config(media\_codec\_context\_t
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 int main(int argc, char *argv[])
@@ -4089,7 +4089,7 @@ hb\_s32 hb\_mm\_mc\_get\_fd(media\_codec\_context\_t \* context, hb\_s32
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 
@@ -4362,7 +4362,7 @@ hb\_s32 pipeline, hb\_s32 channel\_port\_id)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 typedef struct _media_codec_context {
@@ -4438,7 +4438,7 @@ range 需要显式调用 hb\_mm\_mc\_set\_vui\_config 接口。
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 typedef enum ENC_CONFIG_MESSAGE {
@@ -4741,11 +4741,11 @@ hb\_s32 hb\_mm\_mc\_get\_3dnr\_enc\_config(media\_codec\_context\_t
 
 【功能描述】
 
-获取3DNR 参数，该参数为动态参数，适用于 H265.
+获取 3DNR 参数，该参数为动态参数，适用于 H265.
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 typedef enum ENC_CONFIG_MESSAGE {
@@ -5018,7 +5018,7 @@ hb\_s32 hb\_mm\_mc\_set\_3dnr\_enc\_config(media\_codec\_context\_t
 
 【功能描述】
 
-设置3DNR 参数，该参数为动态参数，适用于 H265。
+设置 3DNR 参数，该参数为动态参数，适用于 H265。
 
 【示例代码】
 
@@ -5114,7 +5114,7 @@ mc\_audio\_encode\_param\_t \*encoder)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 #include "include/aac.h"
@@ -5205,7 +5205,7 @@ mc\_audio\_decode\_param\_t \*decoder)
 
 【示例代码】
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 #include "include/aac.h"
@@ -5387,7 +5387,7 @@ Map 中所有值得平均值，该值在 RC 模式为 CBR 或者 AVBR 时才能�
 
 【定义】
 
-```
+```c
 typedef enum _media_codec_state {
     MEDIA_CODEC_STATE_NONE = -1,
     MEDIA_CODEC_STATE_UNINITIALIZED,
@@ -5409,7 +5409,7 @@ typedef enum _media_codec_state {
 
 【定义】
 
-```
+```c
 typedef enum _media_codec_id {
     MEDIA_CODEC_ID_NONE = -1,
     /* Video Codecs */
@@ -5458,11 +5458,11 @@ typedef enum _media_codec_id {
 
 【描述】
 
-定义视频的码率控制方式，目前只支持 H264/H265和 MJPEG 编码通道的码率控制。
+定义视频的码率控制方式，目前只支持 H264/H265 和 MJPEG 编码通道的码率控制。
 
 【定义】
 
-```
+```c
 typedef enum _mc_video_rate_control_mode {
     MC_AV_RC_MODE_NONE = -1,
     MC_AV_RC_MODE_H264CBR,
@@ -5484,11 +5484,11 @@ typedef enum _mc_video_rate_control_mode {
 
 【描述】
 
-定义 H264的 CBR 控制方式下的可调节的参数集。
+定义 H264 的 CBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h264_cbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5514,11 +5514,11 @@ typedef struct _mc_h264_cbr_params {
 
 【描述】
 
-定义 H264的 VBR 控制方式下的可调节的参数集。
+定义 H264 的 VBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h264_vbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5531,11 +5531,11 @@ typedef struct _mc_h264_vbr_params {
 
 【描述】
 
-定义 H264的 AVBR 控制方式下的可调节的参数集。
+定义 H264 的 AVBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h264_avbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5561,11 +5561,11 @@ typedef struct _mc_h264_avbr_params {
 
 【描述】
 
-定义 H264的 FixQP 控制方式下的可调节的参数集。
+定义 H264 的 FixQP 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h264_fix_qp_params {
     hb_u32 intra_period;
     hb_u32 frame_rate;
@@ -5579,11 +5579,11 @@ typedef struct _mc_h264_fix_qp_params {
 
 【描述】
 
-定义 H264的 QPMAP 控制方式下的可调节的参数集。
+定义 H264 的 QPMAP 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h264_qp_map_params {
     hb_u32 intra_period;
     hb_u32 frame_rate;
@@ -5596,11 +5596,11 @@ typedef struct _mc_h264_qp_map_params {
 
 【描述】
 
-定义 H265的 CBR 控制方式下的可调节的参数集。
+定义 H265 的 CBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h265_cbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5626,11 +5626,11 @@ typedef struct _mc_h265_cbr_params {
 
 【描述】
 
-定义 H265的 VBR 控制方式下的可调节的参数集。
+定义 H265 的 VBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h265_vbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5643,11 +5643,11 @@ typedef struct _mc_h265_vbr_params {
 
 【描述】
 
-定义 H265的 AVBR 控制方式下的可调节的参数集。
+定义 H265 的 AVBR 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h265_avbr_params {
     hb_u32 intra_period;
     hb_u32 intra_qp;
@@ -5673,11 +5673,11 @@ typedef struct _mc_h265_avbr_params {
 
 【描述】
 
-定义 H265的 FixQP 控制方式下的可调节的参数集。
+定义 H265 的 FixQP 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h265_fix_qp_params {
     hb_u32 intra_period;
     hb_u32 frame_rate;
@@ -5691,11 +5691,11 @@ typedef struct _mc_h265_fix_qp_params {
 
 【描述】
 
-定义 H265的 QPMAP 控制方式下的可调节的参数集。
+定义 H265 的 QPMAP 控制方式下的可调节的参数集。
 
 【定义】
 
-```
+```c
 typedef struct _mc_h265_qp_map_params {
     hb_u32 intra_period;
     hb_u32 frame_rate;
@@ -5712,7 +5712,7 @@ typedef struct _mc_h265_qp_map_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_mjpeg_fix_qp_params {
     hb_u32 frame_rate;
     hb_u32 quality_factor;
@@ -5727,7 +5727,7 @@ typedef struct _mc_mjpeg_fix_qp_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_video_custom_gop_pic_params {
     hb_u32 pic_type;
     hb_s32 poc_offset;
@@ -5747,7 +5747,7 @@ typedef struct _mc_video_custom_gop_pic_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_inter_status {
     hb_u32 cur_input_buf_cnt;
     hb_u64 cur_input_buf_size;
@@ -5770,7 +5770,7 @@ typedef struct _mc_inter_status {
 
 【定义】
 
-```
+```c
 typedef struct _media_codec_context {
     media_codec_id_t codec_id;
     hb_bool encoder;
@@ -5794,7 +5794,7 @@ typedef struct _media_codec_context {
 
 【定义】
 
-```
+```c
 typedef struct _mc_video_codec_enc_params {
     hb_s32 width, height;
     mc_pixel_format_t pix_fmt;
@@ -5826,7 +5826,7 @@ typedef struct _mc_video_codec_enc_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_video_codec_dec_params {
     mc_av_stream_feeding_mode_t feed_mode;
     mc_pixel_format_t pix_fmt;
@@ -5851,7 +5851,7 @@ typedef struct _mc_video_codec_dec_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_audio_codec_enc_params {
     hb_u32 bit_rate;
     hb_s32 frame_size;
@@ -5873,7 +5873,7 @@ typedef struct _mc_audio_codec_enc_params {
 
 【定义】
 
-```
+```c
 typedef struct _mc_audio_codec_dec_params {
     mc_av_stream_feeding_mode_t feed_mode;
     hb_s32 packet_buf_size;
@@ -5896,7 +5896,7 @@ typedef struct _mc_audio_codec_dec_params {
 | 0xF0000005 | HB_MEDIA_ERR_CODEC_INIT_FAIL | codec 初始化失败 |
 | 0xF0000006 | HB_MEDIA_ERR_OPERATION_NOT_ALLOWED | 操作不允许 |
 | 0xF0000007 | HB_MEDIA_ERR_INSUFFICIENT_RES | 内部内存资源不足 |
-| 0xF0000008 | HB_MEDIA_ERR_NO_FREE_INSTANCE | 没有可用的 insta nce（VPU 最多32个，JPU 最 多64个，Audio 最多32个） |
+| 0xF0000008 | HB_MEDIA_ERR_NO_FREE_INSTANCE | 没有可用的 insta nce（VPU 最多 32 个，JPU 最 多 64 个，Audio 最多 32 个） |
 | 0xF0000009 | HB_MEDIA_ERR_INVALID_PARAMS | 无效的参数 |
 | 0xF000000A | HB_MEDIA_ERR_INVALID_INSTANCE | 无效的实例 |
 | 0xF000000B | HB_MEDIA_ERR_INVALID_BUFFER | 无效的 buffer |
@@ -5916,7 +5916,7 @@ typedef struct _mc_audio_codec_dec_params {
 
 :::info 注意
 
-    只有 S600支持 VPU 多核，编解码示例通过`-u`配置不同核只在 S600上生效。
+    只有 S600 支持 VPU 多核，编解码示例通过 `-u` 配置不同核只在 S600 上生效。
 
 :::
 
@@ -5949,7 +5949,7 @@ sample 代码位置在工程目录 source/hobot-sp-samples/debian/app/multimedia
 
 目录结构如下：
 
-```
+```text
 ├── README.md
 └── sample_venc_vdec
     ├── input_3840x2160_yuv420p.h264
@@ -5976,14 +5976,14 @@ sample_venc_devc 下的 Makefile 用于该目录下的编译。其中，sample.c
 
 本 sample 主要依赖 libmm 提供的 API 头文件：
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 ```
 
 编译依赖的库有如下：
 
-```
+```text
 LIBS += -lpthread -ldl -lhbmem -lalog  -lmultimedia
 LIBS += -lavformat -lavcodec -lavutil -lswresample
 ```
@@ -5992,7 +5992,7 @@ LIBS += -lavformat -lavcodec -lavutil -lswresample
 
 板端进入/app/multimedia\_demo/codec\_demo/sample\_venc\_vdec 目录。
 
-```
+```bash
 make
 ```
 
@@ -6000,7 +6000,7 @@ make
 
 ##### 支持平台
 
-RDKS100/RDKS600。
+RDK S100/RDK S600。
 
 ##### 板端部署及配置
 
@@ -6008,7 +6008,7 @@ RDKS100/RDKS600。
 
 可能需要用到的资源：
 
-- 输入 YUV 图像默认包含4K 格式的 YUV 裸流及 H264文件，如果测试其他测试请用户自行上传；
+- 输入 YUV 图像默认包含 4K 格式的 YUV 裸流及 H264 文件，如果测试其他测试请用户自行上传；
 
 ##### 运行指南
 
@@ -6020,26 +6020,26 @@ RDKS100/RDKS600。
 
 -c：编解码器类型，默认 H264， 0：H264 1：H265 2：mjpg 3：jpg
 
--w：图像宽度，默认3840
+-w：图像宽度，默认 3840
 
--h：图像高度，默认2160
+-h：图像高度，默认 2160
 
 -p：编解码图像格式，默认 nv12， 0：yuv420p 1：nv12 2：nv21
 
--n：测试线程数量，默认1个
+-n：测试线程数量，默认 1 个
 
--i：输入文件的路径，默认`./input_${w}x${h}_${pixfmt}<_thread_idx>.yuv`
+-i：输入文件的路径，默认 `./input_${w}x${h}_${pixfmt}<_thread_idx>.yuv`
 
--o：输出文件的路径，默认`./output_${w}x${h}_${pixfmt}<_thread_idx>.{code_type}`
+-o：输出文件的路径，默认 `./output_${w}x${h}_${pixfmt}<_thread_idx>.{code_type}`
 
--u: vpu core id，默认0，可配置值：0/1/2
+-u: vpu core id，默认 0，可配置值：0/1/2
 
 -H：打印帮助信息
 
 ###### 帮助菜单
 
-使用`./sample_codec --help`可以获取帮助菜单，如下所示：
-```
+使用 `./sample_codec --help` 可以获取帮助菜单，如下所示：
+```text
 Usage: ./sample_codec
         -m --samplemode sample mode, default encoder, {0-encoder, 1-decoder}
         -c --codecid codec id, default h264, {0-h264, 1-h265, 2-mjpeg, 3-jpeg}
@@ -6060,37 +6060,37 @@ Usage: ./sample_codec
 
 编码一路 3840x2160 的 YUV 图像序列，生成 H264 视频码流
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec
 ```
 
 编码一路 1920x1080 的 YUV 图像序列，生成 H265 视频码流
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -c 1 -w 1920 -h 1080
 ```
 
 编码一张 1920x1088 的 YUV 图像，生成 jpg 图片
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -c 3 -w 1920 -h 1088
 ```
 
 编码两路 3840x2160 的 YUV 图像序列，生成 H265 视频
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -c 1 -n 2
 ```
 
 编码四路 1920x1080 的 YUV 图像序列，生成 H265 视频
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -c 1 -w 1920 -h 1080 -n 4
 ```
 
-VPU CROP 读入并编码：将1920x1300（图像尺寸不满足对齐要求）输入按`{x=200, y=300, w=1280, h=720}`大小读入数据并编码生成 H265 视频
+VPU CROP 读入并编码：将 1920x1300（图像尺寸不满足对齐要求）输入按 `{x=200, y=300, w=1280, h=720}` 大小读入数据并编码生成 H265 视频
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -c 1 -w 1920 -h 1300
 ```
 
@@ -6131,7 +6131,7 @@ sample 代码位置在工程目录 source/hobot-sp-samples/debian/app/multimedia
 
 目录结构如下：
 
-```
+```text
 ├── README.md
 └── sample_venc_vdec
     ├── input_3840x2160_yuv420p.h264
@@ -6158,14 +6158,14 @@ sample_venc_devc 下的 Makefile 用于该目录下的编译。其中，sample.c
 
 本 sample 主要依赖 libmm 提供的 API 头文件：
 
-```
+```c
 #include "hb_media_codec.h"
 #include "hb_media_error.h"
 ```
 
 编译依赖的库有如下：
 
-```
+```text
 LIBS += -lpthread -ldl -lhbmem -lalog  -lmultimedia
 LIBS += -lavformat -lavcodec -lavutil -lswresample
 ```
@@ -6174,7 +6174,7 @@ LIBS += -lavformat -lavcodec -lavutil -lswresample
 
 板端进入/app/multimedia\_demo/codec\_demo/sample\_venc\_vdec 目录。
 
-```
+```bash
 make
 ```
 
@@ -6182,7 +6182,7 @@ make
 
 ##### 支持平台
 
-RDKS100/RDKS600。
+RDK S100/RDK S600。
 
 ##### 板端部署及配置
 
@@ -6190,7 +6190,7 @@ RDKS100/RDKS600。
 
 可能需要用到的资源：
 
-- 输入 YUV 图像默认包含4K 格式的 YUV 裸流及 H264文件，如果测试其他测试请用户自行上传；
+- 输入 YUV 图像默认包含 4K 格式的 YUV 裸流及 H264 文件，如果测试其他测试请用户自行上传；
 
 ##### 运行指南
 
@@ -6202,25 +6202,25 @@ RDKS100/RDKS600。
 
 -c：编解码器类型，默认 H264， 0：H264 1：H265 2：mjpg 3：jpg
 
--w：图像宽度，默认3840
+-w：图像宽度，默认 3840
 
--h：图像高度，默认2160
+-h：图像高度，默认 2160
 
 -p：编解码图像格式，默认 nv12， 0：yuv420p 1：nv12 2：nv21
 
--n：测试线程数量，默认1个
+-n：测试线程数量，默认 1 个
 
--i：输入文件的路径，默认`./input_${w}x${h}_${pixfmt}<_thread_idx>.yuv`
+-i：输入文件的路径，默认 `./input_${w}x${h}_${pixfmt}<_thread_idx>.yuv`
 
--o：输出文件的路径，默认`./output_${w}x${h}_${pixfmt}<_thread_idx>.{code_type}`
+-o：输出文件的路径，默认 `./output_${w}x${h}_${pixfmt}<_thread_idx>.{code_type}`
 
--u: vpu core id，默认0，可配置值：0/1/2
+-u: vpu core id，默认 0，可配置值：0/1/2
 
 -H：打印帮助信息
 
 ###### 帮助菜单
 
-```
+```text
 Usage: ./sample_codec
         -m --samplemode sample mode, default encoder, {0-encoder, 1-decoder}
         -c --codecid codec id, default h264, {0-h264, 1-h265, 2-mjpeg, 3-jpeg}
@@ -6241,31 +6241,31 @@ Usage: ./sample_codec
 
 解码一路 3840x2160 的 h264 视频, 生成 yuv 图像
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -m 1
 ```
 
 解码一路 1920x1080 的 h265 视频, 生成 yuv 图像
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -m 1 -c 1 -w 1920 -h 1080
 ```
 
 解码一张 1920x1088 的 jpg 图片, 生成 yuv 图像
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -m 1 -c 3 -w 1920 -h 1088
 ```
 
 解码两路 3840x2160 的 h264 视频, 生成 yuv 图像
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -m 1 -n 2
 ```
 
 解码四路 1920x1080 的 h265 视频, 生成 yuv 图像
 
-```
+```text
 /app/multimedia_demo/codec_demo/sample_venc_vdec/sample_codec -m 1 -c 1 -n 4 -w 1920 -h 1080
 ```
 

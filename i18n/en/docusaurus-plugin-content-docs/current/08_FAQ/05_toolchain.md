@@ -12,7 +12,7 @@ For toolchain issues, we recommend using the latest version first. For related d
 
 This section answers common questions about AI model deployment, algorithm development, and toolchain usage on D-Robotics RDK platforms.
 
-### Q1: What information should I provide when reporting a toolchain issue?
+## Q1: What information should I provide when reporting a toolchain issue?
 **A:** When you encounter an issue with the D-Robotics algorithm toolchain and need technical support, please provide the following complete information to help us locate the problem quickly:
 1.  **Target RDK hardware platform and processor architecture:** For example, RDK S100 (BPU Nash-e), Super100P (BPU Nash-m).
 2.  **Algorithm toolchain conversion environment information:**
@@ -37,7 +37,7 @@ This section answers common questions about AI model deployment, algorithm devel
     * [Docker Mount Method Post](https://developer.d-robotics.cc/forumDetail/228559182180396619)
 * For complex issues, we recommend sharing the complete development-machine conversion project, board deployment project, and detailed error reproduction steps with technical support via cloud storage or similar methods.
 
-### Q2: What official resources are recommended for AI algorithm development?
+## Q2: What official resources are recommended for AI algorithm development?
 **A:**
 1.  **RDK User Manual - Algorithm Toolchain chapter:** This is the most fundamental and important reference. It describes toolchain installation, usage workflow, tool functions, parameters, and more.
     * General entry: [https://developer.d-robotics.cc/rdk_doc/04_toolchain_development](https://developer.d-robotics.cc/rdk_doc/04_toolchain_development) (refer to the latest official documentation)
@@ -46,12 +46,12 @@ This section answers common questions about AI model deployment, algorithm devel
 3.  **D-Robotics Developer Community - Resource Center:** The community resource center usually aggregates development resources, including toolchain packages, SDKs, sample code, technical documentation, tutorial videos, and more.
     * Community resource center: [https://developer.d-robotics.cc/resource](https://developer.d-robotics.cc/resource)
 
-### Q3: The algorithm toolchain Docker image is based on Ubuntu 20.04. Will this affect running conversion outputs (such as `.bin` or `.hbm` model files) on RDK boards running Ubuntu 22.04?
+## Q3: The algorithm toolchain Docker image is based on Ubuntu 20.04. Will this affect running conversion outputs (such as `.bin` or `.hbm` model files) on RDK boards running Ubuntu 22.04?
 **A:** Usually **it will not affect deployment**.
 Although the algorithm toolchain Docker image provided by D-Robotics OpenExplorer may be based on Ubuntu 20.04, its main purpose is to provide an isolated **model conversion environment** that contains all necessary conversion tools and dependency libraries.
 The generated model files (such as `.bin` for PTQ and `.hbm` for QAT) are binary instructions and weight data targeting a specific BPU architecture on RDK boards. These model files are decoupled from the Ubuntu version (whether 20.04 or 22.04) of the RDK board OS on which they run, as long as the Runtime libraries on the board (such as `libdnn.so` and other BPU drivers and inference libraries) are compatible with the toolchain version used during model conversion.
 
-### Q4: How do I deploy YOLO series models (such as YOLOv5, YOLOv8, YOLOv10) on RDK platforms?
+## Q4: How do I deploy YOLO series models (such as YOLOv5, YOLOv8, YOLOv10) on RDK platforms?
 **A:** D-Robotics and the community provide extensive tutorials and examples for deploying YOLO series models on RDK platforms.
 
 * **YOLO series deployment recommendations:**
@@ -61,13 +61,13 @@ The generated model files (such as `.bin` for PTQ and `.hbm` for QAT) are binary
 
 * **General resources:** We strongly recommend reviewing **RDK Model Zoo** ([https://github.com/D-Robotics/rdk_model_zoo](https://github.com/D-Robotics/rdk_model_zoo)), which includes official deployment examples, pre/post-processing code, and performance optimization tips for multiple YOLO versions (and other mainstream models).
 
-### Q5: When deploying YOLOv5, I encounter an error like `can't reshape xxx in (84,84,3,85)`. How do I fix it?
+## Q5: When deploying YOLOv5, I encounter an error like `can't reshape xxx in (84,84,3,85)`. How do I fix it?
 **A:** This error is usually caused by a mismatch between the preset **number of classes (num_classes)** in the post-processing code and the number of classes in your trained and exported model.
 For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. If your model was trained on the COCO dataset (80 classes), then `num_classes` is 80, for a total of `5 + 80 = 85` output channels. If you trained a model with a custom number of classes (for example, 10 classes), this should be `5 + 10 = 15`.
 * **Solution:** Find the YOLOv5 post-processing code file you are using (usually a Python script) and modify the defined class count parameter to match your model's actual number of classes.
 * **Reference:** The [YOLOv5s v2.0 training and conversion post](https://developer.d-robotics.cc/forumDetail/163807123501918330) mentioned above may also include instructions for modifying the class count.
 
-### Q6: When deploying YOLOv5, detection results show a very large number of irregular bounding boxes. What is the cause?
+## Q6: When deploying YOLOv5, detection results show a very large number of irregular bounding boxes. What is the cause?
 **A:** This is usually caused by a mismatch between the ONNX model output head structure and what the board-side post-processing code expects.
 * **Possible cause 1: The output head was not modified according to BPU requirements.**
     * In higher YOLOv5 versions (for example, tag 2.0 and above), the officially exported ONNX model output layer may include feature decoding (for example, directly outputting bounding box coordinates and class scores), or may not separate the large, medium, and small feature map outputs.
@@ -84,7 +84,7 @@ For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. I
         4.  Do not incorrectly add unnecessary activation functions (such as Sigmoid) after the final output layer unless the post-processing code explicitly requires them.
     * **Reference tutorial:** [High-version YOLOv5 output layer modification guide](https://developer.d-robotics.cc/forumDetail/177840589839214598) describes the modification in detail.
 
-### Q7: When deploying YOLOv5, detection results show abnormally arranged bounding boxes with a periodic pattern. What is the cause?
+## Q7: When deploying YOLOv5, detection results show abnormally arranged bounding boxes with a periodic pattern. What is the cause?
 **A:**
 * **Possible cause: Output dimensions do not match post-processing.**
     * If the YOLOv5 model you use (for example, official releases below tag 2.0) exports ONNX with 5-dimensional output heads (for example, `[batch, num_anchors, grid_h, grid_w, (x,y,w,h,conf+classes)]` or a flattened form such as `[batch, num_anchors* (5+num_classes), grid_h, grid_w]`).
@@ -94,7 +94,7 @@ For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. I
     * The recommended approach is to convert outputs to explicit 4D tensors when exporting the ONNX model (for example, NHWC format: `[batch, grid_h, grid_w, num_anchors*(5+num_classes)]`), and then parse and decode correctly in board-side post-processing according to this NHWC output format (for example, reshape back to 5D or perform the corresponding anchor calculations).
     * Ensure your post-processing logic fully matches the final output dimensions and layout of the ONNX model.
 
-### Q8: When deploying YOLOv5, bounding box positions are shifted overall. What is the cause?
+## Q8: When deploying YOLOv5, bounding box positions are shifted overall. What is the cause?
 **A:**
 1.  **Render size does not match the original image size:**
     * Bounding box coordinates computed by post-processing are usually relative to the model input image size (for example, 640x640). If you draw these coordinates directly on an original image or display canvas of a different size without the corresponding scaling and translation, the bounding boxes will appear shifted.
@@ -103,7 +103,7 @@ For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. I
     * YOLOv5 bounding box decoding depends on preset anchor boxes (anchors). If one set of anchors was used during model training but a different set (or different anchor order or scaling) is used in post-processing, decoded bounding box positions and sizes will be incorrect.
     * **Solution:** Ensure the anchor parameters used in post-processing (usually 18 numbers representing width and height of 3 anchors per layer on 3 feature maps) exactly match the anchors used during model training.
 
-### Q9: When deploying YOLOv5, all bounding boxes abnormally cluster in the upper-left corner of the image. What could be the cause?
+## Q9: When deploying YOLOv5, all bounding boxes abnormally cluster in the upper-left corner of the image. What could be the cause?
 **A:**
 * **Possible cause: Post-processing library parameter passing issue (specifically in examples on certain system versions).**
     * In RDK OS 3.0.0 and above, examples such as `/app/pydev_demo/07_yolov5_sample` may use CPython-wrapped post-processing libraries. If key parameters such as the number of classes used during model training are not correctly passed to the initialization or invocation interface of this post-processing library, decoding logic may fail and cause bounding boxes to cluster in the upper-left corner.
@@ -112,7 +112,7 @@ For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. I
     * **Recommended: use post-processing from RDK Model Zoo:** For YOLOv5 and similar models, we strongly recommend referencing or directly using the post-processing code provided in **RDK Model Zoo** ([https://github.com/D-Robotics/rdk_model_zoo](https://github.com/D-Robotics/rdk_model_zoo)). Implementations in Model Zoo are usually more robust, better optimized, and more closely aligned with the toolchain.
     * **Check parameter passing:** If you insist on using the onboard example post-processing, carefully review the example code and ensure all necessary parameters (such as class count, input resolution, anchors, confidence threshold, NMS threshold, etc.) are correctly configured and passed to the post-processing function or class.
 
-### Q10: When running the onboard `/app/pydev_demo/07_yolov5_sample` example with my own model, I get `Segmentation fault`. What should I do?
+## Q10: When running the onboard `/app/pydev_demo/07_yolov5_sample` example with my own model, I get `Segmentation fault`. What should I do?
 **A:**
 * **Cause:** Onboard official example programs (such as `07_yolov5_sample`) are usually **adapted and tested for their bundled pre-converted `.bin` models**. The example's preprocessing, model loading, BPU inference calls, and post-processing logic are all designed around that specific bundled model.
 * If you replace the `.bin` file in the example with your own YOLOv5 model (which may differ in structure, inputs/outputs, and post-processing logic) without modifying the example code's preprocessing, post-processing, or model parameters accordingly, `Segmentation fault` is very likely due to data format mismatch, out-of-bounds memory access, and similar issues.
@@ -121,7 +121,7 @@ For example, `85` usually represents `(x, y, w, h, confidence + num_classes)`. I
     2.  **Refer to RDK Model Zoo:** For common models such as YOLOv5, we strongly recommend referencing the corresponding deployment examples in **RDK Model Zoo** ([https://github.com/D-Robotics/rdk_model_zoo](https://github.com/D-Robotics/rdk_model_zoo)). Model Zoo usually provides more general and clearer preprocessing and post-processing implementations that you can adapt for your own model.
     3.  **Understand post-processing:** Study YOLOv5 post-processing principles carefully (including anchor decoding, confidence filtering, NMS, etc.) and ensure your post-processing code fully matches your model output feature map format, dimensions, and content.
 
-### Q11: Model inference detects nothing, or results are far worse than expected. What should I check (Pipeline inspection workflow)?
+## Q11: Model inference detects nothing, or results are far worse than expected. What should I check (Pipeline inspection workflow)?
 **A:** 
 When deployed model performance is poor or produces no output, systematically inspect the entire inference pipeline:
 
@@ -155,7 +155,7 @@ When deployed model performance is poor or produces no output, systematically in
     * **Use known inputs and outputs:** Ideally, have samples from the training or validation set for which you know the correct detection results (Ground Truth). Run these samples through your entire deployment pipeline and compare actual output with expected output.
     * **Module-by-module validation:** If possible, split the pipeline into preprocessing, model inference, post-processing, and other modules, and validate input/output for each module separately.
 
-### Q12: How do I obtain board-side `hrt_*` performance analysis tools (such as `hrt_model_exec`, `hrt_bpu_monitor`, etc.)?
+## Q12: How do I obtain board-side `hrt_*` performance analysis tools (such as `hrt_model_exec`, `hrt_bpu_monitor`, etc.)?
 **A:** D-Robotics RDK system images, or packages released with the algorithm toolchain/SDK, usually include command-line tools for board-side model execution, performance analysis, and debugging. These generally start with `hrt_` (Horizon Robotics Tool).
 * **Where to find them:**
     * These tools may be preinstalled in RDK system images under paths such as `/usr/bin` or `/opt/hobot/bin`.
@@ -169,9 +169,9 @@ When deployed model performance is poor or produces no output, systematically in
 
 Please refer to the latest RDK documentation or community resources for accurate information and download methods for these tools.
 
-### Model Quantization Errors and Solutions{#model_convert_errors_and_solutions}
+## Model Quantization Errors and Solutions{#model_convert_errors_and_solutions}
 
-#### hb_mapper checker (01_check.sh) Model Validation Errors
+### hb_mapper checker (01_check.sh) Model Validation Errors
 
 <font color='Blue'>[Issue]</font> 
 
@@ -213,7 +213,7 @@ Please refer to the latest RDK documentation or community resources for accurate
 
 - This error may occur because the custom operator used is not supported by D-Robotics. Replace the operator according to our operator support list, or refer to custom operator development to register a custom CPU operator.
 
-#### hb_mapper makertbin (03_build.sh) Model Conversion Errors
+### hb_mapper makertbin (03_build.sh) Model Conversion Errors
 
 <font color='Blue'>[Issue]</font> 
 
@@ -462,7 +462,7 @@ Please refer to the latest RDK documentation or community resources for accurate
 
 - This error may occur because the model structure does not contain output nodes.
 
-### Algorithm Model Board Deployment Errors and Solutions
+## Algorithm Model Board Deployment Errors and Solutions
 
 <font color='Blue'>[Issue]</font> 
 
@@ -504,9 +504,9 @@ Please refer to the latest RDK documentation or community resources for accurate
 
 - For this error, fully update to the latest toolchain SDK development package.
 
-### Model Quantization and Board Deployment Tips
+## Model Quantization and Board Deployment Tips
 
-#### Transformer Usage Guide
+### Transformer Usage Guide
 
 This section explains the concepts and parameters of each transformer and provides reference examples to help you use transformers.
 
@@ -514,7 +514,7 @@ Before reading this section, please note the following:
 
 - Image data is ``3-dimensional``, but D-Robotics transformers obtain and process data as ``4-dimensional`` data. A transformer only applies the operation to the ``0th`` image in the input data.
 
-##### AddTransformer
+#### AddTransformer
 
 **Description:**
 
@@ -534,7 +534,7 @@ Adds `value` to every pixel in the input image. This transformer converts output
   AddTransformer(127)
 ```
 
-##### MeanTransformer
+#### MeanTransformer
 
 **Description:**
 
@@ -556,7 +556,7 @@ Subtracts mean_value from every pixel in the input image.
   MeanTransformer(np.array([103.94, 116.78, 123.68]), data_format="HWC") 
 ```
 
-##### ScaleTransformer
+#### ScaleTransformer
 
 **Description:**
 
@@ -576,7 +576,7 @@ Multiplies every pixel in the input image by the data_scale coefficient.
   ScaleTransformer(1/128)
 ```
 
-##### NormalizeTransformer
+#### NormalizeTransformer
 
 **Description:**
 
@@ -593,7 +593,7 @@ Normalizes the input image. This transformer converts output data to float32.
   NormalizeTransformer(128) 
 ```
 
-##### TransposeTransformer
+#### TransposeTransformer
 
 **Description:**
 
@@ -612,7 +612,7 @@ Performs layout conversion.
   TransposeTransformer((1, 2, 0))
 ```
 
-##### HWC2CHWTransformer
+#### HWC2CHWTransformer
 
 **Description:**
 
@@ -627,7 +627,7 @@ Converts NHWC to NCHW.
   HWC2CHWTransformer()
 ```
 
-##### CHW2HWCTransformer
+#### CHW2HWCTransformer
 
 **Description:**
 
@@ -642,7 +642,7 @@ Converts NCHW to NHWC.
   CHW2HWCTransformer()
 ```
 
-##### CenterCropTransformer
+#### CenterCropTransformer
 
 **Description:**
 
@@ -664,7 +664,7 @@ Crops a square image from the center by direct truncation. This transformer conv
   CenterCropTransformer(crop_size=224, data_type="uint8")
 ```
 
-##### PILCenterCropTransformer
+#### PILCenterCropTransformer
 
 **Description:**
 
@@ -681,7 +681,7 @@ Crops a square image from the center using PIL. This transformer converts output
   PILCenterCropTransformer(size=224)
 ```
 
-##### LongSideCropTransformer
+#### LongSideCropTransformer
 
 **Description:**
 
@@ -699,7 +699,7 @@ When height is greater than width, crops a centered rectangle with unchanged wid
   LongSideCropTransformer()
 ```
 
-##### PadResizeTransformer
+#### PadResizeTransformer
 
 **Description:**
 
@@ -723,7 +723,7 @@ Enlarges the image using padding. This transformer converts output to float32.
   PadResizeTransformer(target_size=(608, 608))
 ```
 
-##### ResizeTransformer
+#### ResizeTransformer
 
 **Description:**
 
@@ -789,7 +789,7 @@ Resizes the image.
   ResizeTransformer(target_size=(256, 256), data_type="uint8")
 ```
 
-##### PILResizeTransformer
+#### PILResizeTransformer
 
 **Description:**
 
@@ -819,7 +819,7 @@ Resizes the image using the PIL library.
   PILResizeTransformer(size=256, interpolation=Image.LANCZOS)
 ```
 
-##### ShortLongResizeTransformer
+#### ShortLongResizeTransformer
 
 **Description:**
 
@@ -846,7 +846,7 @@ Scales the input image while preserving aspect ratio. New image size depends on 
   ShortLongResizeTransformer(short_size=20, long_size=100)
 ```
 
-##### PadTransformer
+#### PadTransformer
 
 **Description:**
 
@@ -866,7 +866,7 @@ Then based on the new image size, divides by size_divisor, rounds up, multiplies
   PadTransformer(size_divisor=1024, target_size=1024)
 ```
 
-##### ShortSideResizeTransformer
+#### ShortSideResizeTransformer
 
 **Description:**
 
@@ -914,7 +914,7 @@ Center-crops a new image size based on the expected short-side length and curren
   ShortSideResizeTransformer(short_size=256, interpolation=Image.LANCZOS4) 
 ```
 
-##### PaddedCenterCropTransformer
+#### PaddedCenterCropTransformer
 
 **Description:**
 
@@ -948,7 +948,7 @@ Center-crops the image using padding.
   PaddedCenterCropTransformer()
 ```
 
-##### BGR2RGBTransformer
+#### BGR2RGBTransformer
 
 **Description:**
 
@@ -968,7 +968,7 @@ Converts input from BGR to RGB.
   BGR2RGBTransformer(data_format="HWC")
 ```
 
-##### RGB2BGRTransformer
+#### RGB2BGRTransformer
 
 **Description:**
 
@@ -988,7 +988,7 @@ Converts input from RGB to BGR.
   RGB2BGRTransformer(data_format="HWC")
 ```
 
-##### RGB2GRAYTransformer
+#### RGB2GRAYTransformer
 
 **Description:**
 
@@ -1008,7 +1008,7 @@ Converts input from RGB to GRAY.
   RGB2GRAYTransformer(data_format='HWC')
 ```
 
-##### BGR2GRAYTransformer
+#### BGR2GRAYTransformer
 
 **Description:**
 
@@ -1028,7 +1028,7 @@ Converts input from BGR to GRAY.
   BGR2GRAYTransformer(data_format='HWC')
 ```
 
-##### RGB2GRAY_128Transformer
+#### RGB2GRAY_128Transformer
 
 **Description:**
 
@@ -1048,7 +1048,7 @@ Converts input from RGB to GRAY_128. GRAY_128 value range is (-128,127).
   RGB2GRAY_128Transformer(data_format='HWC')
 ```
 
-##### RGB2YUV444Transformer
+#### RGB2YUV444Transformer
 
 **Description:**
 
@@ -1068,7 +1068,7 @@ Converts input from RGB to YUV444.
   BGR2YUV444Transformer(data_format='HWC')
 ```
 
-##### BGR2YUV444Transformer
+#### BGR2YUV444Transformer
 
 **Description:**
 
@@ -1088,7 +1088,7 @@ Converts input from BGR to YUV444.
   BGR2YUV444Transformer(data_format='HWC')
 ```
 
-##### BGR2YUV444_128Transformer
+#### BGR2YUV444_128Transformer
 
 **Description:**
 
@@ -1108,7 +1108,7 @@ Converts input from BGR to YUV444_128. YUV444_128 value range is (-128,127).
   BGR2YUV444_128Transformer(data_format='HWC')
 ```
 
-##### RGB2YUV444_128Transformer
+#### RGB2YUV444_128Transformer
 
 **Description:**
 
@@ -1128,7 +1128,7 @@ Converts input from RGB to YUV444_128. YUV444_128 value range is (-128,127).
   RGB2YUV444_128Transformer(data_format='HWC')
 ```
 
-##### BGR2YUVBT601VIDEOTransformer
+#### BGR2YUVBT601VIDEOTransformer
 
 **Description:**
 
@@ -1150,7 +1150,7 @@ YUV_BT601_Video_Range: some camera inputs use YUV BT601 (Video Range) format wit
   BGR2YUVBT601VIDEOTransformer(data_format='HWC')
 ```
 
-##### RGB2YUVBT601VIDEOTransformer
+#### RGB2YUVBT601VIDEOTransformer
 
 **Description:**
 
@@ -1172,7 +1172,7 @@ YUV_BT601_Video_Range: some camera inputs use YUV BT601 (Video Range) format wit
   RGB2YUVBT601VIDEOTransformer(data_format='HWC')
 ```
 
-##### YUVTransformer
+#### YUVTransformer
 
 **Description:**
 
@@ -1192,7 +1192,7 @@ Converts input to YUV444.
   YUVTransformer(color_sequence="RGB")
 ```
 
-##### ReduceChannelTransformer
+#### ReduceChannelTransformer
 
 **Description:**
 
@@ -1214,7 +1214,7 @@ Reduces the C channel to a single channel. Mainly for the C channel, e.g., shape
   ReduceChannelTransformer(data_format="HWC")
 ```
 
-##### BGR2NV12Transformer
+#### BGR2NV12Transformer
 
 **Description:**
 
@@ -1242,7 +1242,7 @@ Converts input from BGR to NV12.
   BGR2NV12Transformer(data_format="HWC", cvt_mode="opencv")
 ```
 
-##### RGB2NV12Transformer
+#### RGB2NV12Transformer
 
 **Description:**
 
@@ -1270,7 +1270,7 @@ Converts input from RGB to NV12.
   RGB2NV12Transformer(data_format="HWC", cvt_mode="opencv")
 ```
 
-##### NV12ToYUV444Transformer
+#### NV12ToYUV444Transformer
 
 **Description:**
 
@@ -1291,7 +1291,7 @@ Converts input from NV12 to YUV444.
   NV12ToYUV444Transformer((224, 224), yuv444_output_layout="HWC") 
 ```
 
-##### WarpAffineTransformer
+#### WarpAffineTransformer
 
 **Description:**
 
@@ -1310,7 +1310,7 @@ Performs image affine transformation.
   WarpAffineTransformer((512, 512), 1.0)
 ```
 
-##### F32ToS8Transformer
+#### F32ToS8Transformer
 
 **Description:**
 
@@ -1325,7 +1325,7 @@ Converts input from float32 to int8.
   F32ToS8Transformer()
 ```
 
-##### F32ToU8Transformer
+#### F32ToU8Transformer
 
 **Description:**
 
@@ -1340,7 +1340,7 @@ Converts input from float32 to uint8.
   F32ToU8Transformer()
 ```
 
-#### YOLOv5x Model Usage Example
+### YOLOv5x Model Usage Example
 
 1. YOLOv5x model:
 
@@ -1391,7 +1391,7 @@ Converts input from float32 to uint8.
          to ``'data'`` to match the YOLOv5x example script in the model conversion sample package.
       3. Change the default input size 640x640 in ``parser.add_argument`` to 672x672 as in the YOLOv5x example in the model conversion sample package.
 
-#### Model Accuracy Tuning Checklist{#checklist}
+### Model Accuracy Tuning Checklist{#checklist}
 
 Strictly follow steps 1–5 in the diagram below for model accuracy validation, and keep the code and results for each step:
 
@@ -1399,7 +1399,7 @@ Strictly follow steps 1–5 in the diagram below for model accuracy validation, 
 
 **Before troubleshooting, confirm the Docker image or conversion environment version used for the current model conversion, and keep the version information**
 
-##### 1. Verify floating-point ONNX model inference results
+#### 1. Verify floating-point ONNX model inference results
 
 In the model conversion environment, test single-image results of the floating-point ONNX model (specifically the ONNX model exported from a DL framework). Results at this step should exactly match inference results of the trained model (except for NV12 format, which may introduce slight differences).
 
@@ -1439,7 +1439,7 @@ Refer to the sample code steps below to confirm that inference steps, data prepr
 
 ```
 
-##### 2. Verify yaml configuration file and pre/post-processing code
+#### 2. Verify yaml configuration file and pre/post-processing code
 
 Test single-image results of the `original_float.onnx` model; they should exactly match floating-point ONNX model inference results (except for NV12 format, which may introduce slight differences due to NV12 data loss).
 
@@ -1488,7 +1488,7 @@ Refer to the sample code steps below to confirm that inference steps, data prepr
 
 ```
 
-##### 3. Verify that graph optimization did not introduce accuracy errors
+#### 3. Verify that graph optimization did not introduce accuracy errors
 
 Test single-image results of the optimize_float.onnx model; they should exactly match original_float.onnx inference results.
 
@@ -1533,7 +1533,7 @@ Refer to the sample code steps below to confirm inference steps, data preprocess
 
 ```
 
-##### 4. Verify whether quantization accuracy meets expectations
+#### 4. Verify whether quantization accuracy meets expectations
 
 Test accuracy metrics of quantized.onnx.
 
@@ -1578,7 +1578,7 @@ Refer to the sample code steps below to confirm inference steps, data preprocess
 
 ```
 
-##### 5. Ensure model compilation is correct and board-side inference code is correct
+#### 5. Ensure model compilation is correct and board-side inference code is correct
 
 Use the ``hb_model_verifier`` tool to verify consistency between quantized.onnx and `.bin`. Model outputs should align to at least 2–3 decimal places.
 
@@ -1588,9 +1588,9 @@ If model consistency verification passes, carefully check pre/post-processing co
 
 If consistency verification between quantized.onnx and `.bin` fails, contact D-Robotics technical support.
 
-#### Model Quantization yaml Configuration File Template
+### Model Quantization yaml Configuration File Template
 
-#### Fixed-point `.bin` Model Multi-batch Board Deployment Guide
+### Fixed-point `.bin` Model Multi-batch Board Deployment Guide
 
 - 1. During model conversion, configure batch_size via input_batch in the yaml configuration file;
 - 2. When feeding input to the board `.bin` model, using original model dimensions 1×3×224×224 and setting input_batch to 10 (that is, 10×3×224×224) as an example:

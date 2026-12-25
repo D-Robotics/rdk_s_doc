@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 :::warning
-**S600上包含两个 VDSP 核，以下描述关于 VDSP1的使用只有在 S600上支持！**
+**S600 上包含两个 VDSP 核，以下描述关于 VDSP1 的使用只有在 S600 上支持！**
 :::
 
 ## 基础调试指南
@@ -18,7 +18,7 @@ import DocScope from '@site/src/components/DocScope';
 
 #### 镜像加载卸载
 
-VDSP 所有核共用一个 Firmware，默认名字为 vdsp0。第二个 VDSP 核（VDSP1，仅 S600等双核平台）与 VDSP0在功能上一致：同样通过 remoteproc 节点设置 FW 名称、执行加载/卸载，并可通过 `version`、`state` 等节点查看版本与运行状态；区别仅在于 sysfs 节点为 `remoteproc_vdsp1`（以及启停、日志等路径中的实例号，见下文各小节）。系统在启动时默认不启动 VDSP FW（Firmware），需要用户通过命令的形式手动加载和卸载 FW，命令如下所示：
+VDSP 所有核共用一个 Firmware，默认名字为 vdsp0。第二个 VDSP 核（VDSP1，仅 S600 等双核平台）与 VDSP0 在功能上一致：同样通过 remoteproc 节点设置 FW 名称、执行加载/卸载，并可通过 `version`、`state` 等节点查看版本与运行状态；区别仅在于 sysfs 节点为 `remoteproc_vdsp1`（以及启停、日志等路径中的实例号，见下文各小节）。系统在启动时默认不启动 VDSP FW（Firmware），需要用户通过命令的形式手动加载和卸载 FW，命令如下所示：
 
 ``` shell
 echo -n <firmware路径> > /sys/module/firmware_class/parameters/path
@@ -89,7 +89,7 @@ cat /sys/class/remoteproc/remoteproc_vdsp1/state # for vdsp1
 
 **心跳监控**
 
-默认处于关闭状态，可通过下列命令打开或关闭；心跳监控、发送周期为100ms，监控到连续7次心跳被丢失就会上报诊断并 reset VDSP。
+默认处于关闭状态，可通过下列命令打开或关闭；心跳监控、发送周期为 100ms，监控到连续 7 次心跳被丢失就会上报诊断并 reset VDSP。
 
 ``` shell
 # 打开心跳监控
@@ -101,7 +101,7 @@ echo N > /sys/module/hobot_remoteproc/parameters/heartbeat_enable
 #### 通过函数接口形式操作 vdsp
 
 通过 libvdsp.so 动态链接库加载 DSP 程序，实现加载、启动、停止、复位、获取 DSP 状态等功能，API 介绍可参考
-[VDSP启停控制接口](#vdsp_boot_api)。
+[VDSP 启停控制接口](#vdsp_boot_api)。
 
 #### 消息连接和发送
 
@@ -149,9 +149,9 @@ VDSP 提供了动态分配释放 heap 接口，支持配置自定义内存对齐
 #### Linux 环境搭建
 
 :::tip
-获取 build 包建立编译环境。其中 build 包的获取请联系地瓜相关人员进行获取。
+获取 build 包建立编译环境。其中 build 包的获取请联系 D-Robotics 相关人员进行获取。
 
-本文档仅提供 Linux 环境搭建及编译的说明介绍。对于文档中提到的 xplorer 中获取调试文档请联系地瓜相关人员进行获取。
+本文档仅提供 Linux 环境搭建及编译的说明介绍。对于文档中提到的 xplorer 中获取调试文档请联系 D-Robotics 相关人员进行获取。
 :::
 
 Linux 环境下安装 build 的命令：
@@ -199,7 +199,7 @@ VDSP FW 的日志会通过串口输出。
 echo 0 > /proc/sys/kernel/printk
 ```
 
-当没有串口可用的情况下，用户可通过 ssh 登录板子，后台默认会启动 hrut_remoteproc_log 服务：
+当没有串口可用的情况下，用户可通过 ssh 登录开发板，后台默认会启动 hrut_remoteproc_log 服务：
 
 ``` shell
 #VDSP0 默认开机执行的启动命令，日志保存路径：/log/dsp0/message
@@ -228,14 +228,14 @@ hrut_remoteproc_log -b /sys/class/remoteproc/remoteproc_vdsp1/log -f /log/dsp1/m
 
 DSP_*接口使用注意事项：
 
-1. 头文件``hb_vdsp_log.h``
+1. 头文件 ``hb_vdsp_log.h``
 2. 接口使用示例。比如进入异常分支需要打印日志时，使用 DSP_ERR 接口，``DSP_ERR("Input parameter invalid.\n");``
 
 #### 线程状态查看
 
 通过以下命令可在串口中查看 VDSP 侧的线程状态。需要注意的是以下数据的统计和输出可能会影响 VDSP 的性能。
 
-使用方法：首先需要代码中使能``#define THREAD_STACK_CHECK (1)``，其次需要在新启动的线程前使能栈跟踪，如下所示：
+使用方法：首先需要代码中使能 ``#define THREAD_STACK_CHECK (1)``，其次需要在新启动的线程前使能栈跟踪，如下所示：
 
 ``` shell
 (void)hb_enable_stack_track(dev_thread_stack, sizeof(dev_thread_stack)/sizeof(dev_thread_stack[0]));
@@ -295,7 +295,7 @@ ddr)全部写入指定的文件系统中，路径如下：
 /log/coredump/
 ```
 
-新建 restore.script.sh 脚本，4个 memory
+新建 restore.script.sh 脚本，4 个 memory
 dump 文件的路径根据实际项目的存放路径设置，把获得到的 CPU 寄存器复制到该脚本对应处，如下所示：
 
 ``` shell
@@ -387,7 +387,7 @@ VDSP 地址映射以及 MPU 保护部分如下图所示，访问 MPU 保护地�
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/07_vdsp_development/image_2.png" alt="VDSP地址映射及MPU保护范围示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-报错 log 如下图所示，错误地址为0x0，表示访问了不允许访问的地址：
+报错 log 如下图所示，错误地址为 0x0，表示访问了不允许访问的地址：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/07_vdsp_development/image_3.png" alt="VDSP访问非法地址0x0时的coredump报错日志" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -423,7 +423,7 @@ Guide：\<VDSP 安装路径\>/xtensa/XtDevTools/downloads/\<version\>/docs/sw_de
 
 :::tip
 调试使用 xos 工具时，提示找不到工具链，先确认 xos build 环境是否建立。
-如果建立，配置环境变量，比如配置临时环境变量``export PATH=$PATH:[*]/XtensaTools/bin``
+如果建立，配置环境变量，比如配置临时环境变量 ``export PATH=$PATH:[*]/XtensaTools/bin``
 :::
 
 #### CPU 侧 start 加载和 stop 卸载 FW 时提示不成功？
@@ -438,7 +438,7 @@ Guide：\<VDSP 安装路径\>/xtensa/XtDevTools/downloads/\<version\>/docs/sw_de
 ret = xos_thread_create(&dev_thread_tcb, 0, dev_thread_func, 0, "dev_control", dev_thread_stack, STACK_SIZE_1, TRACE_THREAD_PRIO, 0, 0);
 ```
 
-其中 dev_thread_func 表示创建的线程函数，用来实现用户想要在线程函数中处理的功能。dev_thread_stack 表示指向线程栈的首地址(由用户分配)。STACK_SIZE_1表示栈的大小。TRACE_THREAD_PRIO 表示线程优先级，取值范围在0~15，数值越小优先级越高。
+其中 dev_thread_func 表示创建的线程函数，用来实现用户想要在线程函数中处理的功能。dev_thread_stack 表示指向线程栈的首地址(由用户分配)。STACK_SIZE_1 表示栈的大小。TRACE_THREAD_PRIO 表示线程优先级，取值范围在 0~15，数值越小优先级越高。
 
 #### VDSP 侧如何获取设备 id？
 
@@ -491,7 +491,7 @@ ret = xos_thread_create(&dev_thread_tcb, 0, dev_thread_func, 0, "dev_control", d
 
 #### Idma 搬运过程中出现异常停止问题
 
-出现此情况可以查看 idma init 函数中，是否有设置运行时间，置0可以关闭时间限制：
+出现此情况可以查看 idma init 函数中，是否有设置运行时间，置 0 可以关闭时间限制：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/07_vdsp_development/image_9.png" alt="IDMA初始化函数中运行时间限制参数的设置代码" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -501,11 +501,11 @@ ret = xos_thread_create(&dev_thread_tcb, 0, dev_thread_func, 0, "dev_control", d
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/07_vdsp_development/image_10.png" alt="在Build Properties中手动添加CONFIG_TEST_CASE宏的配置界面" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### 在总线程个数大于32的运行环境下，线程状态查看功能不生效
+#### 在总线程个数大于 32 的运行环境下，线程状态查看功能不生效 {#在总线程个数大于32的运行环境下线程状态查看功能不生效}
 
-这是由于线程 dump 功能实现时，默认定义存放线程信息的数组大小为32； 可以通过加大数组大小来支持大于32个线程状态查看。
+这是由于线程 dump 功能实现时，默认定义存放线程信息的数组大小为 32； 可以通过加大数组大小来支持大于 32 个线程状态查看。
 
-如下所示将支持最多64线程状态查看功能：
+如下所示将支持最多 64 线程状态查看功能：
 
 ``` C
 static int32_t cycle_check(void * arg, int32_t unused)
@@ -518,7 +518,7 @@ static int32_t cycle_check(void * arg, int32_t unused)
 系统中依赖 dev_control 线程正常运行，用户通过 enable 宏 CONFIG_PLATFORM_INIT_BUILTIN_THREADS
 来控制由 hb_platform_init 函数启动，如果用户没有 enable 就需要创建相应的线程，同时用户线程需遵循下述的流程：
 
-（1）在用户任务循环线程中添加退出判断的逻辑：调用函数 hb_is_thread_stop，返回1表示需要立即退出线程
+（1）在用户任务循环线程中添加退出判断的逻辑：调用函数 hb_is_thread_stop，返回 1 表示需要立即退出线程
 
 #### VDSP log 使用场景限制
 
@@ -531,7 +531,7 @@ static int32_t cycle_check(void * arg, int32_t unused)
 （1）需要定义平台宏，不同平台对应的宏包括：CONFIG_ARCH_HOBOT_SOC_SIGIE、CONFIG_ARCH_HOBOT_SOC_SIGIP、CONFIG_ARCH_HOBOT_SOC_SIGIB
 
 （2）默认支持不同的 VDSP
-CORE 可加载同一个 FW，同时就不需要定义 CONFIG_VDSP 宏（CONFIG_VDSP0/CONFIG_VDSP1不再被使用）
+CORE 可加载同一个 FW，同时就不需要定义 CONFIG_VDSP 宏（CONFIG_VDSP0/CONFIG_VDSP1 不再被使用）
 
 #### 安全下电和休眠流程
 
@@ -670,7 +670,7 @@ vdsp_call_params:
 result: 0
 ```
 
-运行结束后会得到上述 log 输出，recv_buf 返回0表示执行正常。
+运行结束后会得到上述 log 输出，recv_buf 返回 0 表示执行正常。
 
 ## VDSP API 介绍
 
@@ -757,7 +757,7 @@ VDSP1
   - dcore1_rpmsg_op.
 
 :::warning
-S100上没有 VDSP1，使用时需要注意。
+S100 上没有 VDSP1，使用时需要注意。
 :::
 
 【说明】
@@ -771,7 +771,7 @@ Flags 参数的使用（使用位操作符）:
 【返回值】
 
   - 成功：0
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -851,7 +851,7 @@ int32_t rpmsg_test()
 【返回值】
 
   - 成功：0
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -876,7 +876,7 @@ int32_t rpmsg_test()
 【返回值】
 
   - 成功：实际发送的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -901,7 +901,7 @@ int32_t rpmsg_test()
 【返回值】
 
   - 成功：实际接收的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 【功能描述】
 
 接收通信服务帧数据
@@ -926,7 +926,7 @@ int32_t rpmsg_test()
 【返回值】
 
   - 成功：实际发送的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1010,7 +1010,7 @@ uint32_t len, uint32_t timeout);
 【返回值】
 
   - 成功：实际接收的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1046,7 +1046,7 @@ Flags 参数的使用（使用位操作符）:
 【返回值】
 
   - 成功：0
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1142,7 +1142,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：0
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1167,7 +1167,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：实际发送的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1192,7 +1192,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：实际接收的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1214,7 +1214,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：实际发送的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1303,7 +1303,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：实际接收的字节数
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1328,7 +1328,7 @@ int main(int argc, char *argv[])
 【返回值】
 
   - 成功：0
-  - 失败：异常为负值错误码，参考 [核间通信RPMSG API返回值](#rpmsg_api_return_value)
+  - 失败：异常为负值错误码，参考 [核间通信 RPMSG API 返回值](#rpmsg_api_return_value)
 
 【功能描述】
 
@@ -1414,7 +1414,7 @@ API 返回值为上述宏定义取负值。
 【返回值】
 
   - 成功: =0
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1423,7 +1423,7 @@ IPCFHAL 初始化
 【IPCFHAL 初始化 示例代码】
 
 :::info
-完整代码编译和运行参考``/app/vdsp_demo/vdsp_ipcfhal_sample/READTME.md``
+完整代码编译和运行参考 ``/app/vdsp_demo/vdsp_ipcfhal_sample/READTME.md``
 :::
 
 ``` c
@@ -1496,7 +1496,7 @@ static int32_t ipcfhal_thread_func(void *arg, int32_t unused) {
 【返回值】
 
   - 成功: 通道 id
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1519,7 +1519,7 @@ int32_t hb_ipcfhal_config(ipcfhal_chan_t *channel);
 【返回值】
 
   - 成功: \>=0
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1544,7 +1544,7 @@ IPCFHAL 配置 channel
 【返回值】
 
   - 成功: 实际发送的字节数
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1570,7 +1570,7 @@ IPCFHAL 发送消息
 【返回值】
 
   - 成功: 实际接收的字节数
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1593,7 +1593,7 @@ IPCFHAL 接收消息
 【返回值】
 
   - 成功: =0
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1617,7 +1617,7 @@ IPCFHAL 反初始化
 【返回值】
 
   - 成功: =0
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1642,7 +1642,7 @@ IPCFHAL 反初始化
 【返回值】
 
   - 成功: =0
-  - 失败: \<0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \<0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1667,7 +1667,7 @@ IPCFHAL 反初始化
 【返回值】
 
   - 成功: =0
-  - 失败: \!0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+  - 失败: \!0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1725,7 +1725,7 @@ static int32_t hb_libipchal_register_callback_func(void)
 【返回值】
 
 -   成功: =0
--   失败: !0，参考 [核间通信IPCFHAL API返回值](#vdsp_ipcfhal_api_return)
+-   失败: !0，参考 [核间通信 IPCFHAL API 返回值](#vdsp_ipcfhal_api_return)
 
 【功能描述】
 
@@ -1734,7 +1734,7 @@ IPCFHAL 初始化
 【IPCFHAL 初始化 示例代码】
 
 :::info
-完整代码编译和运行参考``/app/vdsp_demo/vdsp_ipcfhal_sample/READTME.md``
+完整代码编译和运行参考 ``/app/vdsp_demo/vdsp_ipcfhal_sample/READTME.md``
 :::
 
 ``` c

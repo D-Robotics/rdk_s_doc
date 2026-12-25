@@ -10,7 +10,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK-S100">
 
-本示例展示如何使用基于 BPU 部署的 `MobileNetV2` 模型进行图像分类任务，使用 `C/C++` 进行推理，本示例代码位于`/app/cdev_demo/bpu/01_classification_sample/02_mobilenetv2/`目录下。
+本示例展示如何使用基于 BPU 部署的 `MobileNetV2` 模型进行图像分类任务，使用 `C/C++` 进行推理，本示例代码位于 `/app/cdev_demo/bpu/01_classification_sample/02_mobilenetv2/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
@@ -117,7 +117,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/MobileNet/mo
 
 ## 快速运行
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./mobilenetv2

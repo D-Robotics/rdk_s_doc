@@ -10,25 +10,25 @@ import TabItem from '@theme/TabItem';
 import DocScope from '@site/src/components/DocScope';
 ```
 
-此章节着重说明 MCU 侧的相关使用说明，更多的 IPC 的原理和使用可以查阅 [IPC模块介绍](./../../07_Advanced_development/02_linux_development/04_driver_development_super/06_driver_ipc.md) 章节。
+此章节着重说明 MCU 侧的相关使用说明，更多的 IPC 的原理和使用可以查阅 [IPC 模块介绍](./../../07_Advanced_development/02_linux_development/04_driver_development_super/06_driver_ipc.md) 章节。
 
 ## 使用限制说明
 
-1. 在使用 Ipc_MDMA_SendMsg 接口发送数据时, 需要保证数据 buffer 地址16字节对齐。
+1. 在使用 Ipc_MDMA_SendMsg 接口发送数据时, 需要保证数据 buffer 地址 16 字节对齐。
 2. 发送功能通过轮询方式查看 dma 状态，因此使用发送功能前必须关闭 DMA 中断(释放的代码默认已关闭)；使用接收功能时，DMA 中断和 IPC 中断配置成相同的优先级，避免相互打断。
 3. Ipc Mdma 发送通道只有两个，单核或多核多任务发送时，建议使用自旋锁或者关中断方式控制 DMA 资源抢占。
 4. IPC 多核发送或接收基于 Instance 分配，不支持基于 Channel 分配。
 5. IPC 初始化需要在 DMA 模块初始化后再调用。
 6. MCU IPC 配置需要核对端 IPC 配置保持一致。包括 Instance 控制段与 data 段地址，Channel 的数量与 ID，Buffer 数据，Buffer 大小，两端配置不一致会导致 IPC 通信失败。
-7. Instance cfg 中的 receive_coreid 配置，需要明确该 Instance 是工作在 MCU0还是 MCU1，工作在 MCU1即配置为 Ipc_Receive_Core1，该项配置错误会导致 IPC 通信失败。
+7. Instance cfg 中的 receive_coreid 配置，需要明确该 Instance 是工作在 MCU0 还是 MCU1，工作在 MCU1 即配置为 Ipc_Receive_Core1，该项配置错误会导致 IPC 通信失败。
 8. Instance 工作在哪个 MCU 上，IPC 中断即在哪个 MCU 上进行使能。如果在多核上都使能，可能出现中断被其他核抢占导致 IPC 通信失败。
 
 ## IPC 配置相关
 
-一个 IPC 实例有一个或多个 channel，同一个实例共享一个中断，因此一个 IPC 只能在 MCU0或 MCU1其中一个系统上使能。
+一个 IPC 实例有一个或多个 channel，同一个实例共享一个中断，因此一个 IPC 只能在 MCU0 或 MCU1 其中一个系统上使能。
 
-当 MCU1使用 IPC 时，需要配置两部分内容。
-1. 需要配置回调函数，作用是 IPC 接收到 notify 信号时触发中断进入回调函数进行处理。当然客户可自行定制当传输数据错误时的回调函数。下文以 Instance0为例介绍。
+当 MCU1 使用 IPC 时，需要配置两部分内容。
+1. 需要配置回调函数，作用是 IPC 接收到 notify 信号时触发中断进入回调函数进行处理。当然客户可自行定制当传输数据错误时的回调函数。下文以 Instance0 为例介绍。
 ```c
 static Ipc_ChannelConfigType Ipc_ShmInstance0CfgChannel[8] = {
 {
@@ -45,9 +45,9 @@ static Ipc_ChannelConfigType Ipc_ShmInstance0CfgChannel[8] = {
 ......
 };
 ```
-2. 设置 `receive_coreid`。如果是在 MCU1上，则需要 `receive_coreid=Ipc_Receive_Core1`。同时需要保障 MCU0关于 IPC 设置相同。
-- MCU0文件地址：`/mcu/Config/McalCdd/gen_s100_sip_B/Ipc/src/Ipc_Cfg.c`
-- MCU1文件地址：`/mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Ipc/src/Ipc_Cfg.c`
+2. 设置 `receive_coreid`。如果是在 MCU1 上，则需要 `receive_coreid=Ipc_Receive_Core1`。同时需要保障 MCU0 关于 IPC 设置相同。
+- MCU0 文件地址：`/mcu/Config/McalCdd/gen_s100_sip_B/Ipc/src/Ipc_Cfg.c`
+- MCU1 文件地址：`/mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Ipc/src/Ipc_Cfg.c`
 ```c
 Ipc_InstanceConfigType Ipc_ShmCfgInstances0 = {
     .Ipc_InstanceId       = 0U,
@@ -117,9 +117,9 @@ Ipc_InstanceConfigType Ipc_ShmCfgInstances0 = {
 ## 应用 sample
 
 :::tip
-所运行的应用程序 sample 均运行于 Acore 侧，并与 MCU1进行通信，因此在使用前需运行 MCU1的系统.
+所运行的应用程序 sample 均运行于 Acore 侧，并与 MCU1 进行通信，因此在使用前需运行 MCU1 的系统.
 
-**运行方式:** [MCU1启动步骤](./01_basic_information.md#start_mcu1)
+**运行方式:** [MCU1 启动步骤](./01_basic_information.md#start_mcu1)
 :::
 
 ### IpcBox 功能介绍{#IPCBOX}
@@ -127,11 +127,11 @@ Ipc_InstanceConfigType Ipc_ShmCfgInstances0 = {
 IpcBox 基于 MCU 侧的 IPC 通信框架增加的应用扩展，用于管理外设的透传功能，其实现框图如下：
 各个外设通过统一的接口接入 IpcBox 中进行管理，简单来说就是外设数据经过 IPC Box 进行转发，并返回给 Acore 侧，同理 Acore 侧的数据通过 IpcBox 进行转发，并操作实际的外设，其数据流认为：`Acore<->IPC<->MCU<->Peri`
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-ipbox.jpg" alt="IPCBOX架构图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-ipbox.jpg" alt="IPCBOX架构图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 
 :::tip
-配套的 Acore 侧应用见[IPC模块介绍](./../../07_Advanced_development/02_linux_development/04_driver_development_super/06_driver_ipc.md#IPC_APP) 章节。
+配套的 Acore 侧应用见 [IPC 模块介绍](./../../07_Advanced_development/02_linux_development/04_driver_development_super/06_driver_ipc.md#IPC_APP) 章节。
 
 <DocScope products="RDK S100">
 
@@ -150,12 +150,12 @@ IpcBox 在版本 `RDKS100的V4.0.4-Beta` -> `RDKS100的V4.0.5-Beta` 升级过程
 | RunCmd    | 已实现   | 无             |
 | SPI       | 已实现   | 无             |
 | I2C       | 已实现   | 无             |
-| Uart      | 已实现   | 固定使用 Uart5   |
+| UART      | 已实现   | 固定使用 Uart5   |
 
 
 **协议包解析**
 
-在一般情况下，一共占128字节，可以根据末尾数据域2扩展数据包长度，建议保持128字节，这样在为数据包申请64bytes 对齐的内存时，data[]数组仍为64bytes 对齐。
+在一般情况下，一共占 128 字节，可以根据末尾数据域 2 扩展数据包长度，建议保持 128 字节，这样在为数据包申请 64bytes 对齐的内存时，data[]数组仍为 64bytes 对齐。
 ```c
 typedef struct {
     uint32 magic; // 魔数
@@ -172,7 +172,7 @@ typedef struct {
 
 由于 IpcBox 会占用外设资源，所以在开机时，此功能是默认关闭的，如需要使用，请手动打开。
 打开方式有以下两种：
-1. 通过修改 MCU SDK 中的数组配置,找到对应的外设，将`DISABLE`改为`ENABLE`
+1. 通过修改 MCU SDK 中的数组配置,找到对应的外设，将 `DISABLE` 改为 `ENABLE`
     ```c
     // Service/HouseKeeping/ipc_box/src/ipc_box.c
     static Ipcbox_ComType IpcBox_InstanceMap[] = {
@@ -191,7 +191,7 @@ typedef struct {
     };
 
     ```
-2. 这是临时打开的方式，可以通过 MCU1的命令行进行打开，如：
+2. 这是临时打开的方式，可以通过 MCU1 的命令行进行打开，如：
     - 查看外设透传功能使能情况
     ```bash
     D-Robotics:/$ ipcbox_set_mode debug
@@ -243,7 +243,7 @@ Usage: loglevel <level|subcommand>
     show - show current log level
     help - show this message
 ```
-输入`ipcbox_loglevel 0`后打印最少，输入`ipcbox_loglevel 4`后打印最多
+输入 `ipcbox_loglevel 0` 后打印最少，输入 `ipcbox_loglevel 4` 后打印最多
 ```bash
 D-Robotics:/$ ipcbox_loglevel 0
 [066736.123326 0]This is an ERROR message
@@ -262,41 +262,41 @@ D-Robotics:/$ ipcbox_loglevel 4
 根据 Acore 端传过来的命令，执行 MCU 侧的 CMD 应用，简称 RunCmd 应用。
 
 各个外设经过 IPC Box 进行数据转发大同小异，实现原理主要分为以下两个过程：
-1. `Acore->Ipc->MCU`过程
+1. `Acore->Ipc->MCU` 过程
     - Acore 向 MCU 发送数据时触发 mcu 的中断，在中断的 callback 中将数据存储到队列中
-2. `MCU->Ipc->Acore`过程
+2. `MCU->Ipc->Acore` 过程
     - MCU 存在一个常驻线程，不断的在去读队列中的数据是否为空，若不为空，则校验并解析数据，识别出 cmd 命令并运行
-    - freertos 的 cmd 的应用类似于 uboot 的 cmd 的命令，通过此方式用户可以很方便的定制化自己的应用，在此场景中，运行的 cmd 将 adc 的值读出，再通过 ipc 返回给 Acore
+    - freertos 的 cmd 的应用类似于 U-Boot 的 cmd 的命令，通过此方式用户可以很方便的定制化自己的应用，在此场景中，运行的 cmd 将 adc 的值读出，再通过 ipc 返回给 Acore
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu-runcmd.jpg" alt="Acore与MCU之间透传Can数据架构图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### IpcBox Uart 的实现
+#### IpcBox UART 的实现
 与 Runcmd 的实现类似，在此场景中，MCU 向 Acore 发送数据时触发 MCU 的中断，但并不会使用队列存储
 
 实现原理主要分为以下两个过程：
-1. `Acore->Ipc->MCU`过程
-    - Acore 向 MCU 发送数据时触发 mcu 的中断，在中断解析数据，并通过 Uart 外设发出
-2. `MCU->Ipc->Acore`过程
-    - MCU 存在一个常驻线程，不断的调用 Uart 外设接收数据，当存在数据时，将数据打包，转发到 Acore
+1. `Acore->Ipc->MCU` 过程
+    - Acore 向 MCU 发送数据时触发 mcu 的中断，在中断解析数据，并通过 UART 外设发出
+2. `MCU->Ipc->Acore` 过程
+    - MCU 存在一个常驻线程，不断的调用 UART 外设接收数据，当存在数据时，将数据打包，转发到 Acore
 
-#### IpcBox I2c 的实现
+#### IpcBox I2C 的实现
 与 Runcmd 的实现类似，在此场景中，MCU 向 Acore 发送数据时触发 mcu 的中断，在中断的 callback 中将数据存储到队列中，然后通过 ipc 返回给 Acore
 实现原理主要分为以下两个过程：
-1. `Acore->Ipc->MCU`过程
+1. `Acore->Ipc->MCU` 过程
     - Acore 向 MCU 发送数据时触发 mcu 的中断，在中断的 callback 中将数据存储到队列中
-2. `MCU->Ipc->Acore`过程
+2. `MCU->Ipc->Acore` 过程
     - MCU 存在一个常驻线程，不断的在去读队列中的数据是否为空，若不为空，则校验并解析数据
     - 根据命令码实现 detect/get/set 操作。
-    - 由于 Slave 设备多样，例如地址宽度和操作步骤不同，所以 get/set 操作的实现不同，需要客户根据实际场景去实现`IpcBox_I2cGetValue`和`IpcBox_I2cSetValue`，这两个 API 位于`Service/HouseKeeping/ipc_box/src/ipc_i2c.c`
+    - 由于 Slave 设备多样，例如地址宽度和操作步骤不同，所以 get/set 操作的实现不同，需要客户根据实际场景去实现 `IpcBox_I2cGetValue` 和 `IpcBox_I2cSetValue`，这两个 API 位于 `Service/HouseKeeping/ipc_box/src/ipc_i2c.c`
 
-#### IpcBox Spi 的实现
+#### IpcBox SPI 的实现
 与 Runcmd 的实现类似，在此场景中，MCU 向 Acore 发送数据时触发 mcu 的中断，在中断的 callback 中将数据存储到队列中，然后通过 ipc 返回给 Acore
 实现原理主要分为以下两个过程：
-1. `Acore->Ipc->MCU`过程
+1. `Acore->Ipc->MCU` 过程
     - Acore 向 MCU 发送数据时触发 mcu 的中断，在中断的 callback 中将数据存储到队列中
-2. `MCU->Ipc->Acore`过程
+2. `MCU->Ipc->Acore` 过程
     - MCU 存在一个常驻线程，不断的在去读队列中的数据是否为空，若不为空，则校验并解析数据
-    - 根据命令码执行读写、只读、只写功能，由于 Spi 是全双工通信，所以只读其实是发送了等长度的无效数据，只写同理
+    - 根据命令码执行读写、只读、只写功能，由于 SPI 是全双工通信，所以只读其实是发送了等长度的无效数据，只写同理
 
 
 
@@ -399,7 +399,7 @@ Return value：Std_ReturnType
 ```
 
 :::tip
-dma 硬件要求传输地址16字节对齐，buffer 应该如下定义，首地址和 size16字节对齐: `static uint8 __attribute__((aligned(16))) Ipc_Send_Buf[8192];`
+dma 硬件要求传输地址 16 字节对齐，buffer 应该如下定义，首地址和 size16 字节对齐: `static uint8 __attribute__((aligned(16))) Ipc_Send_Buf[8192];`
 :::
 
 #### Std_ReturnType Ipc_MDMA_PollMsg(uint32 InstanceId)

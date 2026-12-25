@@ -20,7 +20,7 @@ This chapter mainly introduces the S100 SocketCAN configuration and error debugg
 
 The STBY pin of the CAN transceiver is high by default, which keeps the transceiver in STANDBY mode. The MCU side must **pull the STBY pin low** to exit STANDBY mode; otherwise, the CAN transceiver cannot work properly. The MCU side needs to execute the following code:
 
-```
+```text
 /* Set the clock source of CAN0~9 according to the actual situation, consistent with the device tree (80M); call this after McuFunc_ModuleInit/Mcu_InitClock */
 writel((__IO uint32 *)(0x2370007c), 0x8001);
 writel((__IO uint32 *)(0x23700080), 0x8001);
@@ -1370,26 +1370,26 @@ ls -l /dev/flexcan_shm_rx_can0 /dev/flexcan_shm_tx_can0
 
 ## FAQ
 
-#### Q1: Why can't CAN0/CAN1 be used?
+### Q1: Why can't CAN0/CAN1 be used?
 
 A: CAN0/CAN1 share the same group of 4 pins with SPI0. Disable SPI0 in the device tree (`status = "disabled"`) and enable the CAN nodes.
 
-#### Q2: Why can't I receive data?
+### Q2: Why can't I receive data?
 
 A: The most common cause is that the **CAN_STB pin is not pulled low**. The transceiver is in standby mode and cannot transmit or receive. Run `echo out > /sys/class/gpio/gpio369/direction; echo 0 > /sys/class/gpio/gpio369/value`.
 
-#### Q3: Which three modules need to be loaded?
+### Q3: Which three modules need to be loaded?
 
 A: `can` (CAN framework), `can-raw` (raw socket), `flexcan` (hardware driver).
 
-#### Q4: Does CAN-FD require RX Mailbox mode?
+### Q4: Does CAN-FD require RX Mailbox mode?
 
 A: Yes. The FlexCAN hardware limitation means CAN-FD does not support RX-FIFO. The S600 devtype is fixed to use RX Mailbox + RTR reception, with no configuration needed. CAN-FD and three-sample mode (`CAN_CTRLMODE_3_SAMPLES`) cannot be used simultaneously.
 
-#### Q5: Does the bypass protocol stack affect standard SocketCAN?
+### Q5: Does the bypass protocol stack affect standard SocketCAN?
 
 A: No. When the module parameter is off by default, the standard path is unaffected. Only after user space `open`s the shm_rx device does the controller's receive interrupt switch to the fast path. shm_tx shares the TX Mailbox with the standard netdev and is serialized via `tx_lock`, so there is no conflict.
 
-#### Q6: What is the difference between the fast path interface and the ordinary interface?
+### Q6: What is the difference between the fast path interface and the ordinary interface?
 
 A: The fast path exchanges frames directly with the FlexCAN driver through a kernel shared-memory ring buffer (mmap), bypassing the socket and protocol stack, with lower latency (µs level); the ordinary interface (`canSendMsgFrame`, etc.) goes through IPCF/socket and the kernel protocol stack, with higher latency. The fast path only requires the interface name and no configuration file, and the maximum frame length is 64 bytes (CANFD).

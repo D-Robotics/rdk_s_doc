@@ -41,7 +41,7 @@ CONFIG_PCIE_HOBOT_EP_DEV=m
 CONFIG_PCIE_HOBOT_EP_DEV_MAN=m
 ```
 
-RC 模式支持 NVME 需要的配置如下：
+RC 模式支持 NVMe 需要的配置如下：
 
 ```shell
 CONFIG_BLK_DEV_NVME=m
@@ -79,13 +79,13 @@ CONFIG_PCIE_HOBOT_DEBUG=y
 
 ### PCIE 链路配置
 :::warning
-- S100和 S600的 pcie/ethernet phy 复用情况有微小差异。
-- 主要是 S100支持 PCIE x2 + GMAC0 + GMAC1, 而 S600支持 PCIE X2 + PCIE X2模式。
+- S100 和 S600 的 pcie/ethernet phy 复用情况有微小差异。
+- 主要是 S100 支持 PCIE x2 + GMAC0 + GMAC1, 而 S600 支持 PCIE X2 + PCIE X2 模式。
 - 细节参考下文以及 dts 描述。
 :::
 
 <DocScope products="RDK S100">
-S100 PCIE 的链路支持3种模式：
+S100 PCIE 的链路支持 3 种模式：
 - 0x1: PCIE0 x4 Lane;
 - 0x4: PCIE0 x2 Lane + GMAC0 + GMAC1;
 - 0x8: PCIE0 x1 Lane + PCIE1 x1 Lane + GMAC0 + GMAC1;
@@ -103,7 +103,7 @@ S100 PCIE 的链路支持3种模式：
 ```
 </DocScope>
 <DocScope products="RDK S600">
-S600 PCIE 的链路支持3种模式：
+S600 PCIE 的链路支持 3 种模式：
 - 0x1: PCIE0 x4 Lane;
 - 0x2: PCIE0 x2 Lane + PCIE1 x2 Lane;
 - 0x4: PCIE0 x1 Lane + PCIE1 x1 Lane + GMAC0 + GMAC1;

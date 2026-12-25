@@ -19,7 +19,7 @@ import DocScope from '@site/src/components/DocScope';
 
 - 在 OTA 的广义应用中，可以划分为云端和设备端两个主要组成部分。云端部分负责处理设备的升级请求，包括执行升级校验、下发升级包以及收集升级结果等任务。而设备端则主要依赖云端下发的升级包，完成系统软件（ FOTA， Firmware Over-the-Air）或应用程序（ SOTA， Software Over-the-Air）的更新与升级。
 - 本文旨在提供底层设备端 OTA 的用户手册，详细阐述 OTA 在底层系统软件和应用程序升级中的机制及其实现方法，同时提供相关的开发指导。需要特别指出的是，通过 OTA 升级的系统软件与应用程序，主要是指更新存储在外部存储器（如 eMMC ）中的数据。
-- OTA 的对外交付物主要为一套 API 及其相应的实现库（如 libupdate.so），该库实现了底层烧写校验等关键功能。上层的 OTA 服务架构则由客户方实现，用以对接客户的云端服务。在成功从云端下载升级包后， OTA 服务会通过调用 libupdate.so 中的接口，实现版本的升级和校验等操作，从而确保设备能够顺利、安全地完成软件更新。
+- OTA 的对外交付物主要为一套 API 及其相应的实现库（如 libupdate.so），该库实现了底层烧录校验等关键功能。上层的 OTA 服务架构则由客户方实现，用以对接客户的云端服务。在成功从云端下载升级包后， OTA 服务会通过调用 libupdate.so 中的接口，实现版本的升级和校验等操作，从而确保设备能够顺利、安全地完成软件更新。
 
 **缩略语**
 
@@ -41,7 +41,7 @@ OTA 时，将以分区为单位对目标分区进行更新，这些分区按照�
 |-----------|------|---------|------|
 | 持久化分区 | 参数分区：一般存储系统运行时需要加载的一些配置文件和参数等数据。如分区表中的 ubootenv 等 <br /><br /> 用户分区：指与系统启动无关的分区。一般在系统启动后才会被挂载，如 userdata 分区 | 单分区一般没有镜像， 分区数据需要长期保存， 不支持 OTA 升级。| ubootenv, veeprom, userdata |
 | AB 分区 | 前缀同名且尾缀带 _a 和 _b 的分区称做 AB 分区。 | AB 分区交替升级。 | boot_a, boot_b |
-| BAK 分区 | 前缀同名且尾缀带`bak`的分区称作 BAK 分区，主要构成为 1 个主分区和若干个备份分区。 | BAK 分区只升级主分区，主分区升级并验证成功后，将主分区内容同步到备份分区。 |SBL, SBL_bak|
+| BAK 分区 | 前缀同名且尾缀带 `bak` 的分区称作 BAK 分区，主要构成为 1 个主分区和若干个备份分区。 | BAK 分区只升级主分区，主分区升级并验证成功后，将主分区内容同步到备份分区。 |SBL, SBL_bak|
 
 ## 开启 OTA
 RDK 默认不开启 OTA 功能，如需开启请按如下流程操作：
@@ -160,12 +160,12 @@ tree
 ├── private_key.pem        # OTA 升级包签名使用的私钥（请妥善保管）
 └── zstd.py                # Zstandard 压缩/解压辅助模块
 ```
-其中 hooks 目录用于提供分区烧写前和烧写后的自动执行脚本，可用于在升级过程中插入自定义处理逻辑。在使用打包工具前，建议先了解 hooks 目录的作用和使用方式。
+其中 hooks 目录用于提供分区烧录前和烧录后的自动执行脚本，可用于在升级过程中插入自定义处理逻辑。在使用打包工具前，建议先了解 hooks 目录的作用和使用方式。
 
 #### OTA 升级 Hook 机制
 - Hook 脚本放置位置
 
-    hooks 目录用于存放 OTA 分区升级过程中的前置 / 后置处理脚本，用于在分区烧写前或烧写后执行一些自定义逻辑，包括但不限于：
+    hooks 目录用于存放 OTA 分区升级过程中的前置 / 后置处理脚本，用于在分区烧录前或烧录后执行一些自定义逻辑，包括但不限于：
 
     - 升级前的环境检查
 
@@ -179,13 +179,13 @@ tree
     为确保脚本能够被正确打包并在 OTA 升级过程中执行，脚本文件名必须严格遵循以下命名规则，否则将无法被识别和加入升级包。
 
 
-    - 分区烧写前脚本（Pre-install Hook）
+    - 分区烧录前脚本（Pre-install Hook）
 
         ```text
         preinst_<分区名>.sh
         ```
 
-    - 分区烧写后脚本（Post-install Hook）
+    - 分区烧录后脚本（Post-install Hook）
 
         ```bash
         postinst_<分区名>.sh
@@ -193,14 +193,14 @@ tree
 
     不符合上述命名规则的脚本文件将不会被加入 OTA 升级包，也不会在升级过程中被执行。
 
-    脚本文件名中的 `<分区名>` 必须 与 OTA 系统中使用的分区名称完全一致，如果不确定分区名称，可通过`out/product/img_packages/ota_tools/ota_info.json`文件中的`base_name`字段进行确认。
+    脚本文件名中的 `<分区名>` 必须 与 OTA 系统中使用的分区名称完全一致，如果不确定分区名称，可通过 `out/product/img_packages/ota_tools/ota_info.json` 文件中的 `base_name` 字段进行确认。
 
 
 - 使用示例
 
     以 MCU 分区为例
 
-    - 打开`out/product/img_packages/ota_tools/ota_info.json`文件，查看`MCU`部分的`base_name`字段，确认分区名称。
+    - 打开 `out/product/img_packages/ota_tools/ota_info.json` 文件，查看 `MCU` 部分的 `base_name` 字段，确认分区名称。
 
         **以下仅为示例，不与实际代码挂钩，实际分区表请参考源码**
         ```json
@@ -244,7 +244,7 @@ tree
 
 #### OTA 打包工具使用方法
 
-一般使用位于`ota_tools/`路径下的 ota_pack_tool.sh 制作所需的 OTA 升级包，支持 OTA 升级包解包，解包后重打包，制作升级包以及制作差分包等。
+一般使用位于 `ota_tools/` 路径下的 ota_pack_tool.sh 制作所需的 OTA 升级包，支持 OTA 升级包解包，解包后重打包，制作升级包以及制作差分包等。
 
 使用方法如下：
 ```bash
@@ -276,7 +276,7 @@ Options:
 # zip格式升级包
 ./ota_pack_tool.sh -c sys_signed -d ~/s600/out/product/img_packages -t zip
 ```
-生成的 OTA 升级包将输出到`out/product/ota_packages`目录，在该目录下，您将看到`zip`或`.zst.tar`结尾的升级包和`signature`结尾的升级包的签名文件：
+生成的 OTA 升级包将输出到 `out/product/ota_packages` 目录，在该目录下，您将看到 `zip` 或 `.zst.tar` 结尾的升级包和 `signature` 结尾的升级包的签名文件：
 ```BASH
 all_in_one_signed.signature     #secure 升级包签名文件
 all_in_one_signed.zst.tar       #secure 升级包文件
@@ -296,8 +296,8 @@ all_in_one_signed.zst.tar       #secure 升级包文件
 3. 差分升级的限制
    - flash 上的分区不支持差分升级；
    - boot 分区有写入行为，不支持差分升级；
-   - 只有镜像包的大小大于10M 时才支持差分升级；
-   - 需要差分升级的分区如需挂载时，必须以只读方式挂载，且挂载时应添加 noload 选项，否则会出现 md5校验失败的问题；
+   - 只有镜像包的大小大于 10M 时才支持差分升级；
+   - 需要差分升级的分区如需挂载时，必须以只读方式挂载，且挂载时应添加 noload 选项，否则会出现 md5 校验失败的问题；
 4. 制作差分升级包
 
     - 差分镜像升级时需要依赖已经烧录的旧镜像包，因此，在计划使用差分升级时，**请务必妥善保存旧镜像包避免丢失或损坏**。
@@ -311,7 +311,7 @@ all_in_one_signed.zst.tar       #secure 升级包文件
 ```bash
 ./ota_pack_tool.sh -x all_in_one_signed.zip
 ```
-- 升级包解包后，可以更新`out/deploy/ota_deploy/unpack`下的镜像，重新制作 OTA 包，使用的 OTA 配置文件与 ota_process 均位于`out/deploy/ota_deploy/unpack`目录，该方法无法修改 OTA 配置文件 gpt.conf。
+- 升级包解包后，可以更新 `out/deploy/ota_deploy/unpack` 下的镜像，重新制作 OTA 包，使用的 OTA 配置文件与 ota_process 均位于 `out/deploy/ota_deploy/unpack` 目录，该方法无法修改 OTA 配置文件 gpt.conf。
 
 升级包重打包指令为：
 ```BASH
@@ -322,7 +322,7 @@ all_in_one_signed.zst.tar       #secure 升级包文件
 
 ### 签名密钥
 
-签名所用的私钥`private_key.pem`放置在工程的：`ota_tools`目录。签名所用的公钥`public_key.pem`放置在工程的：`source/bootloader/miniboot/ota_flash_tools/`目录，在设备端该公钥的路径为 /usr/hobot/share/ota/public_key.pem。
+签名所用的私钥 `private_key.pem` 放置在工程的：`ota_tools` 目录。签名所用的公钥 `public_key.pem` 放置在工程的：`source/bootloader/miniboot/ota_flash_tools/` 目录，在设备端该公钥的路径为 /usr/hobot/share/ota/public_key.pem。
 
 如果需要替换为自己的密钥，步骤如下：
 
@@ -338,7 +338,7 @@ all_in_one_signed.zst.tar       #secure 升级包文件
   openssl rsa -RSAPublicKey_out -in private_key.pem  -out public_key.pem
   ```
 
-- 替换路径`source/bootloader/miniboot/ota_flash_tools/`下的`public_key.pem`以及替换路径`ota_tools/`下的`private_key.pem`.
+- 替换路径 `source/bootloader/miniboot/ota_flash_tools/` 下的 `public_key.pem` 以及替换路径 `ota_tools/` 下的 `private_key.pem`.
 - 执行下列命令重新编译
 
     ```bash
@@ -415,7 +415,7 @@ Archive:  all_in_one_signed.zip
 |   gpt.conf   | 分区表文件   |
 |  data.json   | OTA 配置文件 |
 |    *.img     | 各分区镜像   |
-| ota_process  | OTA 烧写程序 |
+| ota_process  | OTA 烧录程序 |
 
 #### OTA 配置文件
 
@@ -425,9 +425,9 @@ OTA 升级包中包含一个名为 data.json 的配置文件。该文件在编�
 
 | 配置                    | 类型      | 功能                     |
 |-------------------------|----------|--------------------------|
-| backup_dir              | arr[obj] | HSM备份目录               |
-| ab_sync                 | str      | reserved字段,默认固定false |
-| nor_sign                | bool     | NOR Flash镜像签名校验开关   |
+| backup_dir              | arr[obj] | HSM 备份目录               |
+| ab_sync                 | str      | reserved 字段,默认固定 false |
+| nor_sign                | bool     | NOR Flash 镜像签名校验开关   |
 | update_partition        | arr[str] | 升级分区                   |
 | partition_info          | arr[str] | 各分区配置                 |
 
@@ -835,8 +835,8 @@ OTA 升级包中包含一个名为 data.json 的配置文件。该文件在编�
 通过以上配置， OTA 升级包能够确保每个分区的镜像在升级过程中被正确校验和更新。
 
 ## OTA 实现详解
-### OTA流程
-以下流程以ota_tool中实现为例（开发者实现可参考此工具）。
+### OTA 流程 {#ota流程}
+以下流程以 ota_tool 中实现为例（开发者实现可参考此工具）。
 
 - 准备阶段：
 
@@ -853,7 +853,7 @@ OTA 升级包中包含一个名为 data.json 的配置文件。该文件在编�
 ### OTA 状态机
 
 #### 升级包的状态
-状态存储在OTA进程空间，以下是流程说明：
+状态存储在 OTA 进程空间，以下是流程说明：
 ```c
 /**
  * @enum otahl_update_result
@@ -870,8 +870,8 @@ typedef enum otahl_update_result {
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/ota_package_state.png" alt="升级包的状态示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### OTA升级流程的状态
-状态存储在veeprom，以下是流程说明：
+#### OTA 升级流程的状态 {#ota升级流程的状态}
+状态存储在 veeprom，以下是流程说明：
 ```c
 typedef enum ota_update_flag {
     OTA_FLAG_NORMAL = 0,     // normal 状态
@@ -883,12 +883,12 @@ typedef enum ota_update_flag {
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/ota_upgrade_state.png" alt="OTA升级流程的状态示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### misc （AB状态机）
+#### misc （AB 状态机） {#misc-ab状态机}
 1. 区域分配
 
-    地瓜使用andriod AB机制来应用AB系统，下面的信息都是对于该机制的部分原理介绍，详细原理请参考：https://source.android.google.cn/docs/core/ota?hl=zh-cn
+    D-Robotics 使用 andriod AB 机制来应用 AB 系统，下面的信息都是对于该机制的部分原理介绍，详细原理请参考：https://source.android.google.cn/docs/core/ota?hl=zh-cn
 
-    bootloader_message_ab 总共占4K： 其中AB使用的bootloader_control 位于struct bootloader_message_ab->slot_suffix处，占32个字节。
+    bootloader_message_ab 总共占 4K： 其中 AB 使用的 bootloader_control 位于 struct bootloader_message_ab->slot_suffix 处，占 32 个字节。
     ```c
     struct bootloader_message_ab {
         struct bootloader_message message;
@@ -909,7 +909,7 @@ typedef enum ota_update_flag {
     #endif
     ```
 
-2. AB结构体数据
+2. AB 结构体数据
     ```c
     #define ARRAY_32    (32U)
 
@@ -953,17 +953,17 @@ typedef enum ota_update_flag {
 3. 状态机说明
 
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/ab_state.png" alt="misc （AB状态机）示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-- 状态1：默认状态，AB slot都可以启动。b的优先级高于a，默认从b启动。
+- 状态 1：默认状态，AB slot 都可以启动。b 的优先级高于 a，默认从 b 启动。
 
-- 状态2：升级状态（烧写状态），a slot不可启动且boot success为0。
+- 状态 2：升级状态（烧录状态），a slot 不可启动且 boot success 为 0。
 
-- 状态3：烧写成功，还未重启，这个时候将要升级的slot设置为active状态，将当前slot设置为非active状态（调整优先级）。
+- 状态 3：烧录成功，还未重启，这个时候将要升级的 slot 设置为 active 状态，将当前 slot 设置为非 active 状态（调整优先级）。
 
-- 状态4：重启验证成功，将a设置为success boot状态。
+- 状态 4：重启验证成功，将 a 设置为 success boot 状态。
 
-#### veeprom区域
+#### veeprom 区域 {#veeprom区域}
 
-OTA升级的状态机存储在此区域，以下是OTA中对此区域的应用：
+OTA 升级的状态机存储在此区域，以下是 OTA 中对此区域的应用：
 
 ```c
 #define VEEPROM_OTA_STAT_OFFSET \
@@ -978,13 +978,13 @@ OTA升级的状态机存储在此区域，以下是OTA中对此区域的应用�
     (128) /**< size 0f recovery information in the veeprom partition */
 ```
 
-1.  OTA区域
+1.  OTA 区域
 
     起始位置：1024
 
     大小：2048
 
-    作用：OTA状态存储
+    作用：OTA 状态存储
 
     存储数据如下：
 
@@ -1011,16 +1011,16 @@ OTA升级的状态机存储在此区域，以下是OTA中对此区域的应用�
     ```
 
 ### 启动状态切换
-下图说明正常启动时A/B slot是如何切换的（有没有OTA都是这个流程）
+下图说明正常启动时 A/B slot 是如何切换的（有没有 OTA 都是这个流程）
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/boot_slot_select.png" alt="启动状态切换示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- 启动时，ROM boot count自动累加(该标记在aon域，下电时复位)
+- 启动时，ROM boot count 自动累加(该标记在 aon 域，下电时复位)
 
-- OTA升级时设置要更新的slot优先级为15，另一个slot为14。设置要升级的slot重试次数为1，slot损坏为0
+- OTA 升级时设置要更新的 slot 优先级为 15，另一个 slot 为 14。设置要升级的 slot 重试次数为 1，slot 损坏为 0
 
-- OTA启动验证成功时该slot标记为successboot，启动失败时该slot标记为已损坏
+- OTA 启动验证成功时该 slot 标记为 successboot，启动失败时该 slot 标记为已损坏
 
-- 从未标记successboot的slot启动时将会消耗一次重试次数，重试次数为0或被标记损坏会跳过此slot
+- 从未标记 successboot 的 slot 启动时将会消耗一次重试次数，重试次数为 0 或被标记损坏会跳过此 slot
 
 
 ### 重启验证与回滚
@@ -1033,8 +1033,8 @@ S600 参考实现中，OTA 升级完重启之后起到内核会触发 systemd �
 </DocScope>
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/ota_boot_check_state.png" alt="重启验证与回滚示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-### 分区烧写方式
-    OTA以分区为单位来进行升级，每个要升级的分区都有自己的镜像，升级时主要是将该镜像写入到外部存储器对应的分区上。在镜像类型上又分为全镜像与差分镜像两种形式。
+### 分区烧录方式 {#分区烧写方式}
+    OTA 以分区为单位来进行升级，每个要升级的分区都有自己的镜像，升级时主要是将该镜像写入到外部存储器对应的分区上。在镜像类型上又分为全镜像与差分镜像两种形式。
 
 #### 全镜像升级
   - 全镜像指的是提供的目标分区完整镜像，升级时将镜像直接写到外部存储器对应分区的方式。
@@ -1053,8 +1053,8 @@ S600 参考实现中，OTA 升级完重启之后起到内核会触发 systemd �
 ### OTA 安全保护措施
 
 #### 分区校验
-    OTA支持对镜像中的fpt/GPT分区文件校验，通过与当前系统的fpt/GPT分区进行对比，验证fpt/GPT分区表是否有调整，如果fpt/GPT分区有调整，则停止升级。
-    - OTA升级包含有通过编译系统生成的分区文件gpt.conf，具体内容格式如下：
+    OTA 支持对镜像中的fpt/GPT分区文件校验，通过与当前系统的fpt/GPT分区进行对比，验证fpt/GPT分区表是否有调整，如果fpt/GPT分区有调整，则停止升级。
+    - OTA 升级包含有通过编译系统生成的分区文件gpt.conf，具体内容格式如下：
         ```bash
         fpt:0:262143:0
         recovery:262144:6291455:0
@@ -1073,25 +1073,25 @@ S600 参考实现中，OTA 升级完重启之后起到内核会触发 systemd �
     - 由于 S600 分区支持最后一个分区的自动扩展，其结束地址会动态变化，所以校验 GPT 只校验到 userdata 分区，且最后一个分区一般不含镜像，不影响正常使用。
     </DocScope>
 ### 典型升级流程
-1. OTA Service 从云端下载并校验升级包，并调用otaInitLib初始化动态库。
+1. OTA Service 从云端下载并校验升级包，并调用 otaInitLib 初始化动态库。
 
-2. 调用otaRequestStart发起升级。该API会解压升级包中的ota_process程序，并fork一个进程，执行ota_process程序进行实际烧写。同时，该API还会创建文件锁（防止同时存在多次升级）、创建pipe文件（用于和ota_process通信）。另外，该API还会创建一个线程，用于定期读取pipe，获取实时升级进度、升级结果、升级分区等信息。
+2. 调用 otaRequestStart 发起升级。该 API 会解压升级包中的 ota_process 程序，并 fork 一个进程，执行 ota_process 程序进行实际烧录。同时，该 API 还会创建文件锁（防止同时存在多次升级）、创建 pipe 文件（用于和 ota_process 通信）。另外，该 API 还会创建一个线程，用于定期读取 pipe，获取实时升级进度、升级结果、升级分区等信息。
 
-3. 子进程升级阶段，OTA Service可以调用otaGetResult获取升级结果、调用otaGetProgress获取升级进度、调用otaGetUpdatingImageName获取正在升级的镜像。
+3. 子进程升级阶段，OTA Service 可以调用 otaGetResult 获取升级结果、调用 otaGetProgress 获取升级进度、调用 otaGetUpdatingImageName 获取正在升级的镜像。
 
-4. 当otaGetResult返回OTA_UPGRADE_SUCCESS时，代表镜像烧写成功，需要进入校验阶段。
+4. 当 otaGetResult 返回 OTA_UPGRADE_SUCCESS 时，代表镜像烧录成功，需要进入校验阶段。
 
-5. 调用otaSetPartition将下次启动分区设置为对向分区，并执行重启流程。
+5. 调用 otaSetPartition 将下次启动分区设置为对向分区，并执行重启流程。
 
-6. 重启后，OTA Service 调用otaGetOwnerFlag获取升级owner，如果owner为OTA Service，则 OTA Service 为该次升级的校验负责，进入校验流程。
+6. 重启后，OTA Service 调用 otaGetOwnerFlag 获取升级 owner，如果 owner 为 OTA Service，则 OTA Service 为该次升级的校验负责，进入校验流程。
 
-7. 调用otaCheckUpdate，获取升级结果。该API主要会检查镜像是否完整写入、是否从期望AB slot、Backup slot启动。
+7. 调用 otaCheckUpdate，获取升级结果。该 API 主要会检查镜像是否完整写入、是否从期望 AB slot、Backup slot 启动。
 
-8. 调用otaMarkOTASuccessful，标记当前分区启动成功。该API操作AB状态机，将本slot标记为boot_successful，保证后续从该slot启动。若在此步骤前发生任何重启，则下次将从旧版本镜像所在slot启动，升级失败。
+8. 调用 otaMarkOTASuccessful，标记当前分区启动成功。该 API 操作 AB 状态机，将本 slot 标记为 boot_successful，保证后续从该 slot 启动。若在此步骤前发生任何重启，则下次将从旧版本镜像所在 slot 启动，升级失败。
 
-9. 调用otaPartitionSync，进行BAK分区的主备同步。
+9. 调用 otaPartitionSync，进行 BAK 分区的主备同步。
 
-10. 调用otaClearFlags清除升级标记，结束升级。
+10. 调用 otaClearFlags 清除升级标记，结束升级。
 
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/otaservice.png" alt="典型升级流程示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -1102,7 +1102,7 @@ S600 参考实现中，OTA 升级完重启之后起到内核会触发 systemd �
 **此处以 ZIP 格式 的 OTA 包为示例进行说明。除非特别说明，TAR（img 经 Zstandard 压缩）格式 的使用方法与 ZIP 格式完全一致，仅需将文档中的 .zip 后缀替换为 .zst.tar 即可。**
 
 
-在板端可通过ota_tool手动发起 OTA 升级，在输入ota_tool -h指令可查询详细的。
+在板端可通过 ota_tool 手动发起 OTA 升级，在输入 ota_tool -h 指令可查询详细的。
 
 ```bash
 ota_tool Usage:
@@ -1148,9 +1148,9 @@ ota_tool -c -p all_in_one_signed_inc.zip -i all_in_one_signed_inc.signature
 ```
 
 ### ota_tool 实现
-ota_tool 使用C语言实现，源码仅 otainterface.c 一个文件。 实现了获取系统软件版本、升级结果检查、设置/获取AB slot、OTA升级、强制升级、OTA包签名校验等功能。
+ota_tool 使用 C 语言实现，源码仅 otainterface.c 一个文件。 实现了获取系统软件版本、升级结果检查、设置/获取 AB slot、OTA 升级、强制升级、OTA 包签名校验等功能。
 
-若-c参数传入，则使用传入的签名文件对升级包进行签名校验。
+若-c 参数传入，则使用传入的签名文件对升级包进行签名校验。
 
 最后，调用 ota_update_all_img 启动升级。
 
@@ -1230,7 +1230,7 @@ err:
 
 2. 调用 otaInitLib 初始化 libupdate.so
 
-3. 调用 otaRequestStart 并传入升级包和owner(OTA_TOOL)，开始升级
+3. 调用 otaRequestStart 并传入升级包和 owner(OTA_TOOL)，开始升级
 
 4. 等待 otaGetResult 的结果为 OTA_UPGRADE_SUCCESS 或 OTA_UPGRADE_FAILED 。等待过程中，调用 otaGetProgress 、 otaGetResult 、 otaGetUpdatingImageName 获取升级进度、升级结果、正在升级的镜像，并调用 OTA_show_Process_Bar 打印到控制台
 
@@ -1301,13 +1301,13 @@ exit:
 ```
 1. 调用 otaInitLib
 
-2. 调用 otaGetOwnerFlag 获取升级owner
+2. 调用 otaGetOwnerFlag 获取升级 owner
 
 3. 若 owner 为 NORMAL_BOOT ，则调用 otaMarkOTASuccessful 标记启动成功，然后退出
 
 4. 若 owner 不为 OTA_TOOL ，则正常退出
 
-5. 调用 otaCheckUpdate 获取升级结果。若升级结果异常，则调用 otaClearFlags 清除 OTA 标记，终止OTA流程
+5. 调用 otaCheckUpdate 获取升级结果。若升级结果异常，则调用 otaClearFlags 清除 OTA 标记，终止 OTA 流程
 
 6. 调用 otaMarkOTASuccessful 标记启动成功
 
@@ -1316,13 +1316,13 @@ exit:
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/image/ota/otatool-ota_boot_check.png" alt="ota_boot_check示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 
-## OTA API介绍
+## OTA API 介绍
 
 <DocScope products="RDK S100">
-S100 提供底层刷写库 `libupdate.so`，实现了一套跨平台的 API，用于烧写 OTA 包。
+S100 提供底层刷写库 `libupdate.so`，实现了一套跨平台的 API，用于烧录 OTA 包。
 </DocScope>
 <DocScope products="RDK S600">
-S600 提供底层刷写库 `libupdate.so`，实现了一套跨平台的 API，用于烧写 OTA 包。
+S600 提供底层刷写库 `libupdate.so`，实现了一套跨平台的 API，用于烧录 OTA 包。
 </DocScope>
 
 底软基于 OTA HighLevel API 开发了 ota_tool 工具。
@@ -1373,7 +1373,7 @@ enum ota_err_e {
 | `int32_t otaGetOwnerFlag(enum ota_update_owner *owner);` | 获取 OTA owner（重启后） |
 | `int32_t otaMarkOTASuccessful();` | 标记 OTA 升级成功（重启后） |
 | `int32_t otaCheckUpdate();` | 检查是否升级成功（重启后） |
-| `int32_t otaPartitionSync(void);` | AB分区、BAK分区同步 |
+| `int32_t otaPartitionSync(void);` | AB 分区、BAK 分区同步 |
 | `void otaClearFlags(void);` | 结束升级，清除 OTA 标志 |
 
 ### Interface: otaInitLib
@@ -1383,7 +1383,7 @@ enum ota_err_e {
 | 输入参数   | N/A           |
 | 输出参数   | N/A           |
 | 返回值     | 0: 成功；<br/> -OTAERR_REPEAT:重复初始化 |
-| 功能描述   | 板端刷写接口动态库初始化，主要进行全局结构体g_upgrade_info的初始化 |
+| 功能描述   | 板端刷写接口动态库初始化，主要进行全局结构体 g_upgrade_info 的初始化 |
 
 **示例代码**
 ```c
@@ -1446,7 +1446,7 @@ int main(void) {
 | 接口形式 | c 函数接口                                                           |
 | 输入参数 | image_name: 升级包绝对路径。支持多种不同类型的包同时传入，用分号隔开。<br/>owner: 发起本次升级的进程，owner 由 enum ota_update_owner 定义|
 | 输出参数 | N/A                                                                   |
-| 返回值   | 0: 成功；<br/>-OTAERR_NULLPOINTER：image_name 空指针；<br/>-OTAERR_RANGE：owner 设置错误，超出当前定义范围；<br/>-OTAERR_NOTINIT：未初始化本动态库；<br/>-OTAERR_REPEAT：当前有其他进程正在升级；<br/>-OTAERR_IO：IO失败；<br/>-OTAERR_THREAD_CREATE：线程创建失败 |
+| 返回值   | 0: 成功；<br/>-OTAERR_NULLPOINTER：image_name 空指针；<br/>-OTAERR_RANGE：owner 设置错误，超出当前定义范围；<br/>-OTAERR_NOTINIT：未初始化本动态库；<br/>-OTAERR_REPEAT：当前有其他进程正在升级；<br/>-OTAERR_IO：IO 失败；<br/>-OTAERR_THREAD_CREATE：线程创建失败 |
 | 功能描述 | 启动升级进程，对传入的 image_name 进行升级，并设置当前升级所有者       |
 
 **示例代码**
@@ -1520,9 +1520,9 @@ int main(void) {
 | 接口名       | int32_t otaGetUpdatingImageName(char *image_name, int32_t len); |
 |:---------|:-------------|
 | 接口形式     | c 函数接口                                     |
-| 输入参数     | len: buffer长度                               |
-| 输出参数     | image_name: 用于存放结果的buffer。<br/>image_name可能出现的内容：idle_state–升级未开始，<br/>all_img_finish–升级完成，app_param–应用参数，其他以”.img”结尾的包名。 |
-| 返回值       | 0：成功<br/>-OTAERR_NULLPOINTER：image_name空指针<br/>-OTAERR_NOTINIT：本动态库未初始化<br/>-OTAERR_SHORTBUF：buffer长度太短 |
+| 输入参数     | len: buffer 长度                               |
+| 输出参数     | image_name: 用于存放结果的 buffer。<br/>image_name 可能出现的内容：idle_state–升级未开始，<br/>all_img_finish–升级完成，app_param–应用参数，其他以”.img”结尾的包名。 |
+| 返回值       | 0：成功<br/>-OTAERR_NULLPOINTER：image_name 空指针<br/>-OTAERR_NOTINIT：本动态库未初始化<br/>-OTAERR_SHORTBUF：buffer 长度太短 |
 | 描述         | 获取当前正在升级的镜像                       |
 
 
@@ -1535,9 +1535,9 @@ int main(void) {
 | :------------ | :------------------------------------------- |
 | 接口形式     | c 函数接口                                   |
 | 输入参数     | N/A                                         |
-| 输出参数     | partition：用于接收当前分区的变量地址。<br/>*partition=0：当前为A分区，*partition=1：当前为B分区 |
-| 返回值       | 0:成功<br/>-OTAERR_NULLPOINTER: partition 为空指针<br/>-OTAERR_IO: io错误，请重试 |
-| 描述         | 获取当前启动AB分区                         |
+| 输出参数     | partition：用于接收当前分区的变量地址。<br/>*partition=0：当前为 A 分区，*partition=1：当前为 B 分区 |
+| 返回值       | 0:成功<br/>-OTAERR_NULLPOINTER: partition 为空指针<br/>-OTAERR_IO: io 错误，请重试 |
+| 描述         | 获取当前启动 AB 分区                         |
 
 **示例代码**
 
@@ -1547,10 +1547,10 @@ int main(void) {
 | 接口名       | int32_t otaSetPartition(uint8_t partition); |
 | :------------ | :------------------------------------------- |
 | 接口形式     | c 函数接口                                   |
-| 输入参数     | partition：下次启动分区。0：A分区，1：B分区 |
+| 输入参数     | partition：下次启动分区。0：A 分区，1：B 分区 |
 | 输出参数     | N/A                                         |
-| 返回值       | 0:成功<br/>-OTAERR_NOTINIT：本动态库未初始化<br/>-OTAERR_RANGE: partition范围错误，partition范围为0和1<br/>-OTAERR_IO: io错误，请重试<br/>-OTAERR_STAGE: 当前升级阶段不支持。升级过程中或升级失败不支持 |
-| 描述         | 设置下次启动AB分区                         |
+| 返回值       | 0:成功<br/>-OTAERR_NOTINIT：本动态库未初始化<br/>-OTAERR_RANGE: partition 范围错误，partition 范围为 0 和 1<br/>-OTAERR_IO: io 错误，请重试<br/>-OTAERR_STAGE: 当前升级阶段不支持。升级过程中或升级失败不支持 |
+| 描述         | 设置下次启动 AB 分区                         |
 
 
 **示例代码**
@@ -1562,9 +1562,9 @@ int main(void) {
 | :------------ | :------------------------------------------ |
 | 接口形式     | c 函数接口                                  |
 | 输入参数     | N/A                                        |
-| 输出参数     | owner：接收当前升级owner的变量。请参考enum ota_update_owner |
-| 返回值       | OTA_SUCCESS:成功<br/> -OTAERR_NOTINIT:未初始化<br/> -OTAERR_NULLPOINTER: partition为空指针<br/> -OTAERR_IO:io错误,请重试 |
-| 描述         | 获取当前升级owner                          |
+| 输出参数     | owner：接收当前升级 owner 的变量。请参考 enum ota_update_owner |
+| 返回值       | OTA_SUCCESS:成功<br/> -OTAERR_NOTINIT:未初始化<br/> -OTAERR_NULLPOINTER: partition 为空指针<br/> -OTAERR_IO:io 错误,请重试 |
+| 描述         | 获取当前升级 owner                          |
 
 
 **示例代码**
@@ -1617,7 +1617,7 @@ clearFlags:
 | 接口形式     | c 函数接口                                |
 | 输入参数     | N/A                                      |
 | 输出参数     | N/A                                      |
-| 返回值       | 0:成功<br/>-OTAERR_NOTINIT: 未初始化<br/>-OTAERR_IO: io错误，请重试 |
+| 返回值       | 0:成功<br/>-OTAERR_NOTINIT: 未初始化<br/>-OTAERR_IO: io 错误，请重试 |
 | 描述         | 标记本次升级成功                          |
 
 
@@ -1631,7 +1631,7 @@ clearFlags:
 | 接口形式     | c 函数接口                                |
 | 输入参数     | N/A                                      |
 | 输出参数     | N/A                                      |
-| 返回值       | 0:成功<br/>-OTAERR_IO: io错误，请重试<br/>-OTAERR_STAGE: 未进行升级<br/>-OTAERR_IMAGE_WRITE: 镜像写入失败<br/>-OTAERR_BOOT_FAILED: 新镜像启动失败或未切换分区 |
+| 返回值       | 0:成功<br/>-OTAERR_IO: io 错误，请重试<br/>-OTAERR_STAGE: 未进行升级<br/>-OTAERR_IMAGE_WRITE: 镜像写入失败<br/>-OTAERR_BOOT_FAILED: 新镜像启动失败或未切换分区 |
 | 描述         | 检查本次升级是否成功                      |
 
 
@@ -1660,8 +1660,8 @@ clearFlags:
 | 接口形式     | c 函数接口                                |
 | 输入参数     | N/A                                      |
 | 输出参数     | N/A                                      |
-| 返回值       | 0：成功<br/> -OTAERR_NOTINIT：未初始化<br/> -OTAERR_IO：IO错误 <br/>-OTAERR_REPEAT：与其他升级进程冲突 |
-| 描述         | AB分区、BAK分区同步                      |
+| 返回值       | 0：成功<br/> -OTAERR_NOTINIT：未初始化<br/> -OTAERR_IO：IO 错误 <br/>-OTAERR_REPEAT：与其他升级进程冲突 |
+| 描述         | AB 分区、BAK 分区同步                      |
 
 
 **示例代码**

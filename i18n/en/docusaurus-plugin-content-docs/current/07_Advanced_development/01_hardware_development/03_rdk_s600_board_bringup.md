@@ -140,7 +140,7 @@ static int BoardId_Check(uint32 BoardId)
 
 ### Disable SLEEP KEY Handling
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the U-Boot Fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
 In the MCU0 code, the interrupt status of AON GPIO 8 is checked to decide whether to enter sleep mode. The interrupt is registered in the ICU module, so you need to disable the interrupt for AON GPIO 8 in the ICU module.
 
@@ -165,15 +165,15 @@ In the `Icu_Gpio_ChannelConfig_PB` array in the MCU code file `mcu/Config/McalCd
 - Change `IntEnable` to `FALSE`.
 - Change `IntMask` to `TRUE`.
 
-## Adding New Hardware Under SPL and Uboot
+## Adding New Hardware Under SPL and U-Boot {#adding-new-hardware-under-spl-and-uboot}
 
 The SPL is the SPL under Uboot.
 
 ### Add Configuration File
 
-The Uboot configuration file is located in the SDK directory `source/bootloader/uboot/configs`, with the corresponding configuration file `hobot_s600_defconfig`.
+The U-Boot configuration file is located in the SDK directory `source/bootloader/uboot/configs`, with the corresponding configuration file `hobot_s600_defconfig`.
 
-The Uboot configuration file is specified in the bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s600/board_s600_debug.mk`, with the variable `HR_UBOOT_CONFIG_FILE` specifying the Uboot configuration file.
+The U-Boot configuration file is specified in the Bootloader board-level configuration file. For the debug configuration file, the path is `source/bootloader/device/rdk/s600/board_s600_debug.mk`, with the variable `HR_UBOOT_CONFIG_FILE` specifying the U-Boot configuration file.
 
 ```shell
 # hobot_s600_defconfig
@@ -184,11 +184,11 @@ export HR_ARCH_UBOOT="arm"
 ...
 ```
 
-If customers need to generate their own Uboot config file, they can replace it as described above. Generally, reusing D-Robotics' configuration is sufficient.
+If customers need to generate their own U-Boot config file, they can replace it as described above. Generally, reusing D-Robotics' configuration is sufficient.
 
 ### Add Device Tree
 
-The Uboot device tree file is located in the SDK directory `source/bootloader/uboot/arch/arm/dts/drobot-s600-rdk.dts`. The device tree is specified by the variable `CONFIG_DEFAULT_DEVICE_TREE` in the configuration file.
+The U-Boot device tree file is located in the SDK directory `source/bootloader/uboot/arch/arm/dts/drobot-s600-rdk.dts`. The device tree is specified by the variable `CONFIG_DEFAULT_DEVICE_TREE` in the configuration file.
 
 ```shell
 # hobot_s600_defconfig
@@ -201,7 +201,7 @@ If customers need to add their own device tree file, note that they must `#inclu
 
 ### Add Board ID
 
-In the Uboot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.dtsi`, under `board_cfg`, add board-level configuration information.
+In the U-Boot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.dtsi`, under `board_cfg`, add board-level configuration information.
 
 ```c
     board_cfg {
@@ -227,15 +227,15 @@ In the Uboot dts file `source/bootloader/uboot/arch/arm/dts/hobot-s600-boardcfg.
 - `hw_name`: Hardware name.
 - `version`: Hardware version.
 - `pcie_mode`: PCIe mode, defaults to rc.
-- `fdt_feat`: The name of the dtb used by Uboot and SPL.
+- `fdt_feat`: The name of the dtb used by U-Boot and SPL.
 - `pxe_label`: Kernel configuration in extlinux.
 - `bootsrc`: Indicates selecting the boot medium based on strap pin.
 
 ### Disable SLEEP KEY Handling
 
-In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the uboot fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
+In the RDK S600 design, there is a SLEEP KEY whose functions are to put the device to sleep via key press and to enter the U-Boot Fastboot state via key press during startup. The PIN used for the SLEEP KEY is AON GPIO 8. The other functions of this PIN are SPI8_CSN1 or CAN11_RX. If you are using any of these functions, you need to make the following modifications in the RDK SDK code to ensure normal startup.
 
-In the uboot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force it to return `1`.
+In the U-Boot code `source/bootloader/uboot/arch/arm/mach-hobot/super/s600_boot_info.c`, for the function `hb_get_fb_key_status`, force it to return `1`.
 
 ```c
 static uint32_t hb_get_fb_key_status(void)
@@ -270,7 +270,7 @@ If customers need to add their own device tree file, note that they must `#inclu
 
 ### Extlinux Configuration
 
-In the S600, Uboot parses the Kernel configuration based on extlinux and selects the corresponding dtb, Kernel image, and initramfs to load.
+In the S600, U-Boot parses the Kernel configuration based on extlinux and selects the corresponding dtb, Kernel image, and initramfs to load.
 
 The extlinux file is located at `source/kernel/scripts/package/rdk_extlinux`.
 
@@ -389,7 +389,7 @@ hb_fetch_boardinfo targetid[0x5131310]
 ...
 ```
 
-- The Uboot log will print the Model, which can be used to determine if it matches the definition in the Uboot dts.
+- The U-Boot log will print the Model, which can be used to determine if it matches the definition in the U-Boot dts.
 
 ```shell
 U-Boot 2022.04-00885-ge6f5dae98d (May 28 2026 - 16:43:04 +0800)
@@ -398,7 +398,7 @@ Model: D-Robotics S600 Module Board
 ...
 ```
 
-- The Uboot log will print the boardid, for example, 5131310 below.
+- The U-Boot log will print the boardid, for example, 5131310 below.
 
 ```shell
 U-Boot 2022.04-00885-ge6f5dae98d (May 28 2026 - 16:43:04 +0800)
@@ -407,7 +407,7 @@ system_slot: 0 adc_boardinfo: 5131310
 ...
 ```
 
-- The Uboot log will print the label corresponding to extlinux, as well as the Kernel image, dtb, and initramfs.
+- The U-Boot log will print the label corresponding to extlinux, as well as the Kernel image, dtb, and initramfs.
 
 ```shell
 U-Boot 2022.04-00885-ge6f5dae98d (May 28 2026 - 16:43:04 +0800)

@@ -14,31 +14,31 @@ import DocScope from '@site/src/components/DocScope';
 
 ### 硬件特性
 
-- 最大支持1000Mbps 数据传输速率
+- 最大支持 1000Mbps 数据传输速率
 
 - 支持全双工流控操作(包括 IEEE 802.3x Pause packets and Priority flow control)
 
 - 支持网络统计功能
 
-- 支持 IEEE 1588-2002/1588-2008标准定义的以太网报文时间戳
+- 支持 IEEE 1588-2002/1588-2008 标准定义的以太网报文时间戳
 
 - 支持输出 PPS 秒脉冲信号
 
-- 支持可编程以太网帧长度，最大支持16KB
+- 支持可编程以太网帧长度，最大支持 16KB
 
 ### 假设和限制
 
 <DocScope products="RDK S100">
-- 发送和接收方向的 FIFO 最多各支持6个。
+- 发送和接收方向的 FIFO 最多各支持 6 个。
 </DocScope>
 <DocScope products="RDK S600">
-- 发送和接收方向的 FIFO 最多各支持8个。
+- 发送和接收方向的 FIFO 最多各支持 8 个。
 </DocScope>
 - 不支持传输超过所使用控制器可用缓冲区大小的数据，较长的数据必须使用 Internet 协议(IP)和传输控制协议(TCP)传输。
 
-- 单个接收帧的长度(包括14字节的以太网帧头和4字节的 FCS)必须小于或等于 RX buffer 的配置长度。
+- 单个接收帧的长度(包括 14 字节的以太网帧头和 4 字节的 FCS)必须小于或等于 RX buffer 的配置长度。
 
-- 模块时钟频率为250M，PTP 时钟周期为20ns。
+- 模块时钟频率为 250M，PTP 时钟周期为 20ns。
 
 ## 代码路径
 
@@ -63,13 +63,13 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 应用 sample
 
-以```samples/Eth/Eth_Test/Eth_test.c```发送 arp 报文为例说明：
+以 ```samples/Eth/Eth_Test/Eth_test.c``` 发送 arp 报文为例说明：
 
 ### 数据发送
 
 Eth_test.c 测试程序外发构造的 arp 报文，PC 通过 wiresharke 抓包检查数据能否正常收到。其中，IP 地址默认且不支持动态修改。
 
-```
+```text
 0xd4, 0xfd, 0x9b, 0xae, 0x48, 0xf5, //Sender MAC address: d4:fd:9b:ae:48:f5  //MCU
 0xC0, 0xA8, 0x01, 0x32,             //Sender IP address: 192.168.1.50
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, //Target MAC address: 00:00:00:00:00:00  //PC
@@ -78,7 +78,7 @@ Eth_test.c 测试程序外发构造的 arp 报文，PC 通过 wiresharke 抓包�
 
 - 调用伪代码
 
-```
+```text
 Eth_ProvideTxBuffer //分配buffer
 Eth_Transmit //数据发送
 Eth_TxConfirmation //释放buffer
@@ -88,7 +88,7 @@ Eth_TxConfirmation //释放buffer
 
 系统启动默认只完成 eth 初始化，数据发送步骤如下：
 
-```
+```bash
 # 使能EthTest_Mainfunc周期性调用
 setvar Eth_Test 1
 
@@ -104,7 +104,7 @@ setvar eth_testCase 14
 
 在 EthIf_RxIndication 里把接收的报文通过串口打印出来。参考如下：
 
-```
+```text
 if(eth_getIngressTsFlag)
 {
     eth_getIngressTsFlag = FALSE;
@@ -149,7 +149,7 @@ if(FrameType==0x800)
 
 #### void Eth_Init( const Eth_ConfigType* CfgPtr )
 
-```
+```text
 Description：Initializes the Ethernet Driver.
 
 Sync/Async: Synchronous
@@ -164,7 +164,7 @@ Return value：None
 
 #### Std_ReturnType Eth_SetControllerMode(uint8 CtrlIdx, Eth_ModeType CtrlMode)
 
-```
+```text
 Description：Enables / disables the indexed controller.
 
 Sync/Async: Asynchronous
@@ -182,7 +182,7 @@ Return value：Std_ReturnType
 
 #### Std_ReturnType Eth_GetControllerMode(uint8 CtrlIdx, Eth_ModeType* CtrlModePtr)
 
-```
+```text
 Description：Enables / disables the indexed controller.
 
 Sync/Async: Synchronous
@@ -199,7 +199,7 @@ Return value：Std_ReturnType
 
 #### void Eth_GetPhysAddr(uint8 CtrlIdx, uint8* PhysAddrPtr)
 
-```
+```text
 Description：Obtains the physical source address used by the indexed controller.
 
 Sync/Async: Synchronous
@@ -214,7 +214,7 @@ Return value：None
 
 #### void Eth_SetPhysAddr(uint8 CtrlIdx, const uint8* PhysAddrPtr)
 
-```
+```text
 Description：Sets the physical source address used by the indexed controller.
 
 Sync/Async: Synchronous
@@ -234,7 +234,7 @@ Return value：None
 Eth_GetCurrentTime may be called within an exclusive area.
 :::
 
-```
+```text
 Description：Returns a time value out of the HW registers according to the capability of the HW. Is the HW resolution is lower than the Eth_TimeStampType resolution resp.range, than an the remaining bits will be filled with 0.
 
 Sync/Async: Synchronous
@@ -253,7 +253,7 @@ Return value：Std_ReturnType
 
 #### BufReq_ReturnType Eth_ProvideTxBuffer(uint8 CtrlIdx, uint8 Priority, Eth_BufIdxType *BufIdxPtr, uint8 **BufPtr, uint16 *LenBytePtr)
 
-```
+```text
 Description：Provides access to a transmit buffer of the FIFO related to the specified priority.
 
 Sync/Async: Synchronous
@@ -274,7 +274,7 @@ Return value：BufReq_ReturnType
 
 #### Std_ReturnType Eth_Transmit(uint8 CtrlIdx, Eth_BufIdxType BufIdx, Eth_FrameType FrameType, boolean TxConfirmation, uint16 LenByte, const uint8* PhysAddrPtr)
 
-```
+```text
 Description：Description：Triggers transmission of a previously filled transmit buffer.
 
 Sync/Async: Synchronous
@@ -296,7 +296,7 @@ Return value：Std_ReturnType
 
 #### Void Eth_Receive(uint8 CtrlIdx, uint8 FifoIdx, Eth_RxStatusType* RxStatusPtr)
 
-```
+```text
 Description：Receive a frame from the related fifo.
 
 Sync/Async: Synchronous
@@ -312,7 +312,7 @@ Return value：None
 
 #### void Eth_TxConfirmation(uint8 CtrlIdx)
 
-```
+```text
 Description：Triggers frame transmission confirmation.
 
 Sync/Async: Synchronous
@@ -327,7 +327,7 @@ Return value：None
 
 #### Std_ReturnType Eth_EnableSnapshot(uint8 CtrlIdx, GMAC_PPS_SOURCE PpsSource)
 
-```
+```text
 Description：Set snapshot source.
 
 Sync/Async: Asynchronous
@@ -345,7 +345,7 @@ Return value：Std_ReturnType
 
 #### Std_ReturnType Eth_GetSnapshotTime(uint8 CtrlIdx, Eth_TimeStampType * TimeStampPtr)
 
-```
+```text
 Description：Get snapshot time of PHC.
 
 Sync/Async: Asynchronous

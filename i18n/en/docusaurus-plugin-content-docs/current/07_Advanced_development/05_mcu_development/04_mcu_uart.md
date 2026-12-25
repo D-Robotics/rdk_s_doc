@@ -143,13 +143,13 @@ Tx: 0 1 2 3 4 5 6 7 8 9 a b c d e f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e
 - `uarttest 4` Get GPS data, internal test case for RDK.
 
 - `uarttest 5` Set baud rate to 9600
-```
+```text
 D-Robotics:/$ uarttest 5
 [042602.833314 0]Channel 1 Baud: 9600
 ```
 
 - `uarttest 6` Set baud rate to 115200
-```
+```text
 D-Robotics:/$ uarttest 6
 [042617.473286 0]Channel 1 Baud: 115200
 ```
@@ -169,7 +169,7 @@ The S600 development board exposes Uart10 and Uart11 for user development and le
     - `parity`: Parity setting (optional, used by some test cases)
     - `stopbit`: Stop bit setting (optional, used by some test cases)
     - `databits`: Data bit setting (optional, used by some test cases)
-```
+```text
 uarttest <test_id> [bus] [baudrate] [parity] [stopbit] [databits]
 ```
 

@@ -103,7 +103,7 @@ Directly connect TXD and RXD together using a jumper cap:
 
 Press Enter to confirm your selection, then input the baud rate:
 
-```
+```bash
 root@ubuntu:/app/40pin_samples# ./test_serial.py
 List of enabled UART:
 /dev/ttyS0  /dev/ttyS1  /dev/ttyS2  /dev/ttyS3
@@ -115,7 +115,7 @@ Serial<id=0x7f819dcac0, open=True>(port='/dev/ttyS3', baudrate=921600, bytesize=
 
 - Once the program runs correctly, it will continuously print `Send: AA55` and `Recv: AA55`:
 
-```
+```text
 Starting demo now! Press CTRL+C to exit
 Send:  AA55
 Recv:  AA55

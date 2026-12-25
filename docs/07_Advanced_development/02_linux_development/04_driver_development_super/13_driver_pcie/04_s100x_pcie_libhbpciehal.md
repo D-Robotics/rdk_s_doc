@@ -5,7 +5,7 @@ sidebar_position: 4
 
 ## 简介
 
-High Level API (libhbpciehl.so) 基于 Low Level API（libhbpcie.so)，抽象出通用的 topic / subscribe / publish 概念，屏蔽不同系列地瓜芯片的硬件差异，让用户能够更加便捷的使用 PCIe 进行数据通信。
+High Level API (libhbpciehl.so) 基于 Low Level API（libhbpcie.so)，抽象出通用的 topic / subscribe / publish 概念，屏蔽不同系列 D-Robotics 芯片的硬件差异，让用户能够更加便捷的使用 PCIe 进行数据通信。
 
 主要支持如下功能：
 

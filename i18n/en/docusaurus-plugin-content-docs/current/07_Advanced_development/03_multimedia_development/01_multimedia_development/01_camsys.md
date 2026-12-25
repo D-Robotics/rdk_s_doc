@@ -73,7 +73,7 @@ CIM (Camera Interface Manager) is a dedicated hardware block for receiving MIPI-
 <DocScope products="RDK-S100">
 
 - The S100 has three CIM modules: CIM0, CIM1, and CIM4.
-- A single CIM supports a maximum input of 4V * 8M * 30fps and supports RAW8, RAW10, RAW12, RAW14, RAW16, RAW20, and YUV422-8Bit image formats.
+- A single CIM supports a maximum input of 4V * 8M * 30 fps and supports RAW8, RAW10, RAW12, RAW14, RAW16, RAW20, and YUV422-8Bit image formats.
 - S100 CIM supports online output to ISP0/ISP1 (RAW) and PYM0/PYM1 (YUV), and also supports offline output to DDR.
 - The maximum input width for IPI0 of CIM0 is 5696; all other IPIs in CIM0 and all IPIs in other CIMs support a maximum input width of 4096.
 
@@ -81,7 +81,7 @@ CIM (Camera Interface Manager) is a dedicated hardware block for receiving MIPI-
 <DocScope products="RDK-S600">
 
 - The S600 has six CIM modules: CIM0 to CIM5.
-- A single CIM supports a maximum input of 4V * 8M * 30fps and supports RAW8, RAW10, RAW12, RAW14, RAW16, RAW20, and YUV422-8Bit image formats.
+- A single CIM supports a maximum input of 4V * 8M * 30 fps and supports RAW8, RAW10, RAW12, RAW14, RAW16, RAW20, and YUV422-8Bit image formats.
 - S600 CIM supports online output to ISP0/ISP1/ISP2/ISP3 (RAW) and PYM0/PYM1/PYM2/PYM3 (YUV), and also supports offline output to DDR.
 - S600 CIM0~2 support a maximum input width of 5696; the other CIMs support a maximum input width of 4096.
 
@@ -179,7 +179,7 @@ Hardware specifications:
 
 - Maximum resolution: 3840×2160
 - Minimum resolution: 96×96 (odd-numbered rows or columns are not supported)
-- Performance: 3840×2160 @ 60fps
+- Performance: 3840×2160 @ 60 fps
 - Operating mode: DDR → GDC → DDR
 - Input format: YUV420 semi-planar
 - Output format: YUV420 semi-planar
@@ -190,7 +190,7 @@ Hardware specifications:
 
 - Maximum resolution: 3840×2160
 - Minimum resolution: 96×96 (odd-numbered rows or columns are not supported)
-- Performance: 3840×2160 @ 60fps
+- Performance: 3840×2160 @ 60 fps
 - Operating mode: DDR → GDC → DDR
 - Input format: YUV420 semi-planar
 - Output format: YUV420 semi-planar
@@ -1234,12 +1234,12 @@ If slow synchronization is disabled or completed, LPWM must finish the current h
 This may result in fewer waveforms than expected per trigger cycle, causing the sensor frame rate to deviate from the target in exposure-synchronized mode.
 In such cases, **increase `offset` appropriately** to ensure PPS always falls in the low-level region and outputs the expected waveform.
 
-```
+```text
 Period = 1000000 / fps
 Offset = 1000000 - Period * fps + 1
 ```
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 Recommended Configurations
 | Usage Scenario       | trigger_source       | trigger_mode | duty_time | offset | period        |
@@ -1262,14 +1262,14 @@ In actual use, ensure PPS stably falls in the **low-level region** by appropriat
 
 ### Data Flow and Performance Metrics
 
-After RDK-S100 connects to cameras, the data flows through subsequent processing modules as shown below:
+After RDK S100 connects to cameras, the data flows through subsequent processing modules as shown below:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/47ab7cc928ceb5b8e03de23bb95d057b.png" alt="Data Flow and Performance Metrics diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 - **MIPI RX**: 3 CDPHY lanes, each supporting either DPHY up to 4.5 Gbps/lane × 4 lanes or CPHY up to 3.5 Gbps/trio × 3 trios. Each lane supports 4 virtual channels (VCs), theoretically allowing up to 12 camera inputs.
 
 :::info
-RDK-S100 software is expected to support up to 6 cameras: RX4 can connect up to 4 cameras via SerDes, while RX0 and RX1 each connect to 1 camera. For non-standard configurations, please consult an FAE for confirmation. 
+RDK S100 software is expected to support up to 6 cameras: RX4 can connect up to 4 cameras via SerDes, while RX0 and RX1 each connect to 1 camera. For non-standard configurations, please consult an FAE for confirmation. 
 :::
 
 :::tip
@@ -1323,7 +1323,7 @@ Validated maximum input configurations include:
 
 ### Module Description
 
-The RDK-S100 HBN Camera consists of three components: Camera Sensor, Deserializer, and Serializer. The Serializer encapsulates the MIPI TX functionality.  
+The RDK S100 HBN Camera consists of three components: Camera Sensor, Deserializer, and Serializer. The Serializer encapsulates the MIPI TX functionality.  
 Each component provides `attach` and `detach` interfaces and supports binding/unbinding with VIN. For example, binding a camera to VIN determines which MIPI RX and I2C controller on the SoC the camera uses, followed by sensor initialization.
 
 ### API Reference
@@ -4248,7 +4248,7 @@ sunrise@ubuntu:/app/multimedia_demo/camsys_demo/sample_2v_219_stitch_codec$ ./sa
 
 The generated `cim-isp-pym-stitch.h264` file playback is shown below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/sth_codec_2025-06-24_20-37-19.png" alt="2v imx219 + MIPI + CIM + ISP + PYM + STITCH sti... diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/sth_codec_2025-06-24_20-37-19.png" alt="2v imx219 + MIPI + CIM + ISP + PYM + STITCH sti... diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 
 STITCH configuration parameters:

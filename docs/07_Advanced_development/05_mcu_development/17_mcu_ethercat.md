@@ -55,7 +55,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 3. 目录结构
 
-```
+```text
 McalCdd/EtherCAT/
 ├── SConscript                  # 顶层构建脚本
 ├── README.md                   # 原始说明
@@ -167,7 +167,7 @@ static ecx_contextt ctx;
 
 EtherCAT 从站遵循以下状态机（ESM）：
 
-```
+```text
   INIT (0x01)
      │
      ▼  I→P
@@ -540,7 +540,7 @@ boolean ecx_poperror(ecx_contextt *context, ec_errort *Ec);
 
 ### 7.1 总体流程
 
-```
+```text
 EtherCAT_Sample_Start(cycle_time_us)
        │
        ├─ xTaskCreate("ECAT_RT", ecatthread, ...)      ← 最高优先级
@@ -700,21 +700,21 @@ int Ec_SlaveOP(uint16 slave, uint16 index, uint8 subindex, uint8 value, uint16 a
 
 ### `Ec_Sample_Test`
 
-```
+```text
 Ec_Sample_Test [ifname] [cyc_time_us]
 ```
 
 启动 EtherCAT 示例（`ifname` 参数已废弃，`cyc_time_us=0` 使用默认 1ms 周期）。
 
 示例：
-```
+```text
 Ec_Sample_Test "" 2000    # 2ms 周期运行
 Ec_Sample_Test "" 0       # 默认 1ms 周期
 ```
 
 ### `Ec_SlaveInfo`
 
-```
+```text
 Ec_SlaveInfo [-sdo] [-map]
 ```
 
@@ -724,7 +724,7 @@ Ec_SlaveInfo [-sdo] [-map]
 
 ### `Ec_SlaveOP`
 
-```
+```text
 Ec_SlaveOP <slave> <index> <subindex> <value> <action>
 ```
 
@@ -962,7 +962,7 @@ if (wkc > 0)
 
 **命令格式**：
 
-```
+```text
 Ec_SlaveInfo -sdo
 Ec_SlaveInfo -map
 Ec_SlaveInfo -sdo -map
@@ -982,25 +982,25 @@ Ec_SlaveInfo -sdo -map
 
 1. 只看从站基础信息和 PDO 映射（速度较快，约 2～5 秒）：
 
-   ```
+   ```text
    Ec_SlaveInfo -map
    ```
 
 2. 只看对象字典（耗时较长，依从站对象数量约 10～60 秒）：
 
-   ```
+   ```text
    Ec_SlaveInfo -sdo
    ```
 
 3. 完整查询（同时包含 PDO 映射和对象字典）：
 
-   ```
+   ```text
    Ec_SlaveInfo -sdo -map
    ```
 
 **预期日志输出**（以 `-map` 为例）：
 
-```
+```text
 D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 [0115.275739 0]INFO: intmbxpool mbxp: mutex:
 [0115.276190 0]INFO: ec_config_init
@@ -1054,7 +1054,7 @@ D-Robotics:/$ [0115.275660 0]INFO: Starting EtherCAT SDO write operation
 
 **用法错误提示**（不带任何参数时）：
 
-```
+```text
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveInfo <-sdo> <-map>
@@ -1073,7 +1073,7 @@ Usage:
 
 **命令格式**：
 
-```
+```text
 Ec_SlaveOP upload <slave> <index> <subindex>
 ```
 
@@ -1088,15 +1088,15 @@ Ec_SlaveOP upload <slave> <index> <subindex>
 
 **操作步骤**：
 
-读取第 1 台从站（`slave=0`）的 led8的 value（`0x7010:08`）：
+读取第 1 台从站（`slave=0`）的 led8 的 value（`0x7010:08`）：
 
-```
+```text
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
 **预期日志输出**：
 
-```
+```text
 D-Robotics:/$ Ec_SlaveOP upload 0 0x7010 8
 
 D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
@@ -1140,7 +1140,7 @@ D-Robotics:/$ [0238.504638 0]INFO: Starting EtherCAT SDO write operation
 
 **用法错误提示**（参数不正确时）：
 
-```
+```text
 Input error, please check the entered characters!
 Usage:
   Ec_SlaveCtl <download/upload> <slave> <index> <subindex> <value>
@@ -1161,7 +1161,7 @@ Usage:
 
 **命令格式**：
 
-```
+```text
 Ec_SlaveOP download <slave> <index> <subindex> <value>
 ```
 
@@ -1179,19 +1179,19 @@ Ec_SlaveOP download <slave> <index> <subindex> <value>
 
 **示例 1**：向第 1 台从站写入输出控制字（`0x7010:0x08`），设置为 `1`：
 
-```
+```text
 Ec_SlaveOP download 0 0x7010 8 1
 ```
 
 **验证步骤**：写入后立即回读确认：
 
-```
+```text
 Ec_SlaveOP upload 0 0x7010 8
 ```
 
 **预期日志输出**（写入流程）：
 
-```
+```text
 D-Robotics:/$ Ec_SlaveOP download 0 0x7010 8 1
 
 D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
@@ -1249,7 +1249,7 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 
 **预期日志输出**（回读验证）：
 
-```
+```text
 [0338.976953 0]INFO:     Inputs  startbit 216031242
 [0338.977023 0]INFO:  =Slave 1, MBXSTATUS MAPPING
 [0338.978932 0]INFO: IOmapSize 9
@@ -1286,7 +1286,7 @@ D-Robotics:/$ [0317.724882 0]INFO: Starting EtherCAT SDO write operation
 
 **命令格式**：
 
-```
+```text
 Ec_Sample_Test <ifname> <cyc_time_us>
 ```
 
@@ -1299,7 +1299,7 @@ Ec_Sample_Test <ifname> <cyc_time_us>
 
 使用默认 1ms 周期启动：
 
-```
+```text
 Ec_Sample_Test "" 0
 ```
 
@@ -1312,7 +1312,7 @@ Ec_Sample_Test "" 0
 
 **预期日志输出（完整流程）**：
 
-```
+```text
 D-Robotics:/$ Ec_Sample_Test
 [065.290630 0]INFO: SOEM (Simple Open EtherCAT Master) ec_sample
 [065.290708 0]INFO: Starting EtherCAT sample with cycle time: 1000000 us

@@ -10,9 +10,9 @@ import TabItem from '@theme/TabItem';
 import DocScope from '@site/src/components/DocScope';
 ```
 
-S100(S600)芯片共有4(8)路 uart，即 uart0-uart3(uart0~uart7)。其中 uart0作为调试控制台使用，默认不开启 DMA，且需要通过控制 Bootstrip pin 决定波特率为115200或921600;
+S100(S600)芯片共有 4(8)路 uart，即 uart0-uart3(uart0~uart7)。其中 uart0 作为调试控制台使用，默认不开启 DMA，且需要通过控制 Bootstrip pin 决定波特率为 115200 或 921600;
 
-其他几路 uart 用作数据传输功能，设备树中默认开启 DMA，支持用户通过软件配置为各种波特率，常用波特率为921600。uart0和1支持硬件流控功能，其他几路 uart 不支持该功能。
+其他几路 uart 用作数据传输功能，设备树中默认开启 DMA，支持用户通过软件配置为各种波特率，常用波特率为 921600。uart0 和 1 支持硬件流控功能，其他几路 uart 不支持该功能。
 
 
 ## UART 使用说明
@@ -207,7 +207,7 @@ ls /dev/ttyS*
 </DocScope>
 <DocScope products="RDK S600">
 
-RDK S600是将 uart4初始化为/dev/ttyS1，uart4并没有引出物理引脚，且内部不支持软件环回，无法进行串口读写测试。
+RDK S600 是将 uart4 初始化为/dev/ttyS1，uart4 并没有引出物理引脚，且内部不支持软件环回，无法进行串口读写测试。
 
 </DocScope>
 
@@ -215,13 +215,13 @@ RDK S600是将 uart4初始化为/dev/ttyS1，uart4并没有引出物理引脚，
 
 <DocScope products="RDK S100">
 
-- RDK S100硬件设计上40PIN GPIO 使用了 TI 的 TXS 系列的电平转换芯片将1.8V IO 转成3.3V IO，为了信号的质量和可靠性，通信对端尽量不要使用电平转换芯片对其再次进行转换，若使用多级请关注实际硬件信号质量。
+- RDK S100 硬件设计上 40PIN GPIO 使用了 TI 的 TXS 系列的电平转换芯片将 1.8V IO 转成 3.3V IO，为了信号的质量和可靠性，通信对端尽量不要使用电平转换芯片对其再次进行转换，若使用多级请关注实际硬件信号质量。
 - **uart0 作为 console，不能使能 DMA。**
 
 </DocScope>
 <DocScope products="RDK S600">
 
-- RDK S600硬件设计上只将 uart6和 uart7通过拓展引脚排引出，且使用了 TI 的 TXB 系列的电平转换芯片将1.8V IO 转成3.3V IO。**RDK S600 V0P1 开发板由于硬件限制，uart6和 uart7无法使用**。
+- RDK S600 硬件设计上只将 uart6 和 uart7 通过拓展引脚排引出，且使用了 TI 的 TXB 系列的电平转换芯片将 1.8V IO 转成 3.3V IO。**RDK S600 V0P1 开发板由于硬件限制，uart6 和 uart7 无法使用**。
 - **uart0 作为 console，不能使能 DMA。**
 
 </DocScope>

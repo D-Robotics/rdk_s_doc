@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 <DocScope products="RDK-S100">
-本示例展示了如何基于 `hbm_runtime` 在 BPU 上运行 Ultralytics YOLO11 姿态估计模型，实现人体关键点检测与可视化。支持模型预处理、推理执行与后处理（含关键点解码、边界框绘制、关键点标注），本示例代码位于`/app/pydev_demo/04_pose_sample/01_ultralytics_yolo11_pose/`目录下。
+本示例展示了如何基于 `hbm_runtime` 在 BPU 上运行 Ultralytics YOLO11 姿态估计模型，实现人体关键点检测与可视化。支持模型预处理、推理执行与后处理（含关键点解码、边界框绘制、关键点标注），本示例代码位于 `/app/pydev_demo/04_pose_sample/01_ultralytics_yolo11_pose/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
@@ -87,7 +87,7 @@ import DocScope from '@site/src/components/DocScope';
 
 
 ## 环境依赖
-本样例无特殊环境需求，只需确保安装了`pydev`中的环境依赖即可。
+本样例无特殊环境需求，只需确保安装了 `pydev` 中的环境依赖即可。
 
 <DocScope products="RDK-S100">
 ```bash

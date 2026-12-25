@@ -37,7 +37,7 @@ sudo nmcli device wifi list # 列出找到的 Wi-Fi
 sudo wifi_connect "SSID" "PASSWD" # 连接指定 Wi-Fi
 ```
 
-上述命令成功后，会出现`successfully xxx`，使用`ifconfig`便可获得板卡 Wi-Fi 的 IP 地址。
+上述命令成功后，会出现 `successfully xxx`，使用 `ifconfig` 便可获得板卡 Wi-Fi 的 IP 地址。
 
 </TabItem>
 </Tabs>
@@ -55,7 +55,7 @@ sudo wifi_connect "SSID" "PASSWD" # 连接指定 Wi-Fi
 
 使用 systemctl 命令可以查看 SSH 服务当前的运行状态，命令如下：
 
-```
+```bash
 sudo systemctl status ssh
 ```
 
@@ -82,7 +82,7 @@ SSH 的使用请查看 [远程登录 - SSH 登录](../remote_login#ssh)。
 
 ### 字符终端自动登录
 
-修改 `serial-getty@ttyS0.service` 文件可以设置免密登陆，操作如下：
+修改 `serial-getty@ttyS0.service` 文件可以设置免密登录，操作如下：
 
 1. 打开 `serial-getty@ttyS0.service`。
 
@@ -96,7 +96,7 @@ sudo vim /usr/lib/systemd/system/serial-getty@ttyS0.service
 
 2.  将 `ExecStart=-/sbin/agetty` 所在行修改为:
 
-```
+```text
 ExecStart=-/sbin/agetty -a root --keep-baud 921600,115200,38400,9600 %I $TERM
 ```
 
@@ -147,25 +147,25 @@ sudo reboot
 
 ## 设置中文输入法
 
-安装好中文环境之后，默认支持系统自带的输入法，按下 `Super（Windows 键）` + `Space `组合键，即可在不同的输入法之间进行切换。
+安装好中文环境之后，默认支持系统自带的输入法，按下 `Super（Windows 键）` + `Space ` 组合键，即可在不同的输入法之间进行切换。
 
 ## 设置 RDK Studio
 
 RDK Studio 是面向机器人开发的 AI 原生桌面工作台。它把 Moss 对话、项目工作区、设备连接、远程开发、烧录、本地模型和板端 Agent 放在同一个原生窗口里。
 
-RDK Studio 的使用方法请参考 [RDK Studio用户手册](https://developer.d-robotics.cc/rdk_studio_doc/category/1-product-intro)。
+RDK Studio 的使用方法请参考 [RDK Studio 用户手册](https://developer.d-robotics.cc/rdk_studio_doc/category/1-product-intro)。
 
 ## NoMachine 配置
 
-`NoMachine`当前不支持`apt`下载，需要到官网获取`deb`包。
+`NoMachine` 当前不支持 `apt` 下载，需要到官网获取 `deb` 包。
 
 NoMachine 下载官方网址： [NoMachine Download](https://downloads.nomachine.com/download/?id=30&platform=linux&distro=arm)
 
 **下载安装包**
 
-进入官网后找到适合`RDK S600`的`ARM64`版本的安装包，点击`Download`
+进入官网后找到适合 `RDK S600` 的 `ARM64` 版本的安装包，点击 `Download`
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine 配置示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine 配置示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 **安装**
 
@@ -182,23 +182,23 @@ dpkg -i nomachine_*_arm64.deb
     sudo systemctl start nxserver
     ```
 
-2. 设置`NoMachine`为开机启动：
+2. 设置 `NoMachine` 为开机启动：
 
     ```shell
     sudo systemctl enable nxserver
     ```
 
-3. 设置`EGL Capture` 为`yes`，这是`NoMachine`提供的一个屏幕捕获功能，主要用于改善在特定显示服务器环境下的远程桌面体验：
+3. 设置 `EGL Capture` 为 `yes`，这是 `NoMachine` 提供的一个屏幕捕获功能，主要用于改善在特定显示服务器环境下的远程桌面体验：
 
     ```shell
     sudo /etc/NX/nxserver --eglcapture yes
     ```
-    该命令重启后生效，可使用以下命令二次确认，当出现`EGL Capture has been enabled`则表示该功能已写入配置文件。
+    该命令重启后生效，可使用以下命令二次确认，当出现 `EGL Capture has been enabled` 则表示该功能已写入配置文件。
     ```shell
     if [ -f "/usr/lib/systemd/user/org.gnome.Shell@wayland.service" ] && grep -q "nxpreload.sh" "/usr/lib/systemd/user/org.gnome.Shell@wayland.service" && [ -f "/usr/share/applications/org.gnome.Shell.desktop" ] && grep -q "nxpreload.sh" "/usr/share/applications/org.gnome.Shell.desktop" && [ -f "/usr/NX/etc/node.cfg" ] && grep -q "EnableEGLCapture 1" "/usr/NX/etc/node.cfg"; then echo "EGL Capture has been enabled"; else echo "Not enabled"; fi
     ```
 
-4. 重启`NoMachine`服务:
+4. 重启 `NoMachine` 服务:
 
     ```shell
     sudo systemctl restart nxserver
@@ -206,9 +206,9 @@ dpkg -i nomachine_*_arm64.deb
 
 **重启 S600**
 
-由于`NXServer`的配置问题，完成上述操作后直接连接会黑屏，需要重启后使用。
+由于 `NXServer` 的配置问题，完成上述操作后直接连接会黑屏，需要重启后使用。
 
-`NoMachine`的使用请查看 [远程登录 - NoMachine登录](../remote_login#nomachine-登录)。
+`NoMachine` 的使用请查看 [远程登录 - NoMachine 登录](../remote_login#nomachine-登录)。
 
 ## 用户管理
 
@@ -228,8 +228,8 @@ sudo passwd usertest
 ```
 
 最后将更新桌面服务自动登录的用户名称:
-  - gdm：RDK S100默认桌面服务，将`/etc/gdm3/custom.conf`文件中的`AutomaticLogin = sunrise`改为`AutomaticLogin = usertest`
-  - lighttdm：将`/etc/lightdm/lightdm.conf.d/22-hobot-autologin.conf`文件中的 `autologin-user=sunrise` 改为`autologin-user=usertest`，
+  - gdm：RDK S100 默认桌面服务，将 `/etc/gdm3/custom.conf` 文件中的 `AutomaticLogin = sunrise` 改为 `AutomaticLogin = usertest`
+  - lighttdm：将 `/etc/lightdm/lightdm.conf.d/22-hobot-autologin.conf` 文件中的 `autologin-user=sunrise` 改为 `autologin-user=usertest`，
 
 **增加新用户**
 

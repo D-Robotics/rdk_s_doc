@@ -2,7 +2,7 @@
 sidebar_position: 15
 ---
 
-# 视频解码及YOLOv5x 推理
+# 视频解码及 YOLOv5x 推理 {#视频解码及yolov5x-推理}
 
 ```mdx-code-block
 import DocScope from '@site/src/components/DocScope';
@@ -124,7 +124,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 ## 快速运行
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./decode_yolov5x_display
@@ -158,7 +158,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 - 退出运行
 
-    在命令行输入`Ctrl+C`
+    在命令行输入 `Ctrl+C`
 
 - 查看结果
 

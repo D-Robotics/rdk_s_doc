@@ -33,9 +33,9 @@ The figure above shows the SPI software architecture. From bottom to top, it can
 
 -   Hardware IP Layer: This is the SPI hardware layer.
 -   Kernel Layer: This can be further divided into 3 sub-layers.
-    -   spi driver layer: Primarily implements operations on the SPI hardware IP and also implements the interfaces defined by the spi framework.
-    -   spi framework layer: Can be understood as the adaptation layer for the spi driver. It defines a set of interfaces that the driver layer needs to implement for the lower layer and provides generic interfaces to the upper layer, hiding hardware details.
-    -   spi char device layer: Provides nodes for user space, facilitating data exchange between user space and kernel space. Currently, the kernel's built-in spidev character device is used.
+    -   SPI driver layer: Primarily implements operations on the SPI hardware IP and also implements the interfaces defined by the SPI framework.
+    -   SPI framework layer: Can be understood as the adaptation layer for the SPI driver. It defines a set of interfaces that the driver layer needs to implement for the lower layer and provides generic interfaces to the upper layer, hiding hardware details.
+    -   SPI char device layer: Provides nodes for user space, facilitating data exchange between user space and kernel space. Currently, the kernel's built-in spidev character device is used.
 -   App Layer: Consists of various application programs that achieve data exchange with kernel space by calling the character device driver.
 
 ## Code Paths
@@ -319,7 +319,7 @@ spi0: spi@39800000 {
 
 Additionally, locate `peri_spi0` in `source/hobot-drivers/kernel-dts/drobot-xxx-pinctrl.dtsi` and remove the cs1-related pins from pinmux and pinconf (to avoid conflicts with the GPIO configuration):
 
-```
+```text
 peri_spi0: peri_spi0_func {
 	pinmux {
 		function = "peri_spi0";

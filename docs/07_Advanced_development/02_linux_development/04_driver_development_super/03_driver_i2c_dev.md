@@ -13,10 +13,10 @@ import DocScope from '@site/src/components/DocScope';
 ## 前言
 
 <DocScope products="RDK S100">
-S100芯片提供了标准的 I2C 总线，I2C 总线控制器通过串行数据线（SDA）和串行时钟（SCL）线在连接到总线的器件间传递信息。每个器件都有一个唯一的地址（无论是微控制器——MCU、LCD 控制器、存储器或键盘接口），而且都可以作为一个发送器和一个接收器（由器件的功能决定）。
+S100 芯片提供了标准的 I2C 总线，I2C 总线控制器通过串行数据线（SDA）和串行时钟（SCL）线在连接到总线的器件间传递信息。每个器件都有一个唯一的地址（无论是微控制器——MCU、LCD 控制器、存储器或键盘接口），而且都可以作为一个发送器和一个接收器（由器件的功能决定）。
 </DocScope>
 <DocScope products="RDK S600">
-S600芯片提供了标准的 I2C 总线，I2C 总线控制器通过串行数据线（SDA）和串行时钟（SCL）线在连接到总线的器件间传递信息。每个器件都有一个唯一的地址（无论是微控制器——MCU、LCD 控制器、存储器或键盘接口），而且都可以作为一个发送器和一个接收器（由器件的功能决定）。
+S600 芯片提供了标准的 I2C 总线，I2C 总线控制器通过串行数据线（SDA）和串行时钟（SCL）线在连接到总线的器件间传递信息。每个器件都有一个唯一的地址（无论是微控制器——MCU、LCD 控制器、存储器或键盘接口），而且都可以作为一个发送器和一个接收器（由器件的功能决定）。
 </DocScope>
 
 I2C 控制器支持以下功能：
@@ -27,7 +27,7 @@ I2C 控制器支持以下功能：
     - fast mode plus(400~1000Kb/s)
     - high-speed mode(1000Kb/s-3.4Mb/s)
 - 支持主从模式配置
-- 支持7位和10位寻址模式
+- 支持 7 位和 10 位寻址模式
 
 ## 驱动代码
 
@@ -119,7 +119,7 @@ S600 I2C 驱动在 Kernel Space 下提供了可以设置 I2C 传输频率的接�
 </DocScope>
 #### I2C 速度配置
 
-默认的 I2C 速率为400K，支持100k/400k/1M/3.4M 四种速率，可通过修改 dts 中相应 i2c 节点的 clock-frequency 完成速率修改。对应到代码中有关实际速率选择代码如下：
+默认的 I2C 速率为 400K，支持100k/400k/1M/3.4M 四种速率，可通过修改 dts 中相应 i2c 节点的 clock-frequency 完成速率修改。对应到代码中有关实际速率选择代码如下：
 
 ``` {.text}
 kernel/drivers/i2c/busses/i2c-designware-common.c
@@ -193,7 +193,7 @@ int i2c_dw_validate_speed(struct dw_i2c_dev *dev)
 
 **寄存器信息获取**
 
-查看 I2C 寄存器信息，以 i2c-0为例
+查看 I2C 寄存器信息，以 i2c-0 为例
 
 <DocScope products="RDK S100">
 
@@ -265,7 +265,7 @@ echo 0 > /sys/kernel/debug/dw_i2c0/reldump_en
 **fifodump_en 接口**
 
 fifodump 使能接口，可以 dump 最近多次 I2C 读写数据，每个通道单独配置，仅支持 master
-7位地址模式。
+7 位地址模式。
 
 ``` {.text}
 # enable
@@ -360,15 +360,15 @@ whitelist: 01 02
 
 1.  通过 echo 命令可设置白名单，cat 命令可打印白名单。
 2.  白名单支持 reldump 以及 fifodump 的地址过滤。
-3.  默认为16进制，输入异常数据或者超过128的地址会报错；写入0会关闭白名单。
+3.  默认为 16 进制，输入异常数据或者超过 128 的地址会报错；写入 0 会关闭白名单。
 
 ### i2c-tools
 
 <DocScope products="RDK S100">
-i2c-tools 是一套开源工具，该工具已经被交叉编译并包含在 S100系统软件的 rootfs 中，客户可以直接使用：
+i2c-tools 是一套开源工具，该工具已经被交叉编译并包含在 S100 系统软件的 rootfs 中，客户可以直接使用：
 </DocScope>
 <DocScope products="RDK S600">
-i2c-tools 是一套开源工具，该工具已经被交叉编译并包含在 S600系统软件的 rootfs 中，客户可以直接使用：
+i2c-tools 是一套开源工具，该工具已经被交叉编译并包含在 S600 系统软件的 rootfs 中，客户可以直接使用：
 </DocScope>
 
 -   i2cdetect --- 用来列举 I2C bus 及该 bus 上的所有设备

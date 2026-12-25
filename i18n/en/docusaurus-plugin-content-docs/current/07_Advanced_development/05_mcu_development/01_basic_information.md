@@ -25,11 +25,11 @@ This section provides an overview of the MCU system, aimed at helping readers qu
 
 <DocScope products="RDK S100">
 MCU0 is the starting point for booting the board and is of utmost importance. MCU0 is responsible for booting Acore, MCU1, and power management. The Linux operating system running on Acore is a critical platform for customer development, while the FreeRTOS operating system running on MCU1 ensures real-time task execution.
-MCU1 is implemented using Linux's remoteproc framework. Through Acore's sysfs, notifications are sent to MCU0 to control the startup and shutdown of MCU1. Additionally, during the sleep mode of the RDK-S100, Acore notifies MCU0 to operate MCU1, enabling low-power sleep functionality.
+MCU1 is implemented using Linux's remoteproc framework. Through Acore's sysfs, notifications are sent to MCU0 to control the startup and shutdown of MCU1. Additionally, during the sleep mode of the RDK S100, Acore notifies MCU0 to operate MCU1, enabling low-power sleep functionality.
 </DocScope>
 <DocScope products="RDK S600">
 MCU0 is the starting point for booting the board and is of utmost importance. MCU0 is responsible for booting Acore, MCU1, and power management. The Linux operating system running on Acore is a critical platform for customer development, while the FreeRTOS operating system running on MCU1 ensures real-time task execution.
-MCU1 is implemented using Linux's remoteproc framework. Through Acore's sysfs, notifications are sent to MCU0 to control the startup and shutdown of MCU1. Additionally, during the sleep mode of the RDK-S600, Acore notifies MCU0 to operate MCU1, enabling low-power sleep functionality.
+MCU1 is implemented using Linux's remoteproc framework. Through Acore's sysfs, notifications are sent to MCU0 to control the startup and shutdown of MCU1. Additionally, during the sleep mode of the RDK S600, Acore notifies MCU0 to operate MCU1, enabling low-power sleep functionality.
 </DocScope>
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_frame-en.jpg" alt="MCU Software Framework" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -123,7 +123,7 @@ python build_freertos.py lite matrix B s600 gcc mcu1 release
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/build_success.png" alt="Build Success" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 <DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/build_success.jpg" alt="Build Success" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/build_success.jpg" alt="Build Success" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 ### Compilation Output Directory
@@ -262,11 +262,11 @@ The entire MCU system includes modules such as ICU, RTC, IPC, port, and CAN. How
 |----------|---------------------|
 | ppslcu   | MCU0                |
 | port     | MCU0                |
-| uart     | MCU0/MCU1           |
+| UART     | MCU0/MCU1           |
 | log      | MCU0/MCU1           |
 | shell_init | MCU0/MCU1          |
 | mDma     | MCU0/MCU1           |
-| I2c      | MCU0: i2c6, i2c7 / MCU1: i2c8, i2c9 |
+| I2C      | MCU0: i2c6, i2c7 / MCU1: i2c8, i2c9 |
 | tca9539  | MCU0                |
 | ICU      | MCU0                |
 | GPT      | MCU0                |
@@ -287,11 +287,11 @@ The entire MCU system includes modules such as ICU, RTC, IPC, port, and CAN. How
 |----------|---------------------|
 | ppslcu   | MCU0                |
 | port     | MCU0                |
-| uart     | MCU0/MCU1           |
+| UART     | MCU0/MCU1           |
 | log      | MCU0/MCU1           |
 | shell_init | MCU0/MCU1          |
 | mDma     | MCU0/MCU1           |
-| I2c      | MCU0/MCU1           |
+| I2C      | MCU0/MCU1           |
 | tca9539  | MCU0                |
 | ICU      | MCU0                |
 | GPT      | MCU0                |
@@ -345,28 +345,28 @@ The MCU currently supports viewing system status (alive), system uptime (taskcou
 
 6. Retrieving MCU cpuloads, as shown:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/cpuload.jpg" alt="CPU Load" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/cpuload.jpg" alt="CPU Load" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ## MCU Serial Port Usage
 
 <DocScope products="RDK S100">
-If the RDK-S100 has the following connection method, the MCU serial port and the Acore serial port share one serial port. Check: Device Manager -> Ports -> MCU-COM -> Baud rate 921600.
+If the RDK S100 has the following connection method, the MCU serial port and the Acore serial port share one serial port. Check: Device Manager -> Ports -> MCU-COM -> Baud rate 921600.
 </DocScope>
 <DocScope products="RDK S600">
-If the RDK-S600 has the following connection method, the MCU serial port and the Acore serial port share one serial port. Check: Device Manager -> Ports -> MCU-COM -> Baud rate 921600.
+If the RDK S600 has the following connection method, the MCU serial port and the Acore serial port share one serial port. Check: Device Manager -> Ports -> MCU-COM -> Baud rate 921600.
 </DocScope>
 
 <DocScope products="RDK S100">
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_COM1.jpg" alt="MCU Serial COM1" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 <DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/S600_SerialCOM.jpg" alt="S600 Serial Connection" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/S600_SerialCOM.jpg" alt="S600 Serial Connection" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 ## MCU0 Flashing Process
 ### Manual Flashing
 #### Non-Empty Board Flashing
-1. Power on the board, press and hold Enter on the Acore serial port to enter uboot (must keep pressing).
+1. Power on the board, press and hold Enter on the Acore serial port to enter U-Boot (must keep pressing).
 ```c
 fastboot 0
 ```
@@ -380,7 +380,7 @@ fastboot flash MCU_b "xxx/MCU_S100_SIP_V2.0.img"
 ```
 
 #### Empty Board Flashing
-**For empty board flashing, use the Xburn tool to flash a specific area and specify `miniboot_flash`.**
+**For empty board flashing, use the XBurn tool to flash a specific area and specify `miniboot_flash`.**
 
 <DocScope products="RDK S100">
 
@@ -400,7 +400,7 @@ For information on using the XBurn tool to flash specific regions, refer to the 
 Under normal circumstances, after the system enters an Undefined/Abort exception, it proceeds through exception handling and context-saving logic. On RDK S100, MCU1 cannot be hardware power-cycled independently, so the MCU1 remoteproc stop/start flow and the synchronous Undefined/Abort exception handling flow should be understood separately.
 </DocScope>
 <DocScope products="RDK S600">
-Under normal circumstances, when the system encounters an undefined/abort exception, it eventually enters an infinite loop. Only by re-executing the power-on/power-off process can it return to normal operation. Since the RDK-S600 cannot power on/off MCU1 independently, system process modifications are required to achieve the desired outcome.
+Under normal circumstances, when the system encounters an undefined/abort exception, it eventually enters an infinite loop. Only by re-executing the power-on/power-off process can it return to normal operation. Since the RDK S600 cannot power on/off MCU1 independently, system process modifications are required to achieve the desired outcome.
 </DocScope>
 
 <DocScope products="RDK S100">

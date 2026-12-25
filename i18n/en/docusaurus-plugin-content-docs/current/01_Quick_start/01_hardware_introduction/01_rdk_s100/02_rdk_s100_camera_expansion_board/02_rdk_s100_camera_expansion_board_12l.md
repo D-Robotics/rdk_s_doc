@@ -85,7 +85,7 @@ To avoid malfunction or damage to this expansion board, strictly observe the fol
 #### Camera Expansion Board Assembly Guide
 
 <video controls width="100%" preload="metadata">
-  <source src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/camera_expansion_board_assembly_guide_12l.mp4" type="video/mp4" />
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/camera_expansion_board_assembly_guide_12l.mp4" type="video/mp4" />
   Your browser does not support the video tag.
 </video>
 

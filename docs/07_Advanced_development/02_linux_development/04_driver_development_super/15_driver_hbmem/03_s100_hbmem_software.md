@@ -107,8 +107,8 @@ import DocScope from '@site/src/components/DocScope';
 | HB_MEM_USAGE_HW_PCIE                      | 表明该内存用于 PCIe 相关模块，不影响内存分配，用于 debug 信息                                                                   |
 | HB_MEM_USAGE_HW_YNR                       | 表明该内存用于 YNR 相关模块，不影响内存分配，用于 debug 信息                                                                    |
 | HB_MEM_USAGE_HW_MASK                      | 用于获取硬件相关属性的掩码，该掩码下的属性互斥，从上到下优先级依次降低，当指定多个属性或指定为非上述值时，默认指定成"other"  |
-| HB_MEM_USAGE_MAP_INITIALIZED              | 需要初始化该内存，内存分配后被初始化为0，当未指定 MAP_INITIALIZED 和 MAP_UNINITIALIZED 时， DMA heap 会被默认初始化，RESERVED heap 不会被初始化，该属性和 HB_MEM_USAGE_MAP_UNINITIALIZED 互斥，且优先级较高 |
-| HB_MEM_USAGE_MAP_UNINITIALIZED            | 不需要初始化该内存，内存分配后不被初始化为0，该属性和 HB_MEM_USAGE_MAP_INITIALIZED 互斥，且优先级较低                           |
+| HB_MEM_USAGE_MAP_INITIALIZED              | 需要初始化该内存，内存分配后被初始化为 0，当未指定 MAP_INITIALIZED 和 MAP_UNINITIALIZED 时， DMA heap 会被默认初始化，RESERVED heap 不会被初始化，该属性和 HB_MEM_USAGE_MAP_UNINITIALIZED 互斥，且优先级较高 |
+| HB_MEM_USAGE_MAP_UNINITIALIZED            | 不需要初始化该内存，内存分配后不被初始化为 0，该属性和 HB_MEM_USAGE_MAP_INITIALIZED 互斥，且优先级较低                           |
 | HB_MEM_USAGE_CACHED                       | 表明该块 buffer 具有 cache 属性                                                                                                 |
 | HB_MEM_USAGE_GRAPHIC_CONTIGUOUS_BUF       | 指定 graph_buf 分配连续的物理内存                                                                                             |
 | HB_MEM_USAGE_MEM_POOL                     | 用于表明该 buffer 用于 memory pool，用户分配 buffer 时无需指定该参数，即使指定该参数，内部默认忽略                               |
@@ -117,8 +117,8 @@ import DocScope from '@site/src/components/DocScope';
 | HB_MEM_USAGE_PRIV_HEAP_DMA                | 指定从 DMA heap 分配内存                                                                                                      |
 | HB_MEM_USAGE_PRIV_HEAP_RESERVERD          | 指定从 Carveout heap 分配内存，原始定义（兼容客户已使用的枚举），不建议使用                                                    |
 | HB_MEM_USAGE_PRIV_HEAP_RESERVED           | 指定从 Carveout heap 分配内存，最新定义，建议使用                                                                              |
-| HB_MEM_USAGE_PRIV_HEAP_2_RESERVERD        | 指定从 Carveout heap2分配内存，是原始定义（兼容客户已使用的枚举），不建议使用                                                 |
-| HB_MEM_USAGE_PRIV_HEAP_2_RESERVED         | 指定从 Carveout heap2分配内存，最新定义，建议使用                                                                             |
+| HB_MEM_USAGE_PRIV_HEAP_2_RESERVERD        | 指定从 Carveout heap2 分配内存，是原始定义（兼容客户已使用的枚举），不建议使用                                                 |
+| HB_MEM_USAGE_PRIV_HEAP_2_RESERVED         | 指定从 Carveout heap2 分配内存，最新定义，建议使用                                                                             |
 | HB_MEM_USAGE_PRIV_MASK                    | 用于获取私有属性的掩码，该掩码下的属性互斥，从上到下优先级依次降低，当指定多个属性时，默认选用高优属性，当指定为非上述值时，默认从 DMA heap 分配 buffer |
 
 ## buffer 类型说明
@@ -160,6 +160,6 @@ hb_mem_err.h 中定义了 libhbmem 返回的错误码。
 ## 静态库和动态库说明
 
 libhbmem 编译输出一个静态库文件 libhbmem.a，和三个动态库文件 libhbmem.so.1.0.0，libhbmem.so.1，libhbmem.so。
-其中 libhbmem.so.1，libhbmem.so 为动态软链接；libhbmem.so.1.0.0为本体，数字后缀为版本号。
+其中 libhbmem.so.1，libhbmem.so 为动态软链接；libhbmem.so.1.0.0 为本体，数字后缀为版本号。
 默认开启 runtime 包编译，其中包含 libhbmem.so.1；
 默认开启 dev 包编译，其中包含 libhbmem.so.1.0.0，libhbmem.so.1，libhbmem.so。
