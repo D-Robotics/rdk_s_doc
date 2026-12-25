@@ -150,10 +150,16 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    cat /etc/apt/sources.list.d/sunrise.list
    ```
 
-   Correct configuration should look like:
-   ```
-   deb [signed-by=/usr/share/keyrings/sunrise.gpg] http://archive.d-robotics.cc/ubuntu-rdk-s100 jammy main #RDK S100
-   ```
+   A correct entry consists of "source type + signing option + repository address + Ubuntu codename + component + optional comment" in the following order (`<...>` are placeholders; this only illustrates the format — **do not copy directly**):
+
+   `deb [signed-by=/usr/share/keyrings/sunrise.gpg] <repository-address> <ubuntu-codename> <component> # <product-comment>`
+
+   To check whether a configuration is correct, use the following criteria:
+   - The repository domain should be `archive.d-robotics.cc` (legacy domains `archive.sunrisepi.tech` and `sunrise.horizon.cc` need to be replaced).
+   - The configured repository directory (for example `ubuntu-rdk-...`) should appear in the official repository directory at `http://archive.d-robotics.cc/`; a repository path not listed there is currently unavailable.
+   - The repository should contain a `dists/<ubuntu-codename>/` directory with a `Release` file, and the codename must match the board OS. Check it with `lsb_release -cs` (for example `jammy`, `noble`, `focal`).
+   - The component should be one of the component directories that actually exist under `dists/<ubuntu-codename>/` in that repository (for example `main`).
+   - The comment is optional and labels the product, for example `# RDK S100`.
 
 2. **Update hostname configuration**
 
@@ -165,12 +171,9 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
    ```
 
 3. **Switch from beta to release repository**
-   As of 2025-07-14, the RDK S100 release repository was not yet published.
+   The repository name and availability of the release repository are subject to the official release notes.
 
-   If you use the beta repository (with a `-beta` suffix), switch to the release repository:
-   ```bash
-   sudo sed -i 's/ubuntu-rdk-s100-beta/ubuntu-rdk-s100/g' /etc/apt/sources.list.d/sunrise.list
-   ```
+   If you are using a beta repository (with a `-beta` suffix), update the corresponding repository name in `/etc/apt/sources.list.d/sunrise.list` according to the official release notes to switch to the corresponding release repository. Do not copy a fixed repository name.
 
 4. **Update the GPG key**
    ```bash
