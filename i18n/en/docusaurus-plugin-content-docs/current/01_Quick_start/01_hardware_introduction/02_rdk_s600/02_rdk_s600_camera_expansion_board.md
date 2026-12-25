@@ -49,15 +49,6 @@ To avoid malfunction or damage to this expansion board, strictly observe the fol
 
 :::
 
-:::danger
-
-1. Install all components only when the development board is powered off and the DC plug is disconnected.
-2. During installation, ensure that **the development board and the daughter board remain parallel**, **the interface is evenly stressed to complete the engagement**, and the connection is tight to avoid damaging the connector.
-
-:::
-
-
-
 ## Product Specifications
 
 | **Name**       | **Parameters**                                                                                                   |
@@ -86,6 +77,20 @@ To avoid malfunction or damage to this expansion board, strictly observe the fol
 | J501      | GMSL Camera Interface #0 |
 | J601      | GMSL Camera Interface #1 |
 | D2000     | Power Indicator      |
+
+### Assembly Instructions
+
+:::danger
+
+1. Install all components only when the development board is powered off and the DC plug is disconnected.
+2. During installation, ensure that **the development board and the daughter board remain parallel**, **the interface is evenly stressed to complete the engagement**, and the connection is tight to avoid damaging the connector.
+
+:::
+
+<video controls width="100%" preload="metadata">
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/rdk_s600_camera_expansion_board_assembly_guide.mp4" type="video/mp4" />
+  Your browser does not support the video tag.
+</video>
 
 ## Interface Description
 
