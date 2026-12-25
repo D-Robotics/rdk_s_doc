@@ -521,6 +521,10 @@ gdc_handle_296805_chn0_1920x1080_stride_1920_frameid_91_ts_21973302504675.yuv
 
 `multi_pipe_vin_isp_ynr_pym_gdc_vpu` supports simultaneous input from multiple sensors and processes the video streams through multiple processing modules such as VIN, ISP, PYM, GDC, and CODEC.
 
+:::note Stereo modules must be connected as a whole
+Stereo modules (e.g., og05d1sstd, indexes 26/27 for the left and right eyes) share one GMSL link; both sensors must be configured with pipelines to mount successfully. Configuring only one eye reports `The module includes 2 sensors, but only 1 is running` and exits.
+:::
+
 Note:
 1. The `GDC` module depends on a bin file as its input. This example program searches for bin files in the `/app/multimedia_samples/vp_sensors/gdc_bin` directory, and the `GDC` module runs only when a suitable bin file is found.
 2. The minimum input width and height of the `CODEC` module are 256 and 128 respectively. Therefore, when the output resolution of the selected PYM channel is smaller than the minimum width and height of the `CODEC` module, the program exits directly.
@@ -680,6 +684,8 @@ The following files are saved at runtime:
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
+
+Stereo module example: use the og05d1sstd stereo module (indexes 26/27 for the left and right eyes) as the sensor inputs. Both eyes share the same deserializer link and both pipelines must be configured; execute `./multi_pipe_vin_isp_ynr_pym_gdc_vpu -c "sensor=26 link=0 mipi=4" -c "sensor=27 link=0 mipi=4"` (the `mipi` value follows the mipi host the cameras are connected to: 4 on S100, 0 on S600).
 
 <DocScope versions=">= 5.3.0">
 
@@ -1030,6 +1036,14 @@ The sample log is as follows:
 ```
 
 ## FAQ
+
+### Stereo Module Mounting Fails When Only One Eye Is Configured
+
+**Symptom**: The output reports `The module includes 2 sensors, but only 1 is running` and the program exits.
+
+**Cause**: The two sensors of a stereo module share one GMSL link, so both the left and right eyes must be configured simultaneously for mounting.
+
+**Solution**: Configure both eyes (e.g., indexes 26 and 27) with the same `link` and `mipi`.
 
 ### Multi-pipeline Startup Failure
 

@@ -141,6 +141,10 @@ After running the program, raw images named in the format `handle_34661_chn0_192
 
 ## get_multi_vin_data
 
+:::note Stereo modules must be connected as a whole
+Stereo modules (e.g., og05d1sstd, indexes 26/27 for the left and right eyes) share one GMSL link; both sensors must be configured with pipelines to mount successfully. Configuring only one eye reports `The module includes 2 sensors, but only 1 is running` and exits.
+:::
+
 ### Compilation
 
 Run the `make` command in the source code directory to compile:
@@ -197,6 +201,8 @@ Taking the imx219 sensor and the ar0820std 4K sensor as examples, execute `./get
 
 Taking the imx219 sensor and the ovx3cstd SerDes sensor connected to mipi host 2, link port 1 as examples, execute `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"`.
 
+Taking the og05d1sstd stereo module (indexes 26/27 for the left and right eyes) as an example, the left and right eyes share the same deserializer link and both pipelines must be configured. Execute `./get_multi_vin_data -c "sensor=26 link=0 mipi=4" -c "sensor=27 link=0 mipi=4"` (the `mipi` value follows the mipi host the cameras are connected to: 4 on S100, 0 on S600).
+
 :::caution Note
 - Non-SerDes sensors do not need to set link and mipi
 - The value set for `link` is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
@@ -238,6 +244,14 @@ Dump successful: handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_131737925
 After running the program, you will obtain a RAW image from the imx219 sensor named in the format `handle_34661_chn-1_1920x1080_stride_2400_frameid_1_ts_1317321489925.raw`, and a YUV image from the ar0820std sensor named in the format `handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv`.
 
 ## FAQ
+
+### Stereo Module Mounting Fails When Only One Eye Is Configured
+
+**Symptom**: The output reports `The module includes 2 sensors, but only 1 is running` and the program exits.
+
+**Cause**: The two sensors of a stereo module share one GMSL link, so both the left and right eyes must be configured simultaneously for mounting.
+
+**Solution**: Configure both eyes (e.g., indexes 26 and 27) with the same `link` and `mipi`.
 
 ### `No Camera Sensor found` Prompt
 

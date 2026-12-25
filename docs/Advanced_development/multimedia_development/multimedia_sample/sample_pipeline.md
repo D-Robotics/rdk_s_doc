@@ -549,6 +549,10 @@ gdc_handle_296805_chn0_1920x1080_stride_1920_frameid_91_ts_21973302504675.yuv
 
 `multi_pipe_vin_isp_ynr_pym_gdc_vpu` 支持同时接入多路 Sensor 输入，并通过 VIN、 ISP、 PYM、 GDC、 CODEC 等多个处理模块进行视频流处理
 
+:::note 双目模组须整体接入
+双目模组（如 og05d1sstd，索引 26/27 为左右目）共用一个 GMSL link，两颗 sensor 必须都配置管道才能挂载成功；只配其中一目会报 `The module includes 2 sensors, but only 1 is running` 并退出。
+:::
+
 注意：
 1. `GDC` 模块依赖 bin 文件作为输入，本示例程序从目录 `/app/multimedia_samples/vp_sensors/gdc_bin` 中搜索 bin 文件，找到合适的 bin 文件才会运行 `GDC` 模块
 2. `CODEC` 模块输入的宽和高最小分别为 256 和 128 ，所以当选择 PYM 的通道输出分辨率小于 `CODEC` 模块的最小宽和高时，程序会直接退出
@@ -628,7 +632,7 @@ index: 15 sensor_name: sc233hgs_hsmt_vc3        config_file:linear_1920x1200_raw
 3. 非 Serdes sensor 无需设置 link mipi
 4. link 设定的值是根据 serdes sensor 连接到解串器上的端口而定的，请确保 serdes sensor 接到设定的端口。
 5. mipi 设定的值是根据 serdes sensor 连接到解串器上的端口所对应的 mipi host 而定的，可参考《[硬件使用指南](./overview.md#示例使用指南)》
-6. 目前仅有 mipi host 0-3 可以使用
+6. mipi host 编号以实际硬件为准（S100 为 4，S600 为 0）
 
 #### 运行效果
 `multi_pipe_vin_isp_ynr_pym_gdc_vpu` 的输出：每条视频处理通道（ pipeline）都会将处理后的视频流编码为 H.264/H.265 格式并保存。
@@ -727,6 +731,8 @@ All deserial link info:
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
+
+双目模组示例：以 og05d1sstd 双目模组（索引 26/27 为左右目）作为 sensor 输入，左右目共用同一个解串器 link，需要同时配置两路，执行 `./multi_pipe_vin_isp_ynr_pym_gdc_vpu -c "sensor=26 link=0 mipi=4" -c "sensor=27 link=0 mipi=4"`（`mipi` 取值按相机所接的 mipi host，S100 为 4，S600 为 0）。
 
 <DocScope versions=">= 5.3.0">
 
@@ -1125,6 +1131,14 @@ OpenCL 缩放部分在 S600 上工作正常；等待示例修复后即可端到�
 ```
 
 ## 常见问题
+
+### 双目模组只配置一目时挂载失败
+
+**现象**：输出 `The module includes 2 sensors, but only 1 is running` 并退出。
+
+**原因**：双目模组两颗 sensor 共用一个 GMSL link，必须同时配置左右目才能挂载。
+
+**解决**：把左右目（如索引 26 与 27）都配上，并使用相同的 `link` 与 `mipi`。
 
 ### 多路 pipeline 启动失败
 

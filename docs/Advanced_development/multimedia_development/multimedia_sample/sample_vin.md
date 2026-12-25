@@ -166,6 +166,10 @@ quit
 
 `get_multi_vin_data` 支持同时配置多路独立的 video pipeline，每路可指定不同的 sensor 与 SerDes link 端口，多路并发取流并各自 dump 为 Raw/YUV 文件。SerDes/GMSL sensor 共用一个解串器，仅初始化一次。
 
+:::note 双目模组须整体接入
+双目模组（如 og05d1sstd，索引 26/27 为左右目）共用一个 GMSL link，两颗 sensor 必须都配置管道才能挂载成功；只配其中一目会报 `The module includes 2 sensors, but only 1 is running` 并退出。
+:::
+
 #### 代码位置及目录结构
 
 代码位置：`/app/multimedia_samples/sample_vin/`
@@ -237,6 +241,8 @@ index: 9  sensor_name: shw3hstd_gmsl-60fps config_file:linear_1920x1536_60fps_1l
 
 以 imx219 sensor 和连接到 mipi host 2、link port 1 的 ovx3cstd Serdes sensor 为例，执行 `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"` 。
 
+以 og05d1sstd 双目模组（索引 26/27 为左右目）为例，左右目共用同一个解串器 link，需要同时配置两路，执行 `./get_multi_vin_data -c "sensor=26 link=0 mipi=4" -c "sensor=27 link=0 mipi=4"`（`mipi` 取值按相机所接的 mipi host，S100 为 4，S600 为 0）。
+
 :::caution 注意
 - 非 Serdes sensor 无需设置 link 和 mipi
 - link 设定的值是根据 serdes sensor 连接到解串器上的端口而定的，请确保 serdes sensor 接到设定的端口。
@@ -280,6 +286,14 @@ Dump successful: handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_131737925
 执行程序后会获取到 imx219 `handle_34661_chn-1_1920x1080_stride_2400_frameid_1_ts_1317321489925.raw` 命名格式的 RAW 图像 和 ar0820std 对应的 `handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv` 命名格式的 YUV 图像。
 
 ## 常见问题
+
+### 双目模组只配置一目时挂载失败
+
+**现象**：输出 `The module includes 2 sensors, but only 1 is running` 并退出。
+
+**原因**：双目模组两颗 sensor 共用一个 GMSL link，必须同时配置左右目才能挂载。
+
+**解决**：把左右目（如索引 26 与 27）都配上，并使用相同的 `link` 与 `mipi`。
 
 ### 提示 `No Camera Sensor found`
 
