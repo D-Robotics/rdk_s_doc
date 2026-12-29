@@ -23,9 +23,10 @@ jobs:
         run: |
           # checkout 的是浅克隆的 PR merge commit，拿不到共同祖先；
           # 改为分别取 PR 分支和 base 分支的最新提交再比较
-          git fetch --no-tags --depth=50 origin "+refs/heads/${{ github.head_ref }}:refs/remotes/pr-head" || true
-          git fetch --no-tags --depth=50 origin "${{ github.base_ref }}" || true
-          base=$(git merge-base FETCH_HEAD refs/remotes/pr-head 2>/dev/null)
+          # refs/pull/<number>/head 位于 base 仓库，同仓库和 fork 的 PR 都适用
+          git fetch --no-tags --depth=50 origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr-head" || true
+          git fetch --no-tags --depth=50 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/pr-base" || true
+          base=$(git merge-base refs/remotes/pr-base refs/remotes/pr-head 2>/dev/null || true)
           if [ -n "$base" ] && git diff --quiet "$base" refs/remotes/pr-head -- . ':(exclude).github/**' ':(exclude)README.md' ':(exclude)LICENSE*'; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Only metadata files changed; skipping build."
