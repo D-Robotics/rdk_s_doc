@@ -1,0 +1,10 @@
+{
+  "label": "硬件介绍",
+  "position": 1,
+  "link": {
+    "type": "generated-index",
+    "title": "硬件简介",
+    "slug": "/hardware_introduction",
+    "description": "硬件介绍"
+  }
+}
