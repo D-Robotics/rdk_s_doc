@@ -243,9 +243,3 @@ Please check the assembly video corresponding to your actual product.
 ## Compatible Modules
 
 Refer to [Accessory List](../../rdk_s100.md#accessory-list)
-
-## Related Documentation
-
-- Main board: [Developer Kit Introduction (RDK S100)](../../rdk_s100.md)
-- Expansion boards: [RDK S100 Camera Expansion Board 12 Channels](./rdk_camera_expansion_board_12l.md), [RDK S100 MCU Port Expansion Board](../mcu/rdk_mcu_port_expansion_board.md)
-- Camera usage: [MIPI Camera Usage](../../../../Demos/peripheral/camera/mipi_camera.md)

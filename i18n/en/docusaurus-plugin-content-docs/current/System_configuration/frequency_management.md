@@ -663,10 +663,3 @@ Raising the shutdown temperature risks hardware damage. Adjust only after fully 
 **Solution**: First run `echo userspace > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor`, then write the target frequency to `scaling_setspeed`.
 
 </DocScope>
-
-## Related Documentation
-
-- [Boot auto-start configuration](./self_start.md)
-- [Display configuration](./display_config.md)
-- [Screen sleep and power management](./screen_sleep.md)
-- [Thermal driver development (advanced)](../Advanced_development/driver_development/driver_thermal_dev.md)

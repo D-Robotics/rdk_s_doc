@@ -98,11 +98,3 @@ See [VIO API](../../../Simple_API/multimedia_api/cdev/vio_api.md) and [DECODER A
 **Cause**: The input file path does not exist, or the input resolution does not match the actual data.
 
 **Solution**: Confirm the input file exists and that `--iwidth` / `--iheight` match the resolution of the input data.
-
-## Related Documentation
-
-- [Python Multimedia Examples](../pydev/pydev_multimedia.md)
-- [Video Capture](./vio_capture.md)
-- [VIO (Video Input) API](../../../Simple_API/multimedia_api/cdev/vio_api.md)
-- [DECODER (Decoder Module) API](../../../Simple_API/multimedia_api/cdev/decoder_api.md)
-- [C/C++ Demo Programming Guide](../../demo_support/c_cpp_build.md)

@@ -453,9 +453,3 @@ For hardware resources, refer to [Resource Summary](../../RDK.md#resource-index)
 The certified accessory list is a list of third-party accessories officially certified by D-Robotics to be compatible with the development board. It mainly includes categories such as basic accessories (power supply, case, heatsink), cameras, and displays. The list is updated from time to time.
 
 - [RDK S600 AVL List (Early Access)](https://horizonrobotics.feishu.cn/wiki/NMBEwLysUiDHFYk547BcgA9QnIf)
-
-## Related Documentation
-
-- Expansion boards: [RDK S600 Camera Expansion Board](./expansion_board/camera/rdk_s600_camera_expansion_board.md), [RDK S600 MCU Port Expansion Board](./expansion_board/mcu/rdk_s600_mcu_port_expansion_board.md)
-- Flashing: [System Flashing](../install_os_and_setup/instruction.md)
-- Board bringup: [RDK S600 Board Bringup](../../Advanced_development/board_bringup/rdk_s600_bringup.md)

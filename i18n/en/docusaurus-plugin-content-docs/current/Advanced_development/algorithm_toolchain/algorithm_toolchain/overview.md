@@ -77,10 +77,3 @@ Method 2: Download the offline tar package
 ```bash
 wget https://d-robotics-aitoolchain.oss-cn-beijing.aliyuncs.com/oe/3.7.0/ai_toolchain_ubuntu_22_s100_s600_gpu_v3.7.0.tar
 ```
-
-## Related Documentation
-
-- [LLM Toolchain](../LLM_Toolchain/rdk_s100/s100_LLM_Toolchain.md)
-- [Algorithm Toolchain V3.2.0 (legacy)](./v3_2_0.md)
-- [Use Your Own Model](../../../Demos/demo_support/custom_model.md)
-- [Algorithm Examples](../../../Demos/algorithm_demo/summary.md)

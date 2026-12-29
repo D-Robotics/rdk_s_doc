@@ -4,23 +4,54 @@ sidebar_position: 16
 description: "Wiring the debug serial port USB Type-C, configuring serial tools, and logging in via the serial port"
 ---
 
+```mdx-code-block
+import DocScope from '@site/src/components/DocScope';
+```
+
 # Debug Serial Port
 
-The debug serial port is a **hardware-level entry point** when the system fails to boot — it does not depend on the network or on the system being healthy. You can view boot logs and enter U-Boot/the recovery system directly through the onboard debug serial port. When network login is unavailable, the serial port is the fallback.
+The debug serial port is a **hardware-level entry point** when the system fails to boot — it does not depend on the network or on whether the system is working properly. You can directly view boot logs and enter U-Boot/the recovery system through the onboard debug serial port. When network login is unavailable, the serial port is the fallback.
+
+**Target readers**: Developers who need to log in to the board via the serial port, or perform recovery when the system fails to boot.
+
+**Prerequisites**: A PC and a USB Type-C data cable that supports data transfer; the CH340 driver and a serial tool are installed on the PC.
+
+**Relation to other modules**: For login accounts, see [User and Permission Management](./user_permission.md); for viewing boot logs, see [System Log Viewing](./system_log.md).
 
 ## Hardware Wiring
 
-The debug serial port of RDK S100/S600 is converted to USB by an onboard CH340 chip and exposed through a USB Type-C port, so no TTL serial cable is needed:
+The debug serial port of both development boards is converted to USB by an onboard CH340 chip and connected to the PC through a USB Type-C port, with no TTL serial cable required.
 
-- RDK S100: USB Type-C (J16), with 2 built-in CH340 chips corresponding to the debug serial ports of the Main domain and the MCU domain respectively.
-- RDK S600: USB Type-C (J4), likewise with 2 built-in CH340 chips.
+<DocScope products="RDK S100">
 
-Connect the board's debug port and the PC with a USB Type-C data cable. On first use you need to install the CH340 driver (search for `CH340 serial port driver` to download and install it). The PC will enumerate two serial ports for the Main domain and the MCU domain; the Main domain one is the Linux debug serial port.
+**RDK S100**
 
-For connector locations and parameters, see the hardware introduction of each board:
+- Debug interface: USB Type-C (J16)
+- Two onboard CH340 chips, corresponding to the Main domain and MCU domain debug serial ports respectively
+- Connector location and parameters: [RDK S100 Hardware Introduction - Type-C (J16)](../Quick_start/hardware_introduction/rdk_s100.md#type-c-j16)
 
-- [RDK S100 Hardware Introduction - Type-C (J16)](../Quick_start/hardware_introduction/rdk_s100.md#type-c-j16)
-- [RDK S600 Hardware Introduction - Flash Port: Flashing, Main&MCU Debugging (J4)](../Quick_start/hardware_introduction/rdk_s600.md#j4)
+</DocScope>
+
+<DocScope products="RDK S600">
+
+**RDK S600**
+
+- Debug interface: USB Type-C (J4)
+- Two onboard CH340 chips, corresponding to the Main domain and MCU domain debug serial ports respectively
+- Connector location and parameters: [RDK S600 Hardware Introduction - Flash Connection: Flashing, Main&MCU Debug (J4)](../Quick_start/hardware_introduction/rdk_s600.md#j4)
+
+</DocScope>
+
+### Connecting to the PC
+
+Connect the board's debug port and the PC with a USB Type-C data cable. On first use, install the CH340 driver (search for `CH340 serial driver` to download and install it). The PC will recognize two CH340 serial ports, for the Main domain and the MCU domain.
+
+- **Main-domain serial port**: The Linux debug serial port, which outputs Linux boot logs. After the system boots, press Enter to bring up the login prompt; use it to log in to and debug the system.
+- **MCU-domain serial port**: Outputs only MCU logs by default and has **no Shell**. To get a Shell, flash MCU firmware with Shell support. Typical uses include viewing MCU logs and debugging MCU firmware.
+- **How to distinguish**: The COM port order of the two serial ports is not fixed, so you cannot identify them by COM number alone. On Windows, check the two CH340 ports in Device Manager and open each one to see its output: the one with Linux boot logs or a login prompt is the Main domain, and the one with MCU logs is the MCU domain. On Linux, use `ls /dev/ttyUSB*`.
+- **Baud rate**: Both the Main and MCU domains use 921600 (8N1, no flow control).
+
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/windows-dual-com-ports.png" alt="Two CH340 serial ports in Windows Device Manager" style={{ width: '70%', maxWidth: '520px', display: 'block', margin: '0 auto' }} />
 
 ## PC Serial Tool
 
@@ -58,20 +89,12 @@ At the moment of power-on, press any key (or space) in the serial terminal to in
 
 ## FAQ
 
-- **No output on the serial port**: The wrong serial port is selected (the board enumerates two serial ports, Main/MCU; select the Main domain); the baud rate is wrong (confirm 921600); the CH340 driver is not installed.
-- **Garbled characters**: The baud rate is wrong (confirm 921600); a leftover macOS driver, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/troubleshooting/serial-driver).
-- **Cannot enter U-Boot**: The power-on timing must be early (interrupt as soon as boot logs start); if missed, restart and retry.
+- **No output on the serial port**: The wrong serial port is selected (the board recognizes two serial ports, Main/MCU; select the Main domain); the baud rate is wrong (confirm 921600); the CH340 driver is not installed.
+- **Garbled characters**: The baud rate is wrong (confirm 921600); macOS driver residue, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/troubleshooting/serial-driver).
+- **Cannot enter U-Boot**: After power-on, you must immediately press any key to interrupt auto-boot; if missed, power on again and retry.
 
 ## Verification
 
-- Serial port ready: after connecting the USB Type-C cable, the PC enumerates both the Main and MCU serial ports (Windows Device Manager; on Linux, `ls /dev/ttyUSB*`).
+- Serial port ready: after connecting the USB Type-C cable, the PC recognizes both the Main and MCU serial ports (Windows Device Manager; on Linux, `ls /dev/ttyUSB*`).
 - Baud rate: the onboard `cat /proc/cmdline` contains `console=ttyS0,921600n8`, confirming the baud rate is 921600.
 - Login successful: after connecting with minicom/screen and pressing Enter, a login prompt appears, and entering `root`/`root` enters the system.
-
-## Related Documentation
-
-- [Remote Login](../Quick_start/install_os_and_setup/remote_login.md)
-- [User and Permission Management](./user_permission.md)
-- [UART Driver Debug Guide](../Advanced_development/driver_development/driver_uart_dev.md)
-- [Configuring U-Boot and Kernel Option Parameters (Advanced)](../Advanced_development/driver_development/uboot_kernel_config.md)
-- [System Log Viewing](./system_log.md)

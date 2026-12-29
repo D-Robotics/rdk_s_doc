@@ -1,9 +1,9 @@
 {
   "position": 1,
-  "label": "开发环境与编译",
+  "label": "Development environment and build",
   "link": {
     "type": "generated-index",
-    "description": "开发环境与编译",
+    "description": "Development environment and build",
     "slug": "/Advanced_development/environment_build"
   }
 }

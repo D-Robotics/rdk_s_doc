@@ -93,7 +93,7 @@ asr:
   bpu_cores   : [-1]
   deviceId    : 0
 
-我是来自阿里云的大规模语言磨型过叫通意千问||
+I am Qwen, a large language model from Alibaba Cloud||
 ```
 
 **Success indicators**: the recognized text is printed at the end (as above). Note that the ASR model has recognition deviations on some words (e.g. "模型→磨型", "叫做→过叫"); this is a model accuracy limitation, not a runtime error.
@@ -107,10 +107,3 @@ Data flow: read wav (`soundfile`) → resample to 16kHz → truncate/pad to 3000
 - **`ModuleNotFoundError: No module named 'soundfile'`**: Install `soundfile` as described in "Prerequisites".
 - **Garbled or missing characters in the result**: The ASR model accuracy is limited; using clearer audio can improve the result. Make sure the audio sample rate matches `--new-rate 16000`.
 - **`asr.hbm` not found**: Neither the S100 nor S600 image bundles it; manual download is required (see the warning above).
-
-## Related Documentation
-
-- [ASR Example (C/C++)](./asr.md)
-- [Model Acquisition and Placement](../../demo_support/model_files.md)
-- [Python Demo Build Guide](../../demo_support/python_build.md)
-- [Python Inference API](../../../Simple_API/inference_api/python_api.md)

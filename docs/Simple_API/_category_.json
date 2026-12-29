@@ -1,9 +1,9 @@
 {
-  "label": "简易 API",
+  "label": "Simple API",
   "position": 4,
   "link": {
     "type": "generated-index",
     "slug": "/Simple_API",
-    "description": "封装层简易接口（多媒体 + 推理），开箱即用，归模式 1"
+    "description": "Encapsulated simple API (multimedia + inference), ready to use, under Mode 1"
   }
 }

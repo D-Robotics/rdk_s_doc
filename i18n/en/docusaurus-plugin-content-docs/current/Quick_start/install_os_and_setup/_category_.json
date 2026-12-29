@@ -1,9 +1,9 @@
 {
   "position": 3,
-  "label": "烧录系统与配置",
+  "label": "System flashing and configuration",
   "link": {
     "type": "generated-index",
-    "description": "烧录系统与配置",
+    "description": "System flashing and configuration",
     "slug": "/Quick_start/install_os_and_setup"
   }
 }

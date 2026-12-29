@@ -440,9 +440,3 @@ Supports RDK S100 and RDK S600.
 **Cause**: The `chn` parameter has been changed to an output interface selection.
 
 **Solution**: `10` means DP (DisplayPort) output, `11` means HDMI output, and `0~3` are legacy values (handled as HDMI by default).
-
-## Related Documentation
-
-- [Multimedia Interface Description](./pydev_multimedia_api.md)
-- [Camera Object](./object_camera.md)
-- [Capture → Display](../../../Demos/multimedia_demo/cdev/vio2display.md)

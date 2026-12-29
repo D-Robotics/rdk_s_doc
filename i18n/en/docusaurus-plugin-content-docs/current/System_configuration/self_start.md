@@ -256,9 +256,3 @@ When debugging or replacing a program, revoke the boot auto-start for the corres
 | Modified .service not taking effect | After every change to the service file, run `sudo systemctl daemon-reload` |
 | Wrong boot order / hardware not ready | Declare dependencies explicitly with `After=` (e.g. `hobot-loadko.service` for kernel modules loaded); see the `.service` file field reference in Method 1 |
 | Security concerns about running as root | Use `User=<non-privileged user>` in the `[Service]` section to avoid unnecessary root privileges |
-
-## Related Documentation
-
-- [Viewing System Logs](./system_log.md)
-- [User and Permission Management](./user_permission.md)
-- [Package Management apt](./system_update/apt_usage.md)

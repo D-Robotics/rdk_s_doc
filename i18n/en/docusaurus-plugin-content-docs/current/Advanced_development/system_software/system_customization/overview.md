@@ -104,11 +104,3 @@ The generated image can be flashed to the board using [System burning](../../../
 **Cause**: only `hobot_customize_rootfs.sh` was modified, but `pack_image.sh` was not re-run.
 
 **Solution**: re-run `sudo ./pack_image.sh` to complete the rootfs customization and packaging.
-
-## Related Documentation
-
-- [deb package development](../deb/deb.md)
-- [Set up the development environment](../../environment_build/overview.md)
-- [BSP source directory structure](../../environment_build/bsp_source_layout.md)
-- [System burning](../../../Quick_start/install_os_and_setup/instruction.md)
-- [System update](../../../System_configuration/system_update/apt_usage.md)

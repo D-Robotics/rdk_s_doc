@@ -1,9 +1,9 @@
 {
   "position": 3,
-  "label": "目标检测",
+  "label": "Object detection",
   "link": {
     "type": "generated-index",
-    "description": "目标检测",
+    "description": "Object detection",
     "slug": "/Demos/algorithm_demo/detection"
   }
 }

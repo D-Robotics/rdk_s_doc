@@ -129,7 +129,12 @@ No parameter options
 
 #### Running Result
 
-Runtime log: none
+Runtime log:
+```shell
+root@drobot:/app/multimedia_samples/sample_gpu_3d/gles/sample_bezier# ./bezier
+Using WAYLAND_DISPLAY: /run/user/1000/wayland-0
+Saved bezier.bmp
+```
 
 Result description:
 1. A window will be displayed on the monitor desktop: the window displays a red Bézier curve
@@ -152,8 +157,3 @@ Result description:
 **Cause**: OpenCL is for general-purpose computing (no window), while OpenGL ES is for graphics rendering (requires a display).
 
 **Solution**: Use OpenCL for image/data processing tasks; use OpenGL ES for tasks that need to render to the screen/window.
-
-## Related Documentation
-
-- [Sample Code Introduction](./overview.md)
-- [Multimedia API Reference](../multimedia_api/hbn_api.md)

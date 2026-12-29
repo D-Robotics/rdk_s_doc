@@ -175,8 +175,3 @@ The power indicator LED, located next to the DC power input interface.
 ## Compatible Modules
 
 Refer to [Accessory List](../../rdk_s100.md#accessory-list)
-
-## Related Documentation
-
-- Main board: [Developer Kit Introduction (RDK S100)](../../rdk_s100.md)
-- Expansion boards: [RDK S100 Camera Expansion Board](./rdk_camera_expansion_board.md), [RDK S100 MCU Port Expansion Board](../mcu/rdk_mcu_port_expansion_board.md)

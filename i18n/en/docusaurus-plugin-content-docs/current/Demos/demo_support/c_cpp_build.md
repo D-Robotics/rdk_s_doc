@@ -66,9 +66,3 @@ Compiling on the board is the simplest. If you need to cross-compile on a PC (to
 - **`make` reports missing header files**: Make sure you run it in the example's `build/` directory and that `cmake ..` succeeded; some examples depend on the parent-level `utils` directory, so do not copy the source elsewhere and compile it standalone.
 - **`cmake` cannot find OpenCV**: It is pre-installed in the standard image; if it has been removed, reinstall it with `sudo apt install libopencv-dev`.
 - **Slow compilation**: `make -j$(nproc)` already uses all cores; board memory is limited, so cross-compilation is recommended for very large projects.
-
-## Related Documentation
-
-- [ResNet18 (C/C++) Example](../algorithm_demo/classification/resnet18.md)
-- [Model Acquisition and Placement](./model_files.md)
-- [Development Environment and Compilation (Advanced)](../../Advanced_development/environment_build/overview.md)

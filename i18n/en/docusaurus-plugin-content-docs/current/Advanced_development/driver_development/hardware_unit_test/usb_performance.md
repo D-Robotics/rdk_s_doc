@@ -542,9 +542,3 @@ mount /dev/sda1 /mnt/usb
 3. If the warning persists, right-click the device → **Update driver** → **Browse my computer for drivers** → **Let me pick from a list of available drivers on my computer**; choose **Network adapters** as the category, **Microsoft** as the manufacturer, and `Remote NDIS Compatible Device` as the model.
 
 Once the driver is installed correctly, the adapter appears under Network Connections and an IP address can be configured.
-
-## Related Documentation
-
-- [Driver Functional Unit Test](./overview.md)
-- [AutoTest Usage](./auto_test.md)
-- [Set Up the Development Environment](../../environment_build/overview.md)

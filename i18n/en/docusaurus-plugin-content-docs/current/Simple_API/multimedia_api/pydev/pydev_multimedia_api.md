@@ -8,6 +8,8 @@ description: "Overview of the RDK Python pydev multimedia interfaces (Camera/Enc
 
 RDK OS comes pre-installed with the Python multimedia module `libsrcampy` (package name `hobot_vio`), which provides the following objects for camera capture, video encoding/decoding, and display output:
 
+- **Interface layer**: Encapsulated simple interface (Mode 1).
+
 | Object | Function | See Also |
 | --- | --- | --- |
 | `Camera` | Camera capture (MIPI/USB) | [Camera Object](./object_camera.md) |
@@ -63,12 +65,3 @@ while True:
 **Cause**: The close interface of each object was not called before exiting, or bound modules were not unbound.
 
 **Solution**: Call `close_cam`/`close` to release resources before exiting; modules bound with `libsrcampy.bind` must be unbound with `libsrcampy.unbind` first.
-
-## Related Documentation
-
-- [Camera Object](./object_camera.md)
-- [Encoder Object](./object_encoder.md)
-- [Decoder Object](./object_decoder.md)
-- [Display Object](./object_display.md)
-- [Interface Usage Examples](./pydev_api_demo.md)
-- [Python Multimedia Examples](../../../Demos/multimedia_demo/pydev/pydev_multimedia.md)

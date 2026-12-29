@@ -8,7 +8,7 @@ description: "Initial setup: accounts, Wi-Fi, SSH, Chinese locale, RDK Studio, N
 
 This section introduces the first basic setup after flashing the system and logging in, including connecting to the network, enabling SSH, setting the Chinese locale, installing a remote desktop, and so on, to bring the board into a usable state.
 
-> Related chapters: [System flashing](./instruction.md), [System status](./system_status.md), [Remote login](remote_login.md).
+> Related chapters: [System flashing](./instruction.md), [System status](./system_status.md), [Remote login](./remote_login.md).
 
 ```mdx-code-block
 import Tabs from '@theme/Tabs';
@@ -19,7 +19,7 @@ import DocScope from '@site/src/components/DocScope';
 ## Prerequisites
 
 - [ ] The board has been [flashed with the system](./instruction.md) and finished booting.
-- [ ] You have accessed the board terminal (via external display and keyboard, or via serial port / SSH, see [Getting started](../getting_started.md) or [Remote login](remote_login.md)).
+- [ ] You have accessed the board terminal (via external display and keyboard, or via serial port / SSH, see [Getting started](../getting_started.md) or [Remote login](./remote_login.md)).
 - [ ] Before configuring the wireless network, the M.2 Key E Wi-Fi & Bluetooth module is installed.
 
 ## Default Login Accounts
@@ -267,7 +267,7 @@ IBus and Chinese input engines (such as libpinyin) are preinstalled, but no Chin
 
 **Add a Chinese input source**
 
-- GUI: open Settings → Keyboard → Input Sources, click +, and select Chinese (China) → Intelligent Pinyin to add it.
+- GUI: open Settings → Keyboard → Input Sources, click +, and select `中文（中国）` > `Intelligent Pinyin` to add it.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/input-1.png" alt="Chinese input method configuration diagram 1" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -285,7 +285,7 @@ gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', 
 The command above overwrites the existing input source list. If you have customized other keyboard layouts, keep them in the list as well.
 :::
 
-After adding it, press `Super (Windows key)` + `Space` to switch between the Chinese and English input methods. Once switched to Chinese, you can type Chinese characters in the terminal, text editors, and other applications.
+After adding it, press `Super` (Windows key) + `Space` to switch between the Chinese and English input methods. Once switched to Chinese, you can type Chinese characters in the terminal, text editors, and other applications.
 
 
 ## Set up RDK Studio
@@ -409,12 +409,3 @@ To enable auto-login for the new user, refer to the "Set the Login Mode" section
 - **SSH connection refused**: run `sudo systemctl status ssh` to confirm the service status, and check the firewall with `sudo ufw status`.
 - **Cannot log in to the desktop after switching the Chinese locale**: see [Desktop applications](../../FAQ/desktop_app.md).
 - **NoMachine black screen**: you must reboot the board after completing the configuration for it to take effect.
-
-## Related Documents
-
-- [System flashing](./instruction.md)
-- [System status](./system_status.md)
-- [Remote login](remote_login.md)
-- [Network configuration](../../System_configuration/network_config.md)
-- [srpi-config tool configuration](../../System_configuration/srpi_config/overview.md)
-- [Desktop applications](../../FAQ/desktop_app.md)

@@ -63,12 +63,3 @@ The models bundled with the demos are already quantized to `.hbm`. To use your o
 **Cause**: The bundled models are already quantized to `.hbm`; your own floating-point model (ONNX/CAFFE) cannot be used directly.
 
 **Solution**: Quantize and compile it with the algorithm toolchain; see [Using Your Own Model](../demo_support/custom_model.md).
-
-## Related Documentation
-
-- [Model Acquisition and Placement](../demo_support/model_files.md)
-- [C/C++ Demo Build Guide](../demo_support/c_cpp_build.md)
-- [Python Demo Build Guide](../demo_support/python_build.md)
-- [Using Your Own Model](../demo_support/custom_model.md)
-- [C Inference API](../../Simple_API/inference_api/c_api.md)
-- [Python Inference API](../../Simple_API/inference_api/python_api.md)

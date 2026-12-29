@@ -8,7 +8,7 @@ description: "DECODER (decoding module) API reference"
 
 The `DECODER` module provides video stream decoding functionality, supporting `H264`, `H265` and `MJPEG` streams.
 
-- **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](../../../Advanced_development/multimedia_development/multimedia_api/mediacodec_api.md).
+- **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](/Advanced_development/multimedia_development/multimedia_api/mediacodec/usage).
 - **Applicable scenarios**: decode→display, RTSP stream pull and decode. See [Decode→Display](../../../Demos/multimedia_demo/cdev/decode2display.md).
 - **Prerequisites**: RDK OS is flashed, a compile toolchain is available on the board, and a stream file or stream data source is available.
 
@@ -236,9 +236,3 @@ free(img);
 **Cause**: When `stream_file` of `sp_start_decode` is set to a file name, that file is decoded; when it is an empty string, the data must be fed manually.
 
 **Solution**: Pass an empty string as `stream_file` of `sp_start_decode`, then feed the stream data via `sp_decoder_set_image`.
-
-## Related Documentation
-
-- [ENCODER API](./encoder_api.md)
-- [DISPLAY API](./display_api.md)
-- [Decode→Display](../../../Demos/multimedia_demo/cdev/decode2display.md)

@@ -589,11 +589,3 @@ Check that the input is correctly quantized according to `hbDNNTensorProperties.
 
 **Q: How do I specify BPU cores or priority after submitting a task?**
 Via `hbUCPSchedParam` (initialize with the `HB_UCP_INITIALIZE_SCHED_PARAM` macro and then modify the `backend`/`priority` fields; core definitions such as `HB_UCP_BPU_CORE_0`). For more low-level core management, see [BPU Low-level API](../../Advanced_development/multimedia_development/multimedia_api/bpu_api.md).
-
-## Related Documentation
-
-- [Python Inference API](./python_api.md)
-- [BPU Low-level API](../../Advanced_development/multimedia_development/multimedia_api/bpu_api.md)
-- [Algorithm Demos](../../Demos/algorithm_demo/summary.md)
-- [Model Download and Placement](../../Demos/demo_support/model_files.md)
-- [Using Your Own Model](../../Demos/demo_support/custom_model.md)

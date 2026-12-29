@@ -1,9 +1,9 @@
 {
   "position": 2,
-  "label": "多媒体示例",
+  "label": "Multimedia examples",
   "link": {
     "type": "generated-index",
-    "description": "多媒体示例",
+    "description": "Multimedia examples",
     "slug": "/Demos/multimedia_demo"
   }
 }

@@ -182,8 +182,3 @@ ps -e -o pid,comm,etime # Show duration of process running
 ps -aux | grep named # View detailed information of named process
 ps -o command -p 91730 | sed -n 2p # Get service name by process ID
 ```
-
-## Related Documentation
-
-- [top](./top.md)
-- [Viewing System Logs](../../System_configuration/system_log.md)

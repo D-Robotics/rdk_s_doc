@@ -64,10 +64,3 @@ Troubleshooting failure: when no camera is connected, the program prints `[Error
 **Cause**: No MIPI camera is connected, or camera initialization failed.
 
 **Solution**: Power off the board, reconnect the camera, and retry after confirming that the sensor model is supported.
-
-## Related Documentation
-
-- [Python Multimedia Examples](../pydev/pydev_multimedia.md)
-- [VIO (Video Input) API](../../../Simple_API/multimedia_api/cdev/vio_api.md)
-- [Capture→Display](./vio2display.md)
-- [C/C++ Demo Programming Guide](../../demo_support/c_cpp_build.md)

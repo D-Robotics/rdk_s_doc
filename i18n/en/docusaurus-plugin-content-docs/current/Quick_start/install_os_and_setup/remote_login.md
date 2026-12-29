@@ -31,8 +31,8 @@ Before logging in remotely over the network, the board must be connected to the 
 <DocScope products="RDK S100">
 
 - Wired Ethernet:
-  - The `eth1` interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
-  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
+  - The eth1 interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
+  - The eth0 interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
 - Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` or `ip addr` for `wlan0`, or in the desktop **Settings** > **Wi-Fi** by clicking the gear icon next to the connected hotspot.
 
 </DocScope>
@@ -40,9 +40,9 @@ Before logging in remotely over the network, the board must be connected to the 
 <DocScope products="RDK S600">
 
 - Wired Ethernet:
-  - `eth2` and `eth3` are 10GbE ports using DHCP by default; their IPs are assigned by the router (same as `eth0`).
-  - The `eth1` interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
-  - The `eth0` interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
+  - eth2 and eth3 are 10GbE ports using DHCP by default; their IPs are assigned by the router (same as eth0).
+  - The eth1 interface uses a static IP by default: IP `192.168.127.10`, netmask `255.255.255.0`, gateway `192.168.127.1`.
+  - The eth0 interface uses DHCP by default; its IP is assigned by the router and can be viewed with `ifconfig` or `ip addr`, or in the desktop **Settings** > **Network** by clicking the gear icon next to the connected wired network.
 - Wireless Wi-Fi: the board's IP is assigned by the router and can be viewed with `ifconfig` or `ip addr` for `wlan0`, or in the desktop **Settings** > **Wi-Fi** by clicking the gear icon next to the connected hotspot.
 
 </DocScope>
@@ -79,7 +79,7 @@ To use the serial port on Windows, install the CH340 driver first. The driver ca
 
 Serial login requires a PC terminal tool. Common tools include `PuTTY` and `MobaXterm`; choose one as needed. The configuration flow is similar across tools. The following uses `MobaXterm` as an example to create a serial connection:
 
-- Open `MobaXterm`, click `Session`, then select `Serial`.
+- Open MobaXterm, click **Session**, then select **Serial**.
 
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/MobaXterm-1.png" alt="MobaXterm new serial connection" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -97,9 +97,9 @@ Serial login requires a PC terminal tool. Common tools include `PuTTY` and `Moba
 | Stop bits           | 1      |
 | Flow Control        | None   |
 
-- Click `OK`, then enter username `root` and password `root` to log in.
+- Click **OK**, then enter username `root` and password `root` to log in.
 
-You can then use `ifconfig -a` to query the board's IP address. `eth0`/`eth1` and `wlan0` represent the wired and wireless networks respectively:
+You can then use `ifconfig -a` to query the board's IP address. eth0/eth1 and wlan0 represent the wired and wireless networks respectively:
 
 <DocScope products="RDK S100">
 
@@ -224,11 +224,21 @@ Before logging in remotely, ensure that the PC and the board can communicate ove
 - Confirm that the subnet mask and gateway of the board and the PC are consistent.
 - Confirm that the PC's firewall is disabled.
 
-The board's wired management Ethernet port `eth1` (corresponding to port `U45` on RDK S100 and the upper Gigabit port of `U44` on RDK S600) uses a static IP `192.168.127.10` by default. When the PC and the board are connected directly, simply configure the PC as a static IP on the same subnet as the board. Taking Windows 10 as an example, the steps to change the PC's static IP are:
+<DocScope products="RDK S100">
 
-- In Network Connections, find the Ethernet device and double-click to open it.
-- Find Internet Protocol Version 4 (TCP/IPv4) and double-click to open it.
-- Fill in the network parameters in the red box shown below and click OK.
+The board's wired Ethernet management port `eth1` (corresponding to port `U45`) uses a static IP `192.168.127.10` by default. When the PC and the board are connected directly, simply configure the PC as a static IP on the same subnet as the board. Taking Windows 10 as an example:
+
+</DocScope>
+
+<DocScope products="RDK S600">
+
+The board's wired Ethernet management port `eth1` (corresponding to the upper Gigabit port of `U44`) uses a static IP `192.168.127.10` by default. When the PC and the board are connected directly, simply configure the PC as a static IP on the same subnet as the board. Taking Windows 10 as an example:
+
+</DocScope>
+
+1. In **Network Connections**, find the **Ethernet device** and double-click to open it.
+2. Find **Internet Protocol Version 4 (TCP/IPv4)** and double-click to open it.
+3. Fill in the corresponding network parameters in the red box shown below and click **OK**.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-s100-pc-static-ip.png" alt="Windows static IP configuration dialog" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -242,15 +252,15 @@ The following describes the two methods: terminal software and command line.
 
 Common terminal tools include `PuTTY` and `MobaXterm`; choose one as needed. The configuration flow is similar across tools. The following uses `MobaXterm` as an example to create an SSH connection:
 
-1. Open `MobaXterm`, click `Session`, then select `SSH`.
+1. Open MobaXterm, click **Session**, then select **SSH**.
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/ssh_login-1.png" alt="MobaXterm new SSH connection" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
-2. Enter the board's IP address, for example `192.168.127.10`, select `specify username`, enter `sunrise`, and set Port to `22`.
+2. Enter the board's IP address, for example `192.168.127.10`, select **specify username**, enter `sunrise`, and set **Port** to `22`.
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/ssh_login-2.png" alt="MobaXterm SSH enter IP address" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
-3. Click OK, then enter the username (sunrise) and password (sunrise) to log in.
+3. Click **OK**, then enter the username (sunrise) and password (sunrise) to log in.
 
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/ssh_login-3.png" alt="MobaXterm SSH specify username" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -279,7 +289,7 @@ You can also log in via SSH from the command line. The steps are as follows:
 <DocScope products="RDK S100">
 
 :::tip
-NoMachine requires the software package on the S100. For configuration, see [NoMachine configuration](configuration_wizard.md#nomachine-配置).
+NoMachine requires the software package on the S100. For configuration, see [NoMachine configuration](./configuration_wizard.md#nomachine-configuration).
 :::
 
 </DocScope>
@@ -287,7 +297,7 @@ NoMachine requires the software package on the S100. For configuration, see [NoM
 <DocScope products="RDK S600">
 
 :::tip
-NoMachine requires the software package on the S600. For configuration, see [NoMachine configuration](configuration_wizard.md#nomachine-配置).
+NoMachine requires the software package on the S600. For configuration, see [NoMachine configuration](./configuration_wizard.md#nomachine-configuration).
 :::
 
 </DocScope>
@@ -298,7 +308,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S100">
 
-1. Open the `NoMachine` client and click `Add` to create a host configuration.
+1. Open the NoMachine client and click **Add** to create a host configuration.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-0.png" alt="NoMachine new host configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -306,7 +316,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S600">
 
-1. Open the `NoMachine` client and click `Add` to create a host configuration.
+1. Open the NoMachine client and click **Add** to create a host configuration.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-0.png" alt="NoMachine new host configuration" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -314,7 +324,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S100">
 
-2. In the dialog that appears, fill in the host information for RDK S100 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click `Add`.
+2. In the dialog that appears, fill in the host information for RDK S100 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click **Add**.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s100_nomachine-1.png" alt="NoMachine enter host information" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -322,7 +332,7 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 
 <DocScope products="RDK S600">
 
-2. In the dialog that appears, fill in the host information for RDK S600 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click `Add`.
+2. In the dialog that appears, fill in the host information for RDK S600 (`Name` is a custom connection name and `Host` is the actual IP address of the board), then click **Add**.
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/s600_nomachine-1.png" alt="NoMachine enter host information" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block' }} />
 
@@ -368,11 +378,3 @@ This section is for users of the Ubuntu Desktop system and describes how to log 
 - **No serial output**: check the baud rate (should be 921600), confirm that the Type-C debug cable is securely connected and supports data transfer, and confirm that the CH340 COM port appears in Device Manager.
 - **NoMachine black screen**: after the first configuration, the board must be rebooted. See [Initial setup - NoMachine configuration](configuration_wizard.md).
 - **IP address unknown**: run `ip addr` after serial login, or look up the IP by MAC address in the router's admin page.
-
-## Related Documents
-
-- [System flashing](./instruction.md)
-- [System status](system_status.md)
-- [Initial setup](configuration_wizard.md)
-- [Network configuration](../../System_configuration/network_config.md)
-- [Debug serial port](../../System_configuration/debug_serial.md)

@@ -1,9 +1,9 @@
 {
   "position": 2,
-  "label": "系统定制",
+  "label": "System customization",
   "link": {
     "type": "generated-index",
-    "description": "系统定制",
+    "description": "System customization",
     "slug": "/Advanced_development/system_software/system_customization"
   }
 }

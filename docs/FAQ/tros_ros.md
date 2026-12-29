@@ -24,7 +24,7 @@ description: "TROS/ROS 开发 常见问题与排查"
     * ROS2 的日志文件通常存储在 `~/.ros/log/` 或 `/root/.ros/log/` 目录下。在排查前，可以先执行 `rm -rf ~/.ros/log/*` (或对应 root 路径) 清空旧日志，然后重新运行功能包以收集最新的、与当前问题相关的日志。
 3.  **重新安装相关的 tros 功能包**：
     * 如果怀疑是某个 tros 功能包的配置文件被改乱或安装不完整，可以尝试重装该软件包。
-    * 以 `hobot_usb_cam` 为例，重装步骤大致如下：
+    * 以 `hobot_usb_cam` 为例，重装步骤如下：
         1.  查找精确的包名：`apt list --installed | grep hobot-usb-cam` (根据实际情况调整搜索词)
         2.  卸载软件包：`sudo apt remove <tros_package_name_found>` (例如 `sudo apt remove tros-hobot-usb-cam`)
         3.  确保 APT 源配置正确并更新缓存：`sudo apt update`
@@ -196,7 +196,7 @@ description: "TROS/ROS 开发 常见问题与排查"
 **A:**
 * **资源消耗**： Rviz (ROS Visualization tool) 和 Gazebo (robot simulator) 都是功能强大但资源消耗巨大的软件。它们需要较强的 CPU 处理能力、大量的内存以及（尤其是 Gazebo 和带有复杂 3D 渲染的 Rviz 配置）良好的 GPU 图形加速能力。
 * **嵌入式设备限制**： RDK 系列作为嵌入式开发板，其 CPU、内存和图形处理能力通常远不及标准的 PC 或工作站。在 RDK 板卡上直接运行 Rviz 或 Gazebo：
-    * 可能会导致板卡资源耗尽，系统运行极其缓慢甚至卡死。
+    * 可能会导致板卡资源耗尽，系统运行极其缓慢甚至无响应。
     * 即使能勉强运行，用户体验也会非常差，可视化效果不佳，仿真速度极慢。
     * 会严重影响板卡上其他机器人核心程序（如感知、决策、控制节点）的实时性和性能。
 

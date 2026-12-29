@@ -109,11 +109,3 @@ See [DECODER API](../../../Simple_API/multimedia_api/cdev/decoder_api.md) and [D
 **Cause**: The RTSP address is unreachable, or the port is incorrect.
 
 **Solution**: Confirm the streaming service is running, and adjust the address according to the port information printed by `live555MediaServer`.
-
-## Related Documentation
-
-- [Python Multimedia Examples](../pydev/pydev_multimedia.md)
-- [Decode→Display](./decode2display.md) (local file version)
-- [DECODER (Decoder Module) API](../../../Simple_API/multimedia_api/cdev/decoder_api.md)
-- [DISPLAY (Display Module) API](../../../Simple_API/multimedia_api/cdev/display_api.md)
-- [C/C++ Demo Programming Guide](../../demo_support/c_cpp_build.md)

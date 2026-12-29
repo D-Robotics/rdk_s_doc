@@ -1,9 +1,9 @@
 {
   "position": 4,
-  "label": "实例分割",
+  "label": "Instance segmentation",
   "link": {
     "type": "generated-index",
-    "description": "实例分割",
+    "description": "Instance segmentation",
     "slug": "/Demos/algorithm_demo/instance_segmentation"
   }
 }

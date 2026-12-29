@@ -381,7 +381,7 @@ cd /dev/shm && stress -q -c 4 -i 4 -d 4 --hdd-bytes 20M -m 4 --vm-bytes 10M &
 | 关闭 LantinHV（V5.3.0 默认） | 失去 hypervisor 的多域隔离能力 | 安装回旧版本的内核与镜像包 |
 | `isolcpus`、`irqaffinity` | 隔离核不再参与普通调度，中断集中到非隔离核 | 删除 `/boot/config.txt` 并重启 |
 | `sched_rt_runtime_us=-1` | 失控的 RT 任务不再被强制让出 CPU，会饿死同核其他任务 | 删除 `/etc/sysctl.d/90-rt.conf` 并重启 |
-| `watchdog_cpumask` | softlockup 检测不覆盖隔离核，隔离核卡死无法被发现 | 删除 `/etc/sysctl.d/90-rt.conf` 并重启，或改回全部核 |
+| `watchdog_cpumask` | softlockup 检测不覆盖隔离核，隔离核无响应无法被发现 | 删除 `/etc/sysctl.d/90-rt.conf` 并重启，或改回全部核 |
 | 看门狗 IPI 排除隔离核（SDK 已合入） | 隔离核不受 hobot_watchdog 监测 | 启动参数去掉 `isolcpus=` |
 | 中断固定服务 | 新接入设备的中断不自动分摊 | `systemctl disable irq-isolate` |
 | 关闭 `CONFIG_VMAP_STACK` | 失去内核栈 guard page 与溢出检测，属安全降级 | 编回开启该选项的内核 deb 并安装 |

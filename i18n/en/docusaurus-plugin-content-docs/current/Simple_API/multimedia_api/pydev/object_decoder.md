@@ -6,7 +6,7 @@ description: "Interface description of the Decoder object"
 
 # Decoder Object
 
-> **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](../../../Advanced_development/multimedia_development/multimedia_api/mediacodec_api.md). For the corresponding C interfaces, see [DECODER API](../cdev/decoder_api.md).
+> **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](/Advanced_development/multimedia_development/multimedia_api/mediacodec/usage). For the corresponding C interfaces, see [DECODER API](../cdev/decoder_api.md).
 
 The Decoder object implements video data decoding. It includes several methods such as `decode`, `set_img`, `get_img`, and `close`. Detailed descriptions are as follows:
 
@@ -302,9 +302,3 @@ Supports RDK S100 and RDK S600.
 **Cause**: The return value of `decode` is a `list` with 2 members.
 
 **Solution**: `list[0]` is 0 on success and -1 on failure; `list[1]` is the number of frames in the input bitstream file (valid on success).
-
-## Related Documentation
-
-- [Multimedia Interface Description](./pydev_multimedia_api.md)
-- [Encoder Object](./object_encoder.md)
-- [Decode → Display](../../../Demos/multimedia_demo/cdev/decode2display.md)

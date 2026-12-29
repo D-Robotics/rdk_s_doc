@@ -29,6 +29,23 @@ flowchart LR
 
 ## get_vin_data
 
+### Function Overview
+
+The `sample_vin` example initializes the Camera Sensor, MIPI CSI, and CIM modules to acquire video frame data from the VIN module, supporting Raw and YUV image capture.
+
+#### Code Location and Directory Structure
+
+Code location: `/app/multimedia_samples/sample_vin/`
+
+Directory structure
+
+```shell
+/app/multimedia_samples/sample_vin/
+└── get_vin_data
+    ├── Makefile
+    └── get_vin_data.c
+```
+
 ### Compilation
 
 Run the `make` command in the source code directory to compile:
@@ -137,13 +154,32 @@ Command: q
 quit
 ```
 
+#### Execution Result Description
+
 After running the program, raw images named in the format `handle_34661_chn0_1920x1080_stride_2400_frameid_995_ts_1040941500225.raw` will be acquired.
 
 ## get_multi_vin_data
 
-:::note Stereo modules must be connected as a whole
-Stereo modules (e.g., og05d1sstd, indexes 26/27 for the left and right eyes) share one GMSL link; both sensors must be configured with pipelines to mount successfully. Configuring only one eye reports `The module includes 2 sensors, but only 1 is running` and exits.
+### Function Overview
+
+The `get_multi_vin_data` example supports configuring multiple independent video pipelines simultaneously. Each pipeline can specify a different sensor and SerDes link port, concurrently acquiring and dumping streams as Raw/YUV files. SerDes/GMSL sensors share one deserializer and are initialized only once.
+
+:::note Stereo module must be connected as a whole
+Stereo modules (such as og05d1sstd, indexes 26/27 for the left and right eyes) share one GMSL link. Both sensors must have their pipelines configured for the module to mount successfully; configuring only one eye reports `The module includes 2 sensors, but only 1 is running` and exits.
 :::
+
+#### Code Location and Directory Structure
+
+Code location: `/app/multimedia_samples/sample_vin/`
+
+Directory structure
+
+```shell
+/app/multimedia_samples/sample_vin/
+└── get_multi_vin_data
+    ├── Makefile
+    └── get_multi_vin_data.c
+```
 
 ### Compilation
 
@@ -241,6 +277,8 @@ Dumping YUV data: handle 100197, resolution: 3840x2160 (stride: 3840), size: 829
 Dump successful: handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv (size: 256)
 ```
 
+#### Execution Result Description
+
 After running the program, you will obtain a RAW image from the imx219 sensor named in the format `handle_34661_chn-1_1920x1080_stride_2400_frameid_1_ts_1317321489925.raw`, and a YUV image from the ar0820std sensor named in the format `handle_100197_chn1_3840x2160_stride_3840_frameid_1_ts_1317379256975.yuv`.
 
 ## FAQ
@@ -276,8 +314,3 @@ After running the program, you will obtain a RAW image from the imx219 sensor na
 **Cause**: The sensor is not outputting frames properly (not started, or abnormal wiring), the frame rate does not match the configuration, or mipi_rx does not match the hardware.
 
 **Solution**: Check whether the camera is powered on (compare with the output log during normal operation), verify mipi_rx/link_port against the actual wiring, and confirm that the resolution/frame rate in the configuration file matches the sensor.
-
-## Related Documentation
-
-- [Sample Code Introduction](./overview.md)
-- [Multimedia API Reference](../multimedia_api/hbn_api.md)

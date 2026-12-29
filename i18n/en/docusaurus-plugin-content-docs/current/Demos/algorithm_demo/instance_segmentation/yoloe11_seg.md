@@ -134,7 +134,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s100/ultralytics_
 
 ## License
     ```license
-    Copyright (C) 2025，XiangshunZhao D-Robotics.
+    Copyright (C) 2025, XiangshunZhao D-Robotics.
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as
@@ -175,10 +175,3 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s100/ultralytics_
 **Cause**: The specified model path does not exist.
 
 **Solution**: The program downloads the model automatically, or you can download it manually with `wget` to the default path.
-
-## Related Documentation
-
-- [Python version of the YOLOE11 segmentation sample](./yoloe11_seg_py.md)
-- [C/C++ Demo Build Guide](../../demo_support/c_cpp_build.md)
-- [Model Acquisition and Placement](../../demo_support/model_files.md)
-- [C Inference API](../../../Simple_API/inference_api/c_api.md)

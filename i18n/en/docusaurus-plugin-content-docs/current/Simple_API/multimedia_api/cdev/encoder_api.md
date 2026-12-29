@@ -8,7 +8,7 @@ description: "ENCODER (encoding module) API reference"
 
 The `ENCODER` module provides image encoding functionality, supporting `H264`, `H265` and `MJPEG` encoding.
 
-- **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](../../../Advanced_development/multimedia_development/multimedia_api/mediacodec_api.md).
+- **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](/Advanced_development/multimedia_development/multimedia_api/mediacodec/usage).
 - **Applicable scenarios**: capture→encode and save. See [Capture→Encode](../../../Demos/multimedia_demo/cdev/vio2encoder.md).
 - **Prerequisites**: RDK OS is flashed, a compile toolchain is available on the board, and a MIPI camera can be connected or image frame data is available.
 
@@ -245,9 +245,3 @@ free(stream);
 **Cause**: The bitrate affects image sharpness and stream size.
 
 **Solution**: Common values are 512, 1024, 2048, 4096, 8192, 16384 (unit: Mbps). The higher the bitrate, the sharper the image but the larger the stream.
-
-## Related Documentation
-
-- [VIO API](./vio_api.md)
-- [DECODER API](./decoder_api.md)
-- [Capture→Encode](../../../Demos/multimedia_demo/cdev/vio2encoder.md)

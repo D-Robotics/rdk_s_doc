@@ -1,9 +1,9 @@
 {
   "position": 5,
-  "label": "姿态估计",
+  "label": "Pose estimation",
   "link": {
     "type": "generated-index",
-    "description": "姿态估计",
+    "description": "Pose estimation",
     "slug": "/Demos/algorithm_demo/pose"
   }
 }

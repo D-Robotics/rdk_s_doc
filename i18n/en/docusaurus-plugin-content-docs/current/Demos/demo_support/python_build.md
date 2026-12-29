@@ -89,10 +89,3 @@ cd /app/pydev_demo && pip install -r requirements.txt
 **Cause**: PEP 668 externally-managed-environment protection.
 
 **Solution**: Add `--break-system-packages` to bypass it, or use a venv.
-
-## Related Documentation
-
-- [ResNet18 (Python) Example](../algorithm_demo/classification/resnet18_py.md)
-- [Model Acquisition and Placement](./model_files.md)
-- [C/C++ Demo Build Guide](./c_cpp_build.md)
-- [Python Inference API](../../Simple_API/inference_api/python_api.md)

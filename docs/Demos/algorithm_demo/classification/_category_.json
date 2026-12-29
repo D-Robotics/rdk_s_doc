@@ -1,9 +1,9 @@
 {
   "position": 2,
-  "label": "图像分类",
+  "label": "Image classification",
   "link": {
     "type": "generated-index",
-    "description": "图像分类",
+    "description": "Image classification",
     "slug": "/Demos/algorithm_demo/classification"
   }
 }

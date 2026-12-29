@@ -6,7 +6,7 @@ description: "Interface description of the Encoder object"
 
 # Encoder Object
 
-> **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](../../../Advanced_development/multimedia_development/multimedia_api/mediacodec_api.md). For the corresponding C interfaces, see [ENCODER API](../cdev/encoder_api.md).
+> **Interface level**: encapsulated simple API (mode 1). For the low-level MediaCodec, see [MediaCodec API](/Advanced_development/multimedia_development/multimedia_api/mediacodec/usage). For the corresponding C interfaces, see [ENCODER API](../cdev/encoder_api.md).
 
 The Encoder object implements video data encoding and compression. It includes several methods such as `encode`, `encode_file`, `get_img`, and `close`. Detailed descriptions are as follows:
 
@@ -249,9 +249,3 @@ Supports RDK S100 and RDK S600.
 **Cause**: This interface must be called after creating an encoding channel with `encode()`.
 
 **Solution**: Call `encode()` to enable the encoding channel first, then call `get_img`.
-
-## Related Documentation
-
-- [Multimedia Interface Description](./pydev_multimedia_api.md)
-- [Decoder Object](./object_decoder.md)
-- [Capture → Encode](../../../Demos/multimedia_demo/cdev/vio2encoder.md)

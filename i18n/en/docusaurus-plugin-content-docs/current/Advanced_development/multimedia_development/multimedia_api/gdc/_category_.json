@@ -1,0 +1,9 @@
+{
+  "label": "Geometric Distortion Correction - GDC",
+  "position": 8,
+  "link": {
+    "type": "generated-index",
+    "slug": "/Advanced_development/multimedia_development/multimedia_api/gdc",
+    "description": "GDC geometric distortion correction: overview, GDC Tool, GDC Bin generation API, and GDC vnode API"
+  }
+}

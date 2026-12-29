@@ -153,9 +153,3 @@ The power indicator, located next to the DC power input interface.
 ## Compatible Modules
 
 See [Accessory List](https://horizonrobotics.feishu.cn/wiki/NMBEwLysUiDHFYk547BcgA9QnIf)
-
-## Related Documentation
-
-- Main board: [Introduction to the Developer Kit (RDK S600)](../../rdk_s600.md)
-- Expansion board: [RDK S600 MCU Port Expansion Board](../mcu/rdk_s600_mcu_port_expansion_board.md)
-- Camera usage: [MIPI Camera Usage](../../../../Demos/peripheral/camera/mipi_camera.md)

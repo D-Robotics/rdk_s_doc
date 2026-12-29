@@ -232,9 +232,3 @@ tros.b is not currently preinstalled in the image on the S600 board; the command
 :::note Board verification
 tros.b is not currently preinstalled in the image on the S600 board; the verifications above need to be run on an image that includes tros.b.
 :::
-
-## Related Documentation
-
-- [Using RDK Studio](./rdk_studio.md)
-- [Algorithm Demos](../../Demos/algorithm_demo/summary.md) (BPU inference demos)
-- [TROS/ROS Development FAQ](../../FAQ/tros_ros.md)

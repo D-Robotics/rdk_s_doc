@@ -62,9 +62,3 @@ python resnet18.py \
 **Cause**: MARCH does not match the product during quantization.
 
 **Solution**: Match MARCH to the product: `nashp` for S600 and `nashe` for S100.
-
-## Related Documentation
-
-- [Algorithm Toolchain (Advanced)](../../Advanced_development/algorithm_toolchain/algorithm_toolchain/overview.md)
-- [Model Acquisition and Placement](./model_files.md)
-- [ResNet18 (Python) Example](../algorithm_demo/classification/resnet18_py.md)
