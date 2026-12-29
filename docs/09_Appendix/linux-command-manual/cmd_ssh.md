@@ -23,6 +23,8 @@ ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface]
 
 ## 选项说明
 
+> 本节仅列出常用选项，完整说明见 [OpenSSH ssh(1) manual](https://man.openbsd.org/ssh.1)。
+
 - `-4`：强制使用 IPv4 地址。
 - `-6`：强制使用 IPv6 地址。
 - `-A`：开启认证代理连接转发功能。
@@ -41,7 +43,8 @@ ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface]
 - `-q`：静默模式。
 - `-X`：开启 X11 转发功能。
 - `-x`：关闭 X11 转发功能。
-- `-y`：开启信任 X11 转发功能。
+- `-Y`：开启信任 X11 转发功能。
+- `-y`：使用 syslog 模块记录日志。
 
 ## 常用命令
 

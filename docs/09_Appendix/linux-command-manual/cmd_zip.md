@@ -40,7 +40,7 @@ zip [-options] [-b path] [-t mmddyyyy] [-n suffixes] [zipfile list] [-xi list]
 - `-o`：使压缩文件的日期与最新条目相同。
 - `-q`：安静模式运行。
 - `-r`：递归到目录中。
-- `-s`：改变两次刷新之间的延迟时间，单位为秒（如果有小数，以毫秒为单位）。输入 0 值则系统将不断刷新，默认值是 5 秒。
+- `-s`：创建分卷压缩包并设置分卷大小。大小为数字，可跟单位：k（kB）、m（MB）、g（GB）或 t（TB），无单位时默认以 MB 为单位。例如 `zip -s 100m archive.zip file1 file2` 会生成 `archive.z01`、`archive.z02` 等分卷文件和 `archive.zip`。
 - `-T`：测试压缩文件的完整性。
 - `-u`：更新（只包含已更改或新的文件）。
 - `-v`：详细操作，打印版本信息。

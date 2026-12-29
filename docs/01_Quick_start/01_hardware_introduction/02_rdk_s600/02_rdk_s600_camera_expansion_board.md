@@ -49,15 +49,6 @@ RDK S600 Camera Expansion Board（以下简称“Camera 扩展板”）是地瓜
 
 :::
 
-:::danger
-
-1. 请在开发板电源关闭，且 DC 插头断开的情景下安装各类组件。
-2. 安装时请确保**开发板与子板保持平行**，**接口均匀受力完成扣合**，且连接紧密，以免损坏连接器。
-
-:::
-
-
-
 ## 产品规格
 
 | **名称**    | **参数**                                         |
@@ -87,6 +78,20 @@ RDK S600 Camera Expansion Board（以下简称“Camera 扩展板”）是地瓜
 | J501  | GMSL 相机接口#0 |
 | J601  | GMSL 相机接口#1 |
 | D2000 | 电源指示灯      |
+
+### 组装说明
+
+:::danger
+
+1. 请在开发板电源关闭，且 DC 插头断开的情景下安装各类组件。
+2. 安装时请确保**开发板与子板保持平行**，**接口均匀受力完成扣合**，且连接紧密，以免损坏连接器。
+
+:::
+
+<video controls width="100%" preload="metadata">
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/rdk_s600_camera_expansion_board_assembly_guide.mp4" type="video/mp4" />
+  您的浏览器不支持 video 标签。
+</video>
 
 ## 接口说明
 

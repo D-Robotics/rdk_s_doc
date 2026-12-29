@@ -48,21 +48,6 @@ RDK S600 MCU Port Expansion Board（含配套 FPC）是地瓜机器人 RDK S600 
 
 :::
 
-:::danger
-
-1. 请在开发板电源关闭，且 DC 插头断开的情景下进行安装。
-2. 安装时请确保**连接器保持平行**，**接口均匀受力完成扣合**，且连接紧密，以免损坏连接器。
-
-:::
-
-:::info 提示
-
-FPC 正面丝印"CB"标识侧对应 RDK S600 主板的 J15 接口，"SUB"标识侧对应本扩展板的 J301 接口。
-
-:::
-
-
-
 ## 产品规格  
 <!-- :::warning 注意
 
@@ -97,6 +82,26 @@ FPC 正面丝印"CB"标识侧对应 RDK S600 主板的 J15 接口，"SUB"标识�
 | J405  | MCU-CAN10 接口           |
 | J501  | 30-Pin 接口              |
 | SW401 | MCU CAN 120Ω 开关        |
+
+### 组装说明
+
+:::danger
+
+1. 请在开发板电源关闭，且 DC 插头断开的情景下进行安装。
+2. 安装时请确保**连接器保持平行**，**接口均匀受力完成扣合**，且连接紧密，以免损坏连接器。
+
+:::
+
+:::info 提示
+
+FPC 正面丝印"CB"标识侧对应 RDK S600 主板的 J15 接口，"SUB"标识侧对应本扩展板的 J301 接口。
+
+:::
+
+<video controls width="100%" preload="metadata">
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/rdk_s600_mcu_port_expansion_board_assembly_guide.mp4" type="video/mp4" />
+  您的浏览器不支持 video 标签。
+</video>
 
 ## 接口说明
 
