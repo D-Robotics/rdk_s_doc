@@ -32,7 +32,7 @@ Before testing, short MISO and MOSI:
 - After rebooting, run `python3 /app/40pin_samples/test_spi.py`.
 - Select the bus number and chip select number from the printed SPI controllers as input options. For example, to test `spidev1.0`, choose `1` for `bus num` and `0` for `cs num`, then press Enter to confirm:
 
-```
+```text
 List of enabled spi controllers:
 /dev/spidev0.0  /dev/spidev1.0
 Please input SPI bus num:1
@@ -41,7 +41,7 @@ Please input SPI cs num:0
 
 - Once the program runs correctly, it will continuously print `0x55 0xAA`. If it prints `0x00 0x00`, the SPI loopback test has failed.
 
-```
+```text
 Starting demo now! Press CTRL+C to exit
 0x55 0xAA
 0x55 0xAA

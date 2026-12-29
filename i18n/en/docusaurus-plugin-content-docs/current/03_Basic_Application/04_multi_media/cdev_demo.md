@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # 3.4.2 Reference Examples (C++)
 
-```
+```jsx
 import DocScope from '@site/src/components/DocScope';
 ```
 
@@ -80,7 +80,7 @@ Example flow diagram:
 
 <DocScope products="RDK S100">
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-vio_capture.png" alt="Local Saving of Camera Images diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-vio_capture.png" alt="Local Saving of Camera Images diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 </DocScope>
 
@@ -209,7 +209,7 @@ Example flow diagram:
 
 
 <DocScope products="RDK S100">
-  <img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-decoder_to_display-en.jpg" alt="Video File Decoding and Display diagram" style={{ width: '80%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+  <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-decoder_to_display-en.jpg" alt="Video File Decoding and Display diagram" style={{ width: '80%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 </DocScope>
 
 <DocScope products="RDK S600">
@@ -300,7 +300,7 @@ Example workflow diagram:
 - **Expected Result:**
   After the program runs correctly, the video will be output through the development board's `HDMI` interface, and users can preview the video on a monitor. The runtime log is as follows:
 
-  ```
+  ```bash
   sunrise@ubuntu:/app/cdev_demo/rtsp2display$ ./rtsp2display -i rtsp://127.0.0.1/assets/1080P_test.h264 -t tcp
   [UCP]: log level = 3
   [UCP]: UCP version = 3.7.3

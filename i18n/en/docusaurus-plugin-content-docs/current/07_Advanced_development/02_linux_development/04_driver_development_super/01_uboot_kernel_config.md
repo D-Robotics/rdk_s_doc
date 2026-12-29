@@ -39,7 +39,7 @@ The U-Boot configuration file for the current platform is:
 
 First, navigate to the `source/bootloader` directory. The directory structure is as follows:
 
-```
+```text
 ├── build # Compilation system code directory, provides shell scripts for compiling various functional modules, and tools used for compilation
 ├── device # Board-level configuration directory, each hardware has its own configuration file, where compilation options and partition tables can be set
 ├── miniboot # Generates a minimal boot firmware that includes gpt, mbr, bl2, ddr, bl3x
@@ -48,7 +48,7 @@ First, navigate to the `source/bootloader` directory. The directory structure is
 ```
 
 `build/xbuild.sh` is the main compilation script and provides the following command to help users configure U-Boot options. This command automatically uses the U-Boot configuration file set in the board-level configuration file, and after configuration, automatically completes savedefconfig and saves the work.
-```
+```bash
 ./xbuild.sh uboot menuconfig
 ```
 
@@ -62,7 +62,7 @@ After completing the configuration on the menuconfig interface, select `Exit` to
 
 After exiting the configuration, the configuration file will be automatically saved. The automatic process includes:
 
-```
+```bash
 # Call savedefconfig to clean the configuration file, retain necessary items, remove dependencies, and generate a defconfig file
 make savedefconfig
 # Overwrite the U-Boot configuration file set in the board-level configuration file with the defconfig file
@@ -92,14 +92,14 @@ The expanded execution command is:
 
 <DocScope products="RDK S100">
 
-```
+```bash
 make -f ./scripts/Makefile.build obj=scripts/kconfig hobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 make -f ./scripts/Makefile.build obj=scripts/kconfig hobot_s600_defconfig
 ```
 
@@ -195,7 +195,7 @@ The Kernel configuration file for the current platform is:
 
 `mk_kernel.sh` provides the following command to help users configure Kernel options. This command automatically uses the Kernel configuration file set in the board-level configuration file, and after configuration, automatically completes savedefconfig and saves the work.
 
-```
+```bash
 ./mk_kernel.sh menuconfig
 ```
 
@@ -209,7 +209,7 @@ After completing the configuration on the menuconfig interface, select `Exit` to
 
 After exiting the configuration, the configuration file will be automatically saved. The automatic process includes:
 
-```
+```bash
 # Call savedefconfig to clean the configuration file, retain necessary items, remove dependencies, and generate a defconfig file
 make savedefconfig
 # Overwrite the Kernel configuration file set in the board-level configuration file with the defconfig file
@@ -226,14 +226,14 @@ First, navigate to the `source/kernel` directory, then follow these steps to con
 
 <DocScope products="RDK S100">
 
-```
+```bash
 make ARCH=arm64 drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 make ARCH=arm64 drobot_s600_defconfig
 ```
 
@@ -241,7 +241,7 @@ make ARCH=arm64 drobot_s600_defconfig
 
 - Execute the following command to modify the configuration:
 
-```
+```bash
 make ARCH=arm64 menuconfig
 ```
 
@@ -249,14 +249,14 @@ make ARCH=arm64 menuconfig
 
 <DocScope products="RDK S100">
 
-```
+```text
 diff .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```text
 diff .config hobot-drivers/configs/drobot_s600_defconfig
 ```
 
@@ -266,14 +266,14 @@ diff .config hobot-drivers/configs/drobot_s600_defconfig
 
 <DocScope products="RDK S100">
 
-```
+```bash
 cp .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 cp .config hobot-drivers/configs/drobot_s600_defconfig
 ```
 
@@ -281,7 +281,7 @@ cp .config hobot-drivers/configs/drobot_s600_defconfig
 
 - Clean up files like `.config` in the source directory; otherwise, when recompiling the system, you will be prompted that "xxx is not clean, please run 'make mrproper'".
 
-```
+```bash
 make distclean
 # or
 make mrproper

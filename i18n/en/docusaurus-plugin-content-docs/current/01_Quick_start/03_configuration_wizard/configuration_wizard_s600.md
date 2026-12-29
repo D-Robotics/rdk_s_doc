@@ -55,7 +55,7 @@ The current system version has the SSH login service enabled by default. You can
 
 Use the `systemctl` command to check the current status of the SSH service, as follows:
 
-```
+```bash
 sudo systemctl status ssh
 ```
 
@@ -94,7 +94,7 @@ sudo vim /usr/lib/systemd/system/serial-getty@ttyS0.service
 
 2. Change the line containing `ExecStart=-/sbin/agetty` to:
 
-```
+```text
 ExecStart=-/sbin/agetty -a root --keep-baud 921600,115200,38400,9600 %I $TERM
 ```
 
@@ -163,7 +163,7 @@ Official NoMachine download URL: [NoMachine Download](https://downloads.nomachin
 
 After entering the official website, find the `ARM64` version of the installation package suitable for `RDK S600` and click `Download`.
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine Configuration diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/configuration_wizard/image_s100_nomachine_dl.PNG" alt="NoMachine Configuration diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 **Installation**
 

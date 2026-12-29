@@ -107,7 +107,7 @@ import DocScope from '@site/src/components/DocScope';
 | --- | --- | -------- | ------------ |
 | miniboot_flash | NOR Flash | NOR Flash 基础启动镜像 | img_packages/disk/miniboot_flash_backup.img |
 | miniboot_emmc | eMMC | eMMC 基础启动镜像 | img_packages/disk/miniboot_emmc_backup.img |
-| emmc | eMMC | eMMC 完整镜像 | img_packages/disk/emmc_disk_backup.img |
+| eMMC | eMMC | eMMC 完整镜像 | img_packages/disk/emmc_disk_backup.img |
 | miniboot_nvme | NVMe | NVMe 基础启动镜像 | img_packages/disk/miniboot_nvme_backup.img |
 | nvme | NVMe | NVMe 完整镜像 | img_packages/disk/nvme_disk_backup.img |
 
@@ -121,7 +121,7 @@ import DocScope from '@site/src/components/DocScope';
 | --- | --- | -------- | ------------ |
 | miniboot_flash | NOR Flash | NOR Flash 基础启动镜像 | img_packages/disk/miniboot_flash_backup.img |
 | miniboot_emmc | eMMC | eMMC 基础启动镜像 | img_packages/disk/miniboot_emmc_backup.img |
-| emmc | eMMC | eMMC 完整镜像 | img_packages/disk/emmc_disk_backup.img |
+| eMMC | eMMC | eMMC 完整镜像 | img_packages/disk/emmc_disk_backup.img |
 
 </DocScope>
 
@@ -141,7 +141,7 @@ import DocScope from '@site/src/components/DocScope';
    | --- | --- | --- |
    | miniboot_flash | `miniboot_flash_backup.img` | `miniboot_flash.img` |
    | miniboot_emmc | `miniboot_emmc_backup.img` | `miniboot_emmc.img` |
-   | emmc | `emmc_disk_backup.img` | **`emmc_disk.simg`** |
+   | eMMC | `emmc_disk_backup.img` | **`emmc_disk.simg`** |
 
    <DocScope versions=">= 4.1.0">NVMe 系统另需处理 `miniboot_nvme_backup.img` → `miniboot_nvme.img`、`nvme_disk_backup.img` → `nvme_disk.simg`。</DocScope>
 

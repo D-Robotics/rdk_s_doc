@@ -15,7 +15,7 @@ sudo apt update
 sudo apt install linux-headers-6.1.158-rt58
 sudo apt install bison flex
 ```
-命令运行成功后，内核头文件会被安装到`/usr/src`目录下
+命令运行成功后，内核头文件会被安装到 `/usr/src` 目录下
 ```bash
 sunrise@ubuntu:~$ ls /usr/src/linux-headers-$(uname -r)
 Documentation  Makefile        arch   crypto   include   ipc     mm    samples   sound  virt
@@ -24,8 +24,8 @@ Kconfig        System.map      certs  fs       io_uring  lib     rust  security 
 ```
 
 :::warning
-请**不要**在`/usr/src/linux-headers-$(uname -r)`目录下执行`make clean`命令，这会将板端内核模块的编译环境破坏；
-如果执行了`make clean`动作，请重新安装`linux-headers-6.1.158-rt58`包进行环境恢复。
+请**不要**在 `/usr/src/linux-headers-$(uname -r)` 目录下执行 `make clean` 命令，这会将板端内核模块的编译环境破坏；
+如果执行了 `make clean` 动作，请重新安装 `linux-headers-6.1.158-rt58` 包进行环境恢复。
 :::
 
 ## 使用示例
@@ -34,7 +34,7 @@ Kconfig        System.map      certs  fs       io_uring  lib     rust  security 
 
 <DocScope versions="<5.1.1">
 
-- 准备程序代码，以编译路径为`sunrise`用户的`${HOME}/test_ko`为例
+- 准备程序代码，以编译路径为 `sunrise` 用户的 `${HOME}/test_ko` 为例
 - 编写 Makefile，完成驱动模块的编译
 - 对驱动模块进行签名
 - 测试加载、卸载模块
@@ -44,7 +44,7 @@ Kconfig        System.map      certs  fs       io_uring  lib     rust  security 
 
 <DocScope versions=">=5.1.1">
 
-- 准备程序代码，以编译路径为`sunrise`用户的`${HOME}/test_ko`为例
+- 准备程序代码，以编译路径为 `sunrise` 用户的 `${HOME}/test_ko` 为例
 - 编写 Makefile，完成驱动模块的编译
 - 测试加载、卸载模块
 - （可选）配置开机自动加载
@@ -77,7 +77,7 @@ module_init(hello_init);
 module_exit(hello_exit);
 
 ```
-模块加载时打印`Hello, World!`, 模块卸载时打印`Goodbye, World!`。
+模块加载时打印 `Hello, World!`, 模块卸载时打印 `Goodbye, World!`。
 
 #### 编写 Makefile
 打开你熟悉的编辑器（比如 VIM），创建文件 `Makefile`，输入下面的内容：
@@ -105,14 +105,14 @@ clean:
 
 endif
 ```
-- `PWD`指定源码路径，即 hello.c 的路径；
-- `KERN_DIR`指定内核源码路径；
-- `KERNELRELEASE`是在内核源码的顶层 Makefile 里定义的变量，一般用于判断当前编译是否是在`Kbuild`框架下；
-- 调用内核原生的`prepare`目标，来将内核模块编译和安装所需的工具准备好；
-- 调用内核原生的`modules`目标，来将内核模块编译出来；
-- 调用内核原生的`modules_install`目标，来将编译好的内核模块安装到系统模块目录。
+- `PWD` 指定源码路径，即 hello.c 的路径；
+- `KERN_DIR` 指定内核源码路径；
+- `KERNELRELEASE` 是在内核源码的顶层 Makefile 里定义的变量，一般用于判断当前编译是否是在 `Kbuild` 框架下；
+- 调用内核原生的 `prepare` 目标，来将内核模块编译和安装所需的工具准备好；
+- 调用内核原生的 `modules` 目标，来将内核模块编译出来；
+- 调用内核原生的 `modules_install` 目标，来将编译好的内核模块安装到系统模块目录。
 
-保存`Makefile`后，执行`make`命令完成模块的编译，生成`hello.ko`文件。
+保存 `Makefile` 后，执行 `make` 命令完成模块的编译，生成 `hello.ko` 文件。
 ```bash
 sunrise@ubuntu:~/test_ko$ sudo make
 make -C /lib/modules/6.1.158-rt58-DR-5.1.0-2605251554-g369e4b-gf8e87c/build prepare
@@ -244,7 +244,7 @@ sunrise@ubuntu:~/test_ko# ./drobot-sign-file.sh hello.ko
 Saving signed module to hello.ko ...Done!
 ```
 如果不对驱动模块文件签名而直接加载，则会报以下错误:
-```
+```text
 ERROR: could not insert module hello.ko: Required key not available
 ```
 
@@ -269,7 +269,7 @@ sunrise@ubuntu:~/test_ko# sudo modprobe -r  hello
 [ 3136.909409] Goodbye, World!
 ```
 
-执行命令`dmesg`查看内核打印信息如下：
+执行命令 `dmesg` 查看内核打印信息如下：
 ```bash
 sunrise@ubuntu:~/test_ko$ dmesg | tail -n 2
 [  525.710661] Hello, World! Kernel module loaded.
@@ -278,7 +278,7 @@ sunrise@ubuntu:~/test_ko$ dmesg | tail -n 2
 
 #### 配置开机自动加载
 
-在 `/lib/modules-load.d` 目录下新建一个`conf`扩展名的配置文件，例如 `hello.conf`,在配置文件里添加需要自动加载的模块名（模块名不需要`.ko` 扩展名），例如需要自动加载`hello.ko`,就写一行`hello`，如果有多个模块需要加载，一个配置文件可以添加多个自加载模块，一行一个模块名，可以通过以下命令简便的完成配置文件的新建和配置：
+在 `/lib/modules-load.d` 目录下新建一个 `conf` 扩展名的配置文件，例如 `hello.conf`,在配置文件里添加需要自动加载的模块名（模块名不需要 `.ko` 扩展名），例如需要自动加载 `hello.ko`,就写一行 `hello`，如果有多个模块需要加载，一个配置文件可以添加多个自加载模块，一行一个模块名，可以通过以下命令简便的完成配置文件的新建和配置：
 ```bash
 sudo echo hello > /lib/modules-load.d/hello.conf
 ```
@@ -287,13 +287,13 @@ sudo echo hello > /lib/modules-load.d/hello.conf
 :::info
 **免责声明**：
 
-- 地瓜不对任何第三方驱动模块承担任何形式的开发/维护责任。
+- D-Robotics 不对任何第三方驱动模块承担任何形式的开发/维护责任。
 
-- 地瓜不对任何由于第三方源码在地瓜平台运行所导致的问题负责。
+- D-Robotics 不对任何由于第三方源码在 D-Robotics 平台运行所导致的问题负责。
 :::
 
 #### PCAN
-1. 请确认您的 RDK 开发板已正确连入互联网，能够访问 PCAN 官网，例如使用`ping peak-system.com`命令，示例输入如下：
+1. 请确认您的 RDK 开发板已正确连入互联网，能够访问 PCAN 官网，例如使用 `ping peak-system.com` 命令，示例输入如下：
     ```shell
     sunrise@ubuntu:~$ ping peak-system.com -c 5
     PING peak-system.com (37.202.3.222) 56(84) bytes of data.
@@ -306,7 +306,7 @@ sudo echo hello > /lib/modules-load.d/hello.conf
     5 packets transmitted, 4 received, 20% packet loss, time 4024ms
     rtt min/avg/max/mdev = 277.180/278.460/280.280/1.152 ms
     ```
-2. 根据`peak-system`官方说明，下载`pcan-kernel-version.sh`脚本，并确认需要下载的驱动版本：
+2. 根据 `peak-system` 官方说明，下载 `pcan-kernel-version.sh` 脚本，并确认需要下载的驱动版本：
     ```shell
     # Download pcan-kernel-version.sh
     wget https://www.peak-system.com/fileadmin/media/linux/files/pcan-kernel-version.sh.tar.gz
@@ -316,15 +316,15 @@ sudo echo hello > /lib/modules-load.d/hello.conf
     ./pcan-kernel-version.sh
     ```
     :::info
-    地瓜 RDK Super 系列仅支持 Linux6.1版本内核。
+    D-Robotics RDK Super 系列仅支持 Linux6.1 版本内核。
     :::
 3. 下载 PCAN 驱动
     ```shell
     # Depending on the actual internet environment, the download may take minutes to hours
     wget --content-disposition https://www.peak-system.com/quick/PCAN-Linux-Driver
     ```
-    - `--content-disposition`选项：将保存到本地的文件名改为与链接指向的服务器一致；
-4. 解压 PCAN 驱动压缩包，这里我们以2025-08-16的 PCAN 驱动版本“8.20.0”为例，请用户根据下载的实际文件修改命令
+    - `--content-disposition` 选项：将保存到本地的文件名改为与链接指向的服务器一致；
+4. 解压 PCAN 驱动压缩包，这里我们以 2025-08-16 的 PCAN 驱动版本“8.20.0”为例，请用户根据下载的实际文件修改命令
     ```shell
     tar -xzf peak-linux-driver-8.20.0.tar.gz
     ```
@@ -350,8 +350,8 @@ sudo echo hello > /lib/modules-load.d/hello.conf
 
 <DocScope versions="<5.1.1">
 
-6. 对 PCAN 驱动进行签名并使用，以下示例以8.20.0版本的 PCAN 驱动为例，该版本下，PCAN 驱动模块被默认安装到了路径`/lib/modules/6.1.158/misc/`内：
-     1. 参考[模块签名](#模块签名)章节，创建脚本；
+6. 对 PCAN 驱动进行签名并使用，以下示例以 8.20.0 版本的 PCAN 驱动为例，该版本下，PCAN 驱动模块被默认安装到了路径 `/lib/modules/6.1.158/misc/` 内：
+     1. 参考 [模块签名](#模块签名) 章节，创建脚本；
      2. 执行签名命令：
         ```shell
         # Sign file
@@ -367,7 +367,7 @@ sudo echo hello > /lib/modules-load.d/hello.conf
 
 <DocScope versions=">=5.1.1">
 
-6. 使用 PCAN 驱动，以下示例以8.20.0版本的 PCAN 驱动为例，该版本下，PCAN 驱动模块被默认安装到了路径`/lib/modules/6.1.158/misc/`内：
+6. 使用 PCAN 驱动，以下示例以 8.20.0 版本的 PCAN 驱动为例，该版本下，PCAN 驱动模块被默认安装到了路径 `/lib/modules/6.1.158/misc/` 内：
     ```shell
     # Insert PCAN driver
     sudo insmod /lib/modules/6.1.158/misc/pcan.ko

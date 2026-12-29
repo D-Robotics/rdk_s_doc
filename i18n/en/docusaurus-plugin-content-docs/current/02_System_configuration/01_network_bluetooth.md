@@ -347,7 +347,7 @@ Edit the `~/.bashrc` or `/etc/environment` file. If configuring the proxy for th
 
 Add the following content to the file (using HTTP proxy as an example):
 
-```
+```text
 http_proxy=http://proxy_server_address:port
 https_proxy=http://proxy_server_address:port
 ftp_proxy=http://proxy_server_address:port
@@ -356,7 +356,7 @@ no_proxy=localhost,127.0.0.1
 
 After saving the file, run the following command to apply the configuration:
 
-```
+```bash
 source ~/.bashrc
 ```
 
@@ -424,7 +424,7 @@ To allow Bluetooth to be discovered by nearby devices, execute `discoverable on`
 
 At this point, using a phone or computer to scan for Bluetooth will reveal a Bluetooth device named `ubuntu`:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601175322650-en.jpg" alt="Phone scanning and discovering Bluetooth device named ubuntu" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/hardware_interface/image-20220601175322650-en.jpg" alt="Phone scanning and discovering Bluetooth device named ubuntu" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 Next, test the active scanning function of Bluetooth. Enter `scan on` in the `bluetoothctl` interactive interface to enable active scanning. It will periodically print nearby devices. It should have discovered your phone device. Use `scan off` to disable the scanning function and summarize the list of scanned Bluetooth devices:
 

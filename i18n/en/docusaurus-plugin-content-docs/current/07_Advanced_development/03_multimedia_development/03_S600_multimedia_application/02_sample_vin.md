@@ -49,20 +49,20 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 **Command Parameter Description:**
 
 - `s <sensor_index>`: This option is used to specify the sensor index to use. The user needs to provide a valid index value.
-- `l <link_port>`: This option is used to specify the connection port for the Serdes Sensor. Must be specified for Serdes sensors.
-- `m <mipi_rx>`: This option is used to specify the mipi host connected to the Serdes Sensor.
+- `l <link_port>`: This option is used to specify the connection port for the SerDes Sensor. Must be specified for SerDes sensors.
+- `m <mipi_rx>`: This option is used to specify the mipi host connected to the SerDes Sensor.
 - `h`: Display help information.
 
 #### Execution Effect
 
 Taking the imx219 sensor as an example, execute `./get_vin_data -s 0`.
 
-Taking the ovx3cstd Serdes sensor connected to mipi host 2, link port 1 as an example, execute `./get_vin_data -s 4 -m 2 -l 1`.
+Taking the ovx3cstd SerDes sensor connected to mipi host 2, link port 1 as an example, execute `./get_vin_data -s 4 -m 2 -l 1`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the set port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide)
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the set port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide)
 - Currently, only mipi hosts 0, 2, 4, and 5 are available
 :::
 
@@ -159,18 +159,18 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 **Command Parameter Description:**
 
 - `c <sensor>`: This option is used to specify the sensor index to use. The user needs to provide a valid index value.
-- `l <link_port>`: This option is used to specify the connection port for the Serdes Sensor. Must be specified for Serdes sensors.
-- `m <mipi_rx>`: This option is used to specify the mipi host connected to the Serdes Sensor.
+- `l <link_port>`: This option is used to specify the connection port for the SerDes Sensor. Must be specified for SerDes sensors.
+- `m <mipi_rx>`: This option is used to specify the mipi host connected to the SerDes Sensor.
 - `h`: Display help information.
 
 #### Execution Effect
 
-Taking the imx219 sensor and the ovx3cstd Serdes sensor connected to mipi host 2, link port 1 as an example, execute `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"`.
+Taking the imx219 sensor and the ovx3cstd SerDes sensor connected to mipi host 2, link port 1 as an example, execute `./get_multi_vin_data -c "sensor=0" -c "sensor=4 mipi=2 link=1"`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the set port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide)
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the set port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide)
 - Currently, only mipi hosts 0, 2, 4, and 5 are available
 :::
 

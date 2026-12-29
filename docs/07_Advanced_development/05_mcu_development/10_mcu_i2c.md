@@ -29,7 +29,7 @@ I2C 控制器支持以下功能：
 - 支持主从模式配置
 - 支持 7 位和 10 位寻址模式
 
-S100 MCU 芯片总共提供4个 I2C 控制器(I2C6~9)，默认速率为 Fast Mode Plus。
+S100 MCU 芯片总共提供 4 个 I2C 控制器(I2C6~9)，默认速率为 Fast Mode Plus。
 
 ## 代码路径
 
@@ -41,11 +41,11 @@ S100 MCU 芯片总共提供4个 I2C 控制器(I2C6~9)，默认速率为 Fast Mod
 - `Config/McalCdd/gen_s100_sip_B_mcu1/I2c/src/I2c_PBcfg.c`：PB 配置文件
 - `Config/McalCdd/gen_s100_sip_B_mcu1/I2c/inc/I2c_PBcfg.h`：PB 配置头文件
 - `Config/McalCdd/gen_s100_sip_B_mcu1/I2c/inc/I2c_Board.h`：I2C 板级配置文件
-- `samples/I2c/src/I2c_Cmd.c`：I2c sample
+- `samples/I2c/src/I2c_Cmd.c`：I2C sample
 
 ### 初始化和调度
 
-通用 I/O 引脚的初始化不在 I2c 驱动程序的范围内，应由 PORT 驱动先完成 IO 初始化(Port_Init(NULL);)，然后使用 I2c 驱动。 I2c 驱动初始化函数为 I2c_Init(NULL)。
+通用 I/O 引脚的初始化不在 I2C 驱动程序的范围内，应由 PORT 驱动先完成 IO 初始化(Port_Init(NULL);)，然后使用 I2C 驱动。 I2C 驱动初始化函数为 I2c_Init(NULL)。
 
 ## I2C 使用
 
@@ -57,10 +57,10 @@ S600 为 MCU 侧实现了一套类似 i2c-tools 开源工具的命令，来支�
 </DocScope>
 
 <DocScope products="RDK S100">
-S100的 MCU 域 i2c 支持范围 i2c6-i2c9。
+S100 的 MCU 域 i2c 支持范围 i2c6-i2c9。
 </DocScope>
 <DocScope products="RDK S600">
-S600的 MCU 域支持 i2c10-i2c14。
+S600 的 MCU 域支持 i2c10-i2c14。
 </DocScope>
 
 

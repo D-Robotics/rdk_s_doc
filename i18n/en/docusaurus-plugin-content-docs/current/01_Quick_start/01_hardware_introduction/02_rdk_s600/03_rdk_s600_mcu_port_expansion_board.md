@@ -57,7 +57,7 @@ In hardware version V0P1, the 2x SPI interfaces are temporarily unavailable.
 
 | **Item**      | **Parameters**                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Interfaces    | 5 x CAN FD (up to 8Mbps) <br />1 x 30-pin, supporting up to 7x ADC, 2x IIC, 2x SPI<br/> |
+| Interfaces    | 5 x CAN FD (up to 8Mbps) <br />1 x 30-pin, supporting up to 7x ADC, 2x I2C, 2x SPI<br/> |
 | Onboard Module| IMU: BMI088 (SPI)                                                                                |
 | Operating Temp| 0℃~65℃                                                                                           |
 | Dimensions    | 70x70x17mm                                                                                       |

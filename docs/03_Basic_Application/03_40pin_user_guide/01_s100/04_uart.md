@@ -78,10 +78,10 @@ i2c5: i2c@39470000 {
 
 </DocScope>
 
-请参阅 `/app/40pin_samples/test_serial.py`了解如何使用串口的详细信息。
+请参阅 `/app/40pin_samples/test_serial.py` 了解如何使用串口的详细信息。
 
 :::tip
-以下所提及的管脚仅作示例说明，不同平台的端口值存在差异，实际情况应以实际为准。亦可直接使用`/app/40pin_samples/`目录下的代码，该代码已在板子上经过实际验证。
+以下所提及的管脚仅作示例说明，不同平台的端口值存在差异，实际情况应以实际为准。亦可直接使用 `/app/40pin_samples/` 目录下的代码，该代码已在开发板上经过实际验证。
 :::
 
 ## 回环测试
@@ -100,7 +100,7 @@ i2c5: i2c@39470000 {
 - 运行 `python3 /app/40pin_samples/test_serial.py`
 - 从打印的串口设备（其中 /dev/ttyS0 是系统调试口，不建议对它进行测试，除非你完全明白它的作用）中选择要测试的设备作为输入选项，例如 RDK S100 选择测试 `/dev/ttyS2`，按回车键确认，并输入波特率参数：
 
-```
+```bash
 root@ubuntu:/app/40pin_samples# ./test_serial.py
 List of enabled UART:
 /dev/ttyS0  /dev/ttyS1  /dev/ttyS2  /dev/ttyS3
@@ -112,7 +112,7 @@ Serial<id=0x7f819dcac0, open=True>(port='/dev/ttyS3', baudrate=921600, bytesize=
 
 - 程序正确运行起来后会持续打印 `Send: AA55` 和 `Recv:  AA55`：
 
-```
+```text
 Starting demo now! Press CTRL+C to exit
 Send:  AA55
 Recv:  AA55

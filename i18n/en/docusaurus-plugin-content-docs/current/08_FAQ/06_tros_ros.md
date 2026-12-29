@@ -6,7 +6,7 @@ sidebar_position: 6
 
 This section answers common questions related to developing and using the D-Robotics Robot Operating System (TogetheROS.Bot, tros.b) and general ROS/ROS2 on the RDK platform.
 
-### Q1: When TROS-related packages fail at runtime, what are the recommended preliminary troubleshooting steps?
+## Q1: When TROS-related packages fail at runtime, what are the recommended preliminary troubleshooting steps?
 **A:**
 1.  **Ensure your tros packages are up to date:** Many issues may have been fixed in newer versions. After confirming that the D-Robotics official APT source (such as `sunrise.horizon.cc` or the latest `archive.d-robotics.cc`) is configured correctly, run the following command to update all tros-related packages:
     ```bash
@@ -26,7 +26,7 @@ This section answers common questions related to developing and using the D-Robo
         3.  Ensure the APT source is configured correctly and update the cache: `sudo apt update`
         4.  Reinstall the package: `sudo apt install <tros_package_name_found>`
 
-### Q2: What is the difference between TROS and standard ROS2? How do I upgrade from TROS Foxy to TROS Humble?
+## Q2: What is the difference between TROS and standard ROS2? How do I upgrade from TROS Foxy to TROS Humble?
 **A:**
 * **Relationship between TROS and ROS2:**
     * TROS (TogetheROS.Bot) is a robot operating system released by D-Robotics based on the open-source ROS2 (Robot Operating System 2), optimized and adapted for its RDK hardware platform.
@@ -52,20 +52,20 @@ This section answers common questions related to developing and using the D-Robo
         ```
 * **Note:** Any ROS package compiled directly on an x86 platform (rather than cross-compiled) cannot run directly on an ARM-based RDK board, and vice versa. Ensure programs are compiled for the target platform architecture.
 
-### Q3: How is TROS installed on an RDK board? Is manual installation required?
+## Q3: How is TROS installed on an RDK board? Is manual installation required?
 **A:**
 * TROS is usually **built in and preinstalled** on the board when you flash the official RDK OS system image. You do not need to perform a full TROS installation manually after flashing the system.
 * You can use the APT package manager to update or incrementally install individual TROS packages. With the D-Robotics official APT source configured correctly, running `sudo apt update && sudo apt upgrade` updates installed TROS packages to the latest version.
 * Steps that existed in older versions, such as the `hhp` tool or manually creating symbolic links, are usually no longer needed in newer versions of TROS.
 
-### Q4: Where can I find the source code for TROS-related packages?
+## Q4: Where can I find the source code for TROS-related packages?
 **A:**
 * **TROS manual:** In the official D-Robotics TROS user manual, when introducing core packages or examples, links to the corresponding GitHub source repositories are usually provided.
 * **NodeHub:** If a package is provided as part of NodeHub (the D-Robotics app store or component platform), its introduction page usually also includes a source code link.
 * **GitHub D-Robotics organization:** Most TROS-related open-source packages are hosted under the **D-Robotics** organization on GitHub ([https://github.com/D-Robotics](https://github.com/D-Robotics)). You can search within the organization by package name (or partial name) to find the source repository.
 * **README documentation:** Usually, each TROS package source repository contains a detailed `README.md` file that explains compilation methods, usage instructions, parameter configuration, dependencies, and other important information.
 
-### Q5: What should I pay attention to when compiling TROS package source code?
+## Q5: What should I pay attention to when compiling TROS package source code?
 **A:**
 1.  **When source compilation is needed:**
     * **Trying out features:** If you only want to try existing TROS features, you usually **do not** need to compile from source. Flash the latest RDK OS system image and run the precompiled packages according to the manual.
@@ -90,7 +90,7 @@ This section answers common questions related to developing and using the D-Robo
         ```
     * The community usually cannot provide one-on-one support for dependency issues in individual compilation environments.
 
-### Q6: What should I do if I encounter errors when trying to install standard ROS2 on an RDK board?
+## Q6: What should I do if I encounter errors when trying to install standard ROS2 on an RDK board?
 **A:** When installing a standard ROS2 distribution (such as Foxy, Humble) on an RDK board (which may already have TROS preinstalled), if you encounter problems:
 1.  **Use recommended installation tools:**
     * You can try widely recommended third-party ROS installation tools in the community, such as the FishROS one-click installation series. These tools usually handle tedious steps such as software source configuration and dependency installation.
@@ -107,7 +107,7 @@ This section answers common questions related to developing and using the D-Robo
 3.  **Check network and software sources:** Ensure the board has a normal network connection and can access the official ROS software source (`packages.ros.org`) and Ubuntu official software sources.
 4.  **Review error logs:** Carefully read any error messages during installation. They usually indicate the specific cause (such as dependency conflicts, download failures, compilation errors, etc.).
 
-### Q7: What recommended reference resources are available for multimedia solutions in TROS (such as video stream processing and encoding/decoding)?
+## Q7: What recommended reference resources are available for multimedia solutions in TROS (such as video stream processing and encoding/decoding)?
 **A:** The official D-Robotics TROS manual usually has dedicated sections or examples explaining how to use RDK multimedia capabilities in a ROS2 environment.
 * **Community manual - Robot Development - Application Examples - Video Applications (video_boxs):**
     [https://developer.d-robotics.cc/rdk_doc/Robot_development/apps/video_boxs](https://developer.d-robotics.cc/rdk_doc/Robot_development/apps/video_boxs)
@@ -121,7 +121,7 @@ This section answers common questions related to developing and using the D-Robo
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/tros2.png" alt="Q7: What recommended reference resources are av... diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
     <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/08_FAQ/image/tros3.png" alt="Q7: What recommended reference resources are av... diagram" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-### Q8: After starting a USB or MIPI camera node, the terminal shows "calibration data does not exist" (for example, `[usb_camera_calibration.yaml] does not exist!`). Is this normal?
+## Q8: After starting a USB or MIPI camera node, the terminal shows "calibration data does not exist" (for example, `[usb_camera_calibration.yaml] does not exist!`). Is this normal?
 **A:** This message itself is **usually normal and does not necessarily mean the camera cannot work**.
 * **Log level:** The default log level of many ROS nodes is `INFO` or `WARN`. When a camera node starts, it tries to load the camera intrinsic calibration file (usually a `.yaml` file containing focal length, distortion coefficients, and other parameters). If the file cannot be found, it outputs a warning message but usually continues running with a default or uncalibrated parameter set.
 * **Function verification:**
@@ -133,7 +133,7 @@ This section answers common questions related to developing and using the D-Robo
         4.  Use `rqt_image_view` (on a PC or on the board Desktop environment) to subscribe to the image topic and check whether the image is displayed.
 * **When a calibration file is needed:** If your application requires precise image measurement, 3D reconstruction, or image undistortion, providing the correct camera calibration file is very important. If you only need to display images or perform AI inference that does not depend on precise pixel correspondence, missing a calibration file may have little impact.
 
-### Q9: When using TROS WebSocket visualization, images or AI results do not appear in the browser. What could be the cause?
+## Q9: When using TROS WebSocket visualization, images or AI results do not appear in the browser. What could be the cause?
 **A:** There are many possible reasons why WebSocket visualization shows no content. Troubleshoot step by step:
 1.  **Ensure related ROS nodes are running normally:**
     * **Image publishing node:** A node (such as `mipi_cam`, `usb_cam`, or an image playback node) must be publishing image topics.
@@ -167,7 +167,7 @@ This section answers common questions related to developing and using the D-Robo
 
 8.  **Refresh the page:** Sometimes simply refreshing the page (Ctrl+R or Cmd+R) may resolve temporary stuttering or connection issues.
 
-### Q10: When using TROS intelligent voice features, errors occur, or I want to use my own USB microphone. How should I configure it?
+## Q10: When using TROS intelligent voice features, errors occur, or I want to use my own USB microphone. How should I configure it?
 **A:**
 1.  **Check sound card devices:**
     * First, confirm that your microphone device (whether onboard or external USB) is recognized correctly by the system. Use the following commands to view recognized sound cards:
@@ -189,7 +189,7 @@ This section answers common questions related to developing and using the D-Robo
 
 4.  **Permission issue:** Ensure the process running the voice node has permission to access the audio device.
 
-### Q11: Why is it not recommended to run Rviz or Gazebo directly on embedded terminal devices such as RDK? What is the recommended approach?
+## Q11: Why is it not recommended to run Rviz or Gazebo directly on embedded terminal devices such as RDK? What is the recommended approach?
 **A:**
 * **Resource consumption:** Rviz (ROS Visualization tool) and Gazebo (robot simulator) are both powerful but resource-intensive applications. They require strong CPU processing capability, large amounts of memory, and (especially Gazebo and Rviz configurations with complex 3D rendering) good GPU graphics acceleration.
 * **Embedded device limitations:** As embedded development boards, RDK series boards usually have far less CPU, memory, and graphics processing capability than standard PCs or workstations. Running Rviz or Gazebo directly on an RDK board:
@@ -208,7 +208,7 @@ This section answers common questions related to developing and using the D-Robo
 
 In this way, compute-intensive visualization and simulation tasks can run on the PC, while the RDK board focuses on running real-time robot applications, ensuring overall system performance and stability.
 
-### Q12: How do I configure a zero-copy data transmission environment for TROS?
+## Q12: How do I configure a zero-copy data transmission environment for TROS?
 **A:** Zero-copy is a technique to optimize large-data (such as image) transmission performance between ROS2 nodes by avoiding unnecessary memory copies through mechanisms such as shared memory. TROS (based on ROS2) also supports zero-copy.
 
 * **TROS Foxy version (based on ROS2 Foxy):**
@@ -229,7 +229,7 @@ In this way, compute-intensive visualization and simulation tasks can run on the
     * Official D-Robotics documentation on TROS communication optimization or specific demos (such as image transmission demos) usually includes zero-copy configuration guides.
         For example: [RDK Documentation - ROS Communication - Zero-Copy Configuration](https://developer.d-robotics.cc/rdk_doc/Robot_development/quick_demo/demo_communication) (Please confirm the link is up to date).
 
-### Q13: Besides the D-Robotics official APT source, are there other public ROS2 software sources available?
+## Q13: Besides the D-Robotics official APT source, are there other public ROS2 software sources available?
 **A:** Yes. Standard ROS2 distributions (such as Foxy, Humble, Iron, etc.) have official APT software sources maintained by Open Robotics (now Intrinsic).
 * **Official ROS2 source:**
     * The address is usually `http://packages.ros.org/ros2/ubuntu`.

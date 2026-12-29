@@ -188,7 +188,7 @@ usb-gadget start succeed.
 
 On the PC, open the network configuration panel and you should see a network adapter labeled `Remote RNDIS Compatible Device`, as shown below:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/RNIS_Device-en.png" alt="USB Virtual Network Interface Setup diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/RNIS_Device-en.png" alt="USB Virtual Network Interface Setup diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 **3.** Use the following command to configure the IP address of the `usb0` network interface so that it resides in the same subnet as the PC-side remote network adapter:
 
@@ -198,7 +198,7 @@ ifconfig usb0 192.168.1.110
 
 PC-side remote network adapter IP configuration is shown below:  
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/NETWORK_CONFIG-en.png" alt="USB Virtual Network Interface Setup diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/NETWORK_CONFIG-en.png" alt="USB Virtual Network Interface Setup diagram" style={{ width: '100%', maxWidth: "980px", height: "auto", display: "block", margin: "0 auto" }} />
 
 ## Test Method
 

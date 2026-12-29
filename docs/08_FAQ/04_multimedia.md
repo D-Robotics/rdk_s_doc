@@ -8,7 +8,7 @@ sidebar_position: 4
 import DocScope from '@site/src/components/DocScope';
 ```
 
-本节主要解答与地瓜 RDK 板卡上视频编解码、音频处理以及其他多媒体功能相关的常见疑问。
+本节主要解答与 D-Robotics RDK 板卡上视频编解码、音频处理以及其他多媒体功能相关的常见疑问。
 
 ## 视频编解码
 
@@ -19,8 +19,8 @@ import DocScope from '@site/src/components/DocScope';
     * **原因：** 推流服务器推送的 RTSP 码流（尤其是 H.264 格式）中必须包含 `PPS` (Picture Parameter Set) 和 `SPS` (Sequence Parameter Set) 参数信息，解码器需要这些信息来正确解析视频。
     * **解决方法：**
         * 如果您使用 `ffmpeg` 从视频文件（如 `.mp4`, `.avi`）推流，建议在命令中添加 `-bsf:v h264_mp4toannexb` (H.264 Bitstream Filter: MP4 to Annex B) 选项（注意：较新版本的 ffmpeg 中 `-vbsf` 已被 `-bsf:v` 替代）。这个过滤器会自动为码流添加 `PPS` 和 `SPS` 信息。
-            **`ffmpeg`推流命令示例：**
-            ```
+            **`ffmpeg` 推流命令示例：**
+            ```text
             ffmpeg -re -stream_loop -1 -i xxx.mp4 -c:v copy -bsf:v h264_mp4toannexb -f rtsp rtsp://192.168.1.195:8554/h264_stream
             ```
             ( 请将 `xxx.mp4` 替换为您的视频文件名，并将 RTSP 服务器地址 `rtsp://192.168.1.195:8554/h264_stream` 替换为实际地址。)
@@ -29,13 +29,13 @@ import DocScope from '@site/src/components/DocScope';
 3.  **推流软件兼容性：**
     * **不推荐使用 VLC 直接推流：** 使用 VLC 软件直接进行 RTSP 推流可能无法成功被 RDK 解码，原因是 VLC 在某些配置下可能不支持在推流时主动添加或确保 `PPS` 和 `SPS` 信息。建议使用 `ffmpeg` 或其他能确保码流参数完整性的专业推流工具。
 
-### Q2: S100/S600上使用ffmpeg实现硬件编码，1080p分辨率编码重影是什么问题?
+### Q2: S100/S600 上使用 ffmpeg 实现硬件编码，1080p 分辨率编码重影是什么问题? {#q2-s100s600上使用ffmpeg实现硬件编码1080p分辨率编码重影是什么问题}
 
-根本原因在于ffmpeg源码实现上在将输入数据从AVFrame.data拷贝到v4l2 buf时，由于硬件IP 16字节对齐要求，每次拷贝的数据量是按照对齐后的大小进行拷贝(比如Y的数据量拷贝从1920\*1080==》1920\*1088)，拷贝多余字节最终导致编码重影。
+根本原因在于 ffmpeg 源码实现上在将输入数据从AVFrame.data拷贝到 v4l2 buf 时，由于硬件 IP 16 字节对齐要求，每次拷贝的数据量是按照对齐后的大小进行拷贝(比如 Y 的数据量拷贝从 1920\*1080==》1920\*1088)，拷贝多余字节最终导致编码重影。
 
-对于这种输入文件不满足硬件IP字节对齐要求的情况，ffmpeg提供了video filter选项，支持在编码前对视频帧做逐帧处理，比如缩放、裁剪、对齐等。因此可以使用如下命令编码保证编码结果符合预期。
+对于这种输入文件不满足硬件 IP 字节对齐要求的情况，ffmpeg 提供了 video filter 选项，支持在编码前对视频帧做逐帧处理，比如缩放、裁剪、对齐等。因此可以使用如下命令编码保证编码结果符合预期。
 
-```
+```text
 ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1920:1088:0:0" -codec:v h264_v4l2m2m -b:v 5M -f h264 output.h264
 ```
 
@@ -130,12 +130,12 @@ ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1
 2.  **使用 `amixer` 或 `tinymix` 指定声卡进行操作：**
     * 当您使用 `amixer` (ALSA Mixer command-line utility) 或 `tinymix` 等工具来查看或调整音频参数时，如果不指定声卡（ card）和设备（ device）编号，它们通常会默认操作序号为 0 的声卡。
     * 要操作特定的声卡，需要使用 `-c <card_number>` ( 或 `-c<card_number>`) 参数指定声卡序号，以及可能需要的 `-D hw:<card_number>` 或 `-d <device_number>` 参数。
-    * **查看特定声卡（如上述示例中的板载声卡，序号为1）的控件 (controls)：**
+    * **查看特定声卡（如上述示例中的板载声卡，序号为 1）的控件 (controls)：**
         ```bash
         amixer -c 1 controls
         # 或者使用硬件设备名 : amixer -D hw:1 controls
         ```
-    * **获取或设置特定声卡上控件的值 (例如，获取板载声卡序号1上名为 'ADC PGA Gain' 的第一个控件的值)：**
+    * **获取或设置特定声卡上控件的值 (例如，获取板载声卡序号 1 上名为 'ADC PGA Gain' 的第一个控件的值)：**
         ```bash
         amixer -c 1 sget 'ADC PGA Gain',0
         ```
@@ -154,7 +154,7 @@ ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1
     
     目前板端的配置如下：`/etc/pulse/default.pa`
 
-    ```
+    ```text
         .ifexists module-udev-detect.so
         load-module module-alsa-sink device=hw:0,1 format=s16le rate=48000 channels=2 channel_map=front-left,front-right mmap=false tsched=0 fragments=2 fragment_size=1920
         load-module module-alsa-source device=hw:0,0 format=s16le rate=48000 channels=2 channel_map=front-left,front-right mmap=false tsched=0 fragments=2 fragment_size=1920
@@ -187,7 +187,7 @@ ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1
     
     目前板端的配置如下：`/etc/pipewire/pipewire-pulse.conf.d/99-s600-audio.conf `
 
-    ```
+    ```text
     pulse.cmd = [
         {
             cmd = "load-module"
@@ -208,7 +208,7 @@ ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1
 
     注意：如果播放和录音设备号相同，例如 /dev/snd/pcmC0D1p 和 /dev/snd/pcmC0D1c, 则需要在 args 里分别指定 sink_name=XXX, source_name=XXX, 以保证能够明确区分输入和输出设备。
 
-    ```
+    ```text
     pulse.cmd = [
         {
             ...

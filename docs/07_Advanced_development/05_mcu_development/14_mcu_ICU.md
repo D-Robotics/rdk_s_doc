@@ -11,18 +11,18 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-ICU 模块是基于 S100芯片解决方案的一个软件子模块，在整个系统属于基础服务软件。在 S100整体设计中，ICU 软件主要是对系统内有输入捕获属性的硬件进行软件抽象并统一管理，硬件层 IP 涉及到 PWM 和 GPIO 两个硬件。本文重点介绍 GPIO 中断的配置和实现。
+ICU 模块是基于 S100 芯片解决方案的一个软件子模块，在整个系统属于基础服务软件。在 S100 整体设计中，ICU 软件主要是对系统内有输入捕获属性的硬件进行软件抽象并统一管理，硬件层 IP 涉及到 PWM 和 GPIO 两个硬件。本文重点介绍 GPIO 中断的配置和实现。
 
 ## GPIO 中断使用指南
 
-S100 MCU 中，GPIO 共有四个 IO 组，分别是3个 GPIO0，GPIO1，GPIO2，GPIO_AON。其中，前三组共计提供88个 Pin，而 GPIO_AON 组则提供12个 Pin。该部分可参考 `mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Port/src/Port_PBcfg.c` 。所有的 Pin 支持的中断触发模式包括：上升沿、下降沿、双边沿以及高/低电平触发。
+S100 MCU 中，GPIO 共有四个 IO 组，分别是 3 个 GPIO0，GPIO1，GPIO2，GPIO_AON。其中，前三组共计提供 88 个 Pin，而 GPIO_AON 组则提供 12 个 Pin。该部分可参考 `mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Port/src/Port_PBcfg.c` 。所有的 Pin 支持的中断触发模式包括：上升沿、下降沿、双边沿以及高/低电平触发。
 
 | ISR Function | IRQ | IRQ Define           | Description |
 | :----------- | :-- | :------------------- | :---------- |
-| Gpio0_ExtIsr | 68  | MCUSYS_GPIO0_INTR    | Gpio Mode   |
-| Gpio1_ExtIsr | 69  | MCUSYS_GPIO1_INTR    | Gpio Mode   |
-| Gpio2_ExtIsr | 70  | MCUSYS_GPIO2_INTR    | Gpio Mode   |
-| Gpio3_ExtIsr | 361 | AON_WAKEUP_GPIO_INTR | Gpio Mode   |
+| Gpio0_ExtIsr | 68  | MCUSYS_GPIO0_INTR    | GPIO Mode   |
+| Gpio1_ExtIsr | 69  | MCUSYS_GPIO1_INTR    | GPIO Mode   |
+| Gpio2_ExtIsr | 70  | MCUSYS_GPIO2_INTR    | GPIO Mode   |
+| Gpio3_ExtIsr | 361 | AON_WAKEUP_GPIO_INTR | GPIO Mode   |
 
 ### Port 配置
 
@@ -33,7 +33,7 @@ S100 MCU 上的每个 Pin 支持至少一个功能，因此在使用 GPIO 中断
 | SPI3_CSN0 | O        | DEBUG_OUT5 | O        | TRC_CTL | O        | GPIO_MCU[20] | IO       |
 | SPI3_CSN1 | IO       | PPS_IN0    | I        | TRC_CLK | O        | GPIO_MCU[21] | IO       |
 
-需要将两个 Pin 配置为 FUNC3，即 GPIO 模式，关于 Port 的介绍和使用可以查阅 [Port使用指南](./12_mcu_port/01_user_manual.md) 和 [Port开发指南](./12_mcu_port/02_development_manual.md) 这两个章节。具体的配置文件为 `mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Port/src/Port_PBcfg.c`。
+需要将两个 Pin 配置为 FUNC3，即 GPIO 模式，关于 Port 的介绍和使用可以查阅 [Port 使用指南](./12_mcu_port/01_user_manual.md) 和 [Port 开发指南](./12_mcu_port/02_development_manual.md) 这两个章节。具体的配置文件为 `mcu/Config/McalCdd/gen_s100_sip_B_mcu1/Port/src/Port_PBcfg.c`。
 
 ```c
 static const Port_Lld_PinConfigType Port_McuPinConfigs[PORT_MCU_MAX_NUM]=
@@ -108,7 +108,7 @@ static Icu_Lld_IpConfigType Icu_Lld_IpConfig_PB[ICU_CONF_IPS_PB] = {
 
 | Parameter    | Description                                     |
 | :----------- | :---------------------------------------------- |
-| instanceNo   | 控制器实例(如0 - GPIO0)                         |
+| instanceNo   | 控制器实例(如 0 - GPIO0)                         |
 | InstanceMode | GPIO 或者 PWM 模式                                 |
 | GpioConfig   | 指向 `Icu_Lld_ChannelConfigType` 结构体的指针 |
 
@@ -134,7 +134,7 @@ static Gpio_Icu_IpConfigType Icu_Gpio_IpConfig_PB[ICU_GPIO_CONF_MODS_PB] = {
 | Parameter      | Description                                      |
 | :------------- | :----------------------------------------------- |
 | NumChannels    | 通道数                                           |
-| instanceNo     | 控制器实例(如0 - GPIO0)                          |
+| instanceNo     | 控制器实例(如 0 - GPIO0)                          |
 | ChannelsConfig | 指向 `Gpio_Icu_ChannelConfigType` 结构体的指针 |
 
 #### Icu_ChannelConfigType
@@ -194,7 +194,7 @@ static Icu_Lld_ChannelConfigType Icu_Lld_Gpio_ChannelConfig_PB[ICU_GPIO_CONF_MOD
 | Parameter           | Description                                      |
 | :------------------ | :----------------------------------------------- |
 | ChannelMode         | GPIO 或者 PWM 模式                                  |
-| instanceNo          | 控制器实例(如0 - GPIO0)                          |
+| instanceNo          | 控制器实例(如 0 - GPIO0)                          |
 | gpioHwChannelConfig | 指向 `Gpio_Icu_ChannelConfigType` 结构体的指针 |
 
 #### `Gpio_Icu_ChannelConfigType`
@@ -250,7 +250,7 @@ static Gpio_Icu_ChannelConfigType Icu_Gpio_ChannelConfig_PB[ICU_GPIO_CONF_MODS_P
 | Parameter               | Description                                                                                        |
 | :---------------------- | :------------------------------------------------------------------------------------------------- |
 | PinId                   | 引脚号(或通道号)                                                                                   |
-| instanceNo              | 控制器实例(如0 - GPIO0)                                                                            |
+| instanceNo              | 控制器实例(如 0 - GPIO0)                                                                            |
 | DefaultStartEdge        | 中断触发方式:<br />1. 下降沿<br />2. 上升沿<br />3. 上升沿或者下降沿<br />4. 高电平<br />5. 低电平 |
 | NotificationEnable      | 是否启用回调                                                                                       |
 | GpioChannelNotification | 回调函数指针(无传参，无返回值)                                                                     |
@@ -290,7 +290,7 @@ void Icu_Gpio_Channel_0_21_ISR(void)
 
 ### 中断实现
 
-配置中断前，需明确目标引脚（Pin）所绑定的中断号（IRQ）及其中断入口函数。基于本文前述对 MCU GPIO 中断资源的介绍，可知引脚 `GPIO_MCU[20]` 与 `GPIO_MCU[21]` 共享中断入口函数 `Gpio0_ExtIsr` ，其对应的中断号为68。中断的注册、优先级配置及使能过程，均在源文件 `mcu/McalCdd/Icu/src/Icu_Lld_Gpio.c` 中定义。
+配置中断前，需明确目标引脚（Pin）所绑定的中断号（IRQ）及其中断入口函数。基于本文前述对 MCU GPIO 中断资源的介绍，可知引脚 `GPIO_MCU[20]` 与 `GPIO_MCU[21]` 共享中断入口函数 `Gpio0_ExtIsr` ，其对应的中断号为 68。中断的注册、优先级配置及使能过程，均在源文件 `mcu/McalCdd/Icu/src/Icu_Lld_Gpio.c` 中定义。
 
 ```c
 void Icu_Gpio_Interrupt_Init(uint8 Instance, uint8 priority)
@@ -358,7 +358,7 @@ Icu_Gpio_Interrupt_DeInit(0);
 
 ## GPIO 中断 sample
 
-在 MCU1串口端初始化 GPIO 中断
+在 MCU1 串口端初始化 GPIO 中断
 
 ```bash
 D-Robotics:/$ gpio_interrupt on
@@ -389,19 +389,19 @@ D-Robotics:/$ gpio_interrupt off
 </DocScope>
 <DocScope products="RDK S600">
 
-ICU 模块是基于 S600芯片解决方案的一个软件子模块，在整个系统属于基础服务软件。在 S600整体设计中，ICU 软件主要是对系统内有输入捕获属性的硬件进行软件抽象并统一管理，硬件层 IP 涉及到 PWM 和 GPIO 两个硬件。本文重点介绍 GPIO 中断的配置和实现。
+ICU 模块是基于 S600 芯片解决方案的一个软件子模块，在整个系统属于基础服务软件。在 S600 整体设计中，ICU 软件主要是对系统内有输入捕获属性的硬件进行软件抽象并统一管理，硬件层 IP 涉及到 PWM 和 GPIO 两个硬件。本文重点介绍 GPIO 中断的配置和实现。
 
 ## GPIO 中断使用指南
 
-S600 MCU 中，GPIO 共有5个 IO 组，分别是 GPIO0，GPIO1，GPIO2，GPIO3, GPIO_AON。其中，GPIO 组共计提供105个 Pin，而 GPIO_AON 组则提供42个 Pin。该部分可参考 `mcu/Config/McalCdd/gen_S600_sip_B_mcu1/Port/src/Port_PBcfg.c` 。所有的 Pin 支持的中断触发模式包括：上升沿、下降沿、双边沿以及高/低电平触发。
+S600 MCU 中，GPIO 共有 5 个 IO 组，分别是 GPIO0，GPIO1，GPIO2，GPIO3, GPIO_AON。其中，GPIO 组共计提供 105 个 Pin，而 GPIO_AON 组则提供 42 个 Pin。该部分可参考 `mcu/Config/McalCdd/gen_S600_sip_B_mcu1/Port/src/Port_PBcfg.c` 。所有的 Pin 支持的中断触发模式包括：上升沿、下降沿、双边沿以及高/低电平触发。
 
 | ISR Function | IRQ | IRQ Define        | Description |
 | :----------- | :-- | :---------------- | :---------- |
-| Gpio0_ExtIsr | 89  | MCUSYS_GPIO0_INTR | Gpio Mode   |
-| Gpio1_ExtIsr | 90  | MCUSYS_GPIO1_INTR | Gpio Mode   |
-| Gpio2_ExtIsr | 91  | MCUSYS_GPIO2_INTR | Gpio Mode   |
-| Gpio3_ExtIsr | 92  | MCUSYS_GPIO3_INTR | Gpio Mode   |
-| Gpio4_ExtIsr | 371 | AON_GPIO_INTR     | Gpio Mode   |
+| Gpio0_ExtIsr | 89  | MCUSYS_GPIO0_INTR | GPIO Mode   |
+| Gpio1_ExtIsr | 90  | MCUSYS_GPIO1_INTR | GPIO Mode   |
+| Gpio2_ExtIsr | 91  | MCUSYS_GPIO2_INTR | GPIO Mode   |
+| Gpio3_ExtIsr | 92  | MCUSYS_GPIO3_INTR | GPIO Mode   |
+| Gpio4_ExtIsr | 371 | AON_GPIO_INTR     | GPIO Mode   |
 
 ### Port 配置
 
@@ -412,7 +412,7 @@ S600 MCU 上的每个 Pin 支持至少一个功能，因此在使用 GPIO 中断
 | PWM4_IO | IO       | SPI11_MISO | I        | USS_PWM17 | IO       | GPIO_MCU[52] | IO       |
 | PWM5_IO | IO       | SPI11_SCLK | O        | USS_PWM18 | IO       | GPIO_MCU[53] | IO       |
 
-需要将两个 Pin 配置为 FUNC3，即 GPIO 模式，关于 Port 的介绍和使用可以查阅 [Port使用指南](./12_mcu_port/01_user_manual.md) 和 [Port开发指南](./12_mcu_port/02_development_manual.md) 这两个章节。具体的配置文件为 `mcu/Config/McalCdd/gen_s600_md/Port/src/Port_PBcfg.c`。
+需要将两个 Pin 配置为 FUNC3，即 GPIO 模式，关于 Port 的介绍和使用可以查阅 [Port 使用指南](./12_mcu_port/01_user_manual.md) 和 [Port 开发指南](./12_mcu_port/02_development_manual.md) 这两个章节。具体的配置文件为 `mcu/Config/McalCdd/gen_s600_md/Port/src/Port_PBcfg.c`。
 
 ```c
 static const Port_Lld_PinConfigType Port_McuPinConfigs[PORT_MCU_MAX_NUM]=
@@ -487,7 +487,7 @@ static Icu_Lld_IpConfigType Icu_Lld_IpConfig_PB[ICU_CONF_IPS_PB] = {
 
 | Parameter    | Description                                     |
 | :----------- | :---------------------------------------------- |
-| instanceNo   | 控制器实例(如1 - GPIO1)                         |
+| instanceNo   | 控制器实例(如 1 - GPIO1)                         |
 | InstanceMode | GPIO 或者 PWM 模式                                 |
 | GpioConfig   | 指向 `Icu_Lld_ChannelConfigType` 结构体的指针 |
 
@@ -513,7 +513,7 @@ static Gpio_Icu_IpConfigType Icu_Gpio_IpConfig_PB[ICU_GPIO_CONF_MODS_PB] = {
 | Parameter      | Description                                      |
 | :------------- | :----------------------------------------------- |
 | NumChannels    | 通道数                                           |
-| instanceNo     | 控制器实例(如0 - GPIO0)                          |
+| instanceNo     | 控制器实例(如 0 - GPIO0)                          |
 | ChannelsConfig | 指向 `Gpio_Icu_ChannelConfigType` 结构体的指针 |
 
 #### Icu_ChannelConfigType
@@ -573,7 +573,7 @@ static Icu_Lld_ChannelConfigType Icu_Lld_Gpio_ChannelConfig_PB[ICU_GPIO_CONF_MOD
 | Parameter           | Description                                      |
 | :------------------ | :----------------------------------------------- |
 | ChannelMode         | GPIO 或者 PWM 模式                                  |
-| instanceNo          | 控制器实例(如1 - GPIO1)                          |
+| instanceNo          | 控制器实例(如 1 - GPIO1)                          |
 | gpioHwChannelConfig | 指向 `Gpio_Icu_ChannelConfigType` 结构体的指针 |
 
 #### `Gpio_Icu_ChannelConfigType`
@@ -629,7 +629,7 @@ static Gpio_Icu_ChannelConfigType Icu_Gpio_ChannelConfig_PB[ICU_GPIO_CONF_MODS_P
 | Parameter               | Description                                                                                        |
 | :---------------------- | :------------------------------------------------------------------------------------------------- |
 | PinId                   | 引脚号(或通道号)                                                                                   |
-| instanceNo              | 控制器实例(如0 - GPIO0)                                                                            |
+| instanceNo              | 控制器实例(如 0 - GPIO0)                                                                            |
 | DefaultStartEdge        | 中断触发方式:<br />1. 下降沿<br />2. 上升沿<br />3. 上升沿或者下降沿<br />4. 高电平<br />5. 低电平 |
 | NotificationEnable      | 是否启用回调                                                                                       |
 | GpioChannelNotification | 回调函数指针(无传参，无返回值)                                                                     |
@@ -669,7 +669,7 @@ void Icu_Gpio_Channel_1_21_ISR(void)
 
 ### 中断实现
 
-配置中断前，需明确目标引脚（Pin）所绑定的中断号（IRQ）及其中断入口函数。基于本文前述对 MCU GPIO 中断资源的介绍，可知引脚 `GPIO_MCU[52]` 与 `GPIO_MCU[53]` 共享中断入口函数 `Gpio1_ExtIsr` ，其对应的中断号为90。中断的注册、优先级配置及使能过程，均在源文件 `mcu/McalCdd/Icu/src/Icu_Lld_Gpio.c` 中定义。
+配置中断前，需明确目标引脚（Pin）所绑定的中断号（IRQ）及其中断入口函数。基于本文前述对 MCU GPIO 中断资源的介绍，可知引脚 `GPIO_MCU[52]` 与 `GPIO_MCU[53]` 共享中断入口函数 `Gpio1_ExtIsr` ，其对应的中断号为 90。中断的注册、优先级配置及使能过程，均在源文件 `mcu/McalCdd/Icu/src/Icu_Lld_Gpio.c` 中定义。
 
 ```c
 void Icu_Gpio_Interrupt_Init(uint8 Instance, uint8 priority)
@@ -763,7 +763,7 @@ Icu_Gpio_Interrupt_DeInit(1);
 
 ## GPIO 中断 sample
 
-在 MCU1串口端初始化 GPIO 中断
+在 MCU1 串口端初始化 GPIO 中断
 
 ```bash
 D-Robotics:/$ gpio_interrupt on

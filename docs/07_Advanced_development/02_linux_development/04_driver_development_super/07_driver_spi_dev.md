@@ -14,14 +14,14 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-S100 Acore 支持2路 SPI，且 SPI0，SPI1只能做 SPI Master。
+S100 Acore 支持 2 路 SPI，且 SPI0，SPI1 只能做 SPI Master。
 
 </DocScope>
 <DocScope products="RDK S600">
 
-S600 Acore 支持4路 SPI，且所有的 SPI 只能做 SPI Master。
+S600 Acore 支持 4 路 SPI，且所有的 SPI 只能做 SPI Master。
 
-RDK S600 开发板中的 SPI0与 CAN0和 CAN1复用4个引脚，由于这些引脚的物理线路已连接至 CAN 收发器；其他 SPI 控制器默认没有在 RDK S600开发板上引出，因此 Acore 在硬件层面上**无法支持**外部 SPI 设备接入。
+RDK S600 开发板中的 SPI0 与 CAN0 和 CAN1 复用 4 个引脚，由于这些引脚的物理线路已连接至 CAN 收发器；其他 SPI 控制器默认没有在 RDK S600 开发板上引出，因此 Acore 在硬件层面上**无法支持**外部 SPI 设备接入。
 
 </DocScope>
 
@@ -34,7 +34,7 @@ RDK S600 开发板中的 SPI0与 CAN0和 CAN1复用4个引脚，由于这些引�
 如上图为 SPI 软件架构图，从下到上依次可以分为硬件 IP 层，内核层和用户空间层，下面依次对各层进行介绍。
 
 -   硬件 IP 层：该层为 SPI 硬件层。
--   内核层：又可以细分为3层。
+-   内核层：又可以细分为 3 层。
     -   spi driver 层：主要实现对 SPI 硬件 IP 的操作，另外还实现了 spi
         framework 定义的接口。
     -   spi framework 层：可以理解为 spi
@@ -85,7 +85,7 @@ oops@tiger$
 
 <DocScope products="RDK S100">
 
-S100中涉及到 spi 配置相关的 dts 文件如下：
+S100 中涉及到 spi 配置相关的 dts 文件如下：
 
 ```C
 |-- drobot-s100-pinctrl.dtsi       # spi pinctrl相关配置
@@ -95,7 +95,7 @@ S100中涉及到 spi 配置相关的 dts 文件如下：
 </DocScope>
 <DocScope products="RDK S600">
 
-S600中涉及到 spi 配置相关的 dts 文件如下：
+S600 中涉及到 spi 配置相关的 dts 文件如下：
 
 ```c
 |-- drobot-s600-pinctrl.dtsi       # spi pinctrl相关配置
@@ -325,7 +325,7 @@ spi0: spi@39800000 {
 
 另外，需要在 `source/hobot-drivers/kernel-dts/drobot-xxx-pinctrl.dtsi` 中找到 `peri_spi0`, 将 cs1 相关引脚从 pinmux 和 pinconf 中移除（避免与 GPIO 配置冲突）：
 
-```
+```text
 peri_spi0: peri_spi0_func {
 	pinmux {
 		function = "peri_spi0";
@@ -440,7 +440,7 @@ SPI 外部回环测试指 SPI Master 接 SPI Slave。
 
 Master 可以选择 SPI1，SPI Slave 选择外部 SPI 设备（客户自行选择）。
 
-S100侧的发送测试命令参考如下：
+S100 侧的发送测试命令参考如下：
 
 ```bash
 root@ubuntu:/map# ./spidev_test -D /dev/spidev1.0 -s 1000000 -S 100  -v -p "\x01\x02\x03\x04"
@@ -451,7 +451,7 @@ TX | 01 02 03 04 __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ 
 RX | FF FF FF FF __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __  |....|
 ```
 
-在 Slave 设备侧将收到 S100侧 Master 发送的数据。
+在 Slave 设备侧将收到 S100 侧 Master 发送的数据。
 
 **注：在进行外部回环测试时，需要先执行 SPI Slave 程序，再执行 SPI Master 程序。假如先执行 SPI Master 程序，后执行 SPI Slave 程序，可能会由于 Master 与 Slave 不同步导致 SPI 接收数据出现丢失。**
 

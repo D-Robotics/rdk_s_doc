@@ -52,11 +52,11 @@
         HB_MEM_USAGE_PRIV_HEAP_2_RESERVED;
         ```
 - 问：假设申请的地址仅限于 AB 进程 cpu 访问，从性能来看，需要申请 cacheable 的吗？如果 cacheable 的话，b 进程只读的时候需要做 invalidate 吗？
-    - 答：如果只是在 CPU 之间使用，那推荐申请 cacheable 的内存。开启 cacheable 之后，内存的访问速率会加快很多，预期1000倍以上。只是在 CPU 之间进行读写访问，不需要进行 invalid 和 flush 等操作，cache 一致性由 CPU 的 MESI 协议保证。
+    - 答：如果只是在 CPU 之间使用，那推荐申请 cacheable 的内存。开启 cacheable 之后，内存的访问速率会加快很多，预期 1000 倍以上。只是在 CPU 之间进行读写访问，不需要进行 invalid 和 flush 等操作，cache 一致性由 CPU 的 MESI 协议保证。
 - 问：假设内存是要跑某个 ip，比如 gdc/codec 这种，b 进程的 cpu 不会访问，那可以直接传物理地址吗，还是也必须走 buffer？
     - 答：如果直接使用物理地址，而不使用 ION 申请 buffer，无法保证生命周期中这段地址只有一个用户在使用。因为该内存可能会被其他用户申请走，所以在硬件或者软件使用 buffer 时，需要保证在 buffer 的生命周期中。
 - 问：在进行 yuv 内存申请的时候，对应的虚拟地址为什么要转换成 uint8_t？
-    - 答：将虚拟地址存放在一个 uint8_t *的指针中，主要是为了考虑兼容性的问题。因为有些系统可能是32位的，有些系统为64位。
+    - 答：将虚拟地址存放在一个 uint8_t *的指针中，主要是为了考虑兼容性的问题。因为有些系统可能是 32 位的，有些系统为 64 位。
 - 问：com_buf 和 graphic_buf 中的 offset 的作用是什么？
     - 答：offset 字段可以表明数据相对于当前 buffer 中虚拟地址或者物理地址的偏移量，利用 offset 和虚拟地址或者物理地址可以直接操作期望的数据。
 - 问：invalid 和 flush 时出现"No need toinvalidate for uncached buffer"警告，是什么意思？
@@ -75,7 +75,7 @@
 - 问：com_buf 从一个进程传到另一个进程需要通过 import 接口转一下，才能使用吗？
     - 答：对。
 - 问：improt 是不是对应有个释放的，对应计数减一？
-    - 答：对。所有的 import 都要做 free 操作。如果一直 import，而没有 free，就会导致 fd 一直增加，超过1024。
+    - 答：对。所有的 import 都要做 free 操作。如果一直 import，而没有 free，就会导致 fd 一直增加，超过 1024。
 - 问：不同的硬件是有不同的内存管理 API 吗？他们之间的内存可以相互转换？且其他硬件模块都能访问？
     - 答：是的。
 - 问：多进程内存共享，A 进程如何知道 B 进程 import 后有没有释放？通过 hb_mem_get_share_info 查询吗？
@@ -83,7 +83,7 @@
 - 问：在内存共享 import 的时候，为什么需要 in_buf 与 out_buf 两个 buffer？
     - 答：首先是，内存共享时，需要重新对该 buffer 进行 dma_buf 创建，并关联新的 fd。同时共享的内存并不一定占用整个 buffer 的大小。同时 import 的时候会增加底层该 buffer 的引用计数。
 - 问：为什么 dma copy 中小于 PAGE_SIZE 的内存使用 memcopy 而不用 dmacopy？
-    - 答：由于之前 dma copy 对于内存的大小有限制，所以在拷贝内存小于4K 的时候使用 memcopy。现在 dma copy 对于内存大小没有限制，最小支持1B
+    - 答：由于之前 dma copy 对于内存的大小有限制，所以在拷贝内存小于 4K 的时候使用 memcopy。现在 dma copy 对于内存大小没有限制，最小支持 1B
 - 问：import 之后 buffer 不再使用为什么需要释放？
     - 答：import 本质上是增加对应 buffer 的引用计数，而 hb_mem_free_buf 本质上是减少对应 buffer 的引用计数。
 - 问：一个线程或者一个进程获得一个 com_buf 如何确认 buffer 的有效性？
@@ -91,7 +91,7 @@
          针对同一个进程中的同步线程的场景下，可以通过 hb_mem_get_com_buf/hb_mem_get_graph_buf 接口获取 libhbmem 中保存的该 buffer 的信息，并通过匹配相应的信息判断 buffer 是否是申请得到的。 \
          针对不同进程之间的共享的场景，由于不同进程 libhbmem 的信息是独立的，所以无法通过 libhbmem 的接口进行信息确认。
 - 问：进程间共享 buffer 时，如何只共享 buffer 的一部分？
-    - 答：当进程 A 申请了8K 大小的 buffer 时，但是只想将其中后4K 共享给进程 B。进程 A 只需在传递 buffer 时，在要传递的 buffer 中，将物理地址设置为 PA+4KB，将 size 设置为4K。这样在进程 B import 该 buffer 之后，获取到的虚拟地址就是 buffer 映射后起始虚拟地址加上4KB 的偏移量。
+    - 答：当进程 A 申请了 8K 大小的 buffer 时，但是只想将其中后 4K 共享给进程 B。进程 A 只需在传递 buffer 时，在要传递的 buffer 中，将物理地址设置为 PA+4KB，将 size 设置为 4K。这样在进程 B import 该 buffer 之后，获取到的虚拟地址就是 buffer 映射后起始虚拟地址加上 4KB 的偏移量。
 需要注意，设置 offset 不能起到上述的作用，设置 offset 之后，在 buffer import 后返回的 buffer 中，虚拟地址是 mmap 之后的起始虚拟地址。
 - 问：地址不确定是 commonbuffer 或者 graphicbuffer 怎么获取 id，同时进程间必须调用 import 函数吗，不确定是那种类型怎么办？
     - 答：可以通过调用接口 hb_mem_get_buf_type_and_buf_with_vaddr 获取虚拟地址对应的 buffer 类型和 buffer 结构体数据，并从中获取 share id。

@@ -9,7 +9,7 @@ sidebar_products: RDK-S100
 本示例仅适用于 RDK S100。RDK S600 镜像未内置对应 hbm 模型，相关示例代码也仅在 S100 上随系统镜像发布；S600 上暂不支持。
 :::
 
-本示例基于 `hbm_runtime` 推理引擎运行 PaddleOCR 模型进行文本检测与识别，支持中文场景的 OCR 识别与可视化，本示例代码位于`/app/pydev_demo/08_OCR_sample/01_paddleOCR/`目录下。
+本示例基于 `hbm_runtime` 推理引擎运行 PaddleOCR 模型进行文本检测与识别，支持中文场景的 OCR 识别与可视化，本示例代码位于 `/app/pydev_demo/08_OCR_sample/01_paddleOCR/` 目录下。
 
 :::warning
 安装本示例所需的 `paddlepaddle` 会强制将 `protobuf` 升级到较高版本（如 7.x），与 `15_WebSocket_yolov5x` 示例要求的 `protobuf==3.20.3` 不兼容。如需在同一环境中运行 PaddleOCR 和 WebSocket 示例，建议：
@@ -81,11 +81,11 @@ sidebar_products: RDK-S100
     最终将识别结果以红色文字标注在空白图中，与原图拼接可视化。
 
 ## 环境依赖
-- 确保安装了`pydev`中的环境依赖
+- 确保安装了 `pydev` 中的环境依赖
     ```bash
     pip install -r ../../requirements.txt
     ```
-- 安装OCR处理所需的包
+- 安装 OCR 处理所需的包
     ```bash
     pip install pyclipper==1.3.0.post6 Pillow==9.0.1 paddlepaddle
     ```

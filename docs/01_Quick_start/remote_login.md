@@ -25,9 +25,9 @@ import DocScope from '@site/src/components/DocScope';
 <DocScope products="RDK S100">
 
 - 有线以太网：
-  - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为`192.168.127.10`，掩码`255.255.255.0`，网关 `192.168.127.1`
-  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一版由路由器分配，可在设备命令行中通过`ifconfig`命令查看 eth0 网络的 IP 地址
-- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过`ifconfig`命令查看 wlan0 网络的 IP 地址
+  - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为 `192.168.127.10`，掩码 `255.255.255.0`，网关 `192.168.127.1`
+  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一版由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 eth0 网络的 IP 地址
+- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 wlan0 网络的 IP 地址
 
 </DocScope>
 
@@ -35,9 +35,9 @@ import DocScope from '@site/src/components/DocScope';
 
 - 有线以太网：
   - 开发板 eth2、eth3 为万兆以太网接口。
-  - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为`192.168.127.10`，掩码`255.255.255.0`，网关 `192.168.127.1`
-  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一版由路由器分配，可在设备命令行中通过`ifconfig`命令查看 eth0 网络的 IP 地址
-- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过`ifconfig`命令查看 wlan0 网络的 IP 地址
+  - 开发板 eth1 接口默认采用静态 IP 模式，IP 地址为 `192.168.127.10`，掩码 `255.255.255.0`，网关 `192.168.127.1`
+  - 开发板 eth0 接口默认采用 dhcp 模式，IP 地址一版由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 eth0 网络的 IP 地址
+- 无线 Wi-Fi：开发板 IP 地址一般由路由器分配，可在设备命令行中通过 `ifconfig` 命令查看 wlan0 网络的 IP 地址
 
 </DocScope>
 
@@ -59,15 +59,15 @@ import DocScope from '@site/src/components/DocScope';
 - [调试串口章节](/01_Quick_start/01_hardware_introduction/02_rdk_s600/01_rdk_s600_kit#j4)
 </DocScope>
 
-串口登录需要借助 PC 终端工具，目前常用的工具有`Putty`、`MobaXterm`等，用户可根据自身使用习惯来选择。不同工具的端口配置流程基本类似，下面以`MobaXterm`为例，介绍新建串口连接过程：
+串口登录需要借助 PC 终端工具，目前常用的工具有 `Putty`、`MobaXterm` 等，用户可根据自身使用习惯来选择。不同工具的端口配置流程基本类似，下面以 `MobaXterm` 为例，介绍新建串口连接过程：
 
-- 当串口 USB 转接板首次插入电脑时，需要安装串口驱动。驱动程序可从资源中心的[工具子栏目](https://developer.d-robotics.cc/resource)获取。驱动安装完成后，设备管理器可正常识别串口板端口，如下图：
+- 当串口 USB 转接板首次插入电脑时，需要安装串口驱动。驱动程序可从资源中心的 [工具子栏目](https://developer.d-robotics.cc/resource) 获取。驱动安装完成后，设备管理器可正常识别串口板端口，如下图：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-20220416105939067.png" alt="设备管理器中识别到的串口端口" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- 打开`MobaXterm`工具，点击`Session`，然后选择`Serial`
+- 打开 `MobaXterm` 工具，点击 `Session`，然后选择 `Serial`
 
-- 配置端口号，例如`COM3`，实际使用的串口号以 PC 识别到的串口号为准
+- 配置端口号，例如 `COM3`，实际使用的串口号以 PC 识别到的串口号为准
 
 - 设置串口配置参数，如下：
 
@@ -79,10 +79,10 @@ import DocScope from '@site/src/components/DocScope';
   | 停止位（Stop bits）  | 1      |
   | 流控（Flow Control） | 无     |
 
-- 点击`OK`，输入用户名：`root`、密码：`root`登录设备
+- 点击 `OK`，输入用户名：`root`、密码：`root` 登录设备
   <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-Uart-Login.gif" alt="win 连接串口演示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-此时，可使用`ifconfig -a`命令查询开发板 IP 地址，其中 eth0/eth1、wlan0 分别代表有线、无线网络：
+此时，可使用 `ifconfig -a` 命令查询开发板 IP 地址，其中 eth0/eth1、wlan0 分别代表有线、无线网络：
 
 <DocScope products="RDK S100">
 
@@ -200,13 +200,13 @@ macos 系统下，使用 minicom 工具连接串口，步骤如下：
 
 参考: https://www.bilibili.com/video/BV1rm4y1E73q/?p=3
 
-在使用远程登录前，需要确保电脑、开发板网络通信正常，如无法`ping`通，需按如下步骤进行确认：
+在使用远程登录前，需要确保电脑、开发板网络通信正常，如无法 `ping` 通，需按如下步骤进行确认：
 
 - 确认开发板、电脑 IP 地址配置，一般前三段需要是一样的，例如开发板：`192.168.127.10` 电脑：`192.168.127.100`
 - 确认开发板、电脑的子网掩码、网关配置是否一致
 - 确认电脑网络防火墙是否处于关闭状态
 
-开发板靠外的有线以太网口（eth1）默认采用静态 IP 模式，IP 地址为`192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 WIN10 系统为例，电脑静态 IP 修改方法如下：
+开发板靠外的有线以太网口（eth1）默认采用静态 IP 模式，IP 地址为 `192.168.127.10`。对于开发板、电脑网络直连的情况，只需要将电脑配置为静态 IP，保证跟开发板处于同一网段即可。以 WIN10 系统为例，电脑静态 IP 修改方法如下：
 
 - 在网络连接中找到对应的以太网设备并双击打开
 - 找到 Internet 协议版本 4 选项并双击打开
@@ -214,18 +214,18 @@ macos 系统下，使用 minicom 工具连接串口，步骤如下：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-s100-pc-static-ip.png" alt="Windows静态IP配置对话框" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-如需将开发板有线网络配置为动态获取 DHCP 模式，可参考[有线网络](../02_System_configuration/01_network_bluetooth.md)章节进行配置。
+如需将开发板有线网络配置为动态获取 DHCP 模式，可参考 [有线网络](../02_System_configuration/01_network_bluetooth.md) 章节进行配置。
 
 ## SSH 登录{#ssh}
 下面分别介绍终端软件、终端命令行两种方法的创建步骤。
 
 ### 终端软件
 
-目前常用终端工具有`Putty`、`MobaXterm`等，用户可根据自身使用习惯来选择。不同工具的端口配置流程基本类似，下面以`MobaXterm`为例，介绍新建 SSH 连接过程：
+目前常用终端工具有 `Putty`、`MobaXterm` 等，用户可根据自身使用习惯来选择。不同工具的端口配置流程基本类似，下面以 `MobaXterm` 为例，介绍新建 SSH 连接过程：
 
-1. 打开`MobaXterm`工具，点击`Session`，然后选择`SSH`
-2. 输入开发板 IP 地址，例如`192.168.127.10`
-3. 选中`specify username`，输入`sunrise`
+1. 打开 `MobaXterm` 工具，点击 `Session`，然后选择 `SSH`
+2. 输入开发板 IP 地址，例如 `192.168.127.10`
+3. 选中 `specify username`，输入 `sunrise`
 4. 点击 OK 后，输入用户名（sunrise）、密码（sunrise）即可完成登录
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-Network-Login.gif" alt="终端软件演示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -234,7 +234,7 @@ macos 系统下，使用 minicom 工具连接串口，步骤如下：
 
 用户也可通过命令行方式进行 SSH 登录，步骤如下：
 
-1. 打开终端窗口，输入 SSH 登录命令，例如`ssh sunrise@192.168.127.10`
+1. 打开终端窗口，输入 SSH 登录命令，例如 `ssh sunrise@192.168.127.10`
 2. 弹出连接确认提示，输入 YES
 3. 输入密码（sunrise）即可完成登录
 
@@ -244,27 +244,27 @@ macos 系统下，使用 minicom 工具连接串口，步骤如下：
 ## NoMachine 登录
 
 :::tip
-NoMachine 功能需要 S100/S600端的软件包支持，配置指南见[NoMachine配置](./03_configuration_wizard/configuration_wizard_s100.md#nomachine-配置)
+NoMachine 功能需要 S100/S600 端的软件包支持，配置指南见 [NoMachine 配置](./03_configuration_wizard/configuration_wizard_s100.md#nomachine-配置)
 :::
 
-本章节面向使用 Ubuntu Desktop 系统版本的用户，介绍如何通过`NoMachine`实现远程桌面登录功能。以下章节以 S100为例，S600的操作与 S100一致，将链接名内的`S100`替换为`S600`即可。
+本章节面向使用 Ubuntu Desktop 系统版本的用户，介绍如何通过 `NoMachine` 实现远程桌面登录功能。以下章节以 S100 为例，S600 的操作与 S100 一致，将链接名内的 `S100` 替换为 `S600` 即可。
 
 **连接开发板**
 
-1. 打开`NoMachine`客户端，点击`Add`增加主机配置
+1. 打开 `NoMachine` 客户端，点击 `Add` 增加主机配置
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login01.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login01.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-2. 在跳出来的界面中填写`RDK100/RDKS600`的主机信息，完成后点击`Add`
+2. 在跳出来的界面中填写 `RDK100/RDKS600` 的主机信息，完成后点击 `Add`
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login02.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login02.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 3. 此时返回主界面，双击刚才生成的主机
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login03.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login03.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-4. 弹出登录界面，输入用户名、密码点击 OK 即可完成远程登陆
+4. 弹出登录界面，输入用户名、密码点击 OK 即可完成远程登录
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login04.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login04.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login05.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/remote_login/image-S100-nomachine_login05.jpg" alt="NoMachine 登录截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />

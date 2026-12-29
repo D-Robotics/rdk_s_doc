@@ -10,14 +10,14 @@ sidebar_products: RDK-S100
 本示例仅适用于 RDK S100。RDK S600 镜像未内置对应 hbm 模型，相关示例代码也仅在 S100 上随系统镜像发布；S600 上暂不支持。
 :::
 
-本示例基于BPU运行 LaneNet 模型，实现车道线的实例分割与二值分割，并将结果图像保存到本地，本示例代码位于`/app/cdev_demo/bpu/06_lane_detection_sample/01_lanenet/`目录下。
+本示例基于 BPU 运行 LaneNet 模型，实现车道线的实例分割与二值分割，并将结果图像保存到本地，本示例代码位于 `/app/cdev_demo/bpu/06_lane_detection_sample/01_lanenet/` 目录下。
 
 ## 模型说明
 - 简介：
 
     LaneNet 是一种用于实时车道线检测的语义分割模型。LaneNet 在图像预处理上采用归一化与标准化方式，适合自动驾驶与 ADAS 系统中的道路场景分析。本示例使用的是量化版本模型 `lanenet256x512.hbm`，支持 BPU 推理加速。
 
-- HBM模型名称：lanenet256x512.hbm
+- HBM 模型名称：lanenet256x512.hbm
 
 - 输入格式：RGB，大小为 256x512，归一化到 [0,1] 后进行标准化
 
@@ -90,7 +90,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s100/Lanenet/lane
 
 ## 快速运行
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./lanenet
@@ -110,6 +110,6 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s100/Lanenet/lane
     ```
 
 ## 注意事项
-- 输出结果存储为`instance_pred.png` 和 `binary_pred.png`，用户可自行查看。
+- 输出结果存储为 `instance_pred.png` 和 `binary_pred.png`，用户可自行查看。
 
 - 如需了解更多部署方式或模型支持情况，请参考官方文档或联系平台技术支持。

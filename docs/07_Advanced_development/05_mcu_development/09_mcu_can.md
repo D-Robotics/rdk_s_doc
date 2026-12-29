@@ -13,25 +13,25 @@ import DocScope from '@site/src/components/DocScope';
 ## 基本概述
 <DocScope products="RDK S100">
 - 最大可使用 CAN controller 数量：10。
-- CAN 最高传输速率：8M。(受限于 transceiver 的波特率限制，目前实验室只测试验证到5M 波特率。)
+- CAN 最高传输速率：8M。(受限于 transceiver 的波特率限制，目前实验室只测试验证到 5M 波特率。)
 - 一个 controller 的 Ram 内划分的 Block 个数：
     - CAN0-CAN3：4 Block (可变 payload);
     - CAN4-CAN9：4 Block (可变 payload)+ 4 Block(固定 payload)。
-- 一个 controller 支持的最大 Mailbox 个数为128。
+- 一个 controller 支持的最大 Mailbox 个数为 128。
 - 一个 controller 支持一路 RxFIFO，FIFO 深度为：
     - CAN0-CAN3：8 * 64 bytes;
     - CAN4-CAN9：32 * 64 bytes。
 - 不支持 TTController，即不支持 TTCAN（一种基于 CAN 总线的高层协议）。
-- CAN 支持多包合并传输，并且可以配置合包的数量和超时时间，默认合包数量为1，超时时间为1000us。
+- CAN 支持多包合并传输，并且可以配置合包的数量和超时时间，默认合包数量为 1，超时时间为 1000us。
 </DocScope>
 <DocScope products="RDK S600">
 - 最大可使用 CAN controller 数量：16。
-- CAN 最高传输速率：8M。(受限于 transceiver 的波特率限制，目前实验室只测试验证到5M 波特率。)
+- CAN 最高传输速率：8M。(受限于 transceiver 的波特率限制，目前实验室只测试验证到 5M 波特率。)
 - 一个 controller 的 Ram 内划分的 Block 个数：
     - CAN0-CAN3：4 Block (可变 payload);
     - CAN4-CAN11：4 Block (可变 payload)+ 4 Block(固定 payload)。
     - CAN12-CAN15：4 Block (可变 payload);
-- 一个 controller 支持的最大 Mailbox 个数为128。
+- 一个 controller 支持的最大 Mailbox 个数为 128。
 - 一个 controller 支持一路 RxFIFO，FIFO 深度为：
     - CAN0-CAN3：8 * 64 bytes;
     - CAN4-CAN11：32 * 64 bytes;
@@ -42,11 +42,11 @@ import DocScope from '@site/src/components/DocScope';
 </DocScope>
 ## 软件架构{#Software_architecture}
 <DocScope products="RDK S100">
-S100芯片的 CAN 控制器位于 MCU 域，负责 CAN 数据收发。由于感知等应用位于 Acore，因此部分 CAN 数据需要通过 IPC 核间通信机制转发到 Acore。架构保证传输可靠性，转发机制实现数据正确性检测、丢包检测和传输超时检测等机制。此外，还需要规避 MCU 侧高频转发小数据块导致 CPU 占用率过高，造成 MCU 实时性降低等性能问题。
+S100 芯片的 CAN 控制器位于 MCU 域，负责 CAN 数据收发。由于感知等应用位于 Acore，因此部分 CAN 数据需要通过 IPC 核间通信机制转发到 Acore。架构保证传输可靠性，转发机制实现数据正确性检测、丢包检测和传输超时检测等机制。此外，还需要规避 MCU 侧高频转发小数据块导致 CPU 占用率过高，造成 MCU 实时性降低等性能问题。
 
 S100 CAN 转发方案的核心流程如下：
 - 首先通过 MCU 侧 CAN2IPC 模块将 CAN 通道映射到对应 IPC 通道，然后通过 Acore 侧 CANHAL 模块将 IPC 通道反映射为虚拟 CAN 设备通道。最后用户通过 CANHAL 提供的 API 接口获取虚拟 CAN 设备中的数据。其中，CAN2IPC 模块为 MCU 侧服务，CANHAL 模块为 Acore 侧提供给应用程序的动态库。
-- CAN 采用中断的方式接收数据，当接收到数据之后调用 CAN2IPC 模块，CAN2IPC 模块将 MCU 侧 CAN 数据，按照指定传输协议进行打包，然后通过 IPC 核间通信转发到 Acore。Ipc instance 0和 Ipc instance 4分配给 can 使用，默认使能 can5-can9, can5-can9与 IPC 对应关系如下表：
+- CAN 采用中断的方式接收数据，当接收到数据之后调用 CAN2IPC 模块，CAN2IPC 模块将 MCU 侧 CAN 数据，按照指定传输协议进行打包，然后通过 IPC 核间通信转发到 Acore。Ipc instance 0 和 Ipc instance 4 分配给 can 使用，默认使能 can5-can9, can5-can9 与 IPC 对应关系如下表：
 
 |             | Ipc_ShmCfgInstances | channel |
 |-------------|---------------------|---------|
@@ -67,7 +67,7 @@ S600 MCU 域集成 16 路 CAN 控制器(CAN0~CAN15),默认使能(CAN1-CAN10),由
 
 S600 CAN 转发方案的核心流程如下：
 - 首先通过 MCU 侧 CAN2IPC 模块将 CAN 通道映射到对应 IPC 通道，然后通过 Acore 侧 CANHAL 模块将 IPC 通道反映射为虚拟 CAN 设备通道。最后用户通过 CANHAL 提供的 API 接口获取虚拟 CAN 设备中的数据。其中，CAN2IPC 模块为 MCU 侧服务，CANHAL 模块为 Acore 侧提供给应用程序的动态库。
-- CAN 采用中断的方式接收数据，当接收到数据之后调用 CAN2IPC 模块，CAN2IPC 模块将 MCU 侧 CAN 数据，按照指定传输协议进行打包，然后通过 IPC 核间通信转发到 Acore。Ipc instance 0和 Ipc instance 4分配给 can 使用，默认使能 can1-can10, can1-can10与 IPC 对应关系如下表：
+- CAN 采用中断的方式接收数据，当接收到数据之后调用 CAN2IPC 模块，CAN2IPC 模块将 MCU 侧 CAN 数据，按照指定传输协议进行打包，然后通过 IPC 核间通信转发到 Acore。Ipc instance 0 和 Ipc instance 4 分配给 can 使用，默认使能 can1-can10, can1-can10 与 IPC 对应关系如下表：
 
 |             | Ipc_ShmCfgInstances | channel |
 |-------------|---------------------|---------|
@@ -95,36 +95,36 @@ S600 CAN 转发方案的核心流程如下：
 方案特性说明：
 - 支持数据透传正确性校验。
 - 支持数据透传丢包检测。
-- 支持传输超时检测。MCU 侧 CAN2IPC 转发数据时将数据包打上 MCU 侧的时间戳，Acore CANHAL 接收到数据后会读取 Acore 的时间戳，如果传输超时会报警。注意，需要提前启动时间同步完成 MCU RTC 时间和 Acore 网卡 phc0 的时间同步，具体操作参考[时间同步方案](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-时间同步说明)。
+- 支持传输超时检测。MCU 侧 CAN2IPC 转发数据时将数据包打上 MCU 侧的时间戳，Acore CANHAL 接收到数据后会读取 Acore 的时间戳，如果传输超时会报警。注意，需要提前启动时间同步完成 MCU RTC 时间和 Acore 网卡 phc0 的时间同步，具体操作参考 [时间同步方案](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-时间同步说明)。
 - 支持多个 CAN 通道并行传输。MCU 侧多个 CAN 控制器的数据可同时被转发给 Acore，Acore 应用程序通过 CANHAL 从不同通道号读出 CAN 数据。
 - 由于 CANHAL 底层通过 ipc 核间通信进行传输，而 ipc 目前不支持多个进程或者线程读写同一个通道，因此 CANHAL 也不支持该特性。
 
 ## 硬件连接说明
 <DocScope products="RDK S100">
-- CAN 物理层的形式主要分为闭环总线及开环总线网络两种，一个适合于高速通讯，一个适合于远距离通讯；**S100的 sample 默认采用闭环总线网络架构**。
+- CAN 物理层的形式主要分为闭环总线及开环总线网络两种，一个适合于高速通讯，一个适合于远距离通讯；**S100 的 sample 默认采用闭环总线网络架构**。
 
-- CAN 总线的引脚位于 S100的 MCU 扩展板上，引出了5路 CAN 接口，连接器分别对应了5个绿色的螺丝式的3 PIN 连接器。1 PIN（三角标志）为 GND，中间 PIN 为 CAN_L，剩下的为 CAN_H。
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_phy.png" alt="MCU CAN物理图示" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-- MCU 小板通过2pin 跳帽的形式来选择是否在 CAN_H 和 CAN_L 之间接入120欧姆电阻；当插入跳帽时，接入电阻，适用于闭环网络所需的终端匹配阻抗‌；移除跳帽则断开终端电阻，适用于开环网络或中继节点场景‌。
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_sche.png" alt="MCU CAN简笔图示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+- CAN 总线的引脚位于 S100 的 MCU 扩展板上，引出了 5 路 CAN 接口，连接器分别对应了 5 个绿色的螺丝式的 3 PIN 连接器。1 PIN（三角标志）为 GND，中间 PIN 为 CAN_L，剩下的为 CAN_H。
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_phy.png" alt="MCU CAN物理图示" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+- MCU 小板通过 2pin 跳帽的形式来选择是否在 CAN_H 和 CAN_L 之间接入 120 欧姆电阻；当插入跳帽时，接入电阻，适用于闭环网络所需的终端匹配阻抗‌；移除跳帽则断开终端电阻，适用于开环网络或中继节点场景‌。
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/mcu_can_sche.png" alt="MCU CAN简笔图示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-CAN 闭环网络使用两个120欧姆电阻是 CAN 总线的标准配置，以下以 S100举例，如何正确接入电阻：
+CAN 闭环网络使用两个 120 欧姆电阻是 CAN 总线的标准配置，以下以 S100 举例，如何正确接入电阻：
 :::info 提示
-整体而言，开环网络配置不需要接入120欧姆电阻，而闭环网络配置总共需要插入**两个**120欧姆电阻；
+整体而言，开环网络配置不需要接入 120 欧姆电阻，而闭环网络配置总共需要插入**两个**120 欧姆电阻；
 :::
-- 在使用开环网络时，确保 CAN_H 与 CAN_L 线路正确连接，所用到的 CAN 不要插入跳线帽(在网络中不接入120欧姆电阻)；
-- 若将 S100的 CAN5和 CAN6连接组成双节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要在 CAN5和 CAN6接线端子后面的插针插入跳帽(在网络中插入两个120欧姆电阻)；
-- 若将 S100的 CAN5-CAN9连接组成多节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要插入两个跳线帽，任意选择两个，严禁插入超过2个跳线帽，以免出现不可预测的问题；
-- 若将 S100的 CAN5-CAN9中的任意一个控制器和其它 CAN 设备组成外部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接外，还需要在 RDK 的 CAN 控制器的接线端子后面的插针插入跳帽，并在网络中其它设备端接入一个120Ω电阻；
+- 在使用开环网络时，确保 CAN_H 与 CAN_L 线路正确连接，所用到的 CAN 不要插入跳线帽(在网络中不接入 120 欧姆电阻)；
+- 若将 S100 的 CAN5 和 CAN6 连接组成双节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要在 CAN5 和 CAN6 接线端子后面的插针插入跳帽(在网络中插入两个 120 欧姆电阻)；
+- 若将 S100 的 CAN5-CAN9 连接组成多节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要插入两个跳线帽，任意选择两个，严禁插入超过 2 个跳线帽，以免出现不可预测的问题；
+- 若将 S100 的 CAN5-CAN9 中的任意一个控制器和其它 CAN 设备组成外部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接外，还需要在 RDK 的 CAN 控制器的接线端子后面的插针插入跳帽，并在网络中其它设备端接入一个 120Ω电阻；
 </DocScope>
 <DocScope products="RDK S600">
-- CAN 物理层的形式主要分为闭环总线及开环总线网络两种，一个适合于高速通讯，一个适合于远距离通讯；**S600的 sample 默认采用闭环总线网络架构**。
+- CAN 物理层的形式主要分为闭环总线及开环总线网络两种，一个适合于高速通讯，一个适合于远距离通讯；**S600 的 sample 默认采用闭环总线网络架构**。
 
-- CAN 总线的引脚 S600共引出10路 can，其中在 MCU 扩展板，引出了5路 CAN 接口，连接器分别对应了5个绿色的螺丝式的3 PIN 连接器。每个 pin 脚的作用可以查看 mcu 子板的背面。在底板上，也引出了5路 CAN 接口，使用 BP 连接器引出。
-- MCU 小板通过拨动拨码开关，来选择是否在 CAN_H 和 CAN_L 之间接入120欧姆电阻；当拨码开关波动到 ON 端，表示接入电阻，适用于闭环网络所需的终端匹配阻抗‌；当拨码开关波动到数字编码端，表示断开电阻，适用于开环网络或中继节点场景‌。
+- CAN 总线的引脚 S600 共引出 10 路 can，其中在 MCU 扩展板，引出了 5 路 CAN 接口，连接器分别对应了 5 个绿色的螺丝式的 3 PIN 连接器。每个 pin 脚的作用可以查看 mcu 子板的背面。在底板上，也引出了 5 路 CAN 接口，使用 BP 连接器引出。
+- MCU 小板通过拨动拨码开关，来选择是否在 CAN_H 和 CAN_L 之间接入 120 欧姆电阻；当拨码开关波动到 ON 端，表示接入电阻，适用于闭环网络所需的终端匹配阻抗‌；当拨码开关波动到数字编码端，表示断开电阻，适用于开环网络或中继节点场景‌。
 - MCU 扩展版上的 CAN 与拨码开关:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/mcu.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/mcu.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 - CAN 与拨码开关的对应关系：
 
@@ -134,11 +134,11 @@ CAN 闭环网络使用两个120欧姆电阻是 CAN 总线的标准配置，以�
 | can2        | 2       | can10       | 5       |
 | can3        | 3       |
 
-- S600底板上的 CAN 与拨码开关:
+- S600 底板上的 CAN 与拨码开关:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/Baseboard.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/Baseboard.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-- 底板上 J16为 can 在的位置， 信号名 J16从上到下如下：
+- 底板上 J16 为 can 在的位置， 信号名 J16 从上到下如下：
 
 | Signal name |
 |-------------|
@@ -156,7 +156,7 @@ CAN 闭环网络使用两个120欧姆电阻是 CAN 总线的标准配置，以�
 | CAN9_L      |
 
 - 底板拨码开关在底板背面
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/baseboard_dpi_switch.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/09_MCU_CAN/baseboard_dpi_switch.png" alt="MCU CAN物理图示" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 - CAN 与拨码开关的对应关系：
 
 |             | DPI num |             | DPI num |
@@ -165,21 +165,21 @@ CAN 闭环网络使用两个120欧姆电阻是 CAN 总线的标准配置，以�
 | can6        | 2       | can9        | 5       |
 | can7        | 3       |
 
-CAN 闭环网络使用两个120欧姆电阻是 CAN 总线的标准配置，以下以 S600举例，如何正确接入电阻：
-- 在使用开环网络时，确保 CAN_H 与 CAN_L 线路正确连接，所用到的 CAN(在网络中不接入120欧姆电阻)；
-- 若将 S600的 CAN1和 CAN2连接组成双节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要将 CAN1和 CAN2对应拨码开关波动到 ON 端(在网络中插入两个120欧姆电阻)；
-- 若将 S600的 CAN1-CAN10中的任意一个控制器和其它 CAN 设备组成外部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接外，还需要将 RDK 的 CAN 控制器对应的莫玛开源波动到 ON 端，并在网络中其它设备端接入一个120Ω电阻；
+CAN 闭环网络使用两个 120 欧姆电阻是 CAN 总线的标准配置，以下以 S600 举例，如何正确接入电阻：
+- 在使用开环网络时，确保 CAN_H 与 CAN_L 线路正确连接，所用到的 CAN(在网络中不接入 120 欧姆电阻)；
+- 若将 S600 的 CAN1 和 CAN2 连接组成双节点内部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接，还需要将 CAN1 和 CAN2 对应拨码开关波动到 ON 端(在网络中插入两个 120 欧姆电阻)；
+- 若将 S600 的 CAN1-CAN10 中的任意一个控制器和其它 CAN 设备组成外部闭环网络，确保 CAN_H 与 CAN_L 线路正确连接外，还需要将 RDK 的 CAN 控制器对应的莫玛开源波动到 ON 端，并在网络中其它设备端接入一个 120Ω电阻；
 </DocScope>
 
 ## CAN Filter 配置
 
-标准帧的 filter 最多可配置128个，扩展帧的 filter 最多可配置64个，可选择的 filter 类型如下：
+标准帧的 filter 最多可配置 128 个，扩展帧的 filter 最多可配置 64 个，可选择的 filter 类型如下：
 - ONE_ID_FILTER：指定 ID 并可配置 MASK 来忽略 ID 中的哪些 bit 进行过滤，
 - RANGE_ID_FILTER：按照 ID 范围进行过滤，
 - TWO_ID_FILTER：指定两个 ID 进行过滤。
 
 ### 过滤器的识别
-过滤器类型通过检查 u32HwFilterCode 的最高2位来确定：
+过滤器类型通过检查 u32HwFilterCode 的最高 2 位来确定：
 - 0b00: ONE_ID_FILTER
 - 0b01: RANGE_ID_FILTER
 - 0b10: TWO_ID_FILTER
@@ -200,10 +200,10 @@ typedef struct Can_HwFilterType
 
 - 配置举例：
     - 这是 CAN 7 的过滤器配置，拥有两个过滤器
-    - 过滤器0的第一个元素的高2位为01，属于范围过滤方式
+    - 过滤器 0 的第一个元素的高 2 位为 01，属于范围过滤方式
     - 扩展帧和标准帧的过滤相互独立，互不影响
-    - 标准帧的所有过滤器，如下面的例子过滤器0和过滤1为"或"关系，即如果至少有一个过滤元件满足匹配标准，则 CAN 消息内容将被传输到增强型 RX FIFO 存储器
-    - 同理，扩展帧的所有过滤器，如下面的例子过滤器2和过滤3为"或"关系，即如果至少有一个过滤元件满足匹配标准，则 CAN 消息内容将被传输到增强型 RX FIFO 存储器
+    - 标准帧的所有过滤器，如下面的例子过滤器 0 和过滤 1 为"或"关系，即如果至少有一个过滤元件满足匹配标准，则 CAN 消息内容将被传输到增强型 RX FIFO 存储器
+    - 同理，扩展帧的所有过滤器，如下面的例子过滤器 2 和过滤 3 为"或"关系，即如果至少有一个过滤元件满足匹配标准，则 CAN 消息内容将被传输到增强型 RX FIFO 存储器
 
 ```c
 // Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_PBcfg.c
@@ -238,7 +238,7 @@ else
     // 丢弃该消
 ```
 
-以标准帧过滤器0配置为例，代码如下：
+以标准帧过滤器 0 配置为例，代码如下：
 ```c
 // Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_PBcfg.c
 static const Can_HwFilterType Can_aHwFilter_Object7[4U]=
@@ -310,7 +310,7 @@ else
     // 丢弃该消息
 ```
 
-以标准帧过滤器0配置为例，代码如下：
+以标准帧过滤器 0 配置为例，代码如下：
 ```c
 // Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_PBcfg.c
 static const Can_HwFilterType Can_aHwFilter_Object7[4U]=
@@ -335,35 +335,35 @@ static const Can_HwFilterType Can_aHwFilter_Object7[4U]=
 ```
 
 :::tip
-1. RDK S100软硬件支持收发扩展帧和标准帧，而不需要修改配置
-2. RDK S100软硬件支持对扩展帧和标准帧分别过滤
-3. 注意 id 的长度配置，超出规定长度将发生截断，扩展帧的 id 长度最高为29位，即最大为0x1FFFFFFF，标准帧的 id 长度最高为11位，即最大为0x7FF
-4. RDK S600软件目前还不支持扩展帧
+1. RDK S100 软硬件支持收发扩展帧和标准帧，而不需要修改配置
+2. RDK S100 软硬件支持对扩展帧和标准帧分别过滤
+3. 注意 id 的长度配置，超出规定长度将发生截断，扩展帧的 id 长度最高为 29 位，即最大为 0x1FFFFFFF，标准帧的 id 长度最高为 11 位，即最大为 0x7FF
+4. RDK S600 软件目前还不支持扩展帧
 :::
 
 
 ## 波特率配置
 
 CAN 的标称位时（Nominal bit timing）可以分为四个段：
-1. 同步段(sync_seg)‌：用于节点间的时钟同步，所有节点在此段内检测信号边沿。其长度固定为1个时间单位(TQ)
+1. 同步段(sync_seg)‌：用于节点间的时钟同步，所有节点在此段内检测信号边沿。其长度固定为 1 个时间单位(TQ)
 2. 传播段(prop_seg)‌：补偿信号在物理线路上的传播延迟。其长度可调整，用于确保信号在物理介质上的传输时间
-3. 相位缓冲段1(phase_seg1)‌：用于调整相位误差，确保采样点的准确性，可以扩展重同步
-4. 相位缓冲段2(phase_seg2)‌：同样用于调整相位误差，但可以缩短
+3. 相位缓冲段 1(phase_seg1)‌：用于调整相位误差，确保采样点的准确性，可以扩展重同步
+4. 相位缓冲段 2(phase_seg2)‌：同样用于调整相位误差，但可以缩短
 这些段的总和决定了 CAN 的总位时间，通过调整这些段的长度，可以配置不同的波特率。
 此外还有以下几个重要概念：
 1. 同步跳转宽度(SJW，synchronization jump width)：CAN 总线同步机制中允许调整相位缓冲段的最大时间量，在 硬同步 和 重同步 过程中补偿节点间的时钟偏差，确保采样点对齐。
 2. 延迟补偿偏移量(Transceiver Delay Compensation Offset)：仅 CAN FD 支持，用于解决数据段高速传输时的物理层时序偏移用于补偿 CAN FD 模式下 收发器环路延迟 和 信号传播时间 的固定修正值
-3. 采样点：CAN 控制器在位时间内对总线电平进行采样的精确时刻，用于判定位的逻辑值（显性0或隐性1）
+3. 采样点：CAN 控制器在位时间内对总线电平进行采样的精确时刻，用于判定位的逻辑值（显性 0 或隐性 1）
 
 ### 取值范围和公式计算
 1. 采样点计算：（sync_seg + prop_seg + phase_seg1）/（sync_seg + prop_seg + phase_seg1 + phase_seg2）×100%
 2. 同步段固定一个 tq
 3. prop_seg + phase_seg1>phase_seg2
 4. SJW ≤ min(Phase_Seg1, Phase_Seg2)
-5. 当配置5M 及以上波特率时，需配置补偿参数，补偿参数计算公式如下：
+5. 当配置 5M 及以上波特率时，需配置补偿参数，补偿参数计算公式如下：
   - TDC offset = (PropSeg + Seg1 + 1) * Fd Prescaler
 
-### 配置仲裁段1M 数据段5M 实例说明
+### 配置仲裁段 1M 数据段 5M 实例说明 {#配置仲裁段1m-数据段5m-实例说明}
 #### 1. 基础参数确认
 - CAN 时钟频率（CAN_CLK）: 40 MHz
 - 目标波特率（Bit Rate）: 5 Mbps
@@ -390,14 +390,14 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 
 #### 4. 终配置参数
 
-根据上述的方式同理可以计算到1M 情况下的参数，由于部分寄存器获取到的值会自动加一，所以实际写入的值要减一，具体可看下表
+根据上述的方式同理可以计算到 1M 情况下的参数，由于部分寄存器获取到的值会自动加一，所以实际写入的值要减一，具体可看下表
 
 - 5M 75%数据段配置
 
 
 | 参数名               | 值（TQ 或时间） | 需写入寄存器的值 |
 |----------------------|----------------|------------------|
-| Sync_Seg             | 1 TQ           | 无需写入，固定为1 |
+| Sync_Seg             | 1 TQ           | 无需写入，固定为 1 |
 | Prop_Seg             | 1 TQ           | 1                |
 | Phase_Seg1           | 4 TQ           | 3                |
 | Phase_Seg2           | 2 TQ           | 1                |
@@ -409,7 +409,7 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 
 | 参数名        | 值（TQ 或时间） | 需写入寄存器的值 |
 |---------------|----------------|------------------|
-| Sync_Seg      | 1 TQ           | 无需写入，固定为1  |
+| Sync_Seg      | 1 TQ           | 无需写入，固定为 1  |
 | Prop_Seg      | 7 TQ           | 6                |
 | Phase_Seg1    | 8 TQ           | 7                |
 | Phase_Seg2    | 4 TQ           | 3                |
@@ -417,11 +417,11 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 | SJW           | 2 TQ           | 1                |
 
 
-#### 5. 8M 的配置相对于5M 较为特殊，使用60%的采样
+#### 5. 8M 的配置相对于 5M 较为特殊，使用 60%的采样 {#5-8m-的配置相对于5m-较为特殊使用60的采样}
 
 | 参数名          | 值（TQ 或时间） | 需写入寄存器的值 |
 |-----------------|----------------|------------------|
-| Sync_Seg        | 1 TQ           | 无需写入，固定为1  |
+| Sync_Seg        | 1 TQ           | 无需写入，固定为 1  |
 | Prop_Seg        | 1 TQ           | 1                |
 | Phase_Seg1      | 1 TQ           | 0                |
 | Phase_Seg2      | 2 TQ           | 1                |
@@ -431,11 +431,11 @@ SJW 必须满足: SJW≤min⁡(Phase_Seg1,Phase_Seg2)=min⁡(4,2)=2
 
 #### 6. 将结果更新到配置文件中
 配置文件路径:
-```
+```text
 ${mcu_sdk}/Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_PBcfg.c
 ```
 
-配置文件中存在两个波特率相关的重要结构体，下面以 CAN5为例分别说明：
+配置文件中存在两个波特率相关的重要结构体，下面以 CAN5 为例分别说明：
 - Can_aControllerConfig：用于配置 CAN 控制器。每个控制器都有一个对应的配置项
 ```c
 static const Can_ControllerConfigType Can_aControllerConfig[CAN_CONTROLLER_CONFIG_COUNT]=
@@ -521,14 +521,14 @@ static const Can_BaudrateConfigType Can_aBaudrateConfig_Ctrl5[6U]=
     ...
 ```
 
-RDK S100默认配置了6组参数，用户可以通过修改 Can_aControllerConfig 中的 u16DefaultBaudrateID 成员值来选择波特率,下表为索引对应的波特率参数：
+RDK S100 默认配置了 6 组参数，用户可以通过修改 Can_aControllerConfig 中的 u16DefaultBaudrateID 成员值来选择波特率,下表为索引对应的波特率参数：
 | u16DefaultBaudrateID | 仲裁段频率 | 数据段频率 |
 |----------------------|------------|------------|
 | 0                    | 500K       | 1M         |
 | 1                    | 500K       | 2M         |
 | 2                    | 1M         | 2M         |
-| 3                    | 1M         | 5M（短距离:小于50m） |
-| 4                    | 1M         | 5M（长距离:大于50m） |
+| 3                    | 1M         | 5M（短距离:小于 50m） |
+| 4                    | 1M         | 5M（长距离:大于 50m） |
 | 5                    | 1M         | 8M         |
 
 <DocScope products="RDK S100">
@@ -633,8 +633,8 @@ const Flexcan_Ip_ConfigType Flexcan_aCtrlConfigPB[10U]=
 ## 多包合并配置
 
 CAN 驱动支持接收多包合并数据传输功能，当 CAN 驱动接收到一定阈值的数据包时，会将它们合并，通过 IPC 从 MCU 传输到 Acore。目的是为了减少 IPC 传输频率，提高传输效率。在此基础上提供了合包数量和超时时间两个可配参数。
-1. 合包数量：用于设置 CAN 驱动接收到多少包之后，进行一次 IPC 传输， 默认为1。
-2. 超时时间：用于当一定时间内还没有收到所设阈值的数据包时，进行一次强制传输，默认为1000us。
+1. 合包数量：用于设置 CAN 驱动接收到多少包之后，进行一次 IPC 传输， 默认为 1。
+2. 超时时间：用于当一定时间内还没有收到所设阈值的数据包时，进行一次强制传输，默认为 1000us。
 
 ### 配置方式
 
@@ -648,7 +648,7 @@ D-Robotics:/$ Can_Set_Merge_Num 8   // 设置合包数量为8
 
 D-Robotics:/$ Can_Set_Merge_Time 100  // 设置超时时间为100us
 ```
-acore 侧也支持多包合并传输功能，下面只简单介绍相关数据结构，具体可以使用[应用sample](#应用-sample)中提供的测试用例进行修改验证。
+acore 侧也支持多包合并传输功能，下面只简单介绍相关数据结构，具体可以使用 [应用 sample](#应用-sample) 中提供的测试用例进行修改验证。
 ```c
 #define CAN_FRAME_NUM (1)   // Acore侧表示合并传输数据包的数量
 struct pack_info pack = { 0 };
@@ -749,7 +749,7 @@ S100 配置文件：`${mcu_sdk}/Config/McalCdd/gen_s100_sip_B_mcu1/Can/src/Can_L
 驱动把接收帧上报给 CanIf 时，已经在 `CanIf_RxIndication()` 的 `Can_HwType` 参数中填好了时间戳，应用直接读取即可：
 
 - `Mailbox->TimeStamp`：单位微秒；`0` 表示硬件时间戳不可用，此时应用应回落到软件时间基准。
-- 该时间戳由 MCU RTC 的“秒 + 秒内 tick”换算得到，不是 Unix 时间戳；需要与 Acore 时间对齐时，请先完成 MCU RTC 与 Acore 网卡 `phc0` 的时间同步，具体操作参考[时间同步方案](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-时间同步说明)。
+- 该时间戳由 MCU RTC 的“秒 + 秒内 tick”换算得到，不是 Unix 时间戳；需要与 Acore 时间对齐时，请先完成 MCU RTC 与 Acore 网卡 `phc0` 的时间同步，具体操作参考 [时间同步方案](../02_linux_development/04_driver_development_super/12_driver_timesync.md#mcu-时间同步说明)。
 
 ```c
 void CanIf_RxIndication(const Can_HwType *Mailbox, const PduInfoType *PduInfoPtr)
@@ -771,11 +771,11 @@ void CanIf_RxIndication(const Can_HwType *Mailbox, const PduInfoType *PduInfoPtr
 
 :::info 提示
 
-执行 sample 之前需要先开启 MCU1，MCU1 开启的流程参考[开启 MCU](./01_basic_information.md#mcu1启动关闭流程)。
+执行 sample 之前需要先开启 MCU1，MCU1 开启的流程参考 [开启 MCU](./01_basic_information.md#mcu1启动关闭流程)。
 
 :::
 
-Acore canhal 使用可参考 sample 源码目录：source/hobot-io-samples/debian/app/Can，可以在 S100的/app/Can 目录下直接 make 编译使用。
+Acore canhal 使用可参考 sample 源码目录：source/hobot-io-samples/debian/app/Can，可以在 S100 的/app/Can 目录下直接 make 编译使用。
 
 以多路透传为例，目录结构如下：
 ```bash
@@ -792,7 +792,7 @@ $ tree /app/Can/can_multi_ch
 └── run.sh // 运行脚本
 
 ```
-json 文件配置主要包括3个 json 配置文件：`nodes.json`、`ipcf_channel.json`、`channels.json`。目前为了支持多进程，各个进程都会去当前路径下的 `config` 目录下寻找这3个配置文件。
+json 文件配置主要包括 3 个 json 配置文件：`nodes.json`、`ipcf_channel.json`、`channels.json`。目前为了支持多进程，各个进程都会去当前路径下的 `config` 目录下寻找这 3 个配置文件。
 
 `nodes.json` 负责创建虚拟 CAN 设备节点给 CANHAL API 访问。关键配置选项包括：
 - `channel_id` 字段指定该虚拟 CAN 设备从 ipc 配置文件 `ipcf_channel.json` 中哪一个节点获取数据。
@@ -881,7 +881,7 @@ channels.json 指定 ipc 配置文件，用户一般不需要更改。
 }
 ```
 
-Acore 无法直接操作 CAN 外设，需要通过借助 Ipc 模块来中转数据，与外设通道的映射关系可以查阅 [MCU IPC使用指南](./../../07_Advanced_development/05_mcu_development/08_mcu_ipc.md) 中的 IPC 使用情况章节。
+Acore 无法直接操作 CAN 外设，需要通过借助 Ipc 模块来中转数据，与外设通道的映射关系可以查阅 [MCU IPC 使用指南](./../../07_Advanced_development/05_mcu_development/08_mcu_ipc.md) 中的 IPC 使用情况章节。
 
 
 Acore 应用程序通过 CANHAL 获取 MCU 侧 CAN 帧的流程伪代码如下：
@@ -961,7 +961,7 @@ can 的接收和发送函数依赖 IPC 的资源，当传输速率过快时会�
 #### 简单的 can 收发 sample
 
 ##### 目录介绍
-```
+```text
 // /app/Can/can_send
 .
 ├── Makefile // 主编译脚本
@@ -986,9 +986,9 @@ can 的接收和发送函数依赖 IPC 的资源，当传输速率过快时会�
 这里仅给出一个简单的 sample，实际应用中需要根据实际需求进行修改。
 
 使用前提：
-- MCU1正常运行
-- 硬件连接：使用 CAN 闭环总线网络，CAN5连接 CAN6，RDKS100上 CAN5和 CAN6需要在接线柱后面的2 PIN 引脚使用跳线帽或杜邦线短接， 以确保 CAN_H 和 CAN_L 之间接入120欧姆电阻， RDKS600上需要将 can5,can6对应的拨码开关，波到 ON 端，以确保 CAN_H 和 CAN_L 之间接入120欧姆电阻。
-- 由于 can_send 和 can_get 都使用的 instance channel4(默认映射来自 CAN5的数据)，**由于 Ipc 单个 channel 只能被一个线程使用**，因此在互联测试的时候需要依据 [软件架构](./09_mcu_can.md#Software_architecture)中 can 与 instance channel 的对应关系来设置配置文件。例如针对 can6, S100上 intance 为0， channel 为6， S600上 instance 为4， channel 为0， 对应设置文件如下：
+- MCU1 正常运行
+- 硬件连接：使用 CAN 闭环总线网络，CAN5 连接 CAN6，RDK S100 上 CAN5 和 CAN6 需要在接线柱后面的 2 PIN 引脚使用跳线帽或杜邦线短接， 以确保 CAN_H 和 CAN_L 之间接入 120 欧姆电阻， RDK S600 上需要将 can5,can6 对应的拨码开关，波到 ON 端，以确保 CAN_H 和 CAN_L 之间接入 120 欧姆电阻。
+- 由于 can_send 和 can_get 都使用的 instance channel4(默认映射来自 CAN5 的数据)，**由于 Ipc 单个 channel 只能被一个线程使用**，因此在互联测试的时候需要依据 [软件架构](./09_mcu_can.md#Software_architecture) 中 can 与 instance channel 的对应关系来设置配置文件。例如针对 can6, S100 上 intance 为 0， channel 为 6， S600 上 instance 为 4， channel 为 0， 对应设置文件如下：
 
 ```json
 {
@@ -1041,7 +1041,7 @@ Send end, send package total: 1 frame total: 1
  0x0  0xaa  0xaa  0xaa  0xaa  0xaa  0xaa  0xfc
 ```
 4. 出现如下打印则测试成功：
-```
+```text
 [canhal_get] [bypass] [canframe] canid is 0x00000131 timestamp is 0x10b221 data is:
  0x0  0xaa  0xaa  0xaa  0xaa  0xaa  0xaa  0xfc
 ```
@@ -1067,15 +1067,15 @@ Send end, send package total: 1 frame total: 1
 本程序实现 CAN 总线多通道数据发送与接收：
 <DocScope products="RDK S100">
 
-- **硬件连接**：使用 CAN 闭环总线网络，Can6连接 Can7，Can8连接 Can9，Can5单独通道不接，CAN_H 和 CAN_L 之间接入120欧姆电阻（把所用到的 CAN 总线的接线柱后面的2 PIN 引脚使用跳线帽或杜邦线短接）。
-- **发送线程**：为每个通道创建独立线程发送数据，当使用 CANFD 时，数据包含计数器和时间戳，当使用经典 CAN 时，数据为全0x55。
+- **硬件连接**：使用 CAN 闭环总线网络，Can6 连接 Can7，Can8 连接 Can9，Can5 单独通道不接，CAN_H 和 CAN_L 之间接入 120 欧姆电阻（把所用到的 CAN 总线的接线柱后面的 2 PIN 引脚使用跳线帽或杜邦线短接）。
+- **发送线程**：为每个通道创建独立线程发送数据，当使用 CANFD 时，数据包含计数器和时间戳，当使用经典 CAN 时，数据为全 0x55。
 - **接收线程**：为每个通道创建独立线程接收数据并验证数据正确性。
 
 </DocScope>
 <DocScope products="RDK S600">
 
-- **硬件连接**：使用 CAN 闭环总线网络，建议两两互联进行回环测试（例如 Can1连接 Can2，Can3连接 Can4，Can5连接 Can6，Can7连接 Can8，Can9连接 Can10），并将参与组网的 CAN 通道对应拨码开关拨到 ON 端，使 CAN_H 和 CAN_L 之间接入120欧姆电阻。
-- **发送线程**：为每个通道创建独立线程发送数据，当使用 CANFD 时，数据包含计数器和时间戳，当使用经典 CAN 时，数据为全0x55。
+- **硬件连接**：使用 CAN 闭环总线网络，建议两两互联进行回环测试（例如 Can1 连接 Can2，Can3 连接 Can4，Can5 连接 Can6，Can7 连接 Can8，Can9 连接 Can10），并将参与组网的 CAN 通道对应拨码开关拨到 ON 端，使 CAN_H 和 CAN_L 之间接入 120 欧姆电阻。
+- **发送线程**：为每个通道创建独立线程发送数据，当使用 CANFD 时，数据包含计数器和时间戳，当使用经典 CAN 时，数据为全 0x55。
 - **接收线程**：为每个通道创建独立线程接收数据并验证数据正确性。
 
 </DocScope>
@@ -1084,17 +1084,17 @@ Send end, send package total: 1 frame total: 1
 <DocScope products="RDK S100">
 发送策略：
 - 相隔固定时间通过 Can 发送数据，可通过修改延时调整发送频率，频率过高可能会出现丢包。
-- 目标通道：按照配置文件中启用的 CAN 通道广播数据（S100默认 CAN5-CAN9）
+- 目标通道：按照配置文件中启用的 CAN 通道广播数据（S100 默认 CAN5-CAN9）
 </DocScope>
 <DocScope products="RDK S600">
 发送策略：
 - 相隔固定时间通过 Can 发送数据，可通过修改延时调整发送频率，频率过高可能会出现丢包。
-- 目标通道：按照配置文件中启用的 CAN 通道广播数据（S600默认 CAN1-CAN10）
+- 目标通道：按照配置文件中启用的 CAN 通道广播数据（S600 默认 CAN1-CAN10）
 </DocScope>
 
 接收策略:
 - 被动接收数据，验证接收数据的计数器和计算传输时延
-- 超过100秒未收到数据则退出程序（代码中定义的超时时间）
+- 超过 100 秒未收到数据则退出程序（代码中定义的超时时间）
 
 ##### 依赖
 - `pthread`: 线程库
@@ -1152,21 +1152,21 @@ Send end, send package total: 1 frame total: 1
 发送策略：
 - 相隔固定时间通过 Can 发送数据，可通过修改延时调整发送频率，频率过高可能会出现丢包。
 - 数据内容：通过 CANFD 发送扩展帧(64bytes)的数据。
-- 目标通道：按照配置文件中启用的 CAN 通道发送数据（S100默认 CAN5-CAN9）
+- 目标通道：按照配置文件中启用的 CAN 通道发送数据（S100 默认 CAN5-CAN9）
 
 </DocScope>
 <DocScope products="RDK S600">
 发送策略：
 - 相隔固定时间通过 Can 发送数据，可通过修改延时调整发送频率，频率过高可能会出现丢包。
 - 数据内容：通过 CANFD 发送扩展帧(64bytes)的数据。
-- 目标通道：按照配置文件中启用的 CAN 通道发送数据（S600默认 CAN1-CAN10）
+- 目标通道：按照配置文件中启用的 CAN 通道发送数据（S600 默认 CAN1-CAN10）
 </DocScope>
 
 ##### 接收端
 
 接收策略:
 - 被动接收数据，验证接收数据的计数器和计算传输时延
-- 超过100秒未收到数据则退出程序（代码中定义的超时时间）
+- 超过 100 秒未收到数据则退出程序（代码中定义的超时时间）
 
 ##### 注意事项
 - 程序退出时会自动释放 CAN 设备资源
@@ -1199,9 +1199,9 @@ export CAN_HAL_DEBUG_LEVEL=6 //  设置CAN接口库调试等级，不打印任�
 
 ##### 日志分析
 
-S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日志字段含义与 S100一致，仅通道与 IPC 映射按 S600配置解析。
+S600 平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日志字段含义与 S100 一致，仅通道与 IPC 映射按 S600 配置解析。
 
-以运行 `./can_multi_ch -t 2 -l 64 -n 5 `为例:
+以运行 `./can_multi_ch -t 2 -l 64 -n 5 ` 为例:
 
 - 当前默认参数配置:
     ```bash
@@ -1212,7 +1212,7 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
     ```
 
 - 使用的硬件配置，CAN 控制器，IPC 的实例和通道
-    ```
+    ```text
     group name is can6_ins0ch6
     group name is can7_ins4ch7
     group name is can8_ins4ch2
@@ -1221,7 +1221,7 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
     ```
 
 - 使用的硬件配置，CAN 控制器，IPC 的实例和通道
-    ```
+    ```text
     group name is can6_ins0ch6
     group name is can7_ins4ch7
     group name is can8_ins4ch2
@@ -1244,7 +1244,7 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
     ```
 
 - 发送线程发送的数据打印，可以看到发到成功将多少帧数据转发到 MCU，速率如何
-    ```
+    ```text
     [send_frame_data 266] [INFO]: Target can5_ins0ch4 Time: 0.005230s
     [send_frame_data 268] [INFO]: Send success count: 5 Total:5
     [send_frame_data 271] [INFO]: 61185.468750 byte/s -> 59.751434kb/s
@@ -1261,8 +1261,8 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
     .....
     ```
 
-- 接收超时,起接收线程后会等待接收数据，长时间没有接收错误会报-303错误，可根据实际情况判断是否存在异常，当超过100s 时候，会退出线程
-    ```
+- 接收超时,起接收线程后会等待接收数据，长时间没有接收错误会报-303 错误，可根据实际情况判断是否存在异常，当超过 100s 时候，会退出线程
+    ```text
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
     [recv_frame_data 307] [ERR]: canRecvMsgFrame failed ret: -303
@@ -1278,8 +1278,8 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
 
     ```
 
-- 按 ctrl+c 退出后可以看到各个接收线程中收到包的数量，接收的最大延迟(仅 CAN FD 支持)，由于 CAN5没有接设备，所以接收到的包数量为0
-    ```
+- 按 ctrl+c 退出后可以看到各个接收线程中收到包的数量，接收的最大延迟(仅 CAN FD 支持)，由于 CAN5 没有接设备，所以接收到的包数量为 0
+    ```text
     Target :can7_ins4ch7 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:32209 us
     Target :can6_ins0ch6 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:41182 us
     Target :can8_ins4ch2 recv frame num: 5 Total recv frame num: 5 Maximum transmission time:22676 us
@@ -1287,7 +1287,7 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
     Target :can5_ins0ch4 recv frame num: 0 Total recv frame num: 5 Maximum transmission time:0 us
     ```
 - 资源释放
-    ```
+    ```text
     [INFO][hb_ipcf_hal.cpp:553] [channel] can5_ins0ch4 [ins] 0 [id] 4 deinit success.
     [INFO][hb_ipcf_hal.cpp:553] [channel] can8_ins4ch2 [ins] 0 [id] 2 deinit success.
     [INFO][hb_ipcf_hal.cpp:553] [channel] can9_ins0ch3 [ins] 0 [id] 3 deinit success.
@@ -1310,7 +1310,7 @@ S600平台可通过同样的 `can_multi_ch` 测试流程查看日志信息，日
 ### 库文件打印开关
 
 CAN_HAL_DEBUG_LEVEL 是一个环境变量，用于控制库文件 libhbcanhal.so 日志输出的级别。它的不同值代表不同的日志级别，这些级别决定了哪些日志信息会被记录下来
-```
+```text
 0 (log_trace): 跟踪级别。
 1 (log_debug): 调试级别。
 2 (log_info): 信息级别。
@@ -1325,7 +1325,7 @@ CAN_HAL_DEBUG_LEVEL 是一个环境变量，用于控制库文件 libhbcanhal.so
 
 Acore 侧 CANHAL 接口（`canInit`、`canSendMsgFrame`、`canRecvMsgFrame` 等）失败时返回负值错误码，定义于 `can_hal_type_def.h` 的 `ErrorCode` 枚举。日志中常见形式如下：
 
-```
+```text
 [recv_frame_data] [ERR]: canRecvMsgFrame failed ret: -303
 ```
 

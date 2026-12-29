@@ -52,7 +52,7 @@ The IP configurations for S600 are as follows:
 
 ## Code Path
 
-# Description of PWM Module Related Files
+### Description of PWM Module Related Files
 
 - `Config/McalCdd/gen_xxx/Pwm/src/Pwm_PBCfg.c`: Pre-compiled configuration source file for PWM in normal mode, containing specific configuration parameters for channels and instances (such as period, duty cycle, polarity, etc.).
 - `Config/McalCdd/gen_xxx/Pwm/inc`: Pre-compiled configuration header file, defining macro switches.
@@ -180,7 +180,7 @@ pwmtest stop <pwm_id> <pwm_channel>
 ```
 
 For example, to set the period of PWM channel 0 to 1000us and the duty cycle to 50%:
-```
+```text
 pwmtest 0 0 0x30d40 0x4000
 ```
 

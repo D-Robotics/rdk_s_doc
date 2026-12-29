@@ -137,11 +137,11 @@ Return: 0, 0x00000000
 | Syntax | Std_ReturnType SysPower_GpioWakeupSet (uint32 GpioIdx, uint32 Type, uint32 Polarity) |
 | Sync/Async | Synchronous |
 | Reentrancy | No Reentrant |
-| Parameters (in) | GpioIdx: index of aon gpio; Type: 0:level other:edge; Polarity: 0:low other:high |
+| Parameters (in) | GpioIdx: index of aon GPIO; Type: 0:level other:edge; Polarity: 0:low other:high |
 | Parameters (inout) | None |
 | Parameters (out) | None |
 | Return value | Std_ReturnType |
-| Description | Set gpio wakeup source |
+| Description | Set GPIO wakeup source |
 | Available via | as extern function |
 
 ##### GPIO Index Definition

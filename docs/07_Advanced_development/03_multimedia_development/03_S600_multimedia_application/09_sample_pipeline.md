@@ -31,7 +31,7 @@
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_vpu`
 - 目录结构
-```
+```text
 single_pipe_vin_isp_ynr_pym_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_vpu.c
@@ -83,11 +83,11 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 
 示例：以 imx219 作为 sensor 输入，执行 `./single_pipe_vin_isp_ynr_pym_vpu -s 0`
 
-示例：以连接到 mipi host 2，link port 1 的 ovx3cstd Serdes sensor 为输入，则执行`./single_pipe_vin_isp_ynr_pym_vpu -s 4 -m 2 -l 1`。
+示例：以连接到 mipi host 2，link port 1 的 ovx3cstd Serdes sensor 为输入，则执行 `./single_pipe_vin_isp_ynr_pym_vpu -s 4 -m 2 -l 1`。
 
 日志示例如下所示：
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_vpu -s 0
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -281,12 +281,12 @@ pym_output_nv12_chn5_60x32_stride_64_count_0.yuv
 
 ### 功能概述
 
-`single_pipe_vin_isp_ynr_pym_gdc` 示例串联 `VIN`，`ISP`，`PYM`，`GDC`模块，是最基础的模块串联示例之一。 Camera Sensor 图像经过 VIN、 ISP、 PYM 模块后达到 GDC 模块， GDC 根据 GDC bin 文件进行变换，生成 YUV 图片。
+`single_pipe_vin_isp_ynr_pym_gdc` 示例串联 `VIN`，`ISP`，`PYM`，`GDC` 模块，是最基础的模块串联示例之一。 Camera Sensor 图像经过 VIN、 ISP、 PYM 模块后达到 GDC 模块， GDC 根据 GDC bin 文件进行变换，生成 YUV 图片。
 
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc`
 - 目录结构
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc.c
@@ -342,7 +342,7 @@ index: 4  sensor_name: ovx3cstd-30fps           config_file:linear_1920x1280_yuv
 
 日志示例如下所示：
 
-```
+```bash
 # ./single_pipe_vin_isp_ynr_pym_gdc -s 0 -f ../../vp_sensors/gdc_bin/imx219_gdc.bin
 Using index:0  sensor_name:imx219-30fps  config_file:linear_1920x1080_raw10_30fps_1lane.c
 mipi mclk is not configed.
@@ -399,7 +399,7 @@ gdc_handle_296805_chn0_1920x1080_stride_1920_frameid_91_ts_21680305428000.yuv
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/single_pipe_vin_isp_ynr_pym_gdc_vpu`
 - 目录结构
-```
+```text
 single_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── single_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -517,7 +517,7 @@ gdc_handle_296805_chn0_1920x1080_stride_1920_frameid_91_ts_21973302504675.yuv
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/multi_pipe_vin_isp_ynr_pym_gdc_vpu`
 - 目录结构
-```
+```text
 multi_pipe_vin_isp_ynr_pym_gdc_vpu
 ├── Makefile
 └── multi_pipe_vin_isp_ynr_pym_gdc_vpu.c
@@ -673,7 +673,7 @@ All deserial link info:
 
 运行时会保存如下文件：
 
-```
+```text
 pipeline0_1920x1080_30fps.h264
 pipeline1_1280x720_30fps.h264
 ```
@@ -681,7 +681,7 @@ pipeline1_1280x720_30fps.h264
 ## uvc_capture_sample
 
 ### 功能概述
-`uvc_capture_sample `是一个测试 UVC camera 视频采集通路的程序,  完成 UVC camera 的图像采集并保存输出的图片，支持显示 ISP 相关信息。
+`uvc_capture_sample ` 是一个测试 UVC camera 视频采集通路的程序,  完成 UVC camera 的图像采集并保存输出的图片，支持显示 ISP 相关信息。
 
 ### 代码位置及目录结构
 - 代码位置 `/app/multimedia_samples/sample_pipeline/uvc_capture_sample`
@@ -700,7 +700,7 @@ uvc_capture_sample
 ```
 
 ### 编译
-- 进入 uvc_capture_sample 目录，执行`make`编译
+- 进入 uvc_capture_sample 目录，执行 `make` 编译
 - 输出成果物是 uvc_capture_sample 源码目录下的 `uvc_capture_sample`
 
 ### 运行

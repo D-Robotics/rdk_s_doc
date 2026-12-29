@@ -45,34 +45,34 @@ S600 基于 alsa 实现，以下说明常用参数配置含义以及测试参考
 
   - 列出声卡和数字音频设备信息
 
-  ```
+  ```text
   arecord -l
   aplay -l
   ```
 
   - 硬件支持能力
 
-  ```
+  ```text
   arecord --dump-hw-params -Dhw:0,0
   aplay --dump-hw-params -Dhw:0,1 /dev/zero
   ```
 
   - 回环测试命令
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 10 | aplay -Dhw:0,1
   ```
 
   - 非交错方式数据存储。注意：非交错存储的数据是 PCM 裸流
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 5 -I 0
   aplay -Dhw:0,1 -c 2 -r 48000 -f S16_LE -t wav -I 0
   ```
 
   - 交错方式数据存储
 
-  ```
+  ```text
   arecord -Dhw:0,0 -c 2 -r 16000 -f S16_LE -t wav -d 5 test.wav
   aplay -Dhw:0,1 test.wav
   ```
@@ -81,7 +81,7 @@ S600 基于 alsa 实现，以下说明常用参数配置含义以及测试参考
 
 - 查询当前 codec 的所有 control 信息以及对应值
 
-```
+```text
 amixer scontrols
 amixer scontents
 ```
@@ -90,21 +90,21 @@ amixer scontents
 
 比如调整播放音量值
 
-```
+```text
 amixer sset 'DAC' 120 //设置
 amixer sget 'DAC' //获取
 ```
 
 :::info 注意
 
-默认声卡/设备号是0,0，如果实际场景接入多个声卡设备，需要通过-D，-c 指定设备、声卡号。
+默认声卡/设备号是 0,0，如果实际场景接入多个声卡设备，需要通过-D，-c 指定设备、声卡号。
 :::
 
 确认当前要调整的声卡/设备号方法：
 
 - arecord -l
 
-```
+```text
 **** List of CAPTURE Hardware Devices ****
 card 0: s100snd2 [s100snd2], device 0: s100dailink0 ES7210 4CH ADC 0-0 []
   Subdevices: 1/1
@@ -113,7 +113,7 @@ card 0: s100snd2 [s100snd2], device 0: s100dailink0 ES7210 4CH ADC 0-0 []
 
 - /proc/asound/cards 节点
 
-```
+```bash
 root@ubuntu:/userdata# cat /proc/asound/cards
  0 [s100snd2       ]: s100snd2 - s100snd2
                       s100snd2
@@ -137,11 +137,11 @@ API 描述及使用参考官方文档介绍：https://www.alsa-project.org/alsa-
 
 ##### 使用准备
 
-S100适配微雪电子生产的音频转接板，通过40PIN 实现和 S100开发板连接。子板介绍和具体连接方法参考：[音频子板使用说明](../../07_Advanced_development/02_linux_development/04_driver_development_super/11_driver_audio.md#音频子板使用说明)
+S100 适配微雪电子生产的音频转接板，通过 40PIN 实现和 S100 开发板连接。子板介绍和具体连接方法参考：[音频子板使用说明](../../07_Advanced_development/02_linux_development/04_driver_development_super/11_driver_audio.md#音频子板使用说明)
 
 ##### 设备节点
 
-该音频板接入 S100加载驱动后，生成的设备节点：
+该音频板接入 S100 加载驱动后，生成的设备节点：
 
 - pcmC0D0c：录音
 
@@ -153,15 +153,15 @@ S100适配微雪电子生产的音频转接板，通过40PIN 实现和 S100开�
 
 - 录音
 
-```
+```text
 arecord -Dhw:0,0 -c 2 -r 48000 -f S16_LE -t wav -d 5 test.wav
 ```
 
-表示录制5s，48k/2ch/16bit 位宽的 wav 音频文件。数据格式用户可以根据自己的需求调整并设置。
+表示录制 5s，48k/2ch/16bit 位宽的 wav 音频文件。数据格式用户可以根据自己的需求调整并设置。
 
 - 播放
 
-```
+```text
 aplay -Dhw:0,1 test.wav
 ```
 
@@ -171,16 +171,16 @@ aplay -Dhw:0,1 test.wav
 
 ## 音频回采测试
 
-音频回采功能可用于采集播放通道的信号，便于做回声消除等。以下介绍以 Audio Driver HAT REV2音频板为示例说明。
+音频回采功能可用于采集播放通道的信号，便于做回声消除等。以下介绍以 Audio Driver HAT REV2 音频板为示例说明。
 
-- **8通道麦克风录音（含回采）**
-  Audio Driver HAT REV2音频板的回采信号映射在录音通道 7 和 8 。需使用 8 通道录音命令（如果使用同一个 I2S ，需要保持通道数、位深、采样率对齐，这款转接板根据拨码开关固定了一路 I2S）：
+- **8 通道麦克风录音（含回采）**
+  Audio Driver HAT REV2 音频板的回采信号映射在录音通道 7 和 8 。需使用 8 通道录音命令（如果使用同一个 I2S ，需要保持通道数、位深、采样率对齐，这款转接板根据拨码开关固定了一路 I2S）：
 
   ```shell
   arecord -Dhw:0,0 -c 8 -r 48000 -f S16_LE -t wav -d 5 ./8chn_test.wav --period-size=256 --buffer-size=1024
   ```
 
-- **同时启动格式对齐的8通道音频播放**
+- **同时启动格式对齐的 8 通道音频播放**
 
   ```shell
   aplay -Dhw:0,1 1khz.wav --period-size=1024 --buffer-size=1024
@@ -209,32 +209,32 @@ aplay -Dhw:0,1 test.wav
 
 USB 声卡验证说明：
 1. 无需额外编译驱动和使能配置项。
-2. 参考官网说明文档，将设备和 S600连接。
+2. 参考官网说明文档，将设备和 S600 连接。
 3. 功能验证说明如下：
-ls /dev/snd 查看是否有`pcmC*D*`节点。有说明 usb 声卡加载成功
+ls /dev/snd 查看是否有 `pcmC*D*` 节点。有说明 usb 声卡加载成功
 
 查看声卡支持属性
-```
+```text
 arecord -Dhw:1,0 --dump-hw-params
 ```
 通过这一步，我们可以了解到该 USB 声卡支持配置的通道数/采样率/位宽属性值，进而在测试录音/播放功能时指定相关参数。
 
 录音命令
-```
+```text
 arecord -Dhw:1,0 -c 2 -r 16000 -f S16_LE -t wav -d 10 test.wav
 ```
 播放命令
-```
+```text
 aplay -Dhw:1,0 test.wav
 ```
 
 ### 其他声卡
 
-S600预留了14PIN，包含 I2S/I2C 接口。
+S600 预留了 14PIN，包含 I2S/I2C 接口。
 
 当前仅支持通过杜邦线方式与音频子板进行连接。连接时请注意以下事项：
 
-1. 14PIN 接口的 IO 电压为1.8V。若音频子板使用 IO 电压是3.3V，需通过电平转换或电源转换芯片进行适配，避免直接连接导致器件损坏。
+1. 14PIN 接口的 IO 电压为 1.8V。若音频子板使用 IO 电压是 3.3V，需通过电平转换或电源转换芯片进行适配，避免直接连接导致器件损坏。
 
 2. 除 I2S/I2C 信号线外，还必须正确连接 GND 及 VCC，以确保音频子板正常工作。
 

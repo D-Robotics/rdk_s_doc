@@ -8,7 +8,7 @@ sidebar_position: 7
 
 ### 抓取 ramdump
 
-当前 ramdump 功能默认为关闭状态，在 Linux 下可以通过工具`hrut_ddr_misc`手动开启:
+当前 ramdump 功能默认为关闭状态，在 Linux 下可以通过工具 `hrut_ddr_misc` 手动开启:
 
 ```Shell
 root@ubuntu:/userdata# hrut_ddr_misc s bit 0 1
@@ -47,7 +47,7 @@ Bit idx  Function name   Status
 
 #### 自动抓取
 
-- 在 Uboot 下设置环境变量
+- 在 U-Boot 下设置环境变量
 ```Shell
 setenv enable_ramdump 1
 setenv ramdump_part_name ramdump #这里的ramdump表明要保存dump文件的实际分区，请根据实际板子分区替换
@@ -55,7 +55,7 @@ setenv ramdump_in map #这里的map表明让ramdump将文件保存进UFS或者eM
 saveenv
 ```
 
-- secure boot 设备自动抓取 ramdump 需要烧写 HB_APDP 分区镜像，开启 secure debug，参考 RDK S100商业客户文档补充说明中的 HB_APDP 生成 章节，RDK S100商业客户文档补充说明请联系 FAE 获取。
+- secure boot 设备自动抓取 ramdump 需要烧录 HB_APDP 分区镜像，开启 secure debug，参考 RDK S100 商业客户文档补充说明中的 HB_APDP 生成 章节，RDK S100 商业客户文档补充说明请联系 FAE 获取。
 
 - 这样一旦出现 panic，重启后自动会进行 ramdump
 
@@ -172,7 +172,7 @@ git clone --depth=1 https://github.com/crash-utility/crash.git
 make target=arm64
 ```
 
-**目前只支持在 X86~64平台使用 crash**
+**目前只支持在 X86~64 平台使用 crash**
 
 #### 复制 ramdump 文件到服务器
 
@@ -180,7 +180,7 @@ make target=arm64
 
 #### 获取 crash 扩展文件和 cpu-context 解析脚本
 
-文件位于对外服务器上，路径为[https://archive.d-robotics.cc/ubuntu-rdk-s100-beta/host-tools/crash-tools/](https://archive.d-robotics.cc/ubuntu-rdk-s100-beta/host-tools/crash-tools/)
+文件位于对外服务器上，路径为 [https://archive.d-robotics.cc/ubuntu-rdk-s100-beta/host-tools/crash-tools/](https://archive.d-robotics.cc/ubuntu-rdk-s100-beta/host-tools/crash-tools/)
 
 下载其中的 parse-cpu-contexts.py 和 arm64-regs.so，并保存到 crash 二进制存在的目录下
 

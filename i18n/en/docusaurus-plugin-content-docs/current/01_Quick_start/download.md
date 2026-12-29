@@ -56,7 +56,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 
 | Name                                                                                   | Latest Version    | Upload Date   | Documentation                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
+| [XBurn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/xburn-gui_1.2.2/) | V1.2.2      | 2026-12-01 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
 | [MCU Cross-compilation Toolchain](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU cross-compilation toolchain. |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | Image viewer tool. |
 | [CH340 Serial Driver](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | Serial port driver. |
@@ -215,7 +215,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 ## Certifications
 
 :::tip Certification Main Repository
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
 :::
 
 <div className="table-responsive">
@@ -345,7 +345,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <!-- <td>V1.2.2</td> -->
         <td>[Download Link](https://archive.d-robotics.cc/downloads/software_tools/download_tools/)</td>
       </tr>
@@ -382,7 +382,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
         <td>/RDKS100_V4.1.0/RDKS100_LNX_SDK/RDKS100_V4.1.0/software_tools/serial_to_usb_drivers/</td>
       </tr>
       <tr>
-        <td colspan="2">adb and fastboot</td>
+        <td colspan="2">adb and Fastboot</td>
         <!-- <td>-</td> -->
         <td>/RDKS100_V4.1.0/RDKS100_LNX_SDK/RDKS100_V4.1.0/software_tools/adb_and_fastboot/</td>
       </tr>
@@ -531,7 +531,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 
 | Name                                                                                   | Latest Version    | Upload Date   | Documentation                                                             |
 | -------------------------------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------- |
-| [Xburn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.0      | 2026-05-13 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
+| [XBurn](https://archive.d-robotics.cc/downloads/software_tools/download_tools/) | V1.2.0      | 2026-05-13 | System image flashing tool, includes windows-x64, linux-x64, and darwin-arm64 versions. |
 | [MCU Cross-compilation Toolchain](https://archive.d-robotics.cc/downloads/software_tools/mcu_toolchain/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | -      | 2026-01-27 | MCU cross-compilation toolchain. |
 | [hbplayer](https://archive.d-robotics.cc/downloads/hobotplayer/hbplayerv2.7.zip) | V2.7      | 2026-01-27 | Image viewer tool. |
 | [CH340 Serial Driver](https://archive.d-robotics.cc/downloads/software_tools/serial_to_usb_drivers/CH34x_Install_Windows_v3_4.zip) | V3.4      | 2026-03-17 | Serial port driver. |
@@ -688,7 +688,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
 ## Certifications
 
 :::tip Certification Main Repository
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
 :::
 
 <div className="table-responsive">
@@ -818,7 +818,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <!-- <td>V1.2.1</td> -->
         <td>[Download Link](https://archive.d-robotics.cc/downloads/software_tools/download_tools/)</td>
       </tr>
@@ -855,7 +855,7 @@ For RDK S100 commercial materials, please switch to the **FTP Download** option 
         <td>/RDKS100_V4.0.5-20260507/RDKS100_LNX_SDK/RDKS100_V4.0.5-20260507/software_tools/serial_to_usb_drivers/</td>
       </tr>
       <tr>
-        <td colspan="2">adb and fastboot</td>
+        <td colspan="2">adb and Fastboot</td>
         <!-- <td>-</td> -->
         <td>/RDKS100_V4.0.5-20260507/RDKS100_LNX_SDK/RDKS100_V4.0.5-20260507/software_tools/adb_and_fastboot/</td>
       </tr>
@@ -1058,7 +1058,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">Xburn</a></td>
+        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">XBurn</a></td>
         <td>V1.2.1</td>
         <td>2026-06-12</td>
         <td>Image flashing tool.</td>
@@ -1213,7 +1213,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
 ## Certifications
 
 :::tip Certification Main Repository
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
 :::
 
 <div className="table-responsive">
@@ -1319,7 +1319,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <td>V1.2.1</td>
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/software_tools/xburn</td>
       </tr>
@@ -1356,7 +1356,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/software_tools/serial_to_usb_drivers/</td>
       </tr>
       <tr>
-        <td colspan="2">adb and fastboot</td>
+        <td colspan="2">adb and Fastboot</td>
         <td>-</td>
         <td>/RDKS600_V5.1.0/RDKS600_LNX_SDK/RDKS600_V5.1.0/software_tools/adb_and_fastboot/</td>
       </tr>
@@ -1599,7 +1599,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">Xburn</a></td>
+        <td colspan="2"><a href="https://archive.d-robotics.cc/downloads/software_tools/download_tools/">XBurn</a></td>
         <td>V1.2.2</td>
         <td>2026-10-15</td>
         <td>Image flashing tool.</td>
@@ -1754,7 +1754,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
 ## Certifications
 
 :::tip Certification Main Repository
-📁 [Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
+[Certification](https://archive.d-robotics.cc/downloads/certification/) - Contains certification documents for all products
 :::
 
 <div className="table-responsive">
@@ -1860,7 +1860,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
     </thead>
     <tbody>
       <tr>
-        <td colspan="2">Xburn</td>
+        <td colspan="2">XBurn</td>
         <td>V1.2.1</td>
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/software_tools/xburn</td>
       </tr>
@@ -1897,7 +1897,7 @@ For RDK S600 commercial materials, please switch to the **FTP Download** option 
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/software_tools/serial_to_usb_drivers/</td>
       </tr>
       <tr>
-        <td colspan="2">adb and fastboot</td>
+        <td colspan="2">adb and Fastboot</td>
         <td>-</td>
         <td>/RDKS600_V5.1.1/RDKS600_LNX_SDK/RDKS600_V5.1.1/software_tools/adb_and_fastboot/</td>
       </tr>

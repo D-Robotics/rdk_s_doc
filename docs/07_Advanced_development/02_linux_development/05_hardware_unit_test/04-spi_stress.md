@@ -94,7 +94,7 @@ Options:
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/Spi_Connection_diagram.png" alt="连接示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 :::caution 注意
-RDKS100 Acore 支持2路 SPI，且 SPI0，SPI1只能做 SPI Master。
+RDK S100 Acore 支持 2 路 SPI，且 SPI0，SPI1 只能做 SPI Master。
 SPI 内部回环测试仅 SPI Master 支持，其原理是 SPI 硬件 IP 的 tx fifo 将数据发给 rx fifo 从而形成回环。
 :::
 
@@ -193,7 +193,7 @@ Test times: 0 Data verification Successful
 
 #### SPI 外部回环测试
 
-可以准备一块 RDK_S100 开发板，将 SPI 的4根线飞好。Master 可以选择 SPI0，SPI Slave 选择外部 SPI 设备（客户自行选择）。
+可以准备一块 RDK_S100 开发板，将 SPI 的 4 根线飞好。Master 可以选择 SPI0，SPI Slave 选择外部 SPI 设备（客户自行选择）。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/SPI_wiring_diagram.png" alt="SPI 外部回环测试示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -219,7 +219,7 @@ RX | 67 C6 69 73 51 FF 4A EC 29 CD __ __ __ __ __ __ __ __ __ __ __ __ __ __ __
 ```
 
 :::caution 注意
-性能说明：SPI 最大通信速率参考值是30Mbps，实际可能受到系统压力等综合因素影响而上下浮动，因此建议以实测为准。如果测试出现 FIFO overrun/underrun 提示，建议尝试降低通信速率。
+性能说明：SPI 最大通信速率参考值是 30Mbps，实际可能受到系统压力等综合因素影响而上下浮动，因此建议以实测为准。如果测试出现 FIFO overrun/underrun 提示，建议尝试降低通信速率。
 
 注：在进行外部回环测试时，需要先执行 SPI Slave 程序，再执行 SPI Master 程序。假如先执行 SPI Master 程序，后执行 SPI Slave 程序，可能会由于 Master 与 Slave 不同步导致 SPI 接收数据出现丢失。
 :::

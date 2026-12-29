@@ -15,7 +15,7 @@
 
 ## get_isp_data
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 The source code path for `get_isp_data` is `/app/multimedia_samples/sample_isp/get_isp_data`, with the following code structure:
 
@@ -76,20 +76,20 @@ index: 15 sensor_name: sc233hgs_hsmt_vc3        config_file:linear_1920x1200_raw
 
 - `s <sensor_index>`: This option is used to specify the sensor index to use. The user needs to provide a valid index value.
 - `o <online>`: This option is used to specify the connection method from VIN to ISP, 1: online 0: offline, optional parameter, default is offline mode.
-- `l <link_port>`: This option is used to specify the connection port for the Serdes Sensor. Must be specified for Serdes sensors.
-- `m <mipi_rx>`: This option is used to specify the mipi host connected to the Serdes Sensor.
+- `l <link_port>`: This option is used to specify the connection port for the SerDes Sensor. Must be specified for SerDes sensors.
+- `m <mipi_rx>`: This option is used to specify the mipi host connected to the SerDes Sensor.
 - `h`: Display help information.
 
 #### Running Effect
 
 Take the imx219 sensor as an example, execute `./get_isp_data -s 0`.
 
-For an ovx3cstd Serdes sensor connected to mipi host 2, link port 1, execute `./get_isp_data -s 4 -m 2 -l 1`.
+For an ovx3cstd SerDes sensor connected to mipi host 2, link port 1, execute `./get_isp_data -s 4 -m 2 -l 1`.
 
 :::caution Note
 - Non-Serdes sensors do not need to set link and mipi.
-- The link value is determined by the port on the deserializer to which the serdes sensor is connected. Ensure the serdes sensor is connected to the specified port.
-- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the serdes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
+- The link value is determined by the port on the deserializer to which the SerDes sensor is connected. Ensure the SerDes sensor is connected to the specified port.
+- The mipi value is determined by the mipi host corresponding to the port on the deserializer to which the SerDes sensor is connected. Refer to the [Hardware User Guide](./overview#example-usage-guide).
 - Currently, only mipi host 0, 2, 4, 5 can be used.
 :::
 
@@ -147,7 +147,7 @@ After executing the program, you will obtain a YUV image named with the format `
 
 ## isp_feedback
 
-#### Code Location and Directory Structure
+### Code Location and Directory Structure
 
 The source code path for `isp_feedback` is `/app/multimedia_samples/sample_isp/isp_feedback`, with the following code structure:
 

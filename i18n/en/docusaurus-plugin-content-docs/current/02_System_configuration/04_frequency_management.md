@@ -23,7 +23,7 @@ Under `/sys/class/hwmon/`, the `hwmon0` directory contains parameters related to
 
 The temperature precision is 0.001 degrees Celsius.
 
-```
+```bash
 root@ubuntu:~# cat /sys/class/hwmon/hwmon0/temp1_input
 46837
 root@ubuntu:~#
@@ -141,7 +141,7 @@ For the emc2305 fan controller on the RDK S100 development board, you can obtain
    5
    ```
 4. Configure the policy of thermal_zone0 to `userspace`:
-    ```
+    ```bash
     echo user_space > /sys/class/thermal/thermal_zone0/policy
     ```
 5. Set the current fan gear to 10:
@@ -225,7 +225,7 @@ Under `/sys/class/hwmon/`, the `hwmon1` directory contains parameters related to
 
 The temperature precision is one-thousandth of a degree Celsius, with a range of -40 to 125 degrees Celsius.
 
-```
+```bash
 root@ubuntu:~# cat /sys/class/hwmon/hwmon1/temp1_label
 CMN0-TS0
 root@ubuntu:~# cat /sys/class/hwmon/hwmon1/temp1_input
@@ -386,7 +386,7 @@ For the emc2305 fan controller on the RDK S600 development board, you can obtain
    5
    ```
 4. Configure the policy of thermal_zone2 to `userspace`:
-    ```
+    ```bash
     # thermal_zone2 and thermal_zone16 will control the fan
     echo user_space > /sys/class/thermal/thermal_zone2/policy
     echo user_space > /sys/class/thermal/thermal_zone16/policy

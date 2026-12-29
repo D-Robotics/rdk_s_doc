@@ -12,24 +12,24 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 范围
 
-本章节概述了 MCU 系统，旨在帮助读者快速了解并掌握相关内容，以便开展 MCU1 的开发工作。因为 MCU0负责启动 Acore、MCU1以及电源管理等功能，这部分不建议客户自行修改，默认不释放源码，提供地瓜验证过的 bin 文件。章节中仅对可能与 MCU1 发生冲突的部分进行简要说明，旨在帮助用户在开发过程中规避 MCU0 与 MCU1 之间的资源竞争问题。
+本章节概述了 MCU 系统，旨在帮助读者快速了解并掌握相关内容，以便开展 MCU1 的开发工作。因为 MCU0 负责启动 Acore、MCU1 以及电源管理等功能，这部分不建议客户自行修改，默认不释放源码，提供 D-Robotics 验证过的 bin 文件。章节中仅对可能与 MCU1 发生冲突的部分进行简要说明，旨在帮助用户在开发过程中规避 MCU0 与 MCU1 之间的资源竞争问题。
 
 ## 基础信息
 
 1. MCU 编译工具链为 GCC 工具链，版本为 gcc-arm-none-eabi-10.3~2021.10
 2. MCU 核为 ARM R52+，可以用 ARM R52 technical reference manual 文档作为参考：[官网链接](https://developer.arm.com/documentation/100026/latest)
 3. MCU 运行的操作系统均为 FreeRTOS，版本为 FreeRTOS Kernel V10.0.1
-4. MCU 主要分为两部分：MCU0和 MCU1。MCU0主要负责启动 Acore、MCU1以及电源管理等功能，目前不开源；MCU1主要负责跑业务等功能，开源，客户可根据自己需求进行修改
+4. MCU 主要分为两部分：MCU0 和 MCU1。MCU0 主要负责启动 Acore、MCU1 以及电源管理等功能，目前不开源；MCU1 主要负责跑业务等功能，开源，客户可根据自己需求进行修改
 
 ## MCU 框架
 
 <DocScope products="RDK S100">
-MCU0是板子启动的开始，也是重中之重。因为 MCU0负责启动 Acore、MCU1以及电源管理等功能。Acore 所运行的 linux 操作系统是客户开发功能的重要载体，而 MCU1运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
-MCU1通过 linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0发送通知，从而控制 MCU1的启动和关闭。同时在 RDK-S100的休眠模式下，也是通知 Acore 通知 MCU0从而操作 MCU1，实现低功耗休眠功能。
+MCU0 是开发板启动的开始，也是重中之重。因为 MCU0 负责启动 Acore、MCU1 以及电源管理等功能。Acore 所运行的 linux 操作系统是客户开发功能的重要载体，而 MCU1 运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
+MCU1 通过 linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0 发送通知，从而控制 MCU1 的启动和关闭。同时在 RDK S100 的休眠模式下，也是通知 Acore 通知 MCU0 从而操作 MCU1，实现低功耗休眠功能。
 </DocScope>
 <DocScope products="RDK S600">
-MCU0是板子启动的开始，也是重中之重。因为 MCU0负责启动 Acore、MCU1以及电源管理等功能。Acore 所运行的 linux 操作系统是客户开发功能的重要载体，而 MCU1运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
-MCU1通过 linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0发送通知，从而控制 MCU1的启动和关闭。同时在 RDK-S600的休眠模式下，也是通知 Acore 通知 MCU0从而操作 MCU1，实现低功耗休眠功能。
+MCU0 是开发板启动的开始，也是重中之重。因为 MCU0 负责启动 Acore、MCU1 以及电源管理等功能。Acore 所运行的 linux 操作系统是客户开发功能的重要载体，而 MCU1 运行的 FreeRTOS 操作系统为客户的实时任务进行保驾护航。
+MCU1 通过 linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU0 发送通知，从而控制 MCU1 的启动和关闭。同时在 RDK S600 的休眠模式下，也是通知 Acore 通知 MCU0 从而操作 MCU1，实现低功耗休眠功能。
 </DocScope>
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_frame.png" alt="MCU 框架示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -38,7 +38,7 @@ MCU1通过 linux 的 remoteproc 框架实现，在 Acore 的 sysfs 通过向 MCU
 
 ### 主机编译环境要求
 
-推荐使用 Ubuntu 22.04 操作系统，保持和 RDK S100相同的系统版本，减少因版本差异产生的依赖问题。
+推荐使用 Ubuntu 22.04 操作系统，保持和 RDK S100 相同的系统版本，减少因版本差异产生的依赖问题。
 
 Ubuntu 22.04 系统安装以下软件包：
 
@@ -57,7 +57,7 @@ pip install tqdm
 ## 编译 MCU 系统
 
 1. 编译会使用 python3，RDK S100/S600 开发使用的 python3 的版本为 3.8.10；
-2. MCU1的镜像分为 debug 和 release 两个版本。debug 版本的镜像会有调试信息，而 release 版本不含调试信息。
+2. MCU1 的镜像分为 debug 和 release 两个版本。debug 版本的镜像会有调试信息，而 release 版本不含调试信息。
 
 :::info MCU 代码包下载说明
 
@@ -84,7 +84,7 @@ pip install tqdm
 :::info 工具链下载说明
 
 首次编译会从 arm 官网下载工具链后解压缩（10min 左右），网速不好可能会导致工具链下载不成功或下载不完整的问题，建议通过以下方式下载编译工具链：
-1. 点击[工具链下载链接](../../01_Quick_start/download.md#工具下载)，下载编译工具链。
+1. 点击 [工具链下载链接](../../01_Quick_start/download.md#工具下载)，下载编译工具链。
 2. 将已有工具链移至 /Build/ToolChain/Gcc/ 内，移动工具链命令如下：
 
     `mv 工具链存储路径/工具链文件名 新代码/Build/ToolChain/Gcc/`
@@ -123,7 +123,7 @@ python build_freertos.py lite matrix B s600 gcc mcu1 release
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/build_success.png" alt="编译成功标志示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 <DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/build_success.jpg" alt="编译成功标志示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/build_success.jpg" alt="编译成功标志示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 ### 编译输出目录
@@ -173,23 +173,23 @@ output/
 
 </DocScope>
 
-## MCU1启动/关闭流程
-MCU1的启动/关闭是由 Acore 经过 remoteproc 框架传递信息给 MCU0进而实现启动/关闭 MCU1。
-### MCU1启动原理与步骤{#start_mcu1}
-#### MCU1启动原理
+## MCU1 启动/关闭流程 {#mcu1启动关闭流程}
+MCU1 的启动/关闭是由 Acore 经过 remoteproc 框架传递信息给 MCU0 进而实现启动/关闭 MCU1。
+### MCU1 启动原理与步骤{#start_mcu1}
+#### MCU1 启动原理 {#mcu1启动原理}
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/mcu1_start.png" alt="MCU1启动原理示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### MCU1启动步骤
+#### MCU1 启动步骤 {#mcu1启动步骤}
 下述启动流程以 debug 版本为例，release 版本与其类似，只是少一些 log 打印。
 
 <DocScope products="RDK S100">
-1. 经过上述编译流程，编译 debug 版本会在 S100_MCU_SIP_V2.0文件夹下产生 S100_MCU_DEBUG.elf 文件（release 版本类似），该文件为 MCU1的 firmware 文件，因此需要将该文件推送到板端的/lib/firmware 目录。
+1. 经过上述编译流程，编译 debug 版本会在 S100_MCU_SIP_V2.0 文件夹下产生 S100_MCU_DEBUG.elf 文件（release 版本类似），该文件为 MCU1 的 firmware 文件，因此需要将该文件推送到板端的/lib/firmware 目录。
 </DocScope>
 <DocScope products="RDK S600">
-1. 经过上述编译流程，编译 debug 版本会在 S600_MCU_Matrix_V2.0文件夹下产生 S600_MCU_DEBUG.elf 文件（release 版本类似），该文件为 MCU1的 firmware 文件，因此需要将该文件推送到板端的/lib/firmware 目录。
+1. 经过上述编译流程，编译 debug 版本会在 S600_MCU_Matrix_V2.0 文件夹下产生 S600_MCU_DEBUG.elf 文件（release 版本类似），该文件为 MCU1 的 firmware 文件，因此需要将该文件推送到板端的/lib/firmware 目录。
 </DocScope>
-举例子如下：(此处以及后续步骤截图均以 S100为例，S600类似)
+举例子如下：(此处以及后续步骤截图均以 S100 为例，S600 类似)
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/push_elf.png" alt="MCU1启动步骤示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -217,15 +217,15 @@ MCU 侧串口打印
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_start_log.png" alt="MCU1启动步骤截图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-### MCU1关闭原理与步骤
+### MCU1 关闭原理与步骤 {#mcu1关闭原理与步骤}
 
-#### MCU1关闭原理
+#### MCU1 关闭原理 {#mcu1关闭原理}
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/mcu1_stop.png" alt="MCU1关闭原理示意图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-#### MCU1关闭步骤
+#### MCU1 关闭步骤 {#mcu1关闭步骤}
 下述关闭流程以 debug 版本为例，release 版本与其类似，只是少一些 log 打印。
-(后续实例以 S100为例，S600类似)
+(后续实例以 S100 为例，S600 类似)
 <DocScope products="RDK S100">
 ```c
 cd /sys/class/remoteproc/remoteproc_mcu0
@@ -250,12 +250,12 @@ MCU 侧串口打印
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_stop_log.png" alt="MCU1关闭步骤截图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 <br/>
 :::caution
-stop MCU1之后，如果需要再次启动 MCU1，必须等待系统进入 wfi 模式之后，才能再次 start MCU1，见下图所示。原因解释：避免系统还没有进入 wfi 模式时，start MCU1会重新加载 firmware 至 mcu sram 位置导致之前位置代码被覆盖，导致系统运行跑飞挂死
+stop MCU1 之后，如果需要再次启动 MCU1，必须等待系统进入 wfi 模式之后，才能再次 start MCU1，见下图所示。原因解释：避免系统还没有进入 wfi 模式时，start MCU1 会重新加载 firmware 至 mcu sram 位置导致之前位置代码被覆盖，导致系统运行跑飞挂死
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/mcu1_enter_wfi.png" alt="MCU1关闭步骤示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 :::
 
-## MCU0/MCU1模块划分
+## MCU0/MCU1 模块划分 {#mcu0mcu1模块划分}
 MCU 整个系统含有 ICU、RTC、IPC、port、CAN 等模块，但是为了用户开发的方便，对于功能进行了划分，划分细节如下图所示。
 <DocScope products="RDK S100">
 |模块|模块位置|
@@ -266,7 +266,7 @@ MCU 整个系统含有 ICU、RTC、IPC、port、CAN 等模块，但是为了用�
 |log|MCU0/MCU1|
 |shell_init|MCU0/MCU1|
 |mDma|MCU0/MCU1|
-|I2c|MCU0: i2c6, i2c7/MCU1: i2c8, i2c9|
+|I2C|MCU0: i2c6, i2c7/MCU1: i2c8, i2c9|
 |tca9539|MCU0|
 |ICU|MCU0|
 |GPT|MCU0|
@@ -291,7 +291,7 @@ MCU 整个系统含有 ICU、RTC、IPC、port、CAN 等模块，但是为了用�
 |log|MCU0/MCU1|
 |shell_init|MCU0/MCU1|
 |mDma|MCU0/MCU1|
-|I2c|MCU0/MCU1|
+|I2C|MCU0/MCU1|
 |tca9539|MCU0|
 |ICU|MCU0|
 |GPT|MCU0|
@@ -310,15 +310,15 @@ MCU 整个系统含有 ICU、RTC、IPC、port、CAN 等模块，但是为了用�
 
 ## MCU 在 sysfs 上 debug 功能介绍
 MCU 目前在 sysfs 上支持查看系统状态 alive，系统存活时间 taskcounter，mcu 版本 mcu_version，sbl 版本 sbl_version 等功能。
-1. 系统状态 alive：表示 MCU0/MCU1所处状态，分别为 alive 和 dead 两种。mcu alive 状态每1s 更新一次，所以获取状态会有1s 延迟；
+1. 系统状态 alive：表示 MCU0/MCU1 所处状态，分别为 alive 和 dead 两种。mcu alive 状态每 1s 更新一次，所以获取状态会有 1s 延迟；
 2. 系统存活时间 taskcounter：表示 mcu 启动后持续的时间，单位：秒；
 3. mcu 版本 mcu_version：可以查看 mcu 版本信息，包括 debug 版本还是 release 版本，以及编译的时间；
-4. sbl 版本 sbl_version：可以查看 sbl 版本信息以及编译的时间，但是只有在 remoteproc_mcu0下可以查看;
-5. mcu cpuloads: 可以获取到 MCU0/MCU1各任务的任务状态，优先级，剩余栈，运行次数（FreeRtos tickcount）和使用率等信息，帮助用户去 debug。cpuloads 数据获取需要1s 的延迟，因为会涉及到大量数据拷贝至 sysfs 文件系统下的输出 buffer。cpuloads 的获取需要在 MCU0/MCU1**已上电**的情况下才能进行获取。
-6. 固件名 firmware：该固件名为 remoteproc 框架下 mcu0启动 mcu1时的，mcu1的固件名字。当 mcu0启动 mcu1时，linux 会去板端/lib/firmware 文件夹下，找相应文件，从而加载至相应位置。
+4. sbl 版本 sbl_version：可以查看 sbl 版本信息以及编译的时间，但是只有在 remoteproc_mcu0 下可以查看;
+5. mcu cpuloads: 可以获取到 MCU0/MCU1 各任务的任务状态，优先级，剩余栈，运行次数（FreeRtos tickcount）和使用率等信息，帮助用户去 debug。cpuloads 数据获取需要 1s 的延迟，因为会涉及到大量数据拷贝至 sysfs 文件系统下的输出 buffer。cpuloads 的获取需要在 MCU0/MCU1**已上电**的情况下才能进行获取。
+6. 固件名 firmware：该固件名为 remoteproc 框架下 mcu0 启动 mcu1 时的，mcu1 的固件名字。当 mcu0 启动 mcu1 时，linux 会去板端/lib/firmware 文件夹下，找相应文件，从而加载至相应位置。
 7. 节点名 name：如 mcu0，为 soc:remoteproc_mcu0;mcu1,为 soc:remoteproc_mcu1。
-8. 状态 state：指 remoteproc 子系统的状态。启动 mcu1，经过是 mcu0 remoteproc 节点，所以会变为 runing 状态。未启动 mcu1时，状态为 offline。
-9. recovery 节点：指当 mcu 挂掉后，是否可以获取 coredump 寄存器信息。该功能正常情况下是使能的，如果用到该功能，请参考[MCU ramdump章节](./13_mcu_ramdump.md)章节。
+8. 状态 state：指 remoteproc 子系统的状态。启动 mcu1，经过是 mcu0 remoteproc 节点，所以会变为 runing 状态。未启动 mcu1 时，状态为 offline。
+9. recovery 节点：指当 mcu 挂掉后，是否可以获取 coredump 寄存器信息。该功能正常情况下是使能的，如果用到该功能，请参考 [MCU ramdump 章节](./13_mcu_ramdump.md) 章节。
 10. uevent 节点：指设备类型，为 DEVTYPE=remoteproc。
 11. timesync 节点：主从设备同步时间需要，MCU 不支持该功能。
 
@@ -346,32 +346,32 @@ MCU 目前在 sysfs 上支持查看系统状态 alive，系统存活时间 taskc
 
 6. mcu cpuloads 获取，图示:
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/cpuload.jpg" alt="MCU 在 sysfs 上 debug 功能介绍示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/cpuload.jpg" alt="MCU 在 sysfs 上 debug 功能介绍示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 ## MCU 串口使用
 
 <DocScope products="RDK S100">
-如果 RDK-S100含有连接方式如下，mcu 串口和 Acore 串口共用一个串口，自行查看：设备管理器 -> 端口 -> MCU-COM -> 波特率921600
+如果 RDK S100 含有连接方式如下，mcu 串口和 Acore 串口共用一个串口，自行查看：设备管理器 -> 端口 -> MCU-COM -> 波特率 921600
 </DocScope>
 <DocScope products="RDK S600">
-如果 RDK-S600含有连接方式如下，mcu 串口和 Acore 串口共用一个串口，自行查看：设备管理器 -> 端口 -> MCU-COM -> 波特率921600
+如果 RDK S600 含有连接方式如下，mcu 串口和 Acore 串口共用一个串口，自行查看：设备管理器 -> 端口 -> MCU-COM -> 波特率 921600
 </DocScope>
 
 <DocScope products="RDK S100">
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/MCU_COM1.jpg" alt="MCU 串口使用示意图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 <DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/S600_SerialCOM.jpg" alt="MCU 串口使用示意图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/01_basic_information/S600_SerialCOM.jpg" alt="MCU 串口使用示意图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
-## MCU0烧录流程
+## MCU0 烧录流程 {#mcu0烧录流程}
 ### 手动烧录
 #### 非空板烧录
-1. 打开板子，板端 Acore 串口常按 enter 进入 uboot（一定要一直按）
+1. 打开开发板，板端 Acore 串口常按 enter 进入 U-Boot（一定要一直按）
 ```c
 fastboot 0
 ```
-2. 编译好的 MCU0 镜像/output_sysmcu/目录下找到相应的 MCU0镜像（MCU0代码仅在商业版中提供），这里展示以 S100 MCU0为例。
+2. 编译好的 MCU0 镜像/output_sysmcu/目录下找到相应的 MCU0 镜像（MCU0 代码仅在商业版中提供），这里展示以 S100 MCU0 为例。
 ```c
 fastboot oem interface:mtd
 /* 编译出来的S100 MCU0镜像：MCU_S100_SIP_V2.0.img */
@@ -381,16 +381,16 @@ fastboot flash MCU_b "xxx/MCU_S100_SIP_V2.0.img"
 ```
 
 #### 空板烧录
-**空板烧录请使用 Xburn 工具指定区域烧录，并指定 `miniboot_flash`**
+**空板烧录请使用 XBurn 指定区域烧录，并指定 `miniboot_flash`**
 
 <DocScope products="RDK S100">
 
-关于 Xburn 工具烧录指定区域，参考[烧录指定区域](../../01_Quick_start/02_install_os/rdk_s100/03_burn.md#烧录指定区域)章节。
+关于 XBurn 烧录指定区域，参考 [烧录指定区域](../../01_Quick_start/02_install_os/rdk_s100/03_burn.md#烧录指定区域) 章节。
 
 </DocScope>
 <DocScope products="RDK S600">
 
-关于 Xburn 工具烧录指定区域，参考[烧录指定区域](../../01_Quick_start/02_install_os/rdk_s600/03_burn.md#烧录指定区域)章节。
+关于 XBurn 烧录指定区域，参考 [烧录指定区域](../../01_Quick_start/02_install_os/rdk_s600/03_burn.md#烧录指定区域) 章节。
 
 </DocScope>
 
@@ -650,9 +650,9 @@ int main(void)
 
 ## MCU Log 简介
 
-MCU 提供了基础的日志（Log）输出功能，主要用于调试与运行状态记录。当前版本的 Log 模块支持通过格式化字符串的方式输出信息，便于开发者在调试过程中快速定位问题和查看变量状态。在 Acore 侧可通过`/proc/remoteproc_mcu0`和`/proc/remoteproc_mcu1`这两个节点可以查看 MCU0和 MCU1的日志信息。
+MCU 提供了基础的日志（Log）输出功能，主要用于调试与运行状态记录。当前版本的 Log 模块支持通过格式化字符串的方式输出信息，便于开发者在调试过程中快速定位问题和查看变量状态。在 Acore 侧可通过 `/proc/remoteproc_mcu0` 和 `/proc/remoteproc_mcu1` 这两个节点可以查看 MCU0 和 MCU1 的日志信息。
 
-以获取 MCU1串口 log 信息为例，如下图所示：
+以获取 MCU1 串口 log 信息为例，如下图所示：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/basic_information/log2.png" alt="MCU Log 简介截图" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 

@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 <DocScope products="RDK-S100">
-本示例展示如何在 BPU 上使用量化后的 Ultralytics YOLOv5x 模型执行图像目标检测。支持前处理、后处理、NMS 以及最终的目标框绘制和结果保存，本示例代码位于`/app/pydev_demo/02_detection_sample/01_ultralytics_yolov5x/`目录下。
+本示例展示如何在 BPU 上使用量化后的 Ultralytics YOLOv5x 模型执行图像目标检测。支持前处理、后处理、NMS 以及最终的目标框绘制和结果保存，本示例代码位于 `/app/pydev_demo/02_detection_sample/01_ultralytics_yolov5x/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
@@ -21,7 +21,7 @@ import DocScope from '@site/src/components/DocScope';
 ## 模型说明
 - 简介：
 
-    Ultralytics YOLOv5x 是一类高性能的目标检测模型，其名称代表 "You Only Look Once"，可实现单次前向推理完成目标定位与分类。Ultralytics YOLOv5x 是其中最大的变体，具备更多的网络参数，检测精度高，适用于对准确率要求较高的场景。Ultralytics YOLOv5x 模型将输入图像映射为多个网格，每个网格预测多个 anchor 的类别和边界框。本模型已量化为适用于BPU芯片的 HBM 格式，输入尺寸为 672×672 的 NV12 图像。
+    Ultralytics YOLOv5x 是一类高性能的目标检测模型，其名称代表 "You Only Look Once"，可实现单次前向推理完成目标定位与分类。Ultralytics YOLOv5x 是其中最大的变体，具备更多的网络参数，检测精度高，适用于对准确率要求较高的场景。Ultralytics YOLOv5x 模型将输入图像映射为多个网格，每个网格预测多个 anchor 的类别和边界框。本模型已量化为适用于 BPU 芯片的 HBM 格式，输入尺寸为 672×672 的 NV12 图像。
 
 - HBM 模型名称： yolov5x_672x672_nv12.hbm
 
@@ -76,7 +76,7 @@ import DocScope from '@site/src/components/DocScope';
 
 
 ## 环境依赖
-本样例无特殊环境需求，只需确保安装了pydev中的环境依赖即可。
+本样例无特殊环境需求，只需确保安装了 pydev 中的环境依赖即可。
 
 <DocScope products="RDK-S100">
 ```bash
@@ -176,11 +176,11 @@ pip install -r ../../requirements.txt --break-system-packages
 ## 注意事项
 
 <DocScope products="RDK-S100">
-- 若指定模型路径不存在，可尝试去`/opt/hobot/model/s100/basic/`查找。
+- 若指定模型路径不存在，可尝试去 `/opt/hobot/model/s100/basic/` 查找。
 
 </DocScope>
 <DocScope products="RDK-S600">
-- 若指定模型路径不存在，可尝试去`/opt/hobot/model/s600/basic/`查找。
+- 若指定模型路径不存在，可尝试去 `/opt/hobot/model/s600/basic/` 查找。
 
 </DocScope>
 

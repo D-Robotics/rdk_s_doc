@@ -34,7 +34,7 @@ import DocScope from '@site/src/components/DocScope';
 
 **【功能描述】**  
 
-初始化`VIO`对象，创建操作句柄。在其他接口调用前必须执行。
+初始化 `VIO` 对象，创建操作句柄。在其他接口调用前必须执行。
 
 **【参数】**
 
@@ -42,7 +42,7 @@ import DocScope from '@site/src/components/DocScope';
 
 **【返回类型】**  
 
-成功返回一个`VIO`对象指针，失败返回`NULL`
+成功返回一个 `VIO` 对象指针，失败返回 `NULL`
 
 ## sp_release_vio_module  
 
@@ -52,11 +52,11 @@ import DocScope from '@site/src/components/DocScope';
 
 **【功能描述】**  
 
-销毁`VIO`对象。
+销毁 `VIO` 对象。
 
 **【参数】**
 
-- `obj`： 调用初始化接口时得到的`VIO`对象指针。
+- `obj`： 调用初始化接口时得到的 `VIO` 对象指针。
 
 **【返回类型】**  
 
@@ -72,23 +72,23 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-初始化接入到 RDK S100上的 MIPI 摄像头。
-支持设置输出分辨率，支持设置最多6组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
+初始化接入到 RDK S100 上的 MIPI 摄像头。
+支持设置输出分辨率，支持设置最多 6 组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
 
 </DocScope>
 <DocScope products="RDK S600">
 
-初始化接入到 RDK S600上的 MIPI 摄像头。
-支持设置输出分辨率，支持设置最多6组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
+初始化接入到 RDK S600 上的 MIPI 摄像头。
+支持设置输出分辨率，支持设置最多 6 组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
 
 </DocScope>
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `pipe_id`：支持多组数据输入，建议填0
-- `video_index`：camera 对应的 host 编号。 -1表示自动探测；0, 1, 2 请参考 host 编号选择小节
-- `chn_num`：设置输出多少种不同分辨率的图像，最大为6，最小为1。
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `pipe_id`：支持多组数据输入，建议填 0
+- `video_index`：camera 对应的 host 编号。 -1 表示自动探测；0, 1, 2 请参考 host 编号选择小节
+- `chn_num`：设置输出多少种不同分辨率的图像，最大为 6，最小为 1。
 - `width`：配置输出宽度的数组地址
 - `height`：配置输出高度的数组地址
 
@@ -106,16 +106,16 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-初始化接入到 RDK S100上的 MIPI 摄像头。  
-支持指定摄像头原始输出 RAW 的分辨率大小，通过`sp_sensors_parameters`设置。  
-支持设置输出分辨率，支持设置最多6组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
+初始化接入到 RDK S100 上的 MIPI 摄像头。  
+支持指定摄像头原始输出 RAW 的分辨率大小，通过 `sp_sensors_parameters` 设置。  
+支持设置输出分辨率，支持设置最多 6 组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
 
 </DocScope>
 <DocScope products="RDK S600">
 
-初始化接入到 RDK S600上的 MIPI 摄像头。  
-支持指定摄像头原始输出 RAW 的分辨率大小，通过`sp_sensors_parameters`设置。  
-支持设置输出分辨率，支持设置最多6组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
+初始化接入到 RDK S600 上的 MIPI 摄像头。  
+支持指定摄像头原始输出 RAW 的分辨率大小，通过 `sp_sensors_parameters` 设置。  
+支持设置输出分辨率，支持设置最多 6 组分辨率，只支持缩小。缩小倍率范围为[1, 1/64)
 
 </DocScope>
 
@@ -128,15 +128,15 @@ import DocScope from '@site/src/components/DocScope';
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `pipe_id`：支持多组数据输入，建议填0
-- `video_index`：camera 对应的 host 编号。 -1表示自动探测；0, 1, 2 请参考 host 编号选择小节
-- `chn_num`：设置输出多少种不同分辨率的图像，最大为6，最小为1。
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `pipe_id`：支持多组数据输入，建议填 0
+- `video_index`：camera 对应的 host 编号。 -1 表示自动探测；0, 1, 2 请参考 host 编号选择小节
+- `chn_num`：设置输出多少种不同分辨率的图像，最大为 6，最小为 1。
 - `parameters`：camera RAW 输出相关结构体，用于指定分辨率和帧率
 - `width`：配置输出宽度的数组地址
 - `height`：配置输出高度的数组地址
 
-`sp_sensors_parameters`结构体成员见下表：
+`sp_sensors_parameters` 结构体成员见下表：
 
 | 数据类型 | 成员 | 注释 |
 | ---- | ----- | ----- |
@@ -146,7 +146,7 @@ import DocScope from '@site/src/components/DocScope';
 
 :::info 注意！
 
-`S100`和`S600`芯片对于`VPS`输出的宽度是有对齐需求的，输出宽度需满足16对齐，输出高度需满足2对齐，如果您设置的宽度和高度不符合对齐要求，则会检测报错。
+`S100` 和 `S600` 芯片对于 `VPS` 输出的宽度是有对齐需求的，输出宽度需满足 16 对齐，输出高度需满足 2 对齐，如果您设置的宽度和高度不符合对齐要求，则会检测报错。
 
 :::
 
@@ -166,23 +166,23 @@ import DocScope from '@site/src/components/DocScope';
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `pipe_id`：支持多次打开，通过`pipe_id`进行区分。
-- `chn_num`：设置输出图像数量，最大为6，最小为1，与设置的目标高宽数组大小有关
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `pipe_id`：支持多次打开，通过 `pipe_id` 进行区分。
+- `chn_num`：设置输出图像数量，最大为 6，最小为 1，与设置的目标高宽数组大小有关
 - `proc_mod`：处理模式，当前支持：`SP_VPS_SCALE` 仅缩放、`SP_VPS_SCALE_CROP` 裁剪并缩放
 - `src_width`：原始帧宽度
 - `src_height`：原始帧高度
 - `dst_width`：配置目标输出宽度的数组地址
 - `dst_height`：配置目标输出高度的数组地址
-- `crop_x`：裁剪区域的左上角 x 坐标集合，当`proc_mod`没有设置裁剪功能时，传入`NULL`
-- `crop_y`：裁剪区域的左上角 y 坐标集合，当`proc_mod`没有设置裁剪功能时，传入`NULL`
-- `crop_width`：裁剪区域的宽度，当`proc_mod`没有设置裁剪功能时，传入`NULL`
-- `crop_height`：裁剪区域的高度，当`proc_mod`没有设置裁剪功能时，传入`NULL`
-- `rotate`：旋转角度集合，当前不支持旋转功能，需传入`NULL`
+- `crop_x`：裁剪区域的左上角 x 坐标集合，当 `proc_mod` 没有设置裁剪功能时，传入 `NULL`
+- `crop_y`：裁剪区域的左上角 y 坐标集合，当 `proc_mod` 没有设置裁剪功能时，传入 `NULL`
+- `crop_width`：裁剪区域的宽度，当 `proc_mod` 没有设置裁剪功能时，传入 `NULL`
+- `crop_height`：裁剪区域的高度，当 `proc_mod` 没有设置裁剪功能时，传入 `NULL`
+- `rotate`：旋转角度集合，当前不支持旋转功能，需传入 `NULL`
 
 :::info 注意！
 
-`S100`和`S600`芯片对于`VPS`输出的宽度是有对齐需求的，输出宽度需满足16对齐，输出高度需满足2对齐，如果您设置的宽度和高度不符合对齐要求，则会检测报错。
+`S100` 和 `S600` 芯片对于 `VPS` 输出的宽度是有对齐需求的，输出宽度需满足 16 对齐，输出高度需满足 2 对齐，如果您设置的宽度和高度不符合对齐要求，则会检测报错。
 
 :::
 
@@ -198,11 +198,11 @@ import DocScope from '@site/src/components/DocScope';
 
 **【功能描述】**  
 
-根据传入的 `obj` 是打开的 `camera` 还是 `vps`决定关闭 camera 还是 vps 模块。
+根据传入的 `obj` 是打开的 `camera` 还是 `vps` 决定关闭 camera 还是 vps 模块。
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针  
+- `obj`： 已经初始化的 `VIO` 对象指针  
 
 **【返回类型】**  
 
@@ -220,11 +220,11 @@ import DocScope from '@site/src/components/DocScope';
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的图片，目前获取到的图像都是`NV12`格式，所以预分配内存大小可以由公式`高 * 宽 * 3 / 2 `，也可以利用提供的宏定义 `FRAME_BUFFER_SIZE(w, h)`进行内存大小计算
-- `width`：`image_buffer`保存图片的宽，必须是在`sp_open_camera`或者`sp_open_vps`配置好的输出宽
-- `height`：`image_buffer`保存图片的高，必须是在`sp_open_camera`或者`sp_open_vps`配置好的输出高
-- `timeout`：获取图片的超时时间，单位为`ms`，一般设置为`2000`
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的图片，目前获取到的图像都是 `NV12` 格式，所以预分配内存大小可以由公式 `高 * 宽 * 3 / 2 `，也可以利用提供的宏定义 `FRAME_BUFFER_SIZE(w, h)` 进行内存大小计算
+- `width`：`image_buffer` 保存图片的宽，必须是在 `sp_open_camera` 或者 `sp_open_vps` 配置好的输出宽
+- `height`：`image_buffer` 保存图片的高，必须是在 `sp_open_camera` 或者 `sp_open_vps` 配置好的输出高
+- `timeout`：获取图片的超时时间，单位为 `ms`，一般设置为 `2000`
 
 **【返回类型】**  
 
@@ -242,11 +242,11 @@ import DocScope from '@site/src/components/DocScope';
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的 raw 图，预分配内存字节大小可以由公式`(高 * 宽 * 图像深度)/8`计算得出
-- `width`：获取 raw 图时传`NULL`
-- `height`：获取 raw 图时传`NULL`
-- `timeout`：获取图片的超时时间，单位为`ms`，一般设置为`2000`
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的 raw 图，预分配内存字节大小可以由公式 `(高 * 宽 * 图像深度)/8` 计算得出
+- `width`：获取 raw 图时传 `NULL`
+- `height`：获取 raw 图时传 `NULL`
+- `timeout`：获取图片的超时时间，单位为 `ms`，一般设置为 `2000`
 
 **【返回类型】**  
 
@@ -264,11 +264,11 @@ import DocScope from '@site/src/components/DocScope';
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的图片，目前获取到的图像都是`NV12`格式，所以预分配内存大小可以由公式`高 * 宽 * 3 / 2 `，也可以利用提供的宏定义 `FRAME_BUFFER_SIZE(w, h)`进行内存大小计算
-- `width`：获取 ISP 的 YUV 数据时传`NULL`
-- `height`：获取 ISP 的 YUV 数据传`NULL`
-- `timeout`：获取图片的超时时间，单位为`ms`，一般设置为`2000`
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `frame_buffer`：已经预分配内存的 buffer 指针，用于保存获取出来的图片，目前获取到的图像都是 `NV12` 格式，所以预分配内存大小可以由公式 `高 * 宽 * 3 / 2 `，也可以利用提供的宏定义 `FRAME_BUFFER_SIZE(w, h)` 进行内存大小计算
+- `width`：获取 ISP 的 YUV 数据时传 `NULL`
+- `height`：获取 ISP 的 YUV 数据传 `NULL`
+- `timeout`：获取图片的超时时间，单位为 `ms`，一般设置为 `2000`
 
 **【返回类型】**  
 
@@ -282,12 +282,12 @@ import DocScope from '@site/src/components/DocScope';
 
 **【功能描述】**  
 
-在使用`vps`模块功能时，源数据需要通过调用本接口送入，`frame_buffer`里面的数据必须是 `NV12` 格式的图像数据，分辨率必须和调用`sp_open_vps`接口是的原始帧分辨率一致。
+在使用 `vps` 模块功能时，源数据需要通过调用本接口送入，`frame_buffer` 里面的数据必须是 `NV12` 格式的图像数据，分辨率必须和调用 `sp_open_vps` 接口是的原始帧分辨率一致。
 
 **【参数】**
 
-- `obj`： 已经初始化的`VIO`对象指针
-- `image_buffer`：需要处理的图像帧数据，必须是 `NV12` 格式的图像数据，分辨率必须和调用`sp_open_vps`接口是的原始帧分辨率一致。
+- `obj`： 已经初始化的 `VIO` 对象指针
+- `image_buffer`：需要处理的图像帧数据，必须是 `NV12` 格式的图像数据，分辨率必须和调用 `sp_open_vps` 接口是的原始帧分辨率一致。
 - `size`: 帧大小
 
 **【返回类型】**  
@@ -313,7 +313,7 @@ Camera 扩展板上 MIPI 相机接口与 host 编号的对应关系如下：
 </DocScope>
 <DocScope products="RDK S600">
 
-相机接口的连接方式请参考[硬件简介-相机扩展板](../../../../01_Quick_start/01_hardware_introduction/02_rdk_s600/02_rdk_s600_camera_expansion_board.md)。
+相机接口的连接方式请参考 [硬件简介-相机扩展板](../../../../01_Quick_start/01_hardware_introduction/02_rdk_s600/02_rdk_s600_camera_expansion_board.md)。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/03_S600_multimedia_application/s600_mipi_host_1.png" alt="S600 MIPI Host 结构图" style={{ width: '60%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 

@@ -29,10 +29,10 @@ For certified accessories and purchase links, see the [RDK S600 Certified Access
 </DocScope>
 
 
-### Q1: What is the D-Robotics RDK Kit?
+## Q1: What is the D-Robotics RDK Kit?
 **A:** D-Robotics Developer Kits, abbreviated as the [D-Robotics RDK Kit](../RDK.md), are robot developer kits built on D-Robotics intelligent chips.
 
-### Q2: How do I check the system version on an RDK board?
+## Q2: How do I check the system version on an RDK board?
 **A:** After logging in to the RDK board system, you can use the following commands:
 1.  **Check the major system version:**
     ```bash
@@ -66,7 +66,7 @@ For certified accessories and purchase links, see the [RDK S600 Certified Access
     x3_ubuntu_v1.1.6
     ```
 
-### Q3: What is the relationship between RDK OS versions and hardware platforms?
+## Q3: What is the relationship between RDK OS versions and hardware platforms?
 **A:**
 * **RDK OS 2.x and newer (e.g., 2.0.0, 2.1.0, 3.0.x):**
     * Built from the D-Robotics Linux open-source codebase.
@@ -79,10 +79,10 @@ For certified accessories and purchase links, see the [RDK S600 Certified Access
 * **Version upgrade:** RDK OS 1.x **cannot** be upgraded directly to 2.x or newer via `apt`. To upgrade, you must re-flash a new system image and [install the operating system](/Quick_start/install_os/rdk_s100/burn) again.
 * **TROS compatibility:** Different major TROS releases (e.g., Foxy-based and Humble-based TROS) are usually tied to specific RDK OS major versions. For example, RDK OS 2.x typically ships with TROS based on ROS 2 Foxy, while RDK OS 3.x typically ships with TROS based on ROS 2 Humble.
 
-### Q4: What precautions apply when connecting or disconnecting a camera?
+## Q4: What precautions apply when connecting or disconnecting a camera?
 **A:** **Never connect or disconnect a camera while the board is powered on**, as this can easily damage the camera module or the board connector. Always disconnect all power from the board before connecting or removing a camera.
 
-### Q5: The board fails to boot, shows no display after power-on, or reboots repeatedly. What are possible causes and how do I troubleshoot?
+## Q5: The board fails to boot, shows no display after power-on, or reboots repeatedly. What are possible causes and how do I troubleshoot?
 **A:** These issues are usually related to power supply, boot media (SD card/eMMC), or hardware connections.
 * **Insufficient or unstable power supply:**
     * **Symptoms:** The system reboots without clear error logs while U-Boot loads the kernel or early in kernel boot; abnormal status LEDs or a completely black HDMI display.
@@ -122,17 +122,17 @@ For certified accessories and purchase links, see the [RDK S600 Certified Access
 
 * **Detailed guide:** See the forum post [Board Boot Failure Troubleshooting Guide](https://developer.d-robotics.cc/forumDetail/229678192959702636). Connecting the debug serial port and capturing the full boot log is essential for diagnosis.
 
-### Q6: How do I handle `apt update` failures or errors?
+## Q6: How do I handle `apt update` failures or errors?
 
-#### Common error types
+### Common error types
 - GPG key verification failure or expiration
 - Repository hostname cannot be resolved
 - Lock file held by another process
 - Network connectivity issues
 
-#### Troubleshooting and resolution
+### Troubleshooting and resolution
 
-##### 1. Repository domain change or GPG key issues
+#### 1. Repository domain change or GPG key issues
 
 **Typical error messages:**
 - `Clearsigned file isn't valid, got 'NOSPLIT'`
@@ -185,9 +185,9 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
         sudo apt update
         ```
 
-##### 2. APT lock file held
+#### 2. APT lock file held
 * **Example error:**
-    ```
+    ```text
     E: Could not get lock /var/lib/apt/lists/lock. It is held by process XXXX (apt-get)
     N: Be aware that removing the lock file is not a solution and may break your system.
     E: Unable to lock directory /var/lib/apt/lists/
@@ -199,7 +199,7 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
         ```bash
         sudo kill XXXX
         ```
-    3.  **Remove lock files (⚠️ use with caution):** After confirming no apt or dpkg process is running, you may remove lock files. **This can damage your package manager; proceed carefully.**
+    3. **Remove lock files (use with caution):** After confirming no apt or dpkg process is running, you may remove lock files. **This can damage your package manager; proceed carefully.**
         ```bash
         sudo rm /var/lib/apt/lists/lock
         sudo rm /var/cache/apt/archives/lock
@@ -209,7 +209,7 @@ The D-Robotics official APT repository hostname or GPG signing key has changed, 
         ```
     4.  Run `sudo apt update` again.
 
-##### 3. ROS 2 GPG key issues
+#### 3. ROS 2 GPG key issues
 
 **Typical error messages:**
 
@@ -235,7 +235,7 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
         sudo apt update
         ```
 
-### Q7: How do I configure an RDK application to start on boot?
+## Q7: How do I configure an RDK application to start on boot?
 **A:** There are two main approaches:
 1.  **Via `/etc/rc.local` (legacy):**
     Edit this file (create it or enable `rc-local.service` from a template if missing) and add commands before `exit 0`. Ensure the script is executable.
@@ -295,13 +295,13 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
 * For GUI apps, set `DISPLAY` correctly and ensure the X server is running.
 * Redirect application output to log files to debug failed autostart.
 
-### Q8: What are the default login credentials?
+## Q8: What are the default login credentials?
 **A:** Boards typically ship with these default accounts:
 * **Regular user:** username `sunrise`, password `sunrise`
 * **Superuser (root):** username `root`, password `root`
   (Default credentials may vary by image version and source; check the release notes for your image.)
 
-### Q9: How do I mount an NTFS USB drive or disk on an RDK board with read/write access?
+## Q9: How do I mount an NTFS USB drive or disk on an RDK board with read/write access?
 **A:** Ubuntu may provide incomplete or read-only NTFS write support by default. Install the `ntfs-3g` package for full read/write access:
 1.  **Install `ntfs-3g`:**
     ```bash
@@ -322,7 +322,7 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
         ```
     You should now have read/write access under `/mnt/my_ntfs_disk`.
 
-### Q10: Can I install VS Code locally on an RDK board? How do I use VS Code on a PC to connect remotely?
+## Q10: Can I install VS Code locally on an RDK board? How do I use VS Code on a PC to connect remotely?
 **A:**
 * **Local VS Code:** As embedded ARM devices, RDK boards generally **do not support** running the full VS Code desktop application locally. Official VS Code builds target x86_64 desktops.
 * **Remote development (recommended):**
@@ -333,7 +333,7 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
   3.  Configure SSH in VS Code (typically `ssh user@board-ip`).
   4.  After connecting, open folders on the RDK board directly in VS Code.
 
-### Q11: How do I enable and use ADB (Android Debug Bridge) on an RDK board?
+## Q11: How do I enable and use ADB (Android Debug Bridge) on an RDK board?
 **A:** RDK Ubuntu images often include `adbd` (ADB daemon), but USB mode and configuration may need adjustment for ADB.
 1.  **Verify `adbd`:** Check whether the service is running or has a startup script.
 2.  **USB mode:** The Type-C or OTG/Device USB port may need USB Device mode (not Host) for PC ADB recognition. Configure via `srpi-config`, device tree, or kernel parameters.
@@ -343,9 +343,9 @@ The ROS 2 official repository GPG signing key was updated, leaving local configu
 6.  **Usage:** Use `adb shell` for a terminal, `adb push <local-file> <board-path>` to upload, `adb pull <board-file> <local-path>` to download, and so on.
 
 **Note:** Steps vary by RDK model and OS version. See official ADB documentation for your board. Bootloader update guides may also mention ADB prerequisites.
-Reference (may focus on bootloader updates but relates to ADB): [Bootloader image update](https://developer.d-robotics.cc/forumDetail/88859074455714818) (see ADB-specific documentation when available).
+Reference (may focus on Bootloader updates but relates to ADB): [Bootloader image update](https://developer.d-robotics.cc/forumDetail/88859074455714818) (see ADB-specific documentation when available).
 
-### Q12: What are common ways to transfer files between the board and a PC?
+## Q12: What are common ways to transfer files between the board and a PC?
 **A:** Common transfer methods include:
 1.  **SCP (Secure Copy Protocol) — over SSH:**
     * **Copy from PC to board:**
@@ -394,21 +394,21 @@ Reference (may focus on bootloader updates but relates to ADB): [Bootloader imag
 
 Choose based on file size, frequency, and network. For code and config sync during development, SCP/SFTP or VS Code Remote-SSH is usually most convenient.
 
-### Q13: The desktop goes black during `apt upgrade`. What should I do?
+## Q13: The desktop goes black during `apt upgrade`. What should I do?
 **A:** Run updates from a serial or SSH text-only session (e.g., `sudo apt update && sudo apt upgrade`). Updating from a desktop terminal can interrupt the display or restart the X server when desktop packages upgrade, causing a black screen.
 
-### Q14: Why does the board boot from the SD card once, but not after I remove it?
+## Q14: Why does the board boot from the SD card once, but not after I remove it?
 **A:** This depends on your RDK model and boot configuration:
 
 Confirm your board model and current boot medium settings.
 
-### Q15: Can RDK OS Server be upgraded directly to Desktop?
+## Q15: Can RDK OS Server be upgraded directly to Desktop?
 **A:** Server and Desktop differ significantly in preinstalled packages. Desktop includes a GUI (e.g., XFCE) and related components; Server omits them to save resources.
 * **In theory:** You could manually install Desktop packages (`xserver-xorg`, `xfce4`, `lightdm`, dependencies, etc.) on Server to add a GUI.
 * **Official support:** D-Robotics **does not provide or recommend** this path and does not guarantee stability of a manually assembled Desktop system. The process is error-prone.
 * **Recommended:** Flash the official **Desktop system image** for the full, tested experience.
 
-### Q16: Why is there no HDMI output or abnormal display?
+## Q16: Why is there no HDMI output or abnormal display?
 **A:** HDMI issues may be caused by:
 1.  **Monitor compatibility:**
     * Some monitors may not fully support certain resolutions or refresh rates from the board.
@@ -422,7 +422,7 @@ Confirm your board model and current boot medium settings.
 4.  **Power:** Severe undervoltage can prevent proper display subsystem initialization.
 5.  **Hardware:** Rarely, a faulty board HDMI port or monitor.
 
-### Q17: My HDMI monitor is unsupported. How do I capture EDID for technical support?
+## Q17: My HDMI monitor is unsupported. How do I capture EDID for technical support?
 **A:** If HDMI output fails or is abnormal, support may need EDID (Extended Display Identification Data) to diagnose issues or add compatibility. EDID describes monitor capabilities, resolutions, and timings.
 Common ways to obtain EDID:
 1.  **Linux command-line tools (if the board is partially accessible):**
@@ -436,7 +436,7 @@ Common ways to obtain EDID:
 Provide the EDID data (binary file or hex text) to technical support.
 For EDID capture on D-Robotics RDK platforms, see: [How to provide EDID for unsupported monitors](https://developer.d-robotics.cc/forumDetail/235046352323895808)
 
-### Q18: The SD card is not detected or detection is unstable. What should I do?
+## Q18: The SD card is not detected or detection is unstable. What should I do?
 **A:** Troubleshoot SD detection issues as follows:
 1.  **SD card quality:**
     * Poor, worn, or damaged cards are a common cause. Try a new, reliable Class 10 / U1 / U3 Micro SD card.
@@ -455,7 +455,7 @@ For EDID capture on D-Robotics RDK platforms, see: [How to provide EDID for unsu
 
 Serial logs with "mmc0: error -110 whilst initialising SD card" or "Card did not respond to voltage select" usually indicate SD initialization failure.
 
-### Q19: Boot stops at the `hobot>` U-Boot command line. What should I do?
+## Q19: Boot stops at the `hobot>` U-Boot command line. What should I do?
 **A:** Stopping at `hobot>` means the board entered U-Boot (Universal Boot Loader) CLI instead of booting Linux. Possible causes:
 1.  **Serial interference:** Unexpected characters on the debug UART during early boot can interrupt auto-boot.
 2.  **Boot order:** U-Boot boot order (SD, eMMC, network, etc.) may be wrong or the preferred medium has no valid system.
@@ -468,7 +468,7 @@ Serial logs with "mmc0: error -110 whilst initialising SD card" or "Card did not
 * **Check boot media:** Verify SD or eMMC has a valid, bootable system image.
 * **Reset U-Boot environment (caution):** If env vars were corrupted, restore defaults per U-Boot docs (e.g., `env default -a; saveenv; reset`). **This clears custom variables.**
 
-### Q20: What are common causes of image flashing failures?
+## Q20: What are common causes of image flashing failures?
 **A:** Failures when flashing with balenaEtcher, Rufus, or similar tools may be due to:
 1.  **Image file issues:**
     * **Not fully extracted:** Flash the extracted `.img` file, not the `.zip`, `.gz`, or `.xz` archive.
@@ -489,7 +489,7 @@ Serial logs with "mmc0: error -110 whilst initialising SD card" or "Card did not
 5.  **Cross-check:**
 If possible, flash on another PC with the same card/reader, or try different card/reader combinations on the same PC.
 
-### Q21: What kernel log messages indicate a faulty or poorly seated Micro SD card?
+## Q21: What kernel log messages indicate a faulty or poorly seated Micro SD card?
 **A:** Poor contact, damage, or incompatibility may produce MMC-related errors in serial logs or `dmesg`:
 ```bash
 mmc0: card never left busy state
@@ -504,7 +504,7 @@ no mmc device at slot X
 ```
 Such logs usually mean reseating the card, replacing it, or inspecting the slot.
 
-### Q22: The board runs hot under heavy load. What should I do?
+## Q22: The board runs hot under heavy load. What should I do?
 **A:** High temperature affects stability and can damage hardware. Mitigation steps:
 1.  **Improve cooling:**
     * **Passive vs. active:** For sustained AI or video workloads, passive heatsinks alone may be insufficient. Use **active cooling** (fan heatsink) or a well-ventilated enclosure.
@@ -520,7 +520,7 @@ Such logs usually mean reseating the card, replacing it, or inspecting the slot.
 
 **Important:** Low power draw does not guarantee low temperature. Poor cooling still raises surface temperature quickly. Good thermal design is essential for stable embedded operation.
 
-### Q23: How do I use D-Robotics RDK Python packages (e.g., `hobot.GPIO`, `hobot_dnn`) in a Conda environment?
+## Q23: How do I use D-Robotics RDK Python packages (e.g., `hobot.GPIO`, `hobot_dnn`) in a Conda environment?
 **A:** Packages such as `hobot.GPIO` and `hobot_dnn` are usually prebuilt for the system Python and depend on board-specific libraries and drivers. Conda virtual environments isolate dependencies, which complicates use.
 
 Possible approaches and notes:
@@ -541,7 +541,7 @@ Possible approaches and notes:
 
 **Summary:** Prefer official Conda support. Otherwise use system Python. Avoid mixing environments via `PYTHONPATH` unless you understand the risks.
 
-### Q24: Loading a self-built kernel module (`.ko`) fails with signature or "Required key not available" errors. What should I do?
+## Q24: Loading a self-built kernel module (`.ko`) fails with signature or "Required key not available" errors. What should I do?
 **A:** Newer kernels, especially with Secure Boot, require valid signatures on loadable `.ko` modules. Unsigned self-built modules may fail with `insmod` or `modprobe`.
 
 **Typical resolution steps:**
@@ -584,7 +584,7 @@ Possible approaches and notes:
     [Kernel headers and module build](/Advanced_development/linux_development/kernel_headers) (see the module signing section).
     </DocScope>
 
-### Q25: Out-of-memory errors when building large projects or running memory-heavy tools like `hb_mapper`. What should I do?
+## Q25: Out-of-memory errors when building large projects or running memory-heavy tools like `hb_mapper`. What should I do?
 **A:** OOM is common on resource-limited boards. Mitigations:
 
 1.  **Increase swap space:**
@@ -604,7 +604,7 @@ Possible approaches and notes:
         free -h
         ```
     * **Enable at boot:** Add a line to `/etc/fstab`:
-        ```
+        ```text
         /swapfile none swap sw 0 0
         ```
     * **Disable swap (if needed):**
@@ -655,7 +655,7 @@ Possible approaches and notes:
 
 Choose based on errors, resources, and time constraints. Adding swap is a common general mitigation.
 
-### Q26: What general pre-checks should I do before asking for help with RDK issues?
+## Q26: What general pre-checks should I do before asking for help with RDK issues?
 **A:** Before seeking help, perform these checks:
 1.  **Read the latest official manuals:** Use current user manuals, developer docs, and release notes. Get updates from the [RDK Resource Center](https://developer.d-robotics.cc/rdk_doc_center/en/).
 2.  **Update the system and packages:** Many issues are fixed in newer releases. Update the OS and `hobot-*`, `tros-*`, and other key packages:
@@ -673,7 +673,7 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
     * **Troubleshooting you already tried and the results.**
     Complete information helps others diagnose faster.
 
-### Q27: Docker images, OE packages, or Samples downloads fail or are slow. What should I do?
+## Q27: Docker images, OE packages, or Samples downloads fail or are slow. What should I do?
 **A:**
 1.  **Docker images (toolchain, cross-compile environments):**
     * **Official sources:** Images are often on Docker Hub; D-Robotics may also host mirrors on community resource posts.
@@ -692,7 +692,7 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
     * **Off-peak:** Download during low-traffic periods.
     * **Official channels first:** Prefer D-Robotics community links, documentation, and GitHub for integrity and security.
 
-### Q28: How should I set up a cross-compilation environment for RDK?
+## Q28: How should I set up a cross-compilation environment for RDK?
 **A:** Cross-compiling for ARM RDK boards is usually done on an x86 Linux host (Ubuntu 20.04/22.04 LTS recommended) with a cross toolchain and target Sysroot. Steps depend on whether you build plain C/C++ apps or ROS/TROS packages, and on RDK model and OS version.
 
 1.  **Cross-compiling plain Linux C/C++ applications:**
@@ -725,7 +725,7 @@ Choose based on errors, resources, and time constraints. Adding swap is a common
 * **Match library versions** on the host Sysroot to the target board to avoid link or runtime mismatches.
 * **Sysroot configuration is critical** for both Linux and ROS builds.
 
-### Q29: How do I connect an IMX219 (or similar) MIPI camera to RDK S100? How do I verify it?
+## Q29: How do I connect an IMX219 (or similar) MIPI camera to RDK S100? How do I verify it?
 **A:** IMX219-class MIPI camera modules connect via a 24-pin FPC (flexible flat cable).
 **Connection note:** FPC cables often have a blue or black stiffener. Insert with the **stiffener facing up** (or toward the connector latch per your connector type) on both board and module, and lock the latch.
 
@@ -752,7 +752,7 @@ IMX219 camera connection diagram:
     ```
     **Expected output example:**
     * **IMX219 (address usually 0x10):**
-    ```
+    ```text
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
     10: 10 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --  (0x10 is IMX219 address)
@@ -762,7 +762,7 @@ IMX219 camera connection diagram:
     ```
     If `i2cdetect` shows the camera I2C address, the camera is recognized at least at the I2C layer.
 
-### Q30: Docker fails to start after installation on RDK S100
+## Q30: Docker fails to start after installation on RDK S100
 Docker requires iptables legacy mode. Use the following commands to fix Docker:
 ```shell
 sudo update-alternatives --set iptables /usr/sbin/iptables-legacy
@@ -770,14 +770,14 @@ sudo update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
 sudo systemctl restart docker
 ```
 
-### Q31: RDK S100 time zone settings
+## Q31: RDK S100 time zone settings
 RDK S100 defaults to Shanghai time (UTC+8) via this setting in `/etc/systemd/system.conf`:
 ```bash
 DefaultEnvironment="TZ=CST-08:00"
 ```
 To configure manually, comment out `DefaultEnvironment="TZ=CST-08:00"` and `reboot` the device.
 
-### Q32: RDK S100 desktop `Power Statistics` app shows incomplete device nodes
+## Q32: RDK S100 desktop `Power Statistics` app shows incomplete device nodes
     RDK S100 does not ship with drivers for full power statistics. Contact your PMIC vendor for adapter and battery drivers if needed.
 
     Brief overview: `Power Statistics` reads nodes under `/sys/class/power_supply/`:

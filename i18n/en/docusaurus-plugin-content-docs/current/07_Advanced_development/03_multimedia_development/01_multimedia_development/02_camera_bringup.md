@@ -35,8 +35,8 @@ RDK S100 development board camera-related hardware resources are as follows:
 
 | Interface | MIPI host              | I2C BUS | Pin Description                                          | Other                                                                                                 |
 |-----------|------------------------|---------|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| S100-RX0  | **0**, 4 lane, DPHY    | **1**   | gpio_0: 502                                              | • LPWM0_DOUT0 (gpio: 456) or mclk 24MHz selectable via DIP switch<br/>• Some modules have external 24M crystal, no need for SoC mclk output<br/>• DIP switch determines I2C/GPIO level 1.8V or 3.3V<br/>• DIP switch determines output LPWM or 24M mclk |
-| S100-RX1  | **1**, 4 lane, DPHY    | **2**   | gpio_0: 494                                              | • LPWM0_DOUT1 (gpio: 457) or mclk 24MHz selectable via DIP switch<br/>• Some modules have external 24M crystal, no need for SoC mclk output<br/>• DIP switch determines I2C/GPIO level 1.8V or 3.3V<br/>• DIP switch determines output LPWM or 24M mclk |
+| S100-RX0  | **0**, 4 lane, DPHY    | **1**   | gpio_0: 502                                              | • LPWM0_DOUT0 (GPIO: 456) or mclk 24MHz selectable via DIP switch<br/>• Some modules have external 24M crystal, no need for SoC mclk output<br/>• DIP switch determines I2C/GPIO level 1.8V or 3.3V<br/>• DIP switch determines output LPWM or 24M mclk |
+| S100-RX1  | **1**, 4 lane, DPHY    | **2**   | gpio_0: 494                                              | • LPWM0_DOUT1 (GPIO: 457) or mclk 24MHz selectable via DIP switch<br/>• Some modules have external 24M crystal, no need for SoC mclk output<br/>• DIP switch determines I2C/GPIO level 1.8V or 3.3V<br/>• DIP switch determines output LPWM or 24M mclk |
 | S100-RX4  | **4**, 4 lane, DPHY    | **3**   | poc EN: 433<br/>poc INT: 506<br/>Deserializer PWDNB: 452 | Deserializer MAX96712, addr: 0x29<br/>POC MAX20087, addr: 0x28                                       |
 
 </DocScope>
@@ -125,7 +125,7 @@ The RDK S100 baseboard can output mclk via a 24M crystal using a DIP switch.<br 
 
 <DocScope products="RDK S600">
 
-For RDK S600 with serdes modules, the serializer can output mclk to the sensor.
+For RDK S600 with SerDes modules, the serializer can output mclk to the sensor.
 
 </DocScope>
 
@@ -449,9 +449,9 @@ This section uses the RDK S100 development board + AR0820 (SG8S-AR0820C-5300-G2A
 :::
 
 ### Resource Preparation
-Hardware resources: RDK-S100 development board, camera module.
+Hardware resources: RDK S100 development board, camera module.
 
-Software resources: System SDK, camera driver source code, sensor datasheet, sensor initialize settings, serdes datasheet, etc.
+Software resources: System SDK, camera driver source code, sensor datasheet, sensor initialize settings, SerDes datasheet, etc.
 
 Refer to the corresponding MIPI camera section for RDK development board camera hardware resources.
 
@@ -460,7 +460,7 @@ Refer to the MIPI camera bring-up steps; only the differences are described here
 
 #### DTS Modification
 1. Sensor mclk configuration: GMSL sensor mclk is typically output by the serializer. HBN requires configuring this in the sensor driver code; details will be covered in the sensor driver file section.
-2. `gpio_poc`, `gpio_des`, `lpwm_chn`, and other vcon configurations: If using RDK-S100 hardware, these do not need attention as the DTS is already configured. Only for new hardware should modifications be made according to the actual hardware, following the same approach as MIPI camera.
+2. `gpio_poc`, `gpio_des`, `lpwm_chn`, and other vcon configurations: If using RDK S100 hardware, these do not need attention as the DTS is already configured. Only for new hardware should modifications be made according to the actual hardware, following the same approach as MIPI camera.
 
 #### Adding Sensor Driver Files
 Code location:<br />
@@ -471,7 +471,7 @@ Deserial driver directory: `hobot-camera/drivers/deserial`<br />
 The GMSL camera sensor driver needs to implement similar content to the MIPI driver. Here, `ar0820std` is used as an example to explain the differences.<br />
 `std` refers to the HBN later-reconstructed, long-term maintained sensor driver, so it is recommended to reference the `std` driver when adding new module configurations.
 
-```
+```text
 static emode_data_t emode_data[MODE_TYPE_MAX] = {
 ...
     [SENSING_M25F120D4G3_S0R0T7] = {
@@ -486,10 +486,10 @@ static emode_data_t emode_data[MODE_TYPE_MAX] = {
 
 Typically, one deserializer connects to multiple serializers and sensors. These may be identical hardware with the same I2C addresses, requiring I2C address remapping to distinguish them. The `*_addr` fields in `emode_data` provide the default I2C addresses of the devices during the remapping process. The new mapped addresses are defined by `*_addr` in the user program.
 
-In serdes modules, the sensor's mclk can be provided by the serializer or by an external crystal. In the former case, set `serial_rclk_out = 1` and configure `rclk_mfp` to the corresponding MFP index. Currently, the software only supports MFP4; consult D-Robotics for other cases. In the latter case, set both `serial_rclk_out` and `rclk_mfp` to 0.
+In SerDes modules, the sensor's mclk can be provided by the serializer or by an external crystal. In the former case, set `serial_rclk_out = 1` and configure `rclk_mfp` to the corresponding MFP index. Currently, the software only supports MFP4; consult D-Robotics for other cases. In the latter case, set both `serial_rclk_out` and `rclk_mfp` to 0.
 
 **emode (extra_mode) Configuration**
-```
+```text
 static const sensor_emode_type_t sensor_emode[MODE_TYPE_NUM] = {
         SENSOR_EMADD(SUNNY_M25F120D12G3_S1R8T2, "0.0.1", "lib_CA82GB_pwl12_WS_Fov120.so", "0.22.10.20", &emode_data[SUNNY_M25F120D
 12G3_S1R8T2]),
@@ -528,7 +528,7 @@ In the HBN code, fields similar to `SENSING_M25F120D4G3_S0R0T7` are used to pars
 
 **config_index Configuration**
 The HBN framework uses the `config_index` field to configure various functions, such as writing embedded data, setting mirror/flip, and sensor exposure settings.
-```
+```c
 static SENSOR_CONFIG_FUNC sensor_config_index_funcs[B_CONFIG_INDEX_MAX] = {
         [B_EMBEDDED_MODE] = sensor_config_index_embed_setting,
         [B_TEST_PATTERN] = sensor_config_index_test_pattern,
@@ -754,7 +754,7 @@ struct serdes_ctx {
 };
 ```
 
-#### Serdes Callback Functions
+#### SerDes Callback Functions
 Both the serializer and deserializer provide the following callback functions for the sensor driver to call using the `SERDES_OP` macro.
 ```c
 /* Return value >= 0 indicates success, < 0 indicates failure */
@@ -800,7 +800,7 @@ struct serdes_ops {
 };
 ```
 
-1. During sensor `probe`, call some serdes ops for software initialization, parse DTS values, and pass them via `set_ctx` to the serializer and deserializer drivers.
+1. During sensor `probe`, call some SerDes ops for software initialization, parse DTS values, and pass them via `set_ctx` to the serializer and deserializer drivers.
 ```c
 ret = SERDES_OP(priv->ser_dev, set_ctx, priv->ser_dev, &priv->g_ctx);
 ret = SERDES_OP(priv->dser_dev, set_ctx, priv->dser_dev, &priv->g_ctx);
@@ -936,7 +936,7 @@ For RAW format sensors connected to the S100 ISP image system, in addition to wr
 The IMX219 sensor gain LUT directory in the SDK is `hobot-camera/v4l2/v4l2_helper/imx219_v4l2`.
 
 1. Add `<sensor_name>_camera_helper.c`, Makefile, and version file `version.mk`.
-```
+```c
 imx219_v4l2
 ├── imx219_camera_helper.c
 ├── Makefile
@@ -1008,7 +1008,7 @@ Callbacks* get_index_to_reg_callbacks() {
 The generated `.so` should be named `lib<sensor_name>_v4l2.so`. At runtime, it will be automatically matched and loaded via `dlopen`, and the symbol will be called to obtain the LUT.
 
 ### Exposure Synchronization Sensor Driver Description
-The S100/S600 Camsys serdes provides trigger-related interfaces that sensor drivers can call to configure LPWM hardware and enable LPWM.
+The S100/S600 Camsys SerDes provides trigger-related interfaces that sensor drivers can call to configure LPWM hardware and enable LPWM.
 Hardware exposure synchronization is currently supported only for GMSL sensors. The sensor DTS must have the correct trigger MFP pin configured.
 ```c
 SERDES_OP(priv->dser_dev, trigger_cfg, priv->dser_dev, sen_dev, period, duty);

@@ -31,17 +31,17 @@ import DocScope from '@site/src/components/DocScope';
 
 ### 功能
 
-该软件包含两个程序：ptp4l 和 phc2sys。这两个软件结合使用，就可以实现从 master 获取时间，同步 S100的 PHC 时间和 Linux 系统时间。
+该软件包含两个程序：ptp4l 和 phc2sys。这两个软件结合使用，就可以实现从 master 获取时间，同步 S100 的 PHC 时间和 Linux 系统时间。
 
 ### ptp4l 使用方法
 
 #### 命令行参数
 
-ptp4l 支持 gptp 功能，可以作为 master，也可以作为 slave；如果作为 slave，可以从 master 获取时间，同步 S100的 PHC 时间和 RTC 时间。
+ptp4l 支持 gptp 功能，可以作为 master，也可以作为 slave；如果作为 slave，可以从 master 获取时间，同步 S100 的 PHC 时间和 RTC 时间。
 
 可以通过 ptp4l -h 查看帮助信息：
 
-```
+```bash
   root@ubuntu:/userdata# ptp4l -h
 
   usage: ptp4l [options]
@@ -99,7 +99,7 @@ port 段使用被配置的网口的名字，如\[eth0\]段，其配置的选项�
 
 automotive-master.cfg:
 
-```
+```text
 #
 # Automotive Profile example configuration for master containing those
 # attributes which differ from the defaults.  See the file, default.cfg, for
@@ -133,7 +133,7 @@ inhibit_delay_req       1
 
 automotive-slave.cfg:
 
-```
+```text
 #
 # Automotive Profile example configuration for slaves containing those
 # attributes which differ from the defaults.  See the file, default.cfg, for
@@ -180,7 +180,7 @@ phc2sys 用于将 linux 系统时间同步到 phc 时间，或者将 phc 时间�
 
 可以通过 phc2sys --h 查看使用说明：
 
-```
+```bash
   root@ubuntu:/userdata# phc2sys -h
 
   usage: phc2sys [options]
@@ -227,13 +227,13 @@ phc2sys 用于将 linux 系统时间同步到 phc 时间，或者将 phc 时间�
 
 Master 端执行如下命令:
 
-```
+```text
   ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-master.cfg -m -l 7
 ```
 
 Slave 端执行如下命令:
 
-```
+```text
   ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-slave.cfg -m -l 7 > ptp4l.log &
   phc2sys -s eth0 -c CLOCK_REALTIME --transportSpecific=1 -m --step_threshold=1000 -w > phc2sys.log &
 ```
@@ -242,7 +242,7 @@ Slave 端执行如下命令:
 
 Slave 端 log:
 
-```
+```text
   ptp4l[8330.884]: PI servo: sync interval 1.000 kp 0.700 ki 0.300000
   ptp4l[8330.885]: master offset 21 s3 freq -391 path delay 690
   ptp4l[8330.998]: port 1: delay timeout
@@ -254,7 +254,7 @@ Slave 端 log:
 ```
 
   Master 端 log:
-```
+```text
   ptp4l[3469.136]: config item /var/run/ptp4l.inhibit_delay_req is 1
   ptp4l[3469.136]: config item (null).uds_address is '/var/run/ptp4l'
   ptp4l[3469.136]: port 0: INITIALIZING to LISTENING on INIT_COMPLETE
@@ -271,10 +271,10 @@ Slave 端 log:
 
 #### ptp 时间同步方案
 <DocScope products="RDK S100">
-硬件特性限制，驱动实现不能同时支持 E2E/P2P。S100默认支持使用 P2P 延迟测量机制。
+硬件特性限制，驱动实现不能同时支持 E2E/P2P。S100 默认支持使用 P2P 延迟测量机制。
 </DocScope>
 <DocScope products="RDK S600">
-硬件特性限制，驱动实现不能同时支持 E2E/P2P。S600默认支持使用 P2P 延迟测量机制。
+硬件特性限制，驱动实现不能同时支持 E2E/P2P。S600 默认支持使用 P2P 延迟测量机制。
 </DocScope>
 
 在使用 ptp 时间同步方案，比如雷达作为 ptp4l slave 且不支持 P2P 协议，需要使用 E2E 协议可以通过以下修改进行测试：
@@ -283,7 +283,7 @@ Slave 端 log:
 以下修改仅在 soc 作为 ptp4l master 时有效。此修改会影响 soc 作为 ptp4l slave 时的功能!
 :::
 
-```
+```text
   diff --git a/ethernet/hobot/hobot_eth_super_ptp.c b/ethernet/hobot/hobot_eth_super_ptp.c
   index 0bfe2250..60577ea4 100755
   --- a/ethernet/hobot/hobot_eth_super_ptp.c
@@ -305,7 +305,7 @@ Slave 端 log:
 
 解析 dts 里默认的 timeline 的配置，如下：
 
-```
+```dts
   globaltime: globaltime {
     compatible = "hobot,globaltime";
     globaltime = <2>; /* 0-systime, 1-phc, 2-rtc */
@@ -316,7 +316,7 @@ Slave 端 log:
 
 其中 dts 中 globaltime 属性表示系统默认用的全局 timeline，默认使用 RTC 时间。对应关系如下：
 
-```
+```text
   0:systime
   1:phc
   2:rtc
@@ -324,7 +324,7 @@ Slave 端 log:
 
 如果 timeline 选中网卡 phc 时间， 则通过 phc-index 属性进一步判断当前使用哪个网卡 phc 的时间。对应关系如下：
 
-```
+```text
   0:phc0
   1:phc1
 ```
@@ -333,13 +333,13 @@ Slave 端 log:
 
 查看当前系统全局的 timeline 的配置：
 
-```
+```bash
   cat /sys/devices/platform/soc/soc:globaltime/globaltime
 ```
 
 设置系统全局 timeline 的选项：
 
-```
+```bash
   echo 0 >/sys/devices/platform/soc/soc:globaltime/globaltime
   或
   echo 1 >/sys/devices/platform/soc/soc:globaltime/globaltime
@@ -351,25 +351,25 @@ Slave 端 log:
 
 查看当前选中的 phc 编号：
 
-```
+```bash
   cat /sys/devices/platform/soc/soc:globaltime/phcindex
 ```
 
 设置 phc 编号：
 
-```
+```bash
   echo 0 >/sys/devices/platform/soc/soc:globaltime/phcindex
   或
   echo 1 >/sys/devices/platform/soc/soc:globaltime/phcindex
 ```
 
 <div style={{ borderLeft: '4px solid orange', background: '#fff7f0', padding: '10px', borderRadius: '8px' }}>
-📍 <strong>注意：</strong> phcindex 设置不要超过网卡实际数量。
+<strong>注意：</strong> phcindex 设置不要超过网卡实际数量。
 </div>
 
 向内核其他模块提供接口，查看当前系统用的哪个 timeline，以及使用的是哪个 phc，如下：
 
-```
+```c
   int32_t hobot_get_global_time_type(uint32_t *global_time_type);
   int32_t hobot_get_phc_index(uint32_t *phc_index);
 ```
@@ -403,7 +403,7 @@ MCU 支持下面的时间同步方式:
 
 PHC 同步 RTC
 
-```
+```text
   /*TimeSync Config Begin*/
   uint8 ConfigSource[] = {
     TIMEKEEPER_NONE, //TimeKeeperRTC Source
@@ -438,7 +438,7 @@ ConfigSource：配置每个时间的时间源，如果一个时间不需要和�
 
 可以配置的时间源为 ：
 
-```
+```c
   typedef enum TimeKeeperIndexEnum {
     TIMEKEEPER_RTC_INDEX,
     TIMEKEEPER_GPS_INDEX,
@@ -458,7 +458,7 @@ Enable\_HobotTimesync\_Debug： 配置是否开启打印 ；
 
 TimeSync\_PPS\_Index： 配置使用哪个 PPS 进行时间同步，可以使用的 PPS 如下 ：
 
-```
+```bash
   #define TIMESYNC_AON_RTC_PPS 0
   #define TIMESYNC_PPS0 2
   #define TIMESYNC_PPS1 3
@@ -475,7 +475,7 @@ TimeSync\_PPS\_Index： 配置使用哪个 PPS 进行时间同步，可以使用
 
 如果想配置 RTC 和 GPS 进行时间同步， 配置如下:
 
-```
+```text
   /*TimeSync Config Begin*/
   uint8 ConfigSource[] = {
     TIMEKEEPER_GPS_INDEX, //TimeKeeperRTC Source
@@ -520,9 +520,9 @@ TimeSync\_PPS\_Index： 配置使用哪个 PPS 进行时间同步，可以使用
 
 PPS Target 表示被 PPS 触发的对象，用于产生 snapshot 或者 LPWM 波形，目前使用 PPS 触发的对象主要有以下几个：
 
-PPS OUT：PPS2的管脚复用在当前软件版本上默认是设置为 PPS OUT 的，即可以通过这个 pad 脚将芯片内的 PPS 向外输出到片外；
+PPS OUT：PPS2 的管脚复用在当前软件版本上默认是设置为 PPS OUT 的，即可以通过这个 pad 脚将芯片内的 PPS 向外输出到片外；
 
-GIC：当前软件版本默认将 MCU RTC，PPS0，PPS1，PPS2和 MCU ETH PPS 的中断给到了 GIC；
+GIC：当前软件版本默认将 MCU RTC，PPS0，PPS1，PPS2 和 MCU ETH PPS 的中断给到了 GIC；
 
 Acore ETH：Acore ETH 可以接受 PPS 源，并通过 PPS 打自身硬件的 snapshot 时间；
 
@@ -534,49 +534,49 @@ LPWM：LPWM 可以接受 PPS 源输入，并通过 PPS 产生对应的 LPWM 波�
 
 PPS source 有多个源可选，其中常用的源有以下几个，其它是 reserve 的：
 
-编号0：MCU RTC PPS，是 MCU 侧 RTC 输出的 PPS，当前软件版本默认已有输出，周期1秒1次；
+编号 0：MCU RTC PPS，是 MCU 侧 RTC 输出的 PPS，当前软件版本默认已有输出，周期 1 秒 1 次；
 
-编号2：PPS0，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
+编号 2：PPS0，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
 
-编号3：PPS1，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
+编号 3：PPS1，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
 
-编号4：PPS2，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部，也可以用于将内部的 PPS 输出到外部；
+编号 4：PPS2，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部，也可以用于将内部的 PPS 输出到外部；
 
-编号8：Acore Eth0 PPS， 是 Acore Eth0产生的 PPS，可以设置灵活的时间周期，比如1秒1次，400毫秒1次等；
+编号 8：Acore Eth0 PPS， 是 Acore Eth0 产生的 PPS，可以设置灵活的时间周期，比如 1 秒 1 次，400 毫秒 1 次等；
 
-编号9：Acore Eth1 PPS， 是 Acore Eth1产生的 PPS；可以设置灵活的时间周期，比如1秒1次，400毫秒1次等；
+编号 9：Acore Eth1 PPS， 是 Acore Eth1 产生的 PPS；可以设置灵活的时间周期，比如 1 秒 1 次，400 毫秒 1 次等；
 
-编号10：MCU Eth PPS，是 MCU 侧 Eth 输出的 PPS，当前软件版本默认已有输出，周期1秒1次;
+编号 10：MCU Eth PPS，是 MCU 侧 Eth 输出的 PPS，当前软件版本默认已有输出，周期 1 秒 1 次;
 
 </DocScope>
 <DocScope products="RDK S600">
 
 PPS source 有多个源可选，其中常用的源有以下几个，其它是 reserve 的：
 
-编号0：MCU RTC PPS，是MCU侧RTC输出的PPS，当前软件版本默认已有输出，周期1秒1次；
+编号 0：MCU RTC PPS，是 MCU 侧 RTC 输出的 PPS，当前软件版本默认已有输出，周期 1 秒 1 次；
 
-编号2：PPS0，PPS的pad，可用于GPS PPS等外部PPS源输入到芯片内部；
+编号 2：PPS0，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
 
-编号3：PPS1，PPS的pad，可用于GPS PPS等外部PPS源输入到芯片内部；
+编号 3：PPS1，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部；
 
-编号4：PPS2，PPS的pad，可用于GPS PPS等外部PPS源输入到芯片内部，也可以用于将内部的PPS输出到外部；
+编号 4：PPS2，PPS 的 pad，可用于 GPS PPS 等外部 PPS 源输入到芯片内部，也可以用于将内部的 PPS 输出到外部；
 
-编号8：Acore gmac PPS， 是Acore gmac（千兆网卡）产生的PPS，可以设置灵活源为gmac0、 gmac1或gmac2，周期1秒1次。
+编号 8：Acore gmac PPS， 是 Acore gmac（千兆网卡）产生的 PPS，可以设置灵活源为 gmac0、 gmac1 或 gmac2，周期 1 秒 1 次。
 
-编号9：Acore xgmac PPS， 是Acore xgmac（万兆网卡）产生的PPS；可以设置灵活源为xgmac0、 xgmac1或xgmac2，周期1秒1次。
+编号 9：Acore xgmac PPS， 是 Acore xgmac（万兆网卡）产生的 PPS；可以设置灵活源为 xgmac0、 xgmac1 或 xgmac2，周期 1 秒 1 次。
 
 </DocScope>
 
 ### PPS 的 PAD 配置
 
-当前软件版本默认将 PPS0和 PPS1设置为了 PPS 的 IN，即用于接收 GPS PPS 等外部 PPS 的输入；把 PPS2设置为了 PPS 的 OUT，即将芯片的 PPS 输出到外部；
+当前软件版本默认将 PPS0 和 PPS1 设置为了 PPS 的 IN，即用于接收 GPS PPS 等外部 PPS 的输入；把 PPS2 设置为了 PPS 的 OUT，即将芯片的 PPS 输出到外部；
 它们的配置均由 MCU 侧的 Port 模块进行了配置，如需要修改，则在 Port 模块中进行修改。
 
 以将 PPS2 pin 脚配置为输出，将芯片 ETH PPS 输出到外部为例说明修改方法：
 
 <DocScope products="RDK S100">
 1. 修改 Port 配置的默认 pps_source 为 ETH PPS
-```
+```text
  static const Port_Lld_PpsConfigType PpsConfig =
  {
      (boolean)TRUE,
@@ -585,15 +585,15 @@ PPS source 有多个源可选，其中常用的源有以下几个，其它是 re
  };
 ```
 2. 将 pin 脚配置成 PPS_OUT func
-```
+```text
 -    {(uint8)2, "PPS_OUT", (boolean)TRUE, {(boolean)TRUE, (boolean)FALSE, (boolean)TRUE, (boolean)TRUE, (boolean)TRUE, GPIO, PORT_PIN_CONFIG_TYPE0, PORT_PULL_NONE, PORT_DRIVE_DEFAULT, PORT_PIN_DIR_OUT, PORT_PIN_LEVEL_HIGH}},
 +    {(uint8)2, "PPS_OUT", (boolean)TRUE, {(boolean)TRUE, (boolean)FALSE, (boolean)TRUE, (boolean)TRUE, (boolean)TRUE, PPS_OUT, PORT_PIN_CONFIG_TYPE0, PORT_PULL_NONE, PORT_DRIVE_DEFAULT, PORT_PIN_DIR_OUT, PORT_PIN_LEVEL_HIGH}},
 ```
-以上通过修改`McalCdd/gen_s100_sip_B/Port/src/Port_PBcfg.c`实现，修改完成后更新 MCU 固件即可。
+以上通过修改 `McalCdd/gen_s100_sip_B/Port/src/Port_PBcfg.c` 实现，修改完成后更新 MCU 固件即可。
 </DocScope>
 <DocScope products="RDK S600">
 1. 修改 Port 配置的默认 pps_source 为 ETH PPS
-```
+```text
  static const Port_Lld_PpsConfigType PpsConfig =
  {
      (boolean)TRUE,
@@ -601,9 +601,9 @@ PPS source 有多个源可选，其中常用的源有以下几个，其它是 re
 +    PPS_SOURCE_ETH0_PTP,
  };
 ```
-2. S600上 PIN 脚默认功能即为 PPS OUT FUNC，因此不需要修改。
+2. S600 上 PIN 脚默认功能即为 PPS OUT FUNC，因此不需要修改。
 
-以上通过修改`McalCdd/gen_s600_md/Port/src/Port_PBcfg.c`实现，修改完成后更新 MCU 固件即可。
+以上通过修改 `McalCdd/gen_s600_md/Port/src/Port_PBcfg.c` 实现，修改完成后更新 MCU 固件即可。
 </DocScope>
 
 ### Acore Eth PPS 介绍{#Acore\_Eth\_PPS}
@@ -611,48 +611,48 @@ PPS source 有多个源可选，其中常用的源有以下几个，其它是 re
 <DocScope products="RDK S100">
 Acore Eth PPS 有两种输出方法，flex mode 和 fix mode 两种。上电默认是 fix mode。可以通过下文中 ethtool 命令设置为 flex mode。若要重置为 fix mode，可以通过重启网卡或者重启系统完成恢复。
 
-flex mode: 灵活的 pps 模式，它的开始/结束时间、周期、占空比均可以灵活配置，其上升沿是整秒时刻，PPS 输出不会随着 PHC 时间的变化而变化；当前软件版本下，其占空比是百分之一，周期可以根据下方配置方法灵活配置，常用的有1s，400ms。
+flex mode: 灵活的 pps 模式，它的开始/结束时间、周期、占空比均可以灵活配置，其上升沿是整秒时刻，PPS 输出不会随着 PHC 时间的变化而变化；当前软件版本下，其占空比是百分之一，周期可以根据下方配置方法灵活配置，常用的有 1s，400ms。
 
-fixed mode: 固定的 pps 模式，它的周期固定，且占空比也固定为46.3129%。PPS 输出会随着 PHC 时间的变化而变化。当前软件版本下，其支持1s 周期，波形的整秒时刻是下降沿，经过536.871ms 的低电平后，再输出463.129ms 的高电平。
+fixed mode: 固定的 pps 模式，它的周期固定，且占空比也固定为 46.3129%。PPS 输出会随着 PHC 时间的变化而变化。当前软件版本下，其支持 1s 周期，波形的整秒时刻是下降沿，经过 536.871ms 的低电平后，再输出 463.129ms 的高电平。
 
 整秒输出需求配置方法：
 
 若在 flex mode 下有整秒时刻输出 PPS 的需求，需要在 gptp 时间同步完成后，再配置 PPS 输出；
 
-若在 fixed mode 下有整秒时刻输出 PPS 的需求，需要注意 ETH 的整秒时刻在下降沿出现，而 LPWM 被 ETH 上升沿同步。因此需要参考下图，调整 LPWM 的 offset。以 camera 一秒30帧举例，PPS 上升沿在536.871ms，下降沿在1s 整秒处，要求在整秒位置出图的话，offset=463.129对33.333取余数=29.8ms。
+若在 fixed mode 下有整秒时刻输出 PPS 的需求，需要注意 ETH 的整秒时刻在下降沿出现，而 LPWM 被 ETH 上升沿同步。因此需要参考下图，调整 LPWM 的 offset。以 camera 一秒 30 帧举例，PPS 上升沿在 536.871ms，下降沿在 1s 整秒处，要求在整秒位置出图的话，offset=463.129 对 33.333 取余数=29.8ms。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/image44.png" alt="Acore Eth PPS 介绍{#Acore\_Eth\_PPS}实物图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 <DocScope products="RDK S600">
 
-Acore Eth PPS有两种输出方法，flex mode和fix mode两种。上电默认是fix mode。可以通过下文中ethtool命令设置为flex mode。若要重置为fix mode，可以通过重启网卡或者重启系统完成恢复。
+Acore Eth PPS 有两种输出方法，flex mode 和 fix mode 两种。上电默认是 fix mode。可以通过下文中 ethtool 命令设置为 flex mode。若要重置为 fix mode，可以通过重启网卡或者重启系统完成恢复。
 
-flex mode: 灵活的pps模式，它的开始/结束时间、周期、占空比均可以灵活配置，其上升沿是整秒时刻，PPS输出不会随着PHC时间的变化而变化；当前软件版本下，其占空比是百分之一，周期可以根据下方配置方法灵活配置，常用的有1s，400ms。
+flex mode: 灵活的 pps 模式，它的开始/结束时间、周期、占空比均可以灵活配置，其上升沿是整秒时刻，PPS 输出不会随着 PHC 时间的变化而变化；当前软件版本下，其占空比是百分之一，周期可以根据下方配置方法灵活配置，常用的有 1s，400ms。
 
-fixed mode: 固定的pps模式，它的周期固定，**S600加入极性反转**，因此占空比固定为53.6871%。PPS输出会随着PHC时间的变化而变化。当前软件版本下，其支持1s周期，波形的整秒时刻是上升沿，经过536.871ms的高电平后，再输出463.129ms的低电平。
+fixed mode: 固定的 pps 模式，它的周期固定，**S600 加入极性反转**，因此占空比固定为 53.6871%。PPS 输出会随着 PHC 时间的变化而变化。当前软件版本下，其支持 1s 周期，波形的整秒时刻是上升沿，经过 536.871ms 的高电平后，再输出 463.129ms 的低电平。
 
 整秒输出需求配置方法：
 
-若在flex mode下有整秒时刻输出PPS的需求，需要在gptp时间同步完成后，再配置PPS输出；
+若在 flex mode 下有整秒时刻输出 PPS 的需求，需要在 gptp 时间同步完成后，再配置 PPS 输出；
 
 :::warning
-S600 平台具备多个网卡资源。底板对外引出的网卡接口规格为1xGMAC/3xXGMAC，但当前硬件实际支持3xGMAC。目前系统使用的网卡为基地址 0x33110000 的GMAC；而上电默认fix mode输出的PPS信号由基地址 0x330f0000 的GMAC输出（该GMAC已复用于其他功能）。
+S600 平台具备多个网卡资源。底板对外引出的网卡接口规格为1xGMAC/3xXGMAC，但当前硬件实际支持 3xGMAC。目前系统使用的网卡为基地址 0x33110000 的 GMAC；而上电默认 fix mode 输出的 PPS 信号由基地址 0x330f0000 的 GMAC 输出（该 GMAC 已复用于其他功能）。
 
 当业务需要由当前使用的 GMAC 输出 PPS 信号时，请执行以下命令进行配置：
 
-1. timesync_sample示例代码中新增timesyncClockGeneratePPS接口调用，用于根据用户选择的网卡配置产生ETH PPS的信号源
+1. timesync_sample 示例代码中新增 timesyncClockGeneratePPS 接口调用，用于根据用户选择的网卡配置产生 ETH PPS 的信号源
 
-2. 不需要启动timesync_sample时，用户可执行以下命令进行配置：
+2. 不需要启动 timesync_sample 时，用户可执行以下命令进行配置：
 ``ts2phc -c /dev/ptp[x] -s eth[y] generic --ts2phc.channel 0``
 
 参数说明如下：
 
 eth[y]：根据 ifconfig 输出，确定目标网卡对应的接口编号。
 
-/dev/ptp[x]：根据``ethtool -T eth[y]``输出中的PTP Hardware Clock: *，选择对应的PTP设备编号。
+/dev/ptp[x]：根据 ``ethtool -T eth[y]`` 输出中的 PTP Hardware Clock: *，选择对应的 PTP 设备编号。
 
-**完成网卡与PTP设备的对应关系确认**，再执行ts2phc，以避免将PPS配置到错误的网卡实例。
+**完成网卡与 PTP 设备的对应关系确认**，再执行 ts2phc，以避免将 PPS 配置到错误的网卡实例。
 
 **以上配置需在时间同步前执行**。
 :::
@@ -665,27 +665,27 @@ eth[y]：根据 ifconfig 输出，确定目标网卡对应的接口编号。
 
 Acore Eth PPS 的输出，可以借助 ethtool 工具，命令格式如下 :
 
-配置 Eth0的 PPS 输出1秒的周期：ethtool hobot\_gmac \--set-flex-pps eth0 index 0 fpps on interval 1000000000;
+配置 Eth0 的 PPS 输出 1 秒的周期：ethtool hobot\_gmac \--set-flex-pps eth0 index 0 fpps on interval 1000000000;
 
-配置 Eth1的 PPS 输出1秒的周期：ethtool hobot\_gmac \--set-flex-pps eth1 index 0 fpps on interval 1000000000;
+配置 Eth1 的 PPS 输出 1 秒的周期：ethtool hobot\_gmac \--set-flex-pps eth1 index 0 fpps on interval 1000000000;
 
-如果需要修改输出周期的话，修改最后一个参数\<1000000000\>，该参数的单位是 ns，如果要修改为400ms 的话，则改为\<400000000\>。
+如果需要修改输出周期的话，修改最后一个参数\<1000000000\>，该参数的单位是 ns，如果要修改为 400ms 的话，则改为\<400000000\>。
 
 </DocScope>
 <DocScope products="RDK S600">
 
-Acore Eth PPS配置为flex输出，可以借助ethtool工具，命令格式如下：
+Acore Eth PPS 配置为 flex 输出，可以借助 ethtool 工具，命令格式如下：
 
-```
+```text
 ethtool hobot_gmac --set-flex-pps ethX index 0 fpps on interval 1000000000;
 ```
-需要注意的是ethX是和硬件IP实例对应的，与ifconfig命令看到的ethX并不一定完全对应，对应关系取决于dts对于网卡的配置。
+需要注意的是 ethX 是和硬件 IP 实例对应的，与 ifconfig 命令看到的 ethX 并不一定完全对应，对应关系取决于 dts 对于网卡的配置。
 
-用户可根据``ethtool -T ethX``输出中的PTP Hardware Clock: *确定当前X对应的编号是多少。
+用户可根据 ``ethtool -T ethX`` 输出中的 PTP Hardware Clock: *确定当前 X 对应的编号是多少。
 
-当前软件版本默认配置为fixed mode，固定输出周期为1s。如果需要修改输出周期的话，需要先在内核dts中配置选择`hobot,pps = <0>;`切换成flex mode。然后修改最后一个参数\<1000000000\>，该参数的单位是ns，如果要修改为400ms的话，则改为\<400000000\>。
+当前软件版本默认配置为 fixed mode，固定输出周期为 1s。如果需要修改输出周期的话，需要先在内核 dts 中配置选择 `hobot,pps = <0>;` 切换成 flex mode。然后修改最后一个参数\<1000000000\>，该参数的单位是 ns，如果要修改为 400ms 的话，则改为\<400000000\>。
 
-不论是gmac还是xgmac，ethtool配置的命令格式都是：ethtool hobot_gmac –set-flex-pps eth0 index 0 fpps on interval 1000000000，只有ethX和最后一个参数配置有差异。
+不论是 gmac 还是 xgmac，ethtool 配置的命令格式都是：ethtool hobot_gmac –set-flex-pps eth0 index 0 fpps on interval 1000000000，只有 ethX 和最后一个参数配置有差异。
 
 </DocScope>
 
@@ -693,12 +693,12 @@ ethtool hobot_gmac --set-flex-pps ethX index 0 fpps on interval 1000000000;
 
 <DocScope products="RDK S100">
 
-MCU Eth PPS 的信号周期和脉冲宽度在`Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Mac_Ip_PBcfg.c`配置文件中设置默认值，其中 PpsInterval 的默认值为1000(ms)，参数 PpsWidth 的默认值为10(ms)。
+MCU Eth PPS 的信号周期和脉冲宽度在 `Config/McalCdd/gen_s100_sip_B_mcu1/Ethernet/src/Mac_Ip_PBcfg.c` 配置文件中设置默认值，其中 PpsInterval 的默认值为 1000(ms)，参数 PpsWidth 的默认值为 10(ms)。
 
 </DocScope>
 <DocScope products="RDK S600">
 
-MCU Eth PPS 的信号周期和脉冲宽度在`Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Mac_Ip_PBcfg.c`配置文件中设置默认值，其中 PpsInterval 的默认值为1000(ms)，参数 PpsWidth 的默认值为10(ms)。
+MCU Eth PPS 的信号周期和脉冲宽度在 `Config/McalCdd/gen_s600_md_mcu1/Ethernet/src/Mac_Ip_PBcfg.c` 配置文件中设置默认值，其中 PpsInterval 的默认值为 1000(ms)，参数 PpsWidth 的默认值为 10(ms)。
 
 </DocScope>
 
@@ -709,13 +709,13 @@ MCU Eth PPS 的信号周期和脉冲宽度在`Config/McalCdd/gen_s600_md_mcu1/Et
 
 配置使能后通过查看 sys 节点 assert 变化确认 PPS 配置是否生效。
 
-```
+```bash
 cat /sys/class/pps/pps[4]/assert
 ```
 
 /sys/class/pps 下包含多个 pps，通过 name 确认哪个 PPS 对应 MCU PPS。
 
-```
+```bash
 cat /sys/class/pps/pps[*]/name
 ```
 
@@ -723,7 +723,7 @@ cat /sys/class/pps/pps[*]/name
 
 ### 功能概述
 
-本章节主要以 S100为例，介绍时间同步方案。目前主线默认没有启动时间同步，如果有默认启动时间同步的需求，参考[运行指南](#运行指南)章节说明，配置即可。
+本章节主要以 S100 为例，介绍时间同步方案。目前主线默认没有启动时间同步，如果有默认启动时间同步的需求，参考 [运行指南](#运行指南) 章节说明，配置即可。
 
 #### 软件架构说明
 
@@ -733,7 +733,7 @@ cat /sys/class/pps/pps[*]/name
 
 上图时间同步流程总结如下：
 
-- 外部 gptp master 设备作为整个 S100的时间源；
+- 外部 gptp master 设备作为整个 S100 的时间源；
 
 - 首先通过 ptp4l 软件将 gptp master 的时间同步给 Acore 侧的网卡；然后通过 phc2sys 将网卡时间同步给 Linux 系统时间，该过程持续进行；
 
@@ -761,14 +761,14 @@ MCU 侧 timesync sample 代码位于工程目录：``{mcu_dir}/mcu/Service/TimeS
 
 本 sample 主要依赖 ipcfhal 和 timesync 提供的 API 头文件
 
-```
+```c
 #include "hb_ipcf_hal.h"
 #include "hobot_clock_hal.h"
 ```
 
 编译依赖的库有如下：
 
-```
+```text
   LIBS := -lhbipcfhal -lhbtimesynchal -lpthread -lalog
 ```
 
@@ -776,7 +776,7 @@ MCU 侧 timesync sample 代码位于工程目录：``{mcu_dir}/mcu/Service/TimeS
 
 板端进入/app/timesync\_demo/sample\_timesync 目录，执行
 
-```
+```bash
   make
 ```
 
@@ -784,11 +784,11 @@ MCU 侧 timesync sample 代码位于工程目录：``{mcu_dir}/mcu/Service/TimeS
 
 #### 编译环境
 
-MCU 侧本 sample 的编译环境使用 MCU 代码中的 build 工具，请参考：[MCU编译](../../05_mcu_development/01_basic_information.md#开发环境)。
+MCU 侧本 sample 的编译环境使用 MCU 代码中的 build 工具，请参考：[MCU 编译](../../05_mcu_development/01_basic_information.md#开发环境)。
 
 编译 FreeRtos 镜像版本。注意
 
-```
+```bash
   # 进入Build/FreeRtos目录
   python build_freertos.py lite matrix B s100 gcc debug # 硬件板或者项目名
   python build_freertos.py lite matrix B s600 gcc debug # 硬件板或者项目名
@@ -804,13 +804,13 @@ S100/S600
 
 需要做好如下准备工作：
 
-烧写好支持 MCU 侧时间同步服务的 MCU 固件。
+烧录好支持 MCU 侧时间同步服务的 MCU 固件。
 
 若需要运行 gptp 时间同步，需要保证网络连通。
 
 为了防止 Linux 操作系统自带时间同步服务产生干扰，需要执行如下命令关闭 Linux 自带时间同步服务。
 
-```
+```bash
   systemctl stop systemd-timesyncd
 ```
 
@@ -820,7 +820,7 @@ S100/S600
 
 MCU 侧在./Service/TimeSync/src/Hobot\_TimeSync.c 代码中进行如下配置修改：
 
-```
+```text
 /* Timesync Config Begin */
 uint8_t ConfigSource[] = {
     TIMEKEEPER_IPC_INDEX,   // TimeKeeperRTC Source
@@ -851,21 +851,21 @@ MCU 侧的修改需要注意 PRODUCT\_IMAGE 宏的影响，详细内容请参考
 
 刷写启动后，默认 MCU 执行如下命令，第一条命令指定 PPS 触发源为 mcu eth；第二条命令启动时间同步服务
 
-```
+```text
   TimeSyncCtrl 4 10
   TimeSyncCtrl 6
 ```
 
 其中，打开 MCU 侧日志打印命令如下：
 
-```
+```text
 TimeSyncCtrl 1
 ```
 
 :::tip
 MCU 默认不启动时间同步服务。如果配置默认启动，除了修改以上描述的配置，另外需要增加初始化的动作，参考如下：
 
-```
+```text
 TASK(OsTask_SysCore_Startup)
 {
   ......
@@ -874,13 +874,13 @@ TASK(OsTask_SysCore_Startup)
 }
 ```
 
-完成以上配置，在加载 MCU1固件后，时间同步服务默认启动，不再需要执行``TimeSyncCtrl``的命令。
+完成以上配置，在加载 MCU1 固件后，时间同步服务默认启动，不再需要执行 ``TimeSyncCtrl`` 的命令。
 :::
 
 Acore 执行如下命令，第一条命令设置 log 等级，允许输出打印到控制台；第二条命令启动 ptp 时间同步，将外部 ptp master 时间同步到 Acore 网卡；
 第三条命令将网卡时间同步到 Linux 系统时间；第五条命令启动时间同步程序，将 Acore 网卡时间同步给 MCU 侧 Rtc。
 
-```
+```bash
 export LOGLEVEL=15
 ptp4l -i eth0 -f /usr/hobot/lib/pkgconfig/automotive-slave.cfg -m -l 7 > ptp4l.log &
 phc2sys -s eth0 -c CLOCK_REALTIME --transportSpecific=1 -m --step_threshold=1000 -w > phc2sys.log &
@@ -890,13 +890,13 @@ cd /app/timesync_demo/sample_timesync
 
 关键参数说明：
 
--p 1: 同步网卡1的时间； -p 0: 同步网卡0的时间(默认)
+-p 1: 同步网卡 1 的时间； -p 0: 同步网卡 0 的时间(默认)
 
 -r: 将 Acore 网卡时间同步给 MCU Rtc 时间
 
 Acore 时间同步 log 如下：
 
-```
+```text
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:510] ************************************************
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:517] Monotonic_raw time: second = 222, nanosecond = 557846725
 [INFO][][/app/timesync_demo/sample_timesync/timesync_sample.c:520] PPS fetch infobuf time: second = 1745925136, nanosecond = 454616475
@@ -916,7 +916,7 @@ Acore log 说明：
 
 MCU 时间同步 log 如下：
 
-```
+```text
 [0162.799758 0]*
 [0162.802970 0]RTC snapshot time:1745925071.455114934
 [0163.000408 0]Timesync_RecvCallback.

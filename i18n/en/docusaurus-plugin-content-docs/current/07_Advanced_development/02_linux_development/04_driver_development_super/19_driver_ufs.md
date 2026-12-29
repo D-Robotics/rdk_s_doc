@@ -47,7 +47,7 @@ The UFS subsystem consists of the following parts:
 
 ### Software Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    Application Layer                         │
 ├─────────────────────────────────────────────────────────────┤
@@ -74,7 +74,7 @@ The UFS subsystem consists of the following parts:
 
 ## Code Paths
 
-# Hobot UFS driver files
+### Hobot UFS driver files
 
 ```shell
 hobot-drivers/ufs/ufs-hobot.c          # Main driver file
@@ -85,7 +85,7 @@ hobot-drivers/ufs/Kconfig              # Kernel config options
 hobot-drivers/ufs/Makefile             # Build configuration
 ```
 
-# Linux kernel UFS core code
+### Linux kernel UFS core code
 
 ```shell
 drivers/ufs/core/ufshcd.c              # UFS core layer
@@ -93,7 +93,7 @@ drivers/ufs/core/ufshcd.h              # UFS core header
 drivers/ufs/host/ufshcd-pltfrm.c       # Platform driver layer
 ```
 
-# Device tree configuration
+### Device tree configuration
 
 <DocScope products="RDK S100">
 ```shell
@@ -119,7 +119,7 @@ kernel-dts/drobot-s600-soc.dtsi        # S600 SoC configuration
 </DocScope>
 
 
-```
+```bash
 # UFS core support
 CONFIG_SCSI_UFSHCD=y                   # Enable UFS Host Controller driver
 CONFIG_SCSI_UFSHCD_PLATFORM=y          # Platform driver support
@@ -591,7 +591,7 @@ Key FIO output metrics:
 - **clat (completion latency)**: Completion latency, the most important metric
 
 Example output:
-```
+```text
 seq_write_4k: (groupid=0, jobs=1): err= 0: pid=1234: Mon Jan  1 00:00:00 2024
   write: IOPS=50.5k, BW=197MiB/s (207MB/s)(11.5GiB/60001msec)
     slat (usec): min=3, max=100, avg= 5.23, stdev= 2.15

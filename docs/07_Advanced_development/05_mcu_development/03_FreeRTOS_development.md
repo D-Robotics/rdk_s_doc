@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# 7.5.4 MCU1开发指南
+# 7.5.4 MCU1 开发指南 {#754-mcu1开发指南}
 
 ```mdx-code-block
 import Tabs from '@theme/Tabs';
@@ -831,7 +831,7 @@ import DocScope from '@site/src/components/DocScope';
 ## MCU 中断使用情况
 由于 MCU0 和 MCU1 处于统一硬件域，所以当中断产生时，MCU0/MCU1 都能接收到同一中断。因此为了保障 MCU 系统的正常运行，同一中断只能由 MCU0 或 MCU1 使能。但是又因为 MCU0 不对外开源，因此需要对 MCU0 使用的中断进行总结，避免 MCU1 客户开发过程中使用冲突。
 
-目前 MCU0已经使用的中断：
+目前 MCU0 已经使用的中断：
 <DocScope products="RDK S100">
 | 模块 | 中断号 | 名称 |
 |--------|----------------------------------------|---------------------------------------------|
@@ -972,7 +972,7 @@ StaticLibServicePath:
 
    如增加 mcu/Service/Log 文件夹，只需增加相应的位置即可。目前 Service/Platform/McalCdd/Common 有独立的 path，增加该目录需要放在相应位置。除此之外，其他文件夹的添加统一放在 BuildPath 即可
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/scons_add_context.jpg" alt="增加编译目录流程示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/scons_add_context.jpg" alt="增加编译目录流程示意图" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 2. 在添加编译的模块下，添加 SConscript 文件，SConscript 文件可以从任意已经编译的模块文件夹下获取
 </DocScope>
@@ -983,25 +983,25 @@ MCU 这边有几个系统关键功能，如下图所示：
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/01_S100/FreeRTOS_development/freertos_system.png" alt="MCU FreeRtos 系统简介示意图" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 <DocScope products="RDK S600">
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/FreeRTOS_TaskInfo.png" alt="MCU FreeRtos 系统简介截图" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/05_mcu_development/02_S600/03_FreeRTOS_development/FreeRTOS_TaskInfo.png" alt="MCU FreeRtos 系统简介截图" style={{ width: '90%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 </DocScope>
 
 上图可以看到各个功能所在任务的相对优先级及同一个任务中的调用顺序，客户集成请保持各功能的相对优先级、所在 core 及同一个任务中的调用顺序。各个功能的说明及注意事项如下：
 
 ### Power
-ScmiProcess：放在高优先级任务中，建议放在 2ms 任务中。如果不能满足，最大调度周期不要超过100ms。放在调度周期长的任务中会影响启动时间，一般评估影响可以按照启动过程中的"scmi 通讯次数 x 所在任务周期"计算。
+ScmiProcess：放在高优先级任务中，建议放在 2ms 任务中。如果不能满足，最大调度周期不要超过 100ms。放在调度周期长的任务中会影响启动时间，一般评估影响可以按照启动过程中的"scmi 通讯次数 x 所在任务周期"计算。
 
 SysPower_State_Loop/SysPower_State_MainFunction：放在低优先级任务中。
 
 ### Boot
 AcoreBootProc：放在低优先级任务中。这个里面会有 Acore 启动需要的相关初始化等。其中就有 Housekeeping 关键功能的初始化 Housekeeping_WriteMagicNum，如果该功能未被正常初始化，Acore 对 MCU 的寄存器访问会导致 Acore 异常。
 
-集成注意：需要放在 MCU0上处理。AcoreBoot 需要使用 flash，需要避免 flash 冲突问题。和下文的 OTA 功能都放到同一个低优任务中处理。
+集成注意：需要放在 MCU0 上处理。AcoreBoot 需要使用 flash，需要避免 flash 冲突问题。和下文的 OTA 功能都放到同一个低优任务中处理。
 
 ### OTA
 OtaFlash_MainFunction：放在低优先级任务，涉及到 OTA 相关处理逻辑。
 
-集成注意：需要放在 MCU0上处理。OTA 功能需要使用 flash、IPC 以及 crypto 功能。需要避免 flash 并发操作的冲突问题，建议将所有使用到 flash 相关的功能放到一个低优先级的 task 中串行使用。比如前文提到的 AcoreBootProc 就是和它在同一个低优任务中。
+集成注意：需要放在 MCU0 上处理。OTA 功能需要使用 flash、IPC 以及 crypto 功能。需要避免 flash 并发操作的冲突问题，建议将所有使用到 flash 相关的功能放到一个低优先级的 task 中串行使用。比如前文提到的 AcoreBootProc 就是和它在同一个低优任务中。
 
 ### 休眠唤醒
 SysPower_McuCoreEnterLowPower：放在本 core 上能支持的最短周期最高优先级任务中。
@@ -1013,7 +1013,7 @@ MCU 和 Acore/HSM 通信依赖 IPC，IPC 系统服务涉及到的中断可以参
 这些中断优先级建议配置成比平常的功能类中断优先级高，这些中断本身可以配置成同样的优先级。
 
 ## FreeRtos 系统简介
-FreeRTOS 的主流的启动方式有两种：第一种，在 main 函数中将硬件初始化，RTOS 系统初始化，所有任务的创建这些都弄好，最后启动 RTOS 的调度器，开始多任务的调度；第二种，在 main 函数中将硬件和 RTOS 系统先初始化好，然后创建一个启动任务后就启动调度器，在启动任务里面创建各种应用任务，当所有任务都创建成功后，启动任务把自己删除。两种方式没有太强的优劣之分，RDK-S100/RDK-S600选择第一种方式。
+FreeRTOS 的主流的启动方式有两种：第一种，在 main 函数中将硬件初始化，RTOS 系统初始化，所有任务的创建这些都弄好，最后启动 RTOS 的调度器，开始多任务的调度；第二种，在 main 函数中将硬件和 RTOS 系统先初始化好，然后创建一个启动任务后就启动调度器，在启动任务里面创建各种应用任务，当所有任务都创建成功后，启动任务把自己删除。两种方式没有太强的优劣之分，RDK S100/RDK S600 选择第一种方式。
 ### FreeRtos 系统任务创建
 <DocScope products="RDK S100">
 
@@ -1128,14 +1128,14 @@ DefaultISR:
 ```
 
 注意：
-在 MCU1使能中断的时候一定要确保 MCU0相应的中断处于关闭状态！！！
+在 MCU1 使能中断的时候一定要确保 MCU0 相应的中断处于关闭状态！！！
 
 ### FreeRtos 内存管理方案简介
-FreeRtos 内存管理方案位于/mcu/OpenSource/FreeRTOS/portable/MemMang/文件夹中，共有5 种内存管理算法，分别是 heap_1.c、heap_2.c、heap_3.c、heap_4.c 和 heap_5.c。FreeRTOS 的内存管理模块通过对内存的申请、释放操作，来管理用户和系统对内存的使用，使内存的利用率和使用效率达到最优，同时最大限度地解决系统可能产生的内存碎片问题。
+FreeRtos 内存管理方案位于/mcu/OpenSource/FreeRTOS/portable/MemMang/文件夹中，共有 5 种内存管理算法，分别是 heap_1.c、heap_2.c、heap_3.c、heap_4.c 和 heap_5.c。FreeRTOS 的内存管理模块通过对内存的申请、释放操作，来管理用户和系统对内存的使用，使内存的利用率和使用效率达到最优，同时最大限度地解决系统可能产生的内存碎片问题。
 #### heap_1.c
 heap_1.c 管理方案是 FreeRTOS 提供所有内存管理方案中最简单的一个，它只能申请内存而不能进行内存释放，这样子对于要求安全的嵌入式设备来说是最好的，因为不允许内存释放，就不会产生内存碎片而导致系统崩溃，但是也有缺点，那就是内存利用率不高，某段内存只能用于内存申请的地方，即使该内存只使用一次，也无法让系统回收重新利用。
 #### heap_2.c
-heap_2.c 方案与 heap_1.c 方案采用的内存管理算法不一样，它采用一种最佳匹配算法(best fit algorithm)，比如我们申请100字节的内存，而可申请内存中有三块对应大小200字节，500字节和1000字节大小的内存块，按照算法的最佳匹配，这时候系统会把200字节大小的内存块进行分割并返回申请内存的起始地址，剩余的内存则插回链表留待下次申请。Heap_2.c 方案支持释放申请的内存，将释放的内存重新插入链表，并按照大小进行排序，但是它不能把相邻的两个小的内存块合成一个大的内存块，对于每次申请内存大小都比较固定的，这个方式是没有问题的，而对于每次申请并不是固定内存大小的则会造成内存碎片，后面要讲解的 heap_4.c 方案采用的内存管理算法能解决内存碎片的问题，可以把这些释放的相邻的小的内存块合并成一个大的内存块。
+heap_2.c 方案与 heap_1.c 方案采用的内存管理算法不一样，它采用一种最佳匹配算法(best fit algorithm)，比如我们申请 100 字节的内存，而可申请内存中有三块对应大小 200 字节，500 字节和 1000 字节大小的内存块，按照算法的最佳匹配，这时候系统会把 200 字节大小的内存块进行分割并返回申请内存的起始地址，剩余的内存则插回链表留待下次申请。Heap_2.c 方案支持释放申请的内存，将释放的内存重新插入链表，并按照大小进行排序，但是它不能把相邻的两个小的内存块合成一个大的内存块，对于每次申请内存大小都比较固定的，这个方式是没有问题的，而对于每次申请并不是固定内存大小的则会造成内存碎片，后面要讲解的 heap_4.c 方案采用的内存管理算法能解决内存碎片的问题，可以把这些释放的相邻的小的内存块合并成一个大的内存块。
 #### heap_3.c
 heap_3.c 方案只是简单的封装了标准 C 库中的 malloc()和 free()函数，并且能满足常用的编译器。重新封装后的 malloc()和 free()函数具有保护功能，采用的封装方式是操作内存前挂起调度器、完成后再恢复调度器。
 #### heap_4.c
@@ -1144,15 +1144,15 @@ heap_4.c 方案与 heap_2.c 方案一样都采用最佳匹配算法来实现动�
 heap_5.c 方案在实现动态内存分配时与 heap4.c 方案一样，采用最佳匹配算法和合并算法，并且允许内存堆跨越多个非连续的内存区，也就是允许在不连续的内存堆中实现内存分配，比如用户在片内 RAM 中定义一个内存堆，还可以在外部 SDRAM 再定义一个或多个内存堆，这些内存都归系统管理。该方案较为复杂，实时性略逊于 heap_4.c。
 
 <DocScope products="RDK S100">
-#### RDK-S100内存方案
-RDK-S100采用的是 heap_4.c 方案，该方案结合最佳匹配算法和合并算法，可以分配和释放随机字节内存，在避免内存碎片的同时覆盖实时系统内存分配的全场景，并且实时性较好。
+#### RDK S100 内存方案
+RDK S100 采用的是 heap_4.c 方案，该方案结合最佳匹配算法和合并算法，可以分配和释放随机字节内存，在避免内存碎片的同时覆盖实时系统内存分配的全场景，并且实时性较好。
 </DocScope>
 <DocScope products="RDK S600">
-#### RDK-S600内存方案
-RDK-S600采用的是 heap_4.c 方案，该方案结合最佳匹配算法和合并算法，可以分配和释放随机字节内存，在避免内存碎片的同时覆盖实时系统内存分配的全场景，并且实时性较好。
+#### RDK S600 内存方案
+RDK S600 采用的是 heap_4.c 方案，该方案结合最佳匹配算法和合并算法，可以分配和释放随机字节内存，在避免内存碎片的同时覆盖实时系统内存分配的全场景，并且实时性较好。
 </DocScope>
 ## LOG 区域调整
-### MCU1区域调整
+### MCU1 区域调整
 <DocScope products="RDK S100">
 修改 `mcu/Build/FreeRtos_mcu1/Linker/gcc/S100/link_freertos_mcu1.ld` 文件中相应位置，大小暂不支持修改。
 
@@ -1173,7 +1173,7 @@ RDK-S600采用的是 heap_4.c 方案，该方案结合最佳匹配算法和合�
 </DocScope>
 
 ## MCU 与 Acore 共享内存区域预留
-该共享内存区域空间开辟在 MCU0所在空间，但 MCU0和 MCU1同属于 MCU SRAM 域，因此 MCU1也可以使用相应地址
+该共享内存区域空间开辟在 MCU0 所在空间，但 MCU0 和 MCU1 同属于 MCU SRAM 域，因此 MCU1 也可以使用相应地址
 ```c
 MCU_STATE_Reserved      : org = 0x0C800800, len = 1K
 ```

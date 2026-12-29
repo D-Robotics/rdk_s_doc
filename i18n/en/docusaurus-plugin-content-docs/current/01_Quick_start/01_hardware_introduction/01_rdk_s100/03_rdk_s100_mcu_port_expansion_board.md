@@ -34,7 +34,7 @@ To avoid malfunction or damage to this expansion board, strictly follow these gu
 
 | **Item**         | **Parameters**                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------- |
-| Interfaces       | 5 x CAN FD (up to 8Mbps) <br />1 x 30-pin, supporting up to 7x ADC, 2x IIC, 2x SPI<br />1 x RJ45 |
+| Interfaces       | 5 x CAN FD (up to 8Mbps) <br />1 x 30-pin, supporting up to 7x ADC, 2x I2C, 2x SPI<br />1 x RJ45 |
 | Onboard Module   | IMU: BMI088                                                                                    |
 | Operating Temp   | 0℃~45℃                                                                                         |
 
@@ -72,7 +72,7 @@ The side with the "MAIN" silkscreen on the front of the FPC corresponds to the J
 :::
 
 <video controls width="100%" preload="metadata">
-  <source src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/mcu_port_expansion_board_assembly_guide.mp4" type="video/mp4" />
+  <source src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/video/mcu_port_expansion_board_assembly_guide.mp4" type="video/mp4" />
   Your browser does not support the video tag.
 </video>
 

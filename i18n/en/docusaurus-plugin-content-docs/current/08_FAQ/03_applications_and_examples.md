@@ -8,14 +8,14 @@ This section answers common questions about installing and using third-party lib
 
 For cross-compilation deployment, refer to [Cross-Compilation Environment Setup](https://developer.d-robotics.cc/forumDetail/112555549341653662)
 
-### Q1: How do I install, cross-compile, and use third-party libraries on RDK?
+## Q1: How do I install, cross-compile, and use third-party libraries on RDK?
 **A:**
 * **Direct installation on the board:** If a third-party library provides prebuilt packages for the ARM architecture (for example, `.deb` files), or can be installed directly through a package manager (such as `apt`), you can install it directly on the RDK board. For Python libraries, if PyPI provides corresponding arm64 wheel packages, you can also run `pip install` directly.
 * **Cross-compilation:** If a third-party library must be built from source, it is recommended to cross-compile it on a PC development host and then deploy the build artifacts to the RDK board.
     * **Environment setup:** For detailed steps on setting up a cross-compilation environment, refer to the D-Robotics Developer Community tutorial: [Cross-Compilation Environment Setup](https://developer.d-robotics.cc/forumDetail/112555549341653662)
     * **Build steps:** You usually need to configure a CMake toolchain file and specify the cross-compiler, target system sysroot, and related settings.
 
-### Q2: When compiling large programs (such as C++ projects or ROS packages), the build process is killed or logs show out-of-memory errors. How do I fix this?
+## Q2: When compiling large programs (such as C++ projects or ROS packages), the build process is killed or logs show out-of-memory errors. How do I fix this?
 **A:** When compiling large projects, if physical memory is insufficient, the Linux OOM (Out Of Memory) killer may terminate the process consuming the most memory (usually compiler processes such as `cc1plus`, `ld`, and so on), causing the build to fail.
 **Solution:** Increase system swap space. Swap is an area on disk where the system can temporarily store less frequently used memory data when physical memory is insufficient, freeing physical memory for the current task. Although swap is slower than physical memory, it can effectively prevent build failures caused by temporary memory shortages.
 
@@ -50,7 +50,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
 
 **Reference tutorial:** [Swap Usage Tutorial](https://developer.d-robotics.cc/forumDetail/98129467158916281)
 
-### Q3: How do I run the example program for the GC4633 MIPI camera?
+## Q3: How do I run the example program for the GC4633 MIPI camera?
 **A:** D-Robotics officially provides AI algorithm examples based on common MIPI cameras (such as F37 and GC4663), for example FCOS object detection. These examples usually detect the connected camera model automatically and perform algorithm inference.
 
 **Example run steps (using `/app/ai_inference/03_mipi_camera_sample` as an example):**
@@ -67,7 +67,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
     ```
 5.  If the example is designed to output through HDMI, make sure the RDK board's HDMI interface is connected to a display. After running the example, you should see the live camera feed and AI processing results (such as detection boxes and classification labels) on the display.
 
-### Q4: When using `rqt_image_view` to view RGB888 RAW images published by RDK through ROS, the display is very laggy or images cannot be received at all. What is the cause?
+## Q4: When using `rqt_image_view` to view RGB888 RAW images published by RDK through ROS, the display is very laggy or images cannot be received at all. What is the cause?
 **A:** This issue is usually related to ROS 2 middleware DDS configuration and network transmission efficiency, especially when transmitting uncompressed large raw image data.
 * **Cause analysis:**
     * By default, Fast DDS may not implement effective MTU (Maximum Transmission Unit) fragmentation at the UDP protocol layer. When the published image packet size exceeds the MTU on the network path, the IP layer performs fragmentation.
@@ -84,12 +84,12 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
         * **Publish compressed images:** Consider compressing raw images (such as RGB888) to JPEG, PNG, or other formats on the RDK board before publishing them through ROS topics. This significantly reduces the data size of each frame. You can subscribe to the compressed image topic on the PC and decompress it for display with `rqt_image_view` (or a custom node).
         * **Reduce resolution or frame rate:** If your application allows it, lowering the published image resolution or frame rate can also effectively reduce network load.
 
-### Q5: Do D-Robotics Linux images (specifically minimally trimmed systems, not full Ubuntu Desktop/Server) support direct compilation on the board?
+## Q5: Do D-Robotics Linux images (specifically minimally trimmed systems, not full Ubuntu Desktop/Server) support direct compilation on the board?
 **A:** Some Linux images provided by D-Robotics for RDK, especially rootfs images that have been minimally trimmed for embedded deployment, may **not include** a complete build toolchain (such as GCC, G++, make, CMake, and so on) or the headers and libraries required for development.
 * **Conclusion:** These minimally trimmed Linux images usually **do not support or are not suitable for** complex source-code compilation directly on the board.
 * **Recommended approach:** For applications that need to run on RDK, use **cross-compilation**. Set up a cross-compilation environment on a PC development host (such as an Ubuntu PC) for the RDK target platform, complete the build on the PC, and then deploy the generated executables and related dependencies to the RDK board.
 
-### Q6: How do I run the examples provided in the official manual on D-Robotics minimally trimmed Linux images (these examples are usually demonstrated in an Ubuntu system environment)?
+## Q6: How do I run the examples provided in the official manual on D-Robotics minimally trimmed Linux images (these examples are usually demonstrated in an Ubuntu system environment)?
 **A:** Examples in the official manual (especially TROS/ROS-related examples) are usually demonstrated in a more complete Ubuntu system environment. To run these examples (especially C++ ROS nodes) on a minimally trimmed Linux image (which may not have a preinstalled Python interpreter or a complete ROS environment), some adjustments are required:
 
 * **Differences between Ubuntu systems and Linux images when starting examples:**
@@ -262,7 +262,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
     * For detailed ROS 2 logging information, refer to: [ROS 2 Documentation - About Logging](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Logging.html)
     :::
 
-### Q7: How do I quickly find the exact path of a ROS/TROS launch script file?
+## Q7: How do I quickly find the exact path of a ROS/TROS launch script file?
 **A:** When you know the filename of a launch script (for example, `dnn_node_example.launch.py`) but need to modify it or view its contents, you can use the `find` command under the TROS installation path on the RDK board (usually `/opt/tros/`).
 
 **Search example:**
@@ -271,7 +271,7 @@ Edit the `/etc/fstab` file and add the following line at the end (assuming your 
 find /opt/tros/ -name dnn_node_example.launch.py
 ```
 
-### Q8: Cross-compiling the full TogetheROS.Bot (tros.b) source code is very slow. Are there ways to speed it up?
+## Q8: Cross-compiling the full TogetheROS.Bot (tros.b) source code is very slow. Are there ways to speed it up?
 **A:** A full build of all tros.b packages does take a long time (for example, about 20 minutes on a PC with an 8-core CPU and 32 GB RAM). The following are two ways to speed up compilation:
 
 1.  **Use the minimal build script:**
@@ -297,7 +297,7 @@ find /opt/tros/ -name dnn_node_example.launch.py
             ```
         4.  On the next `colcon build`, this package will be skipped. You can do this for multiple packages you do not need.
 
-### Q9: After installing the official tros.b on an RDK board, can I still install and use other ROS versions (such as ROS 1 or different ROS 2 distros)?
+## Q9: After installing the official tros.b on an RDK board, can I still install and use other ROS versions (such as ROS 1 or different ROS 2 distros)?
 **A:** **Yes.**
 * After installing D-Robotics tros.b on an RDK board (for example, based on ROS 2 Humble), you can still try to install other ROS versions, including ROS 1 (such as Noetic or Melodic) or other ROS 2 distros (such as Foxy or Galactic, if they support the ARM64 architecture and you can find or build installation packages yourself).
 * Different ROS versions can coexist on the system and are usually installed in different paths (for example, ROS 1 at `/opt/ros/noetic/`, ROS 2 Humble at `/opt/ros/humble/`, and tros.b at `/opt/tros/humble/`).
@@ -312,7 +312,7 @@ find /opt/tros/ -name dnn_node_example.launch.py
 * **Compatibility between tros.b and ROS 2 Foxy/Humble:**
     * D-Robotics tros.b is usually built and optimized based on a specific ROS 2 LTS version (such as Foxy or Humble) and remains API-compatible with it. This means that if your tros.b is based on Humble, you can usually use tools and libraries developed for standard ROS 2 Humble directly without installing standard ROS 2 Humble separately (unless you need specific tools from the full standard ROS 2 Desktop that are not included in tros.b).
 
-### Q10: When using `colcon build` to compile a ROS 2 package, I get `AttributeError: module 'pyparsing' has no attribute 'operatorPrecedence'`. How do I fix it?
+## Q10: When using `colcon build` to compile a ROS 2 package, I get `AttributeError: module 'pyparsing' has no attribute 'operatorPrecedence'`. How do I fix it?
 **A:** The error `AttributeError: module 'pyparsing' has no attribute 'operatorPrecedence'` is usually caused by an outdated `python3-catkin-pkg` installation (a Python library used to parse ROS package.xml files), an incompatible `pyparsing` version, or incomplete functionality in `python3-catkin-pkg` itself.
 
 **Solution:** Try upgrading `python3-catkin-pkg` to a newer version from the official ROS APT repository.
@@ -341,7 +341,7 @@ find /opt/tros/ -name dnn_node_example.launch.py
 
 If the problem persists, you may also need to check the version of the `pyparsing` library itself and ensure it is compatible with the newly installed `python3-catkin-pkg` version. Sometimes you may need to manage the `pyparsing` version through `pip`.
 
-### Q11: How do I check the tros.b version information?
+## Q11: How do I check the tros.b version information?
 **A:** After tros.b installation completes, log in to the RDK system and use the following command to view the version information of the tros.b meta-package, which usually also represents the base version of the entire tros.b distribution:
 ```bash
 apt show tros
@@ -361,7 +361,7 @@ APT-Sources: [http://archive.d-robotics.cc/ubuntu-rdk](http://archive.d-robotics
 Description: TogetheROS Bot
 ```
 
-### Q12: What are the main notes and differences between tros.b 1.x and 2.x (and newer versions)?
+## Q12: What are the main notes and differences between tros.b 1.x and 2.x (and newer versions)?
 **A:**
 * **Relationship with system versions and RDK platform hardware:**
     * **tros.b 2.x (and later versions such as 3.x):**
@@ -391,7 +391,7 @@ Description: TogetheROS Bot
     * **Source compilation methods:** The build process and tools (such as Colcon) are basically the same, but the dependent ROS 2 base version and specific library versions differ.
     * **Example launch scripts:** In tros.b 2.x and newer versions, example launch script filenames, parameters, dependencies, and related settings may have been optimized and adjusted and are not fully compatible with 1.x. Be sure to refer to the manual for the corresponding tros.b version when running examples.
 
-### Q13: When using a web browser (such as Chrome, Edge, or Firefox) to access a web service running on RDK through an IP address and port number (for example, `http://\<RDK_IP>:8000`), the page fails to open. What could be the cause?
+## Q13: When using a web browser (such as Chrome, Edge, or Firefox) to access a web service running on RDK through an IP address and port number (for example, `http://\<RDK_IP>:8000`), the page fails to open. What could be the cause?
 **A:** If the browser cannot open the web page hosted on RDK, possible causes include:
 
 * **Nginx service conflict or failure to start correctly (for certain web examples that depend on Nginx):**
@@ -418,7 +418,7 @@ Description: TogetheROS Bot
     * Try clearing the browser cache or using the browser's incognito/private mode.
     * If your PC network configuration uses a proxy server, check whether the proxy settings affect direct access to local network IP addresses.
 
-### Q14: When accessing the TROS Websocket visualization example through a web browser, only the camera image is displayed and AI perception results (such as detection boxes and skeleton keypoints) are not rendered. What is the cause?
+## Q14: When accessing the TROS Websocket visualization example through a web browser, only the camera image is displayed and AI perception results (such as detection boxes and skeleton keypoints) are not rendered. What is the cause?
 **A:** If the Websocket visualization page can display images but not AI results, the image data stream is usually working, but the AI result data stream may have a problem, or the frontend rendering logic was not triggered correctly.
 
 1.  **Check Web Node startup command parameters:**
@@ -441,7 +441,7 @@ Description: TogetheROS Bot
     * Make sure the message format and protocol version between the Websocket server (backend, running on RDK) and the browser client (frontend) match.
     * Check the Console and Network tabs in the browser developer tools for JavaScript errors or Websocket communication errors.
 
-### Q15: How do I configure and use zero-copy data transmission in TROS Humble?
+## Q15: How do I configure and use zero-copy data transmission in TROS Humble?
 **A:** Zero-copy is an efficient data transmission mechanism that allows data to be passed between ROS nodes without unnecessary memory copies, reducing latency and CPU usage. It is especially suitable for transmitting large data blocks such as images. TROS Humble (based on ROS 2 Humble) supports zero-copy by leveraging the shared memory (SHM) transport feature of Fast DDS (one of the default DDS implementations).
 
 **Configuration steps (applicable to Ubuntu systems and Linux systems):**

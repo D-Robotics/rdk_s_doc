@@ -657,7 +657,7 @@ sudo ./pack_image.sh -l  # Use local deb packages during the build; the -l flag 
 </DocScope>
 
 :::warning NVMe Boot Notes
-- NVMe boot is supported only on RDKS100 V0P6, RDKS600 V1P0, and later versions. The [D13:D12] DIP switches on the board can be set to [1:0].
+- NVMe boot is supported only on RDK S100 V0P6, RDK S600 V1P0, and later versions. The [D13:D12] DIP switches on the board can be set to [1:0].
 - The miniboot_flash image compiled under NVMe mode supports only NVMe boot and does not support other modes. The miniboot_flash image compiled under eMMC/UFS mode supports NVMe boot.
 - The download tool version 1.1.10 and later supports NVMe image flashing.
 :::

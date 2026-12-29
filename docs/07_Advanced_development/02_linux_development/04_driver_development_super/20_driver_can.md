@@ -14,15 +14,15 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-本章主要介绍S100 SocketCAN相关配置以及错误调试方法
+本章主要介绍 S100 SocketCAN 相关配置以及错误调试方法
 
-### MCU侧初始化配置
+### MCU 侧初始化配置 {#mcu侧初始化配置}
 
 <DocScope products="RDK S100">
 
-CAN收发器的STBY引脚默认高电平,处于STANDBY模式,MCU侧需要**拉低**STBY引脚来退出STANDBY模式,否则CAN收发器无法正常工作,MCU侧需执行以下代码:
+CAN 收发器的 STBY 引脚默认高电平,处于 STANDBY 模式,MCU 侧需要**拉低**STBY 引脚来退出 STANDBY 模式,否则 CAN 收发器无法正常工作,MCU 侧需执行以下代码:
 
-```
+```text
 /* 根据实际情况设置CAN0~9时钟源，和设备树中保持一致(80M),需要在McuFunc_ModuleInit/Mcu_InitClock之后调用 */
 writel((__IO uint32 *)(0x2370007c), 0x8001);
 writel((__IO uint32 *)(0x23700080), 0x8001);
@@ -70,7 +70,7 @@ canfd1: canfd@0x23720000 {
 
 各节点与 MCU 侧 CAN-FD 的映射关系如下：
 
-| A-Core设备节点 | MCU 侧CAN控制器 | 寄存器地址 | 默认状态 |
+| A-Core 设备节点 | MCU 侧 CAN 控制器 | 寄存器地址 | 默认状态 |
 | -------------- | --------------- | ---------- | -------- |
 | canfd0         | MCU canfd3      | 0x235b0000 | disabled |
 | canfd1         | MCU canfd5      | 0x23720000 | disabled |
@@ -92,7 +92,7 @@ canfd1: canfd@0x23720000 {
 ## 环境搭建与测试
 
 <DocScope products="RDK S100">
-本小节以默认使能的 **can1**（canfd1， MCU侧 canfd5）为例，介绍 SocketCAN 的基本功能。
+本小节以默认使能的 **can1**（canfd1， MCU 侧 canfd5）为例，介绍 SocketCAN 的基本功能。
 </DocScope>
 
 ### 测试环境准备
@@ -143,14 +143,14 @@ ip link set can1 up
 
 | 参数 | 作用 | 示例 |
 |------|------|------|
-| `bitrate N` | 仲裁段比特率/经典CAN比特率 | `bitrate 500000` |
+| `bitrate N` | 仲裁段比特率/经典 CAN 比特率 | `bitrate 500000` |
 | `dbitrate N` | CAN FD 数据段比特率 | `dbitrate 5000000` |
 | `restart-ms N` | bus-off 后 N ms 自动恢复 | `restart-ms 3000` |
 | `berr-reporting on/off` | 上报总线错误帧 | `berr-reporting on` |
 | `loopback on/off` | 内部回环 | `loopback on` |
 | `listen-only on/off` | 只听模式 | `listen-only on` |
 | `one-shot on/off` | 发送失败不自动重传 | `one-shot on` |
-| `fd on/off` | CAN FD模式支持 | `fd on` |
+| `fd on/off` | CAN FD 模式支持 | `fd on` |
 
 :::tip
 调试错误状态时建议开启 `berr-reporting on`，否则驱动不会上报 BIT0/CRC 等总线错误帧，`candump` 看不到错误细节。
@@ -277,12 +277,12 @@ ip link set can1 up
 先 down 再 up 会重新初始化整个接口（重新申请中断与收发资源，并执行一次软复位），状态回到 ERROR-ACTIVE。
 
 :::caution
-若MCU 侧CAN收发器未使能导致 bus-off，自动恢复与手动软复位都会"恢复成功后立刻再次 bus-off"，表现为反复 `bus-off -> restart -> bus-off` 循环，此时应排查 MCU 侧物理层。
+若 MCU 侧 CAN 收发器未使能导致 bus-off，自动恢复与手动软复位都会"恢复成功后立刻再次 bus-off"，表现为反复 `bus-off -> restart -> bus-off` 循环，此时应排查 MCU 侧物理层。
 :::
 
 ## 错误帧监控：用户态示例
 
-下面是一个基于 RAW socket 的错误帧监控示例程序，可解码 BUS OFF / ACK / CRC 等信息（前提`berr-reporting on`）：
+下面是一个基于 RAW socket 的错误帧监控示例程序，可解码 BUS OFF / ACK / CRC 等信息（前提 `berr-reporting on`）：
 
 ```c
 #include <stdio.h>
@@ -450,7 +450,7 @@ Listening for CAN error frames on can1 ... (Ctrl+C to exit)
 
 ## 错误帧监控：内核日志
 
-1.先提升flexcan 日志级别（需先加载驱动）：
+1.先提升 flexcan 日志级别（需先加载驱动）：
 
 ```bash
 echo 'file flexcan-core.c +p' > /sys/kernel/debug/dynamic_debug/control
@@ -492,7 +492,7 @@ echo 'file flexcan-core.c +p' > /sys/kernel/debug/dynamic_debug/control
 
 <DocScope products="RDK S600">
 
-S600 Acore/Main 域共有 4 路 CAN。当 4 路 CAN 无法满足业务需求时，Acore 还可直接控制 MCU 域的 CAN，最多额外接管 6 路，合计最多 10 路。该功能涉及 Acore 与 MCU 两侧的配置修改，详情请参见[第三节](#三acore-接管-mcu-域-can扩展-can-路数)。
+S600 Acore/Main 域共有 4 路 CAN。当 4 路 CAN 无法满足业务需求时，Acore 还可直接控制 MCU 域的 CAN，最多额外接管 6 路，合计最多 10 路。该功能涉及 Acore 与 MCU 两侧的配置修改，详情请参见 [第三节](#三acore-接管-mcu-域-can扩展-can-路数)。
 
 本文档面向快速上手，包含三部分：
 
@@ -1372,27 +1372,27 @@ ls -l /dev/flexcan_shm_rx_can0 /dev/flexcan_shm_tx_can0
 
 ## FAQ
 
-#### Q1：CAN0/CAN1 为什么不能用？
+### Q1：CAN0/CAN1 为什么不能用？
 
 A：CAN0/CAN1 与 SPI0 复用同一组 4 个引脚。需在设备树中将 SPI0 禁用（`status = "disabled"`）并使能 CAN 节点。
 
-#### Q2：为什么收不到数据？
+### Q2：为什么收不到数据？
 
 A：最常见原因是 **CAN_STB 引脚未拉低**。收发器处于待机模式无法收发。执行 `echo out > /sys/class/gpio/gpio369/direction; echo 0 > /sys/class/gpio/gpio369/value`。
 
-#### Q3：需要加载哪三个模块？
+### Q3：需要加载哪三个模块？
 
 A：`can`（CAN 框架）、`can-raw`（raw 套接字）、`flexcan`（硬件驱动）。
 
-#### Q4：CAN-FD 必须用 RX Mailbox 模式吗？
+### Q4：CAN-FD 必须用 RX Mailbox 模式吗？
 
 A：是。FlexCAN 硬件限制 CAN-FD 不支持 RX-FIFO，S600 devtype 已固定使用 RX Mailbox + RTR 接收，无需配置。CAN-FD 与三采样模式（`CAN_CTRLMODE_3_SAMPLES`）不可同时使用。
 
-#### Q5：旁路协议栈会影响标准 SocketCAN 吗？
+### Q5：旁路协议栈会影响标准 SocketCAN 吗？
 
 A：不会。模块参数默认 off 时标准路径不受影响。仅当用户态 `open` 了 shm_rx 设备后，该控制器接收中断才切换到快速路径。shm_tx 与标准 netdev 共享 TX Mailbox，通过 `tx_lock` 串行化无冲突。
 
-#### Q6：快速路径接口与普通接口有什么区别？
+### Q6：快速路径接口与普通接口有什么区别？
 
 A：快速路径通过内核共享内存环形缓冲区（mmap）直接与 FlexCAN 驱动交换帧，绕过 socket 和协议栈，延迟更低（µs 量级）；普通接口（`canSendMsgFrame` 等）走 IPCF/socket 经内核协议栈，延迟较高。快速路径只需接口名无需配置文件，最大帧长均为 64 字节（CANFD）。
 

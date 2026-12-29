@@ -131,7 +131,7 @@ mount | grep windows_nfs_share
 
    - 创建挂载服务
 
-      ```
+      ```bash
       cat > /etc/systemd/system/mount-windows-nfs.service << 'EOF'
       [Unit]
       Description=Mount Windows NFS Share
@@ -152,7 +152,7 @@ mount | grep windows_nfs_share
 
    - 启动服务
 
-      ```
+      ```bash
       //重新加载 systemd 配置文件
       systemctl daemon-reload
 

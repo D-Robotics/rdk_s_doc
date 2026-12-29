@@ -235,7 +235,7 @@ pool 使用
 
 ### 测试结果说明
 
-- 如果 log 最后以`xxxx done`结尾，则表示 sample 执行成功
+- 如果 log 最后以 `xxxx done` 结尾，则表示 sample 执行成功
 
 ### 运行结果展示
 

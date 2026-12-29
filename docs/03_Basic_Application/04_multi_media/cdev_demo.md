@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # 3.4.2 参考示例（C++）
 
-```
+```jsx
 import DocScope from '@site/src/components/DocScope';
 ```
 
@@ -12,7 +12,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 摄像头图像采集和显示
 
-本示例`vio2display`示例实现了`MIPI`摄像头图像采集功能，并通过`HDMI`接口输出，用户可通过显示器预览画面。
+本示例 `vio2display` 示例实现了 `MIPI` 摄像头图像采集功能，并通过 `HDMI` 接口输出，用户可通过显示器预览画面。
 
 示例流程框图：
 
@@ -30,12 +30,12 @@ import DocScope from '@site/src/components/DocScope';
 
 - **环境准备：**
 
-  - 开发板断电状态下，将`MIPI`摄像头接入开发板，目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
+  - 开发板断电状态下，将 `MIPI` 摄像头接入开发板，目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
   - 通过 HDMI 线缆连接开发板和显示器
   - 开发板上电，并通过命令行登录
 
 - **运行方式：**
-  示例代码以源码形式提供，需要使用`make`命令进行编译后运行，步骤如下：
+  示例代码以源码形式提供，需要使用 `make` 命令进行编译后运行，步骤如下：
 
   ```bash
   sunrise@ubuntu:~$ cd /app/cdev_demo/vio2display
@@ -49,7 +49,7 @@ import DocScope from '@site/src/components/DocScope';
   - `-h`: sensor 输出高度
 
 - **预期效果：**
-  程序正确运行后，开发板会通过显示器输出`MIPI`摄像头采集的实时画面。运行 log 如下：
+  程序正确运行后，开发板会通过显示器输出 `MIPI` 摄像头采集的实时画面。运行 log 如下：
 
   ```bash
   sunrise@ubuntu:/app/cdev_demo/vio2display$ ./vio2display -w 1920 -h 1080
@@ -80,7 +80,7 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK S100">
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-vio_capture.png" alt="摄像头图像本地保存示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/03_Basic_Application/04_multi_media/image/cdev_demo/s100/image-vio_capture.png" alt="摄像头图像本地保存示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 </DocScope>
 
@@ -92,11 +92,11 @@ import DocScope from '@site/src/components/DocScope';
 
 - **环境准备：**
 
-  - 开发板断电状态下，将`MIPI`摄像头接入开发板, 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
+  - 开发板断电状态下，将 `MIPI` 摄像头接入开发板, 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
   - 开发板上电，并通过命令行登录
 
 - **运行方式：**
-  示例代码以源码形式提供，需要使用`make`命令进行编译后运行，步骤如下：
+  示例代码以源码形式提供，需要使用 `make` 命令进行编译后运行，步骤如下：
 
   ```bash
   sunrise@ubuntu:~$ cd /app/cdev_demo/vio_capture/
@@ -106,13 +106,13 @@ import DocScope from '@site/src/components/DocScope';
 
   参数说明：
 
-  - `-b`: RAW 图 bit 数，例如 IMX219支持格式为 RAW10，则 bit 数为10。sensor 支持格式可参考[配件清单](../../07_Advanced_development/01_hardware_development/02_accessory.md)
+  - `-b`: RAW 图 bit 数，例如 IMX219 支持格式为 RAW10，则 bit 数为 10。sensor 支持格式可参考 [配件清单](../../07_Advanced_development/01_hardware_development/02_accessory.md)
   - `-c`: 保存图像的数量，获取到每张图像的时间间隔一般为1/fps
   - `-w`: 保存图像的宽度
   - `-h`: 保存图像的高度
 
 - **预期效果：**
-  程序正确运行后，当前目录保存指定数量的图片文件，`RAW`格式以`raw_*.raw`方式命名，`YUV`格式以`yuv_*.yuv`方式命名。运行 log 如下：
+  程序正确运行后，当前目录保存指定数量的图片文件，`RAW` 格式以 `raw_*.raw` 方式命名，`YUV` 格式以 `yuv_*.yuv` 方式命名。运行 log 如下：
 
   ```bash
   sunrise@ubuntu:/app/cdev_demo/vio_capture$ ./capture -b 10 -c 10 -w 1920 -h 1080
@@ -138,7 +138,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 摄像头图像采集并编码
 
-本示例`vio2encoder`示例实现了 `MIPI` 摄像头图像采集功能，并编码后在本地保存
+本示例 `vio2encoder` 示例实现了 `MIPI` 摄像头图像采集功能，并编码后在本地保存
 
 示例流程框图：
 
@@ -156,11 +156,11 @@ import DocScope from '@site/src/components/DocScope';
 
 - **环境准备：**
 
-  - 开发板断电状态下，将`MIPI`摄像头接入开发板, 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
+  - 开发板断电状态下，将 `MIPI` 摄像头接入开发板, 目前该 sample 仅支持 MIPI sensor: IMX219, SC230AI
   - 开发板上电，并通过命令行登录
 
 - **运行方式：** 按照以下命令执行程序
-  示例代码以源码形式提供，需要使用`make`命令进行编译后运行，步骤如下：
+  示例代码以源码形式提供，需要使用 `make` 命令进行编译后运行，步骤如下：
 
   ```bash
   sunrise@ubuntu:~$ cd /app/cdev_demo/vio2encoder
@@ -177,7 +177,7 @@ import DocScope from '@site/src/components/DocScope';
   - `-o`: 编码输出路径
 
 - **预期效果**：
-  程序正确运行后，在当前目录下会生成名为`stream.h264`的视频文件。运行 log 如下：
+  程序正确运行后，在当前目录下会生成名为 `stream.h264` 的视频文件。运行 log 如下：
 
   ```bash
   sunrise@ubuntu:/app/cdev_demo/vio2encoder$  ./vio2encoder -w 1920 -h 1080 --iwidth 1920 --iheight 1080 -o stream.h264
@@ -204,7 +204,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## 视频文件解码并显示
 
-本示例`decoder2display`实现了视频文件解码，并通过`HDMI`接口输出，用户可通过显示器预览画面。
+本示例 `decoder2display` 实现了视频文件解码，并通过 `HDMI` 接口输出，用户可通过显示器预览画面。
 
 示例流程框图：
 
@@ -242,7 +242,7 @@ import DocScope from '@site/src/components/DocScope';
   - `-i`: 视频文件的路径
 
 - **预期效果：**
-  程序正确运行后，视频画面会通过开发板的`HDMI`接口输出，用户可以通过显示器预览视频画面。运行 log 如下：
+  程序正确运行后，视频画面会通过开发板的 `HDMI` 接口输出，用户可以通过显示器预览视频画面。运行 log 如下：
   ```bash
   sunrise@ubuntu:/app/cdev_demo/decode2display$ ./decoder2display -w 1920 -h 1080 -i /app/res/assets/1080P_test.h264
   [UCP]: log level = 3
@@ -263,7 +263,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## RTSP 拉流解码
 
-本示例`rtsp2display`实现了拉取`rtsp`码流、解码，并通过`HDMI`输出视频图像的功能，用户可通过显示器预览画面。
+本示例 `rtsp2display` 实现了拉取 `rtsp` 码流、解码，并通过 `HDMI` 输出视频图像的功能，用户可通过显示器预览画面。
 
 示例流程框图：
 
@@ -283,7 +283,7 @@ import DocScope from '@site/src/components/DocScope';
 
   - 通过 HDMI 线缆连接开发板和显示器
   - 开发板上电，并通过命令行登录
-  - 准备`rtsp`码流作为输入源，使用系统预置的推流服务。该服务会把`1080P_test.h264`视频文件处理成 rtsp 流，url 地址为`rtsp://127.0.0.1/assets/1080P_test.h264`。用户可通过如下命令启动推流服务：
+  - 准备 `rtsp` 码流作为输入源，使用系统预置的推流服务。该服务会把 `1080P_test.h264` 视频文件处理成 rtsp 流，url 地址为 `rtsp://127.0.0.1/assets/1080P_test.h264`。用户可通过如下命令启动推流服务：
 
     ```text
     cd /app/res
@@ -292,7 +292,7 @@ import DocScope from '@site/src/components/DocScope';
     ```
 
 - **运行方式：**
-  示例代码以源码形式提供，需要使用`make`命令进行编译后运行，步骤如下：
+  示例代码以源码形式提供，需要使用 `make` 命令进行编译后运行，步骤如下：
 
   ```bash
   sunrise@ubuntu:~$ cd /app/cdev_demo/rtsp2display
@@ -306,9 +306,9 @@ import DocScope from '@site/src/components/DocScope';
   - `-t`: 传输类型，可选 `tcp` / `udp`
 
 - **预期效果：**
-  程序正确运行后，视频画面会通过开发板的`HDMI`接口输出，用户可以通过显示器预览视频画面。运行 log 如下：
+  程序正确运行后，视频画面会通过开发板的 `HDMI` 接口输出，用户可以通过显示器预览视频画面。运行 log 如下：
 
-  ```
+  ```bash
   sunrise@ubuntu:/app/cdev_demo/rtsp2display$ ./rtsp2display -i rtsp://127.0.0.1/assets/1080P_test.h264 -t tcp
   [UCP]: log level = 3
   [UCP]: UCP version = 3.7.3
@@ -339,7 +339,7 @@ import DocScope from '@site/src/components/DocScope';
 
 - **注意事项：**
   - 使用 UDP 协议传输码流时，可能出现因网络丢包导致的花屏现象，此时可切换成 TCP 协议传输解决；
-  - 若使用上述命令有 Connection refused 报错，则上述命令中`127.0.0.1`部分可能需要根据`live555MediaServer`执行时打印出来的服务器实际运行端口，添加端口信息，例如：
+  - 若使用上述命令有 Connection refused 报错，则上述命令中 `127.0.0.1` 部分可能需要根据 `live555MediaServer` 执行时打印出来的服务器实际运行端口，添加端口信息，例如：
     ```shell
     # final output of live555MediaServer
     ...
@@ -352,7 +352,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ## VPS 缩放示例
 
-本示例实现了基于视频处理模块`VPS`的视频缩放功能, 可截取视频文件其中一帧进行缩小处理，或缩小指定图片
+本示例实现了基于视频处理模块 `VPS` 的视频缩放功能, 可截取视频文件其中一帧进行缩小处理，或缩小指定图片
 
 - **环境准备：**
 
@@ -360,7 +360,7 @@ import DocScope from '@site/src/components/DocScope';
   - 准备图像(NV12)、视频文件(H264)作为输入
 
 - **运行方式：**
-  示例代码以源码形式提供，需要使用`make`命令进行编译后运行，步骤如下：
+  示例代码以源码形式提供，需要使用 `make` 命令进行编译后运行，步骤如下：
 
   ```bash
   sunrise@ubuntu:~$ cd /app/cdev_demo/vps
@@ -381,7 +381,7 @@ import DocScope from '@site/src/components/DocScope';
   - `--skip`:（可选）对于视频流输入，调过开头的帧数
 
 - **预期效果：**
-  程序正确运行后，当前目录会保存处理后的图像文件`outpu.yuv`。运行 log 如下：
+  程序正确运行后，当前目录会保存处理后的图像文件 `outpu.yuv`。运行 log 如下：
 
   ```shell
   sunrise@ubuntu:/app/cdev_demo/vps$ ./vps -m 1 -i input_1080p.h264 -o output1.yuv --iheight 1080 --iwidth 1920 --oheight 720 --owidth 1280

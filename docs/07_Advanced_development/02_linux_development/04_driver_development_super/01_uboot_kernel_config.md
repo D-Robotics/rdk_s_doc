@@ -18,7 +18,7 @@ import DocScope from '@site/src/components/DocScope';
 
 ​	以下说明以修改 U-Boot 的 defconfig 配置文件为例。
 
-​	U-Boot 具体使用的配置文件可以在`./xbuild.sh lunch`之后查看`bootloader/device/.board_config.mk`板级配置文件中 `HR_UBOOT_CONFIG_FILE`的变量值。
+​	U-Boot 具体使用的配置文件可以在 `./xbuild.sh lunch` 之后查看 `bootloader/device/.board_config.mk` 板级配置文件中 `HR_UBOOT_CONFIG_FILE` 的变量值。
 
 :::
 
@@ -37,9 +37,9 @@ import DocScope from '@site/src/components/DocScope';
 
 ### 通过 xbuild 命令配置
 
-首先进入`source/bootloader`目录,目录结构如下
+首先进入 `source/bootloader` 目录,目录结构如下
 
-```
+```text
 ├── build # 编译系统代码目录，提供编译各个功能模块的shell脚本，编译用到的tools
 ├── device # 板级配置目录，每种硬件对应一份配置文件，可以设置编译选项和分区表等
 ├── miniboot  # 生成包含gpt、mbr、bl2、ddr、bl3x 一体的最小启动固件
@@ -47,8 +47,8 @@ import DocScope from '@site/src/components/DocScope';
 └── uboot # U-Boot 源代码
 ```
 
-`build/xbuild.sh`为主编译脚本，提供了以下命令帮助用户进行 U-Boot 的选项配置，该命令会自动使用板级配置文件中设置的 U-Boot 配置文件，在配置完成后，自动完成 savedefconfig 和保存工作。
-```
+`build/xbuild.sh` 为主编译脚本，提供了以下命令帮助用户进行 U-Boot 的选项配置，该命令会自动使用板级配置文件中设置的 U-Boot 配置文件，在配置完成后，自动完成 savedefconfig 和保存工作。
+```bash
 ./xbuild.sh uboot menuconfig
 ```
 
@@ -56,13 +56,13 @@ import DocScope from '@site/src/components/DocScope';
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_x5/screenshot-20241120-201418.png" alt="menuconfig图形化配置界面" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-在 menuconfig 的配置界面上完成配置后，选择 `Exit`退出，根据提示选择 `Yes` 或者`No`保存修改到`.config`文件中。
+在 menuconfig 的配置界面上完成配置后，选择 `Exit` 退出，根据提示选择 `Yes` 或者 `No` 保存修改到 `.config` 文件中。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development/image-20220518111506018.png" alt="menuconfig退出时保存配置提示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 在配置退出后，会自动执行配置的文件的保存。自动完成的内容为：
 
-```
+```bash
 # 调用savedefconfig对配置文件进行清理，保留必须项，删除被依赖项，生成 defconfig 文件
 make savedefconfig
 # 使用 defconfig 文件覆盖板级配置文件中设置的 U-Boot 配置文件
@@ -73,12 +73,12 @@ cp -f defconfig <板级配置文件中设置的 U-Boot 配置文件>
 
 <DocScope products="RDK S100">
 
-首先进入`source/bootloader/uboot`目录，执行`make ARCH=arm64 hobot_s100_defconfig `。因为`make`命令将首先执行顶级目录下的 Makefile 文件。其中对于以 config 结尾的目标都有一个共同的入口：
+首先进入 `source/bootloader/uboot` 目录，执行 `make ARCH=arm64 hobot_s100_defconfig `。因为 `make` 命令将首先执行顶级目录下的 Makefile 文件。其中对于以 config 结尾的目标都有一个共同的入口：
 
 </DocScope>
 <DocScope products="RDK S600">
 
-首先进入`source/bootloader/uboot`目录，执行`make ARCH=arm64 hobot_s600_defconfig `。因为`make`命令将首先执行顶级目录下的 Makefile 文件。其中对于以 config 结尾的目标都有一个共同的入口：
+首先进入 `source/bootloader/uboot` 目录，执行 `make ARCH=arm64 hobot_s600_defconfig `。因为 `make` 命令将首先执行顶级目录下的 Makefile 文件。其中对于以 config 结尾的目标都有一个共同的入口：
 
 </DocScope>
 
@@ -92,14 +92,14 @@ cp -f defconfig <板级配置文件中设置的 U-Boot 配置文件>
 
 <DocScope products="RDK S100">
 
-```
+```bash
 make -f ./scripts/Makefile.build obj=scripts/kconfig hobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 make -f ./scripts/Makefile.build obj=scripts/kconfig hobot_s600_defconfig
 ```
 
@@ -142,22 +142,22 @@ make ARCH=arm64 hobot_s600_defconfig
 
 </DocScope>
 
-然后就可以执行`make ARCH=arm64 menuconfig`打开图形化的配置界面进行 U-Boot 的选项参数配置。
+然后就可以执行 `make ARCH=arm64 menuconfig` 打开图形化的配置界面进行 U-Boot 的选项参数配置。
 
-在 menuconfig 的配置界面上完成配置后，选择 `Exit`退出，根据提示选择 `Yes` 或者`No`保存修改到`.config`文件中。
+在 menuconfig 的配置界面上完成配置后，选择 `Exit` 退出，根据提示选择 `Yes` 或者 `No` 保存修改到 `.config` 文件中。
 
 <DocScope products="RDK S100">
 
 保存配置后，可以执行命令 `diff .config configs/hobot_s100_defconfig` 对比一下差异，再次确认一下修改是否符合预期。
 
-如果修改正确，请执行 `cp .config configs/hobot_s100_defconfig`替换默认的配置文件。
+如果修改正确，请执行 `cp .config configs/hobot_s100_defconfig` 替换默认的配置文件。
 
 </DocScope>
 <DocScope products="RDK S600">
 
 保存配置后，可以执行命令 `diff .config configs/hobot_s600_defconfig` 对比一下差异，再次确认一下修改是否符合预期。
 
-如果修改正确，请执行 `cp .config configs/hobot_s600_defconfig`替换默认的配置文件。
+如果修改正确，请执行 `cp .config configs/hobot_s600_defconfig` 替换默认的配置文件。
 
 </DocScope>
 
@@ -193,9 +193,9 @@ make mrproper
 
 ### 通过 mk_kernel 命令配置
 
-`mk_kernel.sh`提供了以下命令帮助用户进行 Kernel 的选项配置，该命令会自动使用板级配置文件中设置的 Kernel 配置文件，在配置完成后，自动完成 savedefconfig 和保存工作。
+`mk_kernel.sh` 提供了以下命令帮助用户进行 Kernel 的选项配置，该命令会自动使用板级配置文件中设置的 Kernel 配置文件，在配置完成后，自动完成 savedefconfig 和保存工作。
 
-```
+```bash
 ./mk_kernel.sh menuconfig
 ```
 
@@ -203,13 +203,13 @@ make mrproper
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/image-s100-kernel.png" alt="menuconfig图形化配置界面" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-在 menuconfig 的配置界面上完成配置后，选择 `Exit`退出，根据提示选择 `Yes` 或者`No`保存修改到`.config`文件中。
+在 menuconfig 的配置界面上完成配置后，选择 `Exit` 退出，根据提示选择 `Yes` 或者 `No` 保存修改到 `.config` 文件中。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development/image-20220518111506018.png" alt="menuconfig退出时保存配置提示" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 在配置退出后，会自动执行配置的文件的保存。自动完成的内容为：
 
-```
+```bash
 # 调用savedefconfig对配置文件进行清理，保留必须项，删除被依赖项，生成 defconfig 文件
 make savedefconfig
 # 使用 defconfig 文件覆盖板级配置文件中设置的Kernel配置文件
@@ -220,20 +220,20 @@ cp defconfig <板级配置文件中设置的Kernel配置文件>
 
 通过 `menuconfig` 方式配置 kernel 与配置 U-Boot 的过程是一样的。命令执行过程如下：
 
-首先进入`source/kernel`目录，然后按照以下步骤配置 kernel 选项。
+首先进入 `source/kernel` 目录，然后按照以下步骤配置 kernel 选项。
 
-- 使用当前平台对应的 Kernel defconfig 来配置生成`.config`，如果源码做过全量编译，则`.config`文件会配置好
+- 使用当前平台对应的 Kernel defconfig 来配置生成 `.config`，如果源码做过全量编译，则 `.config` 文件会配置好
 
 <DocScope products="RDK S100">
 
-```
+```bash
 make ARCH=arm64 drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 make ARCH=arm64 drobot_s600_defconfig
 ```
 
@@ -241,7 +241,7 @@ make ARCH=arm64 drobot_s600_defconfig
 
 - 执行以下命令来修改配置
 
-```
+```bash
 make ARCH=arm64 menuconfig
 ```
 
@@ -249,14 +249,14 @@ make ARCH=arm64 menuconfig
 
 <DocScope products="RDK S100">
 
-```
+```text
 diff .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```text
 diff .config hobot-drivers/configs/drobot_s600_defconfig
 ```
 
@@ -266,14 +266,14 @@ diff .config hobot-drivers/configs/drobot_s600_defconfig
 
 <DocScope products="RDK S100">
 
-```
+```bash
 cp .config hobot-drivers/configs/drobot_s100_defconfig
 ```
 
 </DocScope>
 <DocScope products="RDK S600">
 
-```
+```bash
 cp .config hobot-drivers/configs/drobot_s600_defconfig
 ```
 
@@ -281,7 +281,7 @@ cp .config hobot-drivers/configs/drobot_s600_defconfig
 
 - 清理源码目录下的 `.config` 等文件，否则在重新编译系统时会提示需要 xxx is not clean, please run 'make mrproper'
 
-```
+```bash
 make distclean
 # 或者
 make mrproper

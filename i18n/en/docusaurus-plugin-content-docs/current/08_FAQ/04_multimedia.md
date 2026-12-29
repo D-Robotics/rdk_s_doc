@@ -20,7 +20,7 @@ This section answers common questions about video encoding/decoding, audio proce
     * **Solution:**
         * If you use `ffmpeg` to stream from a video file (such as `.mp4` or `.avi`), it is recommended to add the `-bsf:v h264_mp4toannexb` (H.264 Bitstream Filter: MP4 to Annex B) option to the command (note: in newer versions of ffmpeg, `-vbsf` has been replaced by `-bsf:v`). This filter automatically adds `PPS` and `SPS` information to the stream.
             **`ffmpeg` streaming command example:**
-            ```
+            ```text
             ffmpeg -re -stream_loop -1 -i xxx.mp4 -c:v copy -bsf:v h264_mp4toannexb -f rtsp rtsp://192.168.1.195:8554/h264_stream
             ```
             (Replace `xxx.mp4` with your video file name, and replace the RTSP server address `rtsp://192.168.1.195:8554/h264_stream` with the actual address.)
@@ -35,7 +35,7 @@ The root cause lies in the ffmpeg source implementation: when copying input data
 
 For cases where the input file does not meet the hardware IP byte-alignment requirement, ffmpeg provides a video filter option that supports per-frame processing of video frames before encoding, such as scaling, cropping, and alignment. Therefore, you can use the following command to encode and ensure the result matches expectations.
 
-```
+```text
 ffmpeg -f rawvideo -pix_fmt yuv420p -s:v 1920x1080 -r 30 -i input.yuv -vf "pad=1920:1088:0:0" -codec:v h264_v4l2m2m -b:v 5M -f h264 output.h264
 ```
 
@@ -153,7 +153,7 @@ Using the methods above, you can accurately identify and control different audio
 
     The current board configuration is as follows: `/etc/pulse/default.pa`
 
-    ```
+    ```text
         .ifexists module-udev-detect.so
         load-module module-alsa-sink device=hw:0,1 format=s16le rate=48000 channels=2 channel_map=front-left,front-right mmap=false tsched=0 fragments=2 fragment_size=1920
         load-module module-alsa-source device=hw:0,0 format=s16le rate=48000 channels=2 channel_map=front-left,front-right mmap=false tsched=0 fragments=2 fragment_size=1920
@@ -187,7 +187,7 @@ Using the methods above, you can accurately identify and control different audio
 
     The current board configuration is as follows: `/etc/pipewire/pipewire-pulse.conf.d/99-s600-audio.conf `
 
-    ```
+    ```text
     pulse.cmd = [
         {
             cmd = "load-module"
@@ -208,7 +208,7 @@ Using the methods above, you can accurately identify and control different audio
 
     Note: If the playback and recording device numbers are the same, for example `/dev/snd/pcmC0D1p` and `/dev/snd/pcmC0D1c`, you need to specify `sink_name=XXX` and `source_name=XXX` in the `args` respectively to clearly distinguish the input and output devices.
 
-    ```
+    ```text
     pulse.cmd = [
         {
             ...

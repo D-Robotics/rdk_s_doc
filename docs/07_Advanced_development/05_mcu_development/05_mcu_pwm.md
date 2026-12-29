@@ -27,18 +27,18 @@ import DocScope from '@site/src/components/DocScope';
     - 周期配置粒度为 clk_PWM，即 PWM 外设时钟，最大时钟计数值为：4294967295。
 
 <DocScope products="RDK S100">
-S100的 IP 配置如下：
+S100 的 IP 配置如下：
 
 | 平台 | PWM IP 数量 | 每个 IP 的通道数 | 总通道数 |
 |------|------------|----------------|----------|
-| S100 | 1个        | 12个 Channel    | 12个 Channel |
+| S100 | 1 个        | 12 个 Channel    | 12 个 Channel |
 </DocScope>
 <DocScope products="RDK S600">
-S600的 IP 配置如下：
+S600 的 IP 配置如下：
 
 | 平台 | PWM IP 数量 | 每个 IP 的通道数 | 总通道数 |
 |------|------------|----------------|----------|
-| S600 | 3个        | 12个 Channel    | 36个 Channel |
+| S600 | 3 个        | 12 个 Channel    | 36 个 Channel |
 </DocScope>
 
 ## 软件驱动
@@ -52,7 +52,7 @@ S600的 IP 配置如下：
 
 ## 代码路径
 
-# PWM 模块相关文件说明
+### PWM 模块相关文件说明
 
 - `Config/McalCdd/gen_xxx/Pwm/src/Pwm_PBCfg.c`：正常模式下 PWM 的预编译配置源文件，包含通道和实例的具体配置参数（如周期、占空比、极性等）。
 - `Config/McalCdd/gen_xxx/Pwm/inc`：预编译配置头文件，定义宏开关。
@@ -61,12 +61,12 @@ S600的 IP 配置如下：
 - `McalCdd/Pwm/inc/Pwm_Lld.h`：底层驱动头文件，声明底层函数原型、结构体和枚举类型。
 - `McalCdd/Pwm/inc/Pwm_Types.h`：定义通用数据类型、结构体和回调函数指针类型，供上下层共享使用。
 - `McalCdd/Pwm/inc/Pwm.h`：主头文件，声明高层 API 和核心结构体。
-- `samples/Pwm/inc/Pwm_PBCfg.h`：Pwm 测试 sample 头文件
-- `samples/Pwm/src/Pwm_test.c`：Pwm 测试 sample 源文件。
+- `samples/Pwm/inc/Pwm_PBCfg.h`：PWM 测试 sample 头文件
+- `samples/Pwm/src/Pwm_test.c`：PWM 测试 sample 源文件。
 
 ## 重要配置说明
 
-PWM 驱动中的配置源文件是`Pwm_PBCfg.c`，支持对每个 channel 单独配置，S600和 S100的驱动和配置兼容，以下以 S600为例。
+PWM 驱动中的配置源文件是 `Pwm_PBCfg.c`，支持对每个 channel 单独配置，S600 和 S100 的驱动和配置兼容，以下以 S600 为例。
 
 1. `Pwm_HwChannelConfig_PB` 包含 PWM 的具体硬件配置，部分配置在 pwm 初始化时就会立即生效
 ```c
@@ -107,7 +107,7 @@ static Pwm_Lld_ChannelConfigType Pwm_HwChannelConfig_PB[PWM_HW_CONF_MODS_PB][12]
         .......
 ```
 
-2. `Pwm_Channels_PB` 结构体数组定义了逻辑 PWM 通道与底层硬件通道之间的映射关系; `Pwm_HwChannelConfig_PB`结构体数组定义了每个 PWM 通道的默认硬件参数，如周期、占空比、极性、中断使能等。
+2. `Pwm_Channels_PB` 结构体数组定义了逻辑 PWM 通道与底层硬件通道之间的映射关系; `Pwm_HwChannelConfig_PB` 结构体数组定义了每个 PWM 通道的默认硬件参数，如周期、占空比、极性、中断使能等。
 ```c
 #define PWM_CONF_CHANNELS_PB 2
 
@@ -155,7 +155,7 @@ const Pwm_ConfigType Pwm_Config = {
 ### 使用示例
 S100 开发板将 PWM 引出供用户开发学习使用，已引出 PWM Channel 的 PIN 脚位置以及状态如下：
 
-| PWM 通道 | 所属板子                  | 引脚状态/复用              |
+| PWM 通道 | 所属开发板                  | 引脚状态/复用              |
 |--------|---------------------------|---------------------------|
 | pwm0   | MCU 扩展板                 |  与 I2C9 SCL 复用            |
 | pwm1   | MCU 扩展板                 |  NONE                     |
@@ -165,7 +165,7 @@ S100 开发板将 PWM 引出供用户开发学习使用，已引出 PWM Channel 
 | pwm11  | MCU 扩展板                 | 与 I2C8 SDA 复用            |
 
 
-`pwmtest`命令用于配置和控制 PWM（脉冲宽度调制）通道。下面是`pwmtest`命令的使用说明和示例。
+`pwmtest` 命令用于配置和控制 PWM（脉冲宽度调制）通道。下面是 `pwmtest` 命令的使用说明和示例。
 
 - 使用方法
 
@@ -179,8 +179,8 @@ pwmtest <pwm_id> <pwm通道> <周期> <占空比>
 pwmtest stop <pwm_id> <pwm通道>
 ```
 
-例如设置 PWM 通道0的周期为1000us，占空比为50%：
-```
+例如设置 PWM 通道 0 的周期为 1000us，占空比为 50%：
+```text
 pwmtest 0 0 0x30d40 0x4000
 ```
 
@@ -197,7 +197,7 @@ pwmtest 0 0 0x30d40 0x4000
 
 PWM 周期=时钟源频率/周期寄存器值​
 
-例：输出周期为1000us 的波，pwm 时钟源默认为200Mhz，则需要在寄存器中写入 200000000/1000=200000(0x30d40)。
+例：输出周期为 1000us 的波，pwm 时钟源默认为 200Mhz，则需要在寄存器中写入 200000000/1000=200000(0x30d40)。
 
 
 ### Debug Sample
@@ -208,7 +208,7 @@ PWM 周期=时钟源频率/周期寄存器值​
 pwmdumpregs <pwm_id> <pwm通道>
 ```
 
-例如 dump pwm channel0的寄存器
+例如 dump pwm channel0 的寄存器
 ```bash
 D-Robotics:/$ pwmdumpregs 0 0
 [06915.231597 0]INFO: Pwm_RegDump pwm channel:0
@@ -254,11 +254,11 @@ pwm                         CFG_LOCK_MODE 2237031c 0
 
 </DocScope>
 <DocScope products="RDK S600">
-S600 开发板将 PWM0 channel4和 PWM0 channel5引出供用户开发学习使用，接口位于 MCU 子板。
+S600 开发板将 PWM0 channel4 和 PWM0 channel5 引出供用户开发学习使用，接口位于 MCU 子板。
 
 ### 使用示例
 
-`pwmtest`命令用于配置和控制 PWM（脉冲宽度调制）通道。下面是`pwmtest`命令的使用说明和示例。
+`pwmtest` 命令用于配置和控制 PWM（脉冲宽度调制）通道。下面是 `pwmtest` 命令的使用说明和示例。
 
 - 使用方法
 
@@ -273,19 +273,19 @@ pwmtest stop <pwm_hwipid> <pwm_hwchid>
 ```
 
 **参数说明**
-**pwm_hwipid:** PWM硬件IP实例ID，硬件范围 0-2（S600 共 3 个 PWM IP）
-**pwm_hwchid:** PWM硬件通道ID，硬件范围 0-11（每个 IP 12 个通道）
-**period:** PWM信号周期值，32位数值
-**duty_cycle:** PWM信号占空比，必须在0x0000（0%）到0x8000（100%）范围内
+**pwm_hwipid:** PWM 硬件 IP 实例 ID，硬件范围 0-2（S600 共 3 个 PWM IP）
+**pwm_hwchid:** PWM 硬件通道 ID，硬件范围 0-11（每个 IP 12 个通道）
+**period:** PWM 信号周期值，32 位数值
+**duty_cycle:** PWM 信号占空比，必须在 0x0000（0%）到 0x8000（100%）范围内
 
 
-例如设置 PWM0通道4，周期为0x600000，占空比为0x4000(50%)：
+例如设置 PWM0 通道 4，周期为 0x600000，占空比为 0x4000(50%)：
 ```shell
 D-Robotics:/$ pwmtest 0x0 0x4 0x600000 0x4000
 PWM0-CH4 pwm_period = 0x00600000 pwm_dutycycle = 0x4000
 Set PWM pin function to PWM0-CH4
 ```
-停止 PWM0通道4的输出
+停止 PWM0 通道 4 的输出
 ```shell
 D-Robotics:/$ pwmtest stop 0x0 0x4
 INFO: Stopping PWM0-Ch0004
@@ -300,7 +300,7 @@ INFO: Stopping PWM0-Ch0004
 pwmdumpregs <pwm_hwipid> <pwm_hwchid>
 ```
 
-查看 PWM0通道4的寄存器配置
+查看 PWM0 通道 4 的寄存器配置
 ```shell
 D-Robotics:/$ pwmdumpregs 0 4
 [064961.196947 0]INFO: #####Get Version for Pwm

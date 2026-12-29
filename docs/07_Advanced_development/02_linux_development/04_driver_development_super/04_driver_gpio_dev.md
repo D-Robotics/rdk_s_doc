@@ -9,7 +9,7 @@ import DocScope from '@site/src/components/DocScope';
 ```
 
 <DocScope products="RDK S100">
-S100 Acore 芯片内中共有3个 sys 有 gpio 设备，分别是 peri, cam 和 video，每个设备最多有32个 gpio 引脚，并且每个 gpio 引脚都支持中断。
+S100 Acore 芯片内中共有 3 个 sys 有 gpio 设备，分别是 peri, cam 和 video，每个设备最多有 32 个 gpio 引脚，并且每个 gpio 引脚都支持中断。
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/gpio_devs.png" alt="S100 GPIO 设备概览" style={{ width: '80%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -18,7 +18,7 @@ S100 Acore 芯片内中共有3个 sys 有 gpio 设备，分别是 peri, cam 和 
 <DocScope products="RDK S600">
 ## S600 GPIO 概述
 
-S600芯片内中共有3个 sys 有 gpio 设备，分别是 hsi, cam 和 peri，总共110个 gpio 引脚，并且每个 gpio 引脚都支持中断。
+S600 芯片内中共有 3 个 sys 有 gpio 设备，分别是 hsi, cam 和 peri，总共 110 个 gpio 引脚，并且每个 gpio 引脚都支持中断。
 
 | GPIO 控制器 | 引脚数量 | 基地址 | 设备节点 |
 |-----------|---------|--------|----------|
@@ -70,11 +70,11 @@ drobot-s600-pinctrl.dtsi 中的节点主要声明 SoC 共有特性，和具体�
 
 <DocScope products="RDK S100">
 
-s100所有引脚的 GPIO 配置位于 SDK 包的 kernel 文件夹下路径为`arch/arm64/boot/dts/hobot/drobot-s100-soc.dtsi`的文件内。
+s100 所有引脚的 GPIO 配置位于 SDK 包的 kernel 文件夹下路径为 `arch/arm64/boot/dts/hobot/drobot-s100-soc.dtsi` 的文件内。
 
 用户需要配置特定引脚为 GPIO 功能时，可以直接引用预定义 GPIO 配置：
 
-GPIO 设备树节点的属性命名方式一般为`<names>-gpios`或`<names>-gpio`，举例如下：
+GPIO 设备树节点的属性命名方式一般为 `<names>-gpios` 或 `<names>-gpio`，举例如下：
 
 ```c
 /**
@@ -97,11 +97,11 @@ gpio-test {
 </DocScope>
 <DocScope products="RDK S600">
 
-S600所有引脚的 GPIO 配置位于 SDK 包的 hobot-drivers/kernel-dts 文件夹下路径为`drobot-s600-pinctrl.dtsi`的文件内。
+S600 所有引脚的 GPIO 配置位于 SDK 包的 hobot-drivers/kernel-dts 文件夹下路径为 `drobot-s600-pinctrl.dtsi` 的文件内。
 
 用户需要配置特定引脚为 GPIO 功能时，可以直接引用预定义 GPIO 配置：
 
-GPIO 设备树节点的属性命名方式一般为`<names>-gpios`或`<names>-gpio`，举例如下：
+GPIO 设备树节点的属性命名方式一般为 `<names>-gpios` 或 `<names>-gpio`，举例如下：
 
 ```c
 /**
@@ -182,15 +182,15 @@ cat /sys/kernel/debug/pinctrl/<pinctrl_dev>/gpio-ranges
 
 /sys/class/gpio/export 和/sys/class/gpio/unexport，这两个节点只能写不能读。
 
-用户程序通过写入 gpio 的编号来向内核申请将某个 gpio 的控制权导出到用户空间，前提是没有内核代码申请这个 gpio 端口，如用户申请编号为480的 GPIO 的命令：
+用户程序通过写入 gpio 的编号来向内核申请将某个 gpio 的控制权导出到用户空间，前提是没有内核代码申请这个 gpio 端口，如用户申请编号为 480 的 GPIO 的命令：
 
 ``` {.shell}
 echo 480 > export
 ```
 
-上述操作会为480号 gpio 创建一个节点 gpio480，此时/sys/class/gpio 目录下边生成一个 gpio480的目录。
+上述操作会为 480 号 gpio 创建一个节点 gpio480，此时/sys/class/gpio 目录下边生成一个 gpio480 的目录。
 
-/sys/class/gpio/unexport 和导出的效果相反，比如移除 gpio480这个节点操作命令：
+/sys/class/gpio/unexport 和导出的效果相反，比如移除 gpio480 这个节点操作命令：
 
 ``` {.shell}
 echo 480 > unexport #该操作将会移除gpio480这个节点，释放序号为480的gpio。
@@ -260,14 +260,14 @@ kernel_index = base + offset，base 通过 "/sys/class/gpio"
 drobot-s100-pinctrl.dtsi，可以知道 sensor8_err 对应的 gpio chip 是
 video_port0: gpio\@360b0000，对应的 offset 是 13。
 查看/sys/kernel/debug/gpio，可知"video_port0:
-gpio\@360b0000"对应的 base 是439 则 sensor8_err 对应的 gpio kernel
+gpio\@360b0000"对应的 base 是 439 则 sensor8_err 对应的 gpio kernel
 index 是：439+13 = 452
 
 ### 查看 drobot-s100-pinctrl.dtsi，获取 offset 和 base
 
 下面设备树可知 sensor8_err 对应 video_sensor8_err，对应的 gpio
 chip 是"video_port0: gpio\@360b0000"。
-video_gnss_int 的 offset 为0，递增计数，则 video_sensor8_err 的 offset 为13。
+video_gnss_int 的 offset 为 0，递增计数，则 video_sensor8_err 的 offset 为 13。
 
 ``` {.shell}
 pinctrl_video: pinctrl@36090000 {
@@ -303,7 +303,7 @@ pinctrl_video: pinctrl@36090000 {
 ```
 
 如这行：gpiochip3: GPIOs 439-455, parent: platform/360b0000.gpio,
-360b0000.gpio: "GPIOs 439-455"代表 base 是439
+360b0000.gpio: "GPIOs 439-455"代表 base 是 439
 
 ``` {.shell}
 cat /sys/kernel/debug/gpio
@@ -346,16 +346,16 @@ gpio-503 (                    |io-ext-reset        ) out lo
 
 以 pin cam_sensor0_err 为例：通过查看
 drobot-s600-pinctrl.dtsi，可以知道 cam_sensor0_err 对应的 gpio chip 是
-cam_port0: gpio\@37130000，对应的 offset 是 8（cam_lpwm2_dout0在 cam_gpio 列表中的位置）。
+cam_port0: gpio\@37130000，对应的 offset 是 8（cam_lpwm2_dout0 在 cam_gpio 列表中的位置）。
 查看/sys/kernel/debug/gpio，可知"cam_gpio0:
 gpio\@37130000"对应的 base，则 cam_sensor0_err 对应的 gpio kernel
 index 是：base + 8
 
 ### 查看 drobot-s600-pinctrl.dtsi，获取 offset 和 base
 
-下面设备树可知 cam_sensor0_err 使用 cam_lpwm2_dout0引脚，对应的 gpio
+下面设备树可知 cam_sensor0_err 使用 cam_lpwm2_dout0 引脚，对应的 gpio
 chip 是"cam_port0: gpio\@37130000"。
-cam_gpio 列表中 cam_lpwm2_dout0的位置是第9个（从0开始计数为8）。
+cam_gpio 列表中 cam_lpwm2_dout0 的位置是第 9 个（从 0 开始计数为 8）。
 
 ``` {.shell}
 pinctrl_cam: pinctrl@37121000 {

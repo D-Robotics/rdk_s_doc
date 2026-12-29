@@ -57,15 +57,15 @@ MIPI、CIM）、ISP、PYM、GDC、YNR、STITCH 模块。
 <DocScope products="RDK-S100">
 
 MIPI（Mobile Industry Processor Interface）移动行业处理器接口，是 MIPI 联盟发起的为移动应用处理器制定的开放标准。
-- MIPI CSI RX 支持 C/DPHY，DPHY 速率4.5Gbps x 4lane = 18Gbps，CPHY 速率3.5Gsps x 3trios =24Gbps；
-- S100上有3个 MIPI RX，分别为 RX0，RX1，RX4；
+- MIPI CSI RX 支持 C/DPHY，DPHY 速率 4.5Gbps x 4lane = 18Gbps，CPHY 速率 3.5Gsps x 3trios =24Gbps；
+- S100 上有 3 个 MIPI RX，分别为 RX0，RX1，RX4；
 
 </DocScope>
 <DocScope products="RDK-S600">
 
 MIPI（Mobile Industry Processor Interface）移动行业处理器接口，是 MIPI 联盟发起的为移动应用处理器制定的开放标准。
-- MIPI CSI RX 支持 C/DPHY，DPHY 速率4.5Gbps x 4lane = 18Gbps，CPHY 速率3.5Gsps x 3trios =24Gbps；
-- S600上有6个 MIPI RX，分别为 RX0~RX5；
+- MIPI CSI RX 支持 C/DPHY，DPHY 速率 4.5Gbps x 4lane = 18Gbps，CPHY 速率 3.5Gsps x 3trios =24Gbps；
+- S600 上有 6 个 MIPI RX，分别为 RX0~RX5；
 
 </DocScope>
 
@@ -75,18 +75,18 @@ CIM（Camera Interface Manager）是一种专门用来接收 MIPI-RX IPI 图像�
 
 <DocScope products="RDK-S100">
 
-- S100上共有3个 CIM 模块，分别为 CIM0 CIM1 CIM4；
-- 单个 CIM 最大支持接入4V * 8M * 30fps，支持接入 RAW8、RAW10、RAW12、RAW14、RAW16、RAW20、YUV422~8Bit 图像；
+- S100 上共有 3 个 CIM 模块，分别为 CIM0 CIM1 CIM4；
+- 单个 CIM 最大支持接入 4V * 8M * 30 fps，支持接入 RAW8、RAW10、RAW12、RAW14、RAW16、RAW20、YUV422~8Bit 图像；
 - S100 CIM 可 online 输出到 ISP0/ISP1(RAW)与 PYM0/PYM1(YUV)，也可 offline 下 DDR。
-- S100 CIM0的 IPI0最大接入宽为5696，CIM0其他的 IPI 和其他 CIM 中的 IPI 最大接入宽为4096；
+- S100 CIM0 的 IPI0 最大接入宽为 5696，CIM0 其他的 IPI 和其他 CIM 中的 IPI 最大接入宽为 4096；
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-- S600上共有6个 CIM 模块，分别为 CIM0~CIM5；
-- 单个 CIM 最大支持接入4V * 8M * 30fps，支持接入 RAW8、RAW10、RAW12、RAW14、RAW16、RAW20、YUV422~8Bit 图像；
+- S600 上共有 6 个 CIM 模块，分别为 CIM0~CIM5；
+- 单个 CIM 最大支持接入 4V * 8M * 30 fps，支持接入 RAW8、RAW10、RAW12、RAW14、RAW16、RAW20、YUV422~8Bit 图像；
 - S600 CIM 可 online 输出到 ISP0/ISP1/ISP2/ISP3(RAW)与 PYM0/PYM1/PYM2/PYM3(YUV)，也可 offline 下 DDR。
-- S600 CIM0~2最大接入宽为5696，其他 CIM 接入最大宽为4096
+- S600 CIM0~2 最大接入宽为 5696，其他 CIM 接入最大宽为 4096
 
 </DocScope>
 
@@ -95,15 +95,15 @@ CIM（Camera Interface Manager）是一种专门用来接收 MIPI-RX IPI 图像�
 ISP (Image Signal Processor)图像信号处理器，是一种专门用于图像信号处理的引擎。 ISP 的功能包括对原始图像进行各类算法处理、图像特性统计、色彩空间转换、多路通道分时复用控制等，最终输出更清晰、更准确、高质量的图像。
 
 <DocScope products="RDK-S100">
-- 每个 ISP 硬件模块 IP 最大支持12路 sensor 的接入能力；
-- S100上共有2个 ISP 模块，分别为 ISP0 ISP1；
-- S100 ISP 处理最大分辨率为4096 * 2160;
+- 每个 ISP 硬件模块 IP 最大支持 12 路 sensor 的接入能力；
+- S100 上共有 2 个 ISP 模块，分别为 ISP0 ISP1；
+- S100 ISP 处理最大分辨率为 4096 * 2160;
 
 </DocScope>
 <DocScope products="RDK-S600">
-- 每个 ISP 硬件模块 IP 最大支持12路 sensor 的接入能力；
-- S600上共有4个 ISP 模块，分别为 ISP0~ISP3；
-- S600 ISP 处理最大分辨率为5696 * 3328。
+- 每个 ISP 硬件模块 IP 最大支持 12 路 sensor 的接入能力；
+- S600 上共有 4 个 ISP 模块，分别为 ISP0~ISP3；
+- S600 ISP 处理最大分辨率为 5696 * 3328。
 
 </DocScope>
 ISP 处理 pipeline 如下图：
@@ -127,18 +127,18 @@ control 进行输出控制。
 
 #### YNR
 
-YNR 为 yuv 域的降噪模块 Digital Noise Reduction，YNR 支持2DNR 与3DNR 模式
+YNR 为 yuv 域的降噪模块 Digital Noise Reduction，YNR 支持 2DNR 与 3DNR 模式
 
 <DocScope products="RDK-S100">
 
-- S100上共有一个 YNR 模块，YNR1，只支持 ISP1-online-YNR1-online-PYM1场景；
-- S100在2DNR 或3DNR 模式下，处理的最大宽高为2048*2048；
+- S100 上共有一个 YNR 模块，YNR1，只支持 ISP1-online-YNR1-online-PYM1 场景；
+- S100 在 2DNR 或 3DNR 模式下，处理的最大宽高为 2048*2048；
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-- S600上共用四个 YNR 模块，YNR0-3，只支持 isp-online-ynr-online-pym 场景，其中 YNR0-2只支持2DNR，YNR3支持2DNR&3DNR；
-- S600 YNR0-2支持处理最大宽高为5696，YNR3处理最大宽高为4096；
+- S600 上共用四个 YNR 模块，YNR0-3，只支持 isp-online-ynr-online-pym 场景，其中 YNR0-2 只支持 2DNR，YNR3 支持 2DNR&3DNR；
+- S600 YNR0-2 支持处理最大宽高为 5696，YNR3 处理最大宽高为 4096；
 
 </DocScope>
 
@@ -150,27 +150,27 @@ PYM（Pyramid）作为一个硬件加速模块，对输入的图像按照金字�
 
 <DocScope products="RDK-S100">
 
-- S100上共有3个 PYM 模块，分别为 PYM0 PYM1 PYM4；
+- S100 上共有 3 个 PYM 模块，分别为 PYM0 PYM1 PYM4；
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-- S600上共有5个 PYM 模块，分别为 PYM0~4；
+- S600 上共有 5 个 PYM 模块，分别为 PYM0~4；
 
 </DocScope>
 - SRC 层：代表源图像层；
-- BL 层：代表双线性下采样层，BL Base 0~4依次是源图层的1/2，1/4，1/8，1/16，1/32；
-- DS 层：输出层，每层能够任意选择输入图层（SRC 或0~4BL），并进行下采样和 ROI 处理后输出到 DDR；
+- BL 层：代表双线性下采样层，BL Base 0~4 依次是源图层的 1/2，1/4，1/8，1/16，1/32；
+- DS 层：输出层，每层能够任意选择输入图层（SRC 或 0~4BL），并进行下采样和 ROI 处理后输出到 DDR；
 - 缩小 ratio(1/2，1]，不支持放大；
 <DocScope products="RDK-S100">
 
-- S100每个最大输入宽度输入高度均为4096，最小输入宽度及高度为32；
+- S100 每个最大输入宽度输入高度均为 4096，最小输入宽度及高度为 32；
 - S100 PYM0/1：4K@120fps，PYM4：4K@90fps；
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-- S600每个最大输入宽高均为5696，最小输入宽度及高度为32；
+- S600 每个最大输入宽高均为 5696，最小输入宽度及高度为 32；
 - S600 PYM0~4：4K@120fps，其中 PYM4 不支持 online 输入。
 
 </DocScope>
@@ -179,7 +179,7 @@ PYM（Pyramid）作为一个硬件加速模块，对输入的图像按照金字�
 
 GDC 作为一个硬件模块，可将输入的图像进行视角变换、畸变校正和指定角度（0,90,180,270）旋转。
 
-模式支持的输入图像典型尺寸为3840x2160，2688x1944，1920x1080，1280x720，640x480，480x320。
+模式支持的输入图像典型尺寸为 3840x2160，2688x1944，1920x1080，1280x720，640x480，480x320。
 
 硬件特性如下：
 
@@ -187,22 +187,22 @@ GDC 作为一个硬件模块，可将输入的图像进行视角变换、畸变�
 
 - 最大分辨率：3840x2160
 - 最小分辨率：96x96（奇数行或者列不支持）
-- 性能：3840x2160，60fps
+- 性能：3840x2160，60 fps
 - 工作模式：ddr-gdc-ddr
 - 输入格式：YUV420 semi-planar
 - 输出格式：YUV420 semi-planar
-- S100上有1个 GDC 模块。
+- S100 上有 1 个 GDC 模块。
 
 </DocScope>
 <DocScope products="RDK-S600">
 
 - 最大分辨率：3840x2160
 - 最小分辨率：96x96（奇数行或者列不支持）
-- 性能：3840x2160，60fps
+- 性能：3840x2160，60 fps
 - 工作模式：ddr-gdc-ddr
 - 输入格式：YUV420 semi-planar
 - 输出格式：YUV420 semi-planar
-- S600上有2个 GDC 模块。
+- S600 上有 2 个 GDC 模块。
 
 </DocScope>
 
@@ -216,7 +216,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
     安装执行依赖：在 win 命令行，进入 GDC 发布的工具文件（如 gdc-tool-gui-xxxx-windows）目录下，执行 npm install express
 
-    启动应用：在 win 命令行进入文件目录（如 gdc-tool-gui-xxxx-windows），执行 node.exe app.js，Chrome 浏览器登陆 http://localhost:3000/
+    启动应用：在 win 命令行进入文件目录（如 gdc-tool-gui-xxxx-windows），执行 node.exe app.js，Chrome 浏览器登录 http://localhost:3000/
 
 2. unix 环境启动
 
@@ -224,7 +224,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
     安装执行依赖：文件目录下执行 npm install --production
 
-    启动应用：执行 node app.js，登陆 http://localhost:3000/
+    启动应用：执行 node app.js，登录 http://localhost:3000/
 
 ###### GDC Tool 中的变换模式
 变换模式有 Affine，Equisolid，Equisolid(cylinder)，Equidistant， Custom， Keystone+dewarping 六种变换供选择，这些模式与软件中的变换模式对应关系见 GDC Bin API 文档中的 transformation_t 描述，下表是各个变换的用途
@@ -235,9 +235,9 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 | Equisolid(cylinder)      | 圆柱形变换                                   |
 | Equidistant              | 等距变换，变换后的距离等距。                  |
 | Custom                   | 用户定制变换                                 |
-| Keystone+dewarping       | 相对于 Equidistant，dewarp_keystone 多了两个参数 trapezoid_left_angle 和 trapezoid_right_angle。默认情况下这两个参数90度，效果和 Equidistant 一样。                                 |
+| Keystone+dewarping       | 相对于 Equidistant，dewarp_keystone 多了两个参数 trapezoid_left_angle 和 trapezoid_right_angle。默认情况下这两个参数 90 度，效果和 Equidistant 一样。                                 |
 
-所有转换类型都有以下三个常用参数 Pan、Tile、Zoom（举例：等距变换，输入/输出分辨率1280x720）： 以下输出图像中的蓝色矩形表示仅将特殊参数设置为该值， 并且一个转换中的其他参数保持默认值。
+所有转换类型都有以下三个常用参数 Pan、Tile、Zoom（举例：等距变换，输入/输出分辨率 1280x720）： 以下输出图像中的蓝色矩形表示仅将特殊参数设置为该值， 并且一个转换中的其他参数保持默认值。
 
 * Pan
 
@@ -267,14 +267,14 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
         | ---------------------- | -------------------------------------------------------------- |
         | int32_t pan            | default 0, 不修改                                              |
         | int32_t tilt           | default 0, 不修改                                              |
-        | zoom                   | 按提供的因子缩放转换输出, 当旋转角度为180或270时，该值需>=1.03 |
+        | zoom                   | 按提供的因子缩放转换输出, 当旋转角度为 180 或 270 时，该值需>=1.03 |
         | double angle(rotation) | 图像旋转的角度 0/90/180/270                                    |
 
         :::info 注意！
 
-        输入输出尺寸的宽应保持16字节对齐。
+        输入输出尺寸的宽应保持 16 字节对齐。
 
-        zoom 参数在旋转角度为180或270时，需>=1.03
+        zoom 参数在旋转角度为 180 或 270 时，需>=1.03
         :::
 
 2. Equisolid
@@ -305,7 +305,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
         :::info 注意！
 
-        输入输出尺寸的宽应保持16字节对齐。
+        输入输出尺寸的宽应保持 16 字节对齐。
 
         :::
 
@@ -336,7 +336,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
         :::info 注意！
 
-        输入输出尺寸的宽应保持16字节对齐。
+        输入输出尺寸的宽应保持 16 字节对齐。
 
         :::
 
@@ -354,13 +354,13 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
        | int32_t tilt                | default 0, 不修改 |
        | zoom                        | 按提供的因子缩放转换输出 |
        | double angle(rotation)      | 图像旋转的角度 0/90/180/270 |
-       | double elevation         | 定义了投影轴的仰角，范围0到90  |
-       | double azimuth         | 定义了投影轴的方位角度。如果仰角参数 elevation 为0，则方位角将没有可见效果  |
+       | double elevation         | 定义了投影轴的仰角，范围 0 到 90  |
+       | double azimuth         | 定义了投影轴的方位角度。如果仰角参数 elevation 为 0，则方位角将没有可见效果  |
        | int32_t keep_ratio         | 转当“保持比率”参数打开时，FOV 高度参数将被忽略，其值将自动计算，以在水平和垂直方向上保持相同的拉伸强度  |
-       | double FOV_h         | 描述水平维度中输出视图字段的大小（以度为单位）。有效值的范围是从0到180  |
-       | double FOV_w        | 描述垂直维度中输出视图字段的大小（以度为单位）。有效值的范围是从0到180  |
-       | double cylindricity_y      | 描述目标投影沿 Y 轴的球面度。此值从0到1，其中1是球形的。如果此值设置为1，而“圆柱度 X”值设置为0，则投影将沿 Y 轴形成圆柱体  |
-       | double cylindricity_x      | 描述目标投影沿 X 轴的球面度。此值从0到1，其中1是球形的。如果此值设置为1，并且“圆柱度 Y”值设置为0，则投影将沿 X 轴形成圆柱体  |
+       | double FOV_h         | 描述水平维度中输出视图字段的大小（以度为单位）。有效值的范围是从 0 到 180  |
+       | double FOV_w        | 描述垂直维度中输出视图字段的大小（以度为单位）。有效值的范围是从 0 到 180  |
+       | double cylindricity_y      | 描述目标投影沿 Y 轴的球面度。此值从 0 到 1，其中 1 是球形的。如果此值设置为 1，而“圆柱度 X”值设置为 0，则投影将沿 Y 轴形成圆柱体  |
+       | double cylindricity_x      | 描述目标投影沿 X 轴的球面度。此值从 0 到 1，其中 1 是球形的。如果此值设置为 1，并且“圆柱度 Y”值设置为 0，则投影将沿 X 轴形成圆柱体  |
 
        elevation 调试效果：
 
@@ -376,21 +376,21 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
        cylindricity x 调试效果：
 
-       描述目标投影沿 X 轴的球形程度。该值的范围为0到1，其中1为球形。如果该值设置为1，圆柱度 Y 值设置为0，则投影将沿 X 轴形成圆柱。如下所示：
+       描述目标投影沿 X 轴的球形程度。该值的范围为 0 到 1，其中 1 为球形。如果该值设置为 1，圆柱度 Y 值设置为 0，则投影将沿 X 轴形成圆柱。如下所示：
 
        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-17.png" alt="cylindricityX参数调试效果示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
        cylindricity y 调试效果：
 
-       描述目标投影沿 Y 轴的球形程度。该值的范围为0到1，其中1为球形。如果该值设置为1，圆柱度 X 值设置为0，则投影将沿 Y 轴形成一个圆柱体。如下所示：
+       描述目标投影沿 Y 轴的球形程度。该值的范围为 0 到 1，其中 1 为球形。如果该值设置为 1，圆柱度 X 值设置为 0，则投影将沿 Y 轴形成一个圆柱体。如下所示：
 
        <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-18.png" alt="cylindricityY参数调试效果示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
        :::info 注意！
 
-       输入输出尺寸的宽应保持16字节对齐。
-       正常的视力值大约是90度。对于圆柱度（见下文）等于“0”的变换，视场宽度和高度180的值将导致图像无限拉伸。
-       如果 cylindricity_x 和 cylindricity_y 圆柱度值都设置为1，则投影将是球形的。如果两者都是0，则变换将是矩形的。
+       输入输出尺寸的宽应保持 16 字节对齐。
+       正常的视力值大约是 90 度。对于圆柱度（见下文）等于“0”的变换，视场宽度和高度 180 的值将导致图像无限拉伸。
+       如果 cylindricity_x 和 cylindricity_y 圆柱度值都设置为 1，则投影将是球形的。如果两者都是 0，则变换将是矩形的。
 
        :::
 
@@ -419,16 +419,16 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
        Config file 的规则大致需要注意一下几点：
 
-           1. 第一行是在像素计算中使能 full tile， 1是 enable， 0是 disable。
+           1. 第一行是在像素计算中使能 full tile， 1 是 enable， 0 是 disable。
 
            2. 第二行是如果使能了 full file，则要跳过的像素数量；这些值需要大于 0，数字越小，libgdc 的性能越慢（性能越慢是指 config.bin 的大小更大， libgdc 生成 config.bin 的时间更长）。
 
-           3. 第三行是垂直方向和水平方向标定点的个数， 第一个值 Y = 1081指的是垂直方向有1081个标定点，第二个值 X = 1921指的水平是方向有1921个标定点。
+           3. 第三行是垂直方向和水平方向标定点的个数， 第一个值 Y = 1081 指的是垂直方向有 1081 个标定点，第二个值 X = 1921 指的水平是方向有 1921 个标定点。
 
            4. 第四行是选中区域的中心点，通常是(Y-1)/2、(X-1)/2。
 
-           5. 标定点必须是大于等于0的 int 或 float 类型、相邻两行的标定点不能重复。
-               eg.下图是截取的其中的一部分数据图片，第五行到第九行就是标定点在源图的坐标值，格式是 Y: X。以下图为例，一共有1081x1921个标定点。
+           5. 标定点必须是大于等于 0 的 int 或 float 类型、相邻两行的标定点不能重复。
+               eg.下图是截取的其中的一部分数据图片，第五行到第九行就是标定点在源图的坐标值，格式是 Y: X。以下图为例，一共有 1081x1921 个标定点。
 
                 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-25.png" alt="标定点数据格式示例图片" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -436,8 +436,8 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
                 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-22.png" alt="标定点与输出分辨率关系示意图" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-                eg. 输出图片的 Width = 100， Height 计算为340，计算过程如下：100/height = (96~1)/(324~1) \
-                下图是更简单的3x3坐标点转换的示例图
+                eg. 输出图片的 Width = 100， Height 计算为 340，计算过程如下：100/height = (96~1)/(324~1) \
+                下图是更简单的 3x3 坐标点转换的示例图
 
                 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-23.png" alt="3x3坐标点转换示例图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
@@ -455,20 +455,20 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
         | int32_t tilt                | default 0, 不修改 |
         | zoom                        | 按提供的因子缩放转换输出 |
         | double angle(rotation)       | 图像旋转的角度 0/90/180/270  |
-        | double elevation | 定义了投影轴的仰角，范围0到90 |
-        | double azimuth | 定义了投影轴的方位角度。如果仰角参数 elevation 为0，则方位角将没有可见效果 |
+        | double elevation | 定义了投影轴的仰角，范围 0 到 90 |
+        | double azimuth | 定义了投影轴的方位角度。如果仰角参数 elevation 为 0，则方位角将没有可见效果 |
         | int32_t keep_ratio |当“保持比率”参数打开时，FOV 高度参数将被忽略，其值将自动计算，以在水平和垂直方向上保持相同的拉伸强度 |
-        | double FOV_h | 描述水平维度中输出视图字段的大小（以度为单位）。有效值的范围是从0到180 |
-        | double FOV_w| 描述垂直维度中输出视图字段的大小（以度为单位）。有效值的范围是从0到180 |
-        | double cylindricity_y | 描述目标投影沿 Y 轴的球面度。此值从0到1，其中1是球形的。如果此值设置为1，而“圆柱度 X”值设置为0，则投影将沿 Y 轴形成圆柱体 |
-        | double cylindricity_x | 描述目标投影沿 X 轴的球面度。此值从0到1，其中1是球形的。如果此值设置为1，并且“圆柱度 Y”值设置为0，则投影将沿 X 轴形成圆柱体 |
-        | double trapezoid_left_angle| 默认90；0.1到90 ；变换网格中，左边边界相对于底边边界的角度，见实际效果 |
-        | double trapezoid_right_angle | 默认90；0.1到90 ；变换网格中，右边边边界相对于底边边界的角度，见实际效果 |
+        | double FOV_h | 描述水平维度中输出视图字段的大小（以度为单位）。有效值的范围是从 0 到 180 |
+        | double FOV_w| 描述垂直维度中输出视图字段的大小（以度为单位）。有效值的范围是从 0 到 180 |
+        | double cylindricity_y | 描述目标投影沿 Y 轴的球面度。此值从 0 到 1，其中 1 是球形的。如果此值设置为 1，而“圆柱度 X”值设置为 0，则投影将沿 Y 轴形成圆柱体 |
+        | double cylindricity_x | 描述目标投影沿 X 轴的球面度。此值从 0 到 1，其中 1 是球形的。如果此值设置为 1，并且“圆柱度 Y”值设置为 0，则投影将沿 X 轴形成圆柱体 |
+        | double trapezoid_left_angle| 默认 90；0.1 到 90 ；变换网格中，左边边界相对于底边边界的角度，见实际效果 |
+        | double trapezoid_right_angle | 默认 90；0.1 到 90 ；变换网格中，右边边边界相对于底边边界的角度，见实际效果 |
 
 
         :::info 注意！
 
-        输入输出尺寸的宽应保持16字节对齐。
+        输入输出尺寸的宽应保持 16 字节对齐。
 
         :::
 
@@ -583,7 +583,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
     :::info 注意！
 
     1. ecc mode 统一填写 ecc is disable。可选 ecc mode 使能，但没有实际效果。
-    2. 当参数为小数时，保证精度为浮点运算以后8位小数及以上，否则可能生成的 bin 不一致。
+    2. 当参数为小数时，保证精度为浮点运算以后 8 位小数及以上，否则可能生成的 bin 不一致。
     3. 用户填充数据结构或者 json 时填充的信息应该包含各种模式示例所有项。
     4. 非 custom 模式，配置文件中的 roi 参数代表输入图片的 roi。
     5. 配置文件中的 position 参数代表输出图片的 roi。
@@ -832,7 +832,7 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
         <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/image-34.png" alt="Equidistant模式输出图片效果" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 7. Custom
-输入1280x720，输出560x258。配置文件内容如下:
+输入 1280x720，输出 560x258。配置文件内容如下:
 
     ```json
     {
@@ -1127,11 +1127,11 @@ GDC Tool 是一种可在 PC 上进行处理效果仿真的工具。用户可准�
 
 **简介**
 
-stitch 是一个可配置的图像拼接计算单元，可以完成多幅图像之间的融合拼接，主要应用于自动泊车场景下的360度环视图像拼接。stitch 基于 ROI 进行计算，每个 ROI 可以完成两幅源图像的 alpha-beta
+stitch 是一个可配置的图像拼接计算单元，可以完成多幅图像之间的融合拼接，主要应用于自动泊车场景下的 360 度环视图像拼接。stitch 基于 ROI 进行计算，每个 ROI 可以完成两幅源图像的 alpha-beta
 blending 融合,
 并将其写入目标图像指定的 ROI 中，这种融合拼接方式可以使得拼接过渡更加自然，同时 stitch 还支持 Y、U、V 各通道的增益调节，可以实现源图像间的亮度、色度均衡，进一步提升拼接效果。此外 stitch 支持用户输入自定义像素级 alpha-beta 权重值，基此可实现多种融合效果，如背景虚化、图像水印等。
-Stitch 硬件支持最大的输入输出尺寸为4096x4096。
-Stitch 输入支持选择最大的 ROI 区域为2000x2000。
+Stitch 硬件支持最大的输入输出尺寸为 4096x4096。
+Stitch 输入支持选择最大的 ROI 区域为 2000x2000。
 
 **硬件工作模式**
 
@@ -1157,12 +1157,12 @@ LUT 表，硬件读取 DDR 中的 alpha 权重值并进行融合 src0。
 **拼接方案介绍**
 
 硬件拼接功能可以完成将多张图片拼接融合生成一张图片。硬件上设计灵活，以 ROI 为基本处理单位，基于 alpha
-blend 算法，使用不同的配置字参数划分出不同的 ROI 划分区域灵活的配置生成多种不同的拼接方案，并且运用 LUT 表处理拼接的过渡区域优化效果，在自动驾驶以及 ADAS 的 APA 场景下，可以将四路摄像头已经被畸变矫正过后的 IPM 图像数据拼接成一路360环视图，用于停车位的检测，方便用户查看车位线周边情况进行停车。
+blend 算法，使用不同的配置字参数划分出不同的 ROI 划分区域灵活的配置生成多种不同的拼接方案，并且运用 LUT 表处理拼接的过渡区域优化效果，在自动驾驶以及 ADAS 的 APA 场景下，可以将四路摄像头已经被畸变矫正过后的 IPM 图像数据拼接成一路 360 环视图，用于停车位的检测，方便用户查看车位线周边情况进行停车。
 
 **典型场景**
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/stitch1.png" alt="STITCH示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
-在 APA 场景，四路环视泊车，GDC 从 DDR 中获取4张回灌图片和参考点(CFG
-BIN)通过畸变矫正输出4张 IPM 图，然后通过 STITCH 硬件拼接模块使用预先定义好的配置字拼接方案参数(CPG
+在 APA 场景，四路环视泊车，GDC 从 DDR 中获取 4 张回灌图片和参考点(CFG
+BIN)通过畸变矫正输出 4 张 IPM 图，然后通过 STITCH 硬件拼接模块使用预先定义好的配置字拼接方案参数(CPG
 PARAM)进行硬件拼接输出鸟瞰图。
 
 **摆放位置**
@@ -1174,7 +1174,7 @@ PARAM)进行硬件拼接输出鸟瞰图。
 
 **LUT 表**
 
-LUT 表存放的是 alpha/beta 融合参数系数，类似权重值，每个 ROI 都要生成对应像素点的融合参数系数，范围0~255，依次存放进 LUT 表的内存中,
+LUT 表存放的是 alpha/beta 融合参数系数，类似权重值，每个 ROI 都要生成对应像素点的融合参数系数，范围 0~255，依次存放进 LUT 表的内存中,
 当 ROI 的拼接模式使用 alpha 和 beta 融合时候，会使用该参数进行融合。
 
 比如 坐标点参数举例章节中的 LUT 生成：
@@ -1211,7 +1211,7 @@ S100 的 camera 硬件同步功能的主体实现依赖 LPWM 模块，其支持 
 
 1. trigger_mode [0, 1]：LPWM 触发方式，0 为内部软件触发，1 为外部触发。
 
-2. trigger_source [0, 10]：LPWM 触发源，使用外部触发源需将 trigger_mode 设置为1。一般场景下使用 0，触发周期默认为1s。
+2. trigger_source [0, 10]：LPWM 触发源，使用外部触发源需将 trigger_mode 设置为 1。一般场景下使用 0，触发周期默认为 1s。
 
 | trigger_source 的值 | 对应的触发源 |
 |-------------------|-------------|
@@ -1239,21 +1239,21 @@ LPWM 的 trigger 源为 PPS，常用周期为 1s，在收到 trigger 信号后�
 
 offset 设置依赖于 sensor fps，如果 fps 不能被 1s 整除，则需要设置 offset，反之 offset 设置为 0。
 
-常见场景如接入30fps sensor，period 应设置为 1s/fps = 33333us。sensor 在跑完 30 帧经过 999,990us，与下次 PPS trigger 会有 10us 的间隙，因此 offset 应设为 10us（至少10us，至多（period - duty_time us，为了稳妥，建议在计算出的 offset 基础上再加 1），否则 lpwm 会在1s 内发出 31 个方波）。
+常见场景如接入 30 fps sensor，period 应设置为 1s/fps = 33333us。sensor 在跑完 30 帧经过 999,990us，与下次 PPS trigger 会有 10us 的间隙，因此 offset 应设为 10us（至少 10us，至多（period - duty_time us，为了稳妥，建议在计算出的 offset 基础上再加 1），否则 lpwm 会在 1s 内发出 31 个方波）。
 
 由于硬件或者外设差异，PPS 落在了高电平区域，若关闭缓慢同步功能或者缓慢同步成功后需要走完高电平区域才能进入下一个 trigger 周期，即重新计算 offset，此时可能存在 trigger 周期内 LPWM 波形未达到预期数量，导致曝光同步下 sensor 帧率不符合预期，可将 offset 适当增加保证 PPS 每次一定落在低电平区域，输出预期的波形。
 
-```
+```text
 Period = 1000000 / fps
 Offset = 1000000 - Period * fps + 1
 ```
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/lpwm_01.png" alt="LPWM示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 推荐使用配置
 | 使用场景 | trigger_source | trigger_mode | duty_time | offset | period |
 |---------|----------------|--------------|-----------|--------|---------|
-| 全30fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   33333 |
-| 全25fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   40000 |
+| 全 30 fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   33333 |
+| 全 25 fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   40000 |
 | 12.5/25fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   80000/40000 |
 | 30/10fps |  8(eth0)/9(eth1) | 1          |  100      |   11   |   33333/100000 |
 
@@ -1266,16 +1266,16 @@ Offset = 1000000 - Period * fps + 1
 
 ### 数据流和性能指标
 
-RDK-S100 接入 camera 后，进入后级模块处理，其数据流通路如下图所示：
+RDK S100 接入 camera 后，进入后级模块处理，其数据流通路如下图所示：
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/47ab7cc928ceb5b8e03de23bb95d057b.png" alt="S100 Camsys 数据流通路图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
--   MIPI RX: 3路 CDPHY，每路为 DPHY 最大 4.5Gbps/lane x 4lane 或 CPHY 最大
-    3.5Gbps/trio x 3trio，每路支持4VC，理论最多支持 12 路接入 。
+-   MIPI RX: 3 路 CDPHY，每路为 DPHY 最大 4.5Gbps/lane x 4lane 或 CPHY 最大
+    3.5Gbps/trio x 3trio，每路支持 4VC，理论最多支持 12 路接入 。
 
 :::info 说明
 
-RDK-S100 软件预计最大支持 6路 camera，RX4 通过 serdes 最多可接入 4 路 camera，RX0 和 RX1 各接入 1路 camera，如果不是这种常规接法，请联系 FAE 进行确认。 
+RDK S100 软件预计最大支持 6 路 camera，RX4 通过 serdes 最多可接入 4 路 camera，RX0 和 RX1 各接入 1 路 camera，如果不是这种常规接法，请联系 FAE 进行确认。 
 :::
 
 
@@ -1308,10 +1308,10 @@ https://horizonrobotics.feishu.cn/share/base/form/shrcnpBby71Y8LlixYF2N3ENbre
  |4k 处理每帧耗时     | 14.8606 ms  | 7.4467 ms    | 7.1356 ms    | 10.7018 ms  | 15.0624 ms  | 7.1096 ms  | 5.7349 ms  |
 
 ### Camsys 接入能力
-S100 camsys 硬件设计理论可以最大接入8路4k RAW 30fps + 4路1536p YUV 30fps。
+S100 camsys 硬件设计理论可以最大接入 8 路 4k RAW 30 fps + 4 路 1536p YUV 30 fps。
 实际验证过最大接入场景为：
-1. 3路4k RAW（3840*2160） 30fps + 9路1280p RAW（1920*1280）30fps；
-2. 3路4k RAW（3840*2160） 30fps + 5路1280p RAW（1920*1280）30fps + 4路1536p YUV（1920*1536）30fps；
+1. 3 路 4k RAW（3840*2160） 30 fps + 9 路 1280p RAW（1920*1280）30 fps；
+2. 3 路 4k RAW（3840*2160） 30 fps + 5 路 1280p RAW（1920*1280）30 fps + 4 路 1536p YUV（1920*1536）30 fps；
 
 ### 已点亮 sensor
 
@@ -1331,7 +1331,7 @@ S100 camsys 硬件设计理论可以最大接入8路4k RAW 30fps + 4路1536p YUV
 
 ### 模块描述
 
-RDK-S100 HBN Camera 包含三个组件：Camera
+RDK S100 HBN Camera 包含三个组件：Camera
 sensor、解串器(Deserial)、串行器(Serializer)。串行器是对 mipi tx 的封装。
 每个组件都有 attach、detach 接口和 vin 绑定或解绑。如 camera 和 vin
 绑定，就是确定 camera 使用 SoC 上的哪个 mipi rx、i2c controller 然后初始化
@@ -1935,22 +1935,22 @@ hbn_txser_detach_from_vin 需要与 hbn_txser_attach_to_vin 成对使用。
 | **名称**                     | **类型**      | **最小值** | **最大值**                  | **默认值** | **含义**                                                                                                                                                                                                                                                                                                                                                                                                  | **必选** |
 |------------------------------|---------------|------------|-----------------------------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
 | name[CAMERA_MODULE_NAME_LEN] | char          | \-         | CAMERA_MODULE_NAME_LEN(108) | \-         | camera 模组名称，需要和 sensor lib 名称对应，如：sensor 驱动名称为：libimx219.so，那么 name 为 imx219                                                                                                                                                                                                                                                                                                     | 是       |
-| addr                         | uint32_t      | 0x00       | 0x7f                        | 0x00       | sensor 设备地址，一般是 i2c 7位地址                                                                                                                                                                                                                                                                                                                                                                       | 是       |
+| addr                         | uint32_t      | 0x00       | 0x7f                        | 0x00       | sensor 设备地址，一般是 i2c 7 位地址                                                                                                                                                                                                                                                                                                                                                                       | 是       |
 | isp_addr                     | uint32_t      | 0x00       | 0x7f                        | 0x00       | isp 设备地址(如有)，默认无                                                                                                                                                                                                                                                                                                                                                                                | 否       |
 | eeprom_addr                  | uint32_t      | 0x00       | 0x7f                        | 0x00       | eeprom 设备地址(如有)，默认无                                                                                                                                                                                                                                                                                                                                                                             | 否       |
 | serial_addr                  | uint32_t      | 0x00       | 0x7f                        | 0x00       | serdes 设备地址(如有)，默认无                                                                                                                                                                                                                                                                                                                                                                             | 否       |
 | sensor_mode                  | uint32_t      | 1          | 5                           | 1          | sensor 工作模式，可以使用 enum sensor_mode_e 枚举，定义如下：                                                                                                                                                                                                                                                                                                                                             | 是       |
 |                              |               |            |                             |            | 1：NORMAL_M，linear 模式；                                                                                                                                                                                                                                                                                                                                                                                |          |
-|                              |               |            |                             |            | 2：DOL2_M，hdr2帧合成1帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
-|                              |               |            |                             |            | 3：DOL3_M，hdr3帧合成1帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
-|                              |               |            |                             |            | 4：DOL4_M，hdr4帧合成1帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
+|                              |               |            |                             |            | 2：DOL2_M，hdr2 帧合成 1 帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
+|                              |               |            |                             |            | 3：DOL3_M，hdr3 帧合成 1 帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
+|                              |               |            |                             |            | 4：DOL4_M，hdr4 帧合成 1 帧；                                                                                                                                                                                                                                                                                                                                                                                |          |
 |                              |               |            |                             |            | 5：PWL_M，hdr 模式 sensor 内部合成                                                                                                                                                                                                                                                                                                                                                                        |          |
 | sensor_clk                   | uint32_t      | \-         | \-                          | 0x00       | sensor 一些 clk 时钟配置，目前未生效，备用                                                                                                                                                                                                                                                                                                                                                                | 否       |
 | gpio_enable                  | uint32_t      | 0          | 0xFFFFFFFF                  | 0          | 是否使用 X5 gpio 控制 camera sensor 的引脚，以满足 sensor 上下电的时序要求。                                                                                                                                                                                                                                                                                                                              | 是       |
 |                              |               |            |                             |            | 如：使用 gpio 来控制 sensor XSHUTDN 引脚。                                                                                                                                                                                                                                                                                                                                                                |          |
 |                              |               |            |                             |            | 注意：需要在 dts 中配置对应的 gpio number。                                                                                                                                                                                                                                                                                                                                                               |          |
 |                              |               |            |                             |            | 0：不使用 gpio 来控制；                                                                                                                                                                                                                                                                                                                                                                                   |          |
-|                              |               |            |                             |            | 非0：使用 gpio 来控制 sensor，按照 bit 来使能 gpio。比如: 0x07 则代表使能 [gpio_a, gpio_b, gpio_c] 3 个 gpio。                                                                                                                                                                                                                                                                                            |          |
+|                              |               |            |                             |            | 非 0：使用 gpio 来控制 sensor，按照 bit 来使能 gpio。比如: 0x07 则代表使能 [gpio_a, gpio_b, gpio_c] 3 个 gpio。                                                                                                                                                                                                                                                                                            |          |
 | gpio_level                   | uint32_t      | 0          | 1                           | 0          | 如果选择 gpio_enablet，则可以配置 gpio_level bit 来控制 sensor 引脚高低电平。某个 gpio bit 与 sensor 管脚高低电平关系如下：                                                                                                                                                                                                                                                                               | 是       |
 |                              |               |            |                             |            | 0: 先输出低电平， sleep 1s，再输出高电平；                                                                                                                                                                                                                                                                                                                                                                |          |
 |                              |               |            |                             |            | 1: 先输出高电平，sleep 1s，再输出低电平。                                                                                                                                                                                                                                                                                                                                                                 |          |
@@ -2604,7 +2604,7 @@ hbn_vnode_image_t \*img)
 
 【功能描述】
 
-发送图像到模块的输入通道，会触发模块进行处理。阻塞型接口，等待硬件处理完再返回，默认超时时间为1秒。
+发送图像到模块的输入通道，会触发模块进行处理。阻塞型接口，等待硬件处理完再返回，默认超时时间为 1 秒。
 
 【注意事项】
 
@@ -2852,7 +2852,7 @@ int32_t hbn_isp_get_ae_statistics(hbn_vnode_handle_t vnode_fd, isp_statistics_t 
 
 【功能描述】
 
-通过 ISP 模块的 vflow_fd 来获取 AE 统计数据1024bin，固定为2096个字节，数据排布如下图：
+通过 ISP 模块的 vflow_fd 来获取 AE 统计数据 1024bin，固定为 2096 个字节，数据排布如下图：
 
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/isp_1024_bin.png" alt="ISP API示意图" style={{ width: '40%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
@@ -2973,7 +2973,7 @@ cim_attr_t
 | 名称          | 类型     | 含义                       | 最大值 | 最小值 | 默认值 | 是否必选 |
 |---------------|----------|----------------------------|--------|--------|--------|----------|
 | mipi_en       | uint32_t | 是否使能 mipi 输入           | 1      | 0      | \-     | 是       |
-| mipi_rx       | uint32_t | mipi rx 索引，可选值为0,1,4 | 4      | 0      | \-     | 是       |
+| mipi_rx       | uint32_t | mipi rx 索引，可选值为 0,1,4 | 4      | 0      | \-     | 是       |
 | vc_index      | uint32_t | cim ipi 索引                | 3      | 0      | \-     | 是       |
 | cim_pym_flyby | uint32_t | 是否使能 cim pym 硬件直连    | 1      | 0      | \-     | 是       |
 | cim_isp_flyby | uint32_t | 是否使能 cim isp 硬件直连    | 1      | 0      | \-     | 是       |
@@ -2982,7 +2982,7 @@ vin_ichn_attr_t
 
 | 名称   | 类型     | 含义                              | 最大值 | 最小值 | 默认值 | 是否必选 |
 |--------|----------|-----------------------------------|--------|--------|--------|----------|
-| format | uint32_t | mipi 输入图像格式，例 raw12对应0x2c | 0x27   | 0x1E   | \-     | 是       |
+| format | uint32_t | mipi 输入图像格式，例 raw12 对应 0x2c | 0x27   | 0x1E   | \-     | 是       |
 | width  | uint32_t | mipi 输入图像宽                    | 4096   | 32     | \-     | 是       |
 | height | uint32_t | mipi 输入图像高                    | 2160   | 32     | \-     | 是       |
 
@@ -3007,9 +3007,9 @@ vin_basic_attr_t
 | 名称      | 类型     | 含义                          | 最大值 | 最小值 | 默认值 | 是否必选 |
 |-----------|----------|-------------------------------|--------|--------|--------|----------|
 | pack_mode | uint32_t | pack 使能，不配置默认 pack      | 1      | 0      | 1      | 否       |
-| wstride   | uint32_t | 输出宽 stride，置0内部自动计算 | 1      | 0      | 1      | 否       |
-| vstride   | uint32_t | 输出高 stride，置0内部自动计算 | 1      | 0      | 1      | 否       |
-| format    | uint32_t | 输出图像格式，例 raw12对应0x2c | 0x27   | 0x1E   | \-     | 是       |
+| wstride   | uint32_t | 输出宽 stride，置 0 内部自动计算 | 1      | 0      | 1      | 否       |
+| vstride   | uint32_t | 输出高 stride，置 0 内部自动计算 | 1      | 0      | 1      | 否       |
+| format    | uint32_t | 输出图像格式，例 raw12 对应 0x2c | 0x27   | 0x1E   | \-     | 是       |
 
 **ISP**
 
@@ -3031,7 +3031,7 @@ isp_channel_t
 | 名称    | 类型     | 含义                                                         | 最大值 | 最小值 | 默认值 | 是否必选 |
 |---------|----------|--------------------------------------------------------------|--------|--------|--------|----------|
 | hw_id   | uint32_t | isp 硬件 id                                                    | 1      | 0      | -     | 是       |
-| slot_id | uint32_t | isp 内部硬件通道 online 输入时配置0\~3，offline 输入时配置4\~11 | 11     | 0      | 0      | 是       |
+| slot_id | uint32_t | isp 内部硬件通道 online 输入时配置 0\~3，offline 输入时配置 4\~11 | 11     | 0      | 0      | 是       |
 
 image_size_t
 
@@ -3119,8 +3119,8 @@ hobot_ynr_channel_output_config
 
   |名称                           | 类型       | 含义                    | 最大值  | 最小值  | 默认值  | 是否必选  |
   |-------------------------------| -----------| ------------------------| --------| --------| --------| ----------|
-  |ch\_nr3d\_pix\_out\_dma\_byps  | uint32\_t  | dma 输出数，建议配置为0  | 4096    | 32      | \-      | 是        |
-  |ch\_nr3d\_debug\_en            | uint32\_t  | debug 开关，建议配置为0  | 1       | 0       | \-      | 是        |
+  |ch\_nr3d\_pix\_out\_dma\_byps  | uint32\_t  | dma 输出数，建议配置为 0  | 4096    | 32      | \-      | 是        |
+  |ch\_nr3d\_debug\_en            | uint32\_t  | debug 开关，建议配置为 0  | 1       | 0       | \-      | 是        |
 
 
 **PYM**
@@ -3149,19 +3149,19 @@ chn_ctrl_t
 |--------------------------|-----------|-----------------------------------------|---------------------------|-----------------------|--------|----------|
 | pixel_num_before_sol     | uint32_t  |                                         | \-                        | \-                    | 2      | 是       |
 | invalid_head_lines       | uint32_t  |                                         | \-                        | \-                    | \-     | 否       |
-| src_in_width             | uint32_t  | 输入宽度，且2对齐                       | \< 4096                   | \> 32                 | \-     | 是       |
-| src_in_height            | uint32_t  | 输入高度，且2对齐                       | \< 4096                   | \> 32                 | \-     | 是       |
-| src_in_stride_y          | uint32_t  | 输入 y plane stride, 且16对齐            | \< 4096                   | \> src_in_width       | \-     | 是       |
-| src_in_stride_uv         | uint32_t  | 输入 uv stride，且16对齐                 | \< 4096                   | \> src_in_width       | \-     | 是       |
+| src_in_width             | uint32_t  | 输入宽度，且 2 对齐                       | \< 4096                   | \> 32                 | \-     | 是       |
+| src_in_height            | uint32_t  | 输入高度，且 2 对齐                       | \< 4096                   | \> 32                 | \-     | 是       |
+| src_in_stride_y          | uint32_t  | 输入 y plane stride, 且 16 对齐            | \< 4096                   | \> src_in_width       | \-     | 是       |
+| src_in_stride_uv         | uint32_t  | 输入 uv stride，且 16 对齐                 | \< 4096                   | \> src_in_width       | \-     | 是       |
 | suffix_hb_val            | uint32_t  |                                         | \<= 152                   | \>= 16                | 100    | 是       |
 | prefix_hb_val            | uint32_t  |                                         | \<= 2                     | \>= 0                 | 2      | 是       |
 | suffix_vb_val            | uint32_t  |                                         | \<= 20                    | \>= 0                 | 10     | 是       |
 | prefix_vb_val            | uint32_t  |                                         | \<= 2                     | \>= 0                 | 0      | 是       |
 | bl_max_layer_en          | uint8_t   | 选择 bl 层时，使能 bl 层数                  |                           | \> ds_roi_layer[chn]  | 5      | 是       |
-| ds_roi_en                | uint8_t   | ds 层输出使能，总共6层，按 bit 位使能      | \< (1 \<\< 6)             | \-                    | \-     | 是       |
+| ds_roi_en                | uint8_t   | ds 层输出使能，总共 6 层，按 bit 位使能      | \< (1 \<\< 6)             | \-                    | \-     | 是       |
 | ds_roi_uv_bypass         | uint8_t   | ds 层 uv plane 输出 bypass 使能，按 bit 位使能 | \< (1 \<\< 6)             | \-                    | \-     | 否       |
 | ds_roi_sel[MAX_DS_NUM]   | uint8_t   | 图层选择，0 src 层；1 bl 层               | \< 3                      | \-                    | \-     | 是       |
-| ds_roi_layer[MAX_DS_NUM] | uint8_t   |                                         | ds_roi_sel = 0时, 只能为0 | \-                    | \-     | 是       |
+| ds_roi_layer[MAX_DS_NUM] | uint8_t   |                                         | ds_roi_sel = 0 时, 只能为 0 | \-                    | \-     | 是       |
 | ds_roi_info[MAX_DS_NUM]  | roi_box_t | ds 层配置                                | \-                        | \-                    | \-     | 是       |
 
 pym_cfg_t
@@ -3193,8 +3193,8 @@ gdc_cfg_t
 
 | 名称              | 类型     | 含义                                                | 最大值   | 最小值 | 默认值 | 是否必选 |
 |-------------------|----------|-----------------------------------------------------|----------|--------|--------|----------|
-| input_width       | uint32_t | 输入图像宽度, 且2对齐                               | \<= 3840 | \>= 96 | \-     | 是       |
-| input_height      | uint32_t | 输入图像高度，且2对齐                               | \<= 2160 | \>= 96 | \-     | 是       |
+| input_width       | uint32_t | 输入图像宽度, 且 2 对齐                               | \<= 3840 | \>= 96 | \-     | 是       |
+| input_height      | uint32_t | 输入图像高度，且 2 对齐                               | \<= 2160 | \>= 96 | \-     | 是       |
 | output_width      | uint32_t | 输出图像宽度                                        | \<= 3840 | \>= 96 | \-     | 是       |
 | output_height     | uint32_t | 输出图像高度                                        | \<= 2160 | \>= 96 | \-     | 是       |
 | buf_num           | uint32_t | 正常输入 buf 数量                                     | \<= 32   | 0      | 6      | 是       |
@@ -3252,12 +3252,12 @@ blending_attr
 |                |           | BLENDING_DIRECT_LB = 2, //left and bottom direct    |        |        |        |         |
 |                |           | BLENDING_DIRECT_RT = 3, //right and top direct      |        |        |        |         |
 | uv_en          | uint32_t  | 输入图像是否包含 uv                                  |        |        |        | 是      |
-| src0_index     | uint32_t  | src0对应输源                                        |        |        |        | 是      |
-| src1_index     | uint32_t  | src1对应输源                                        |        |        |        | 是      |
+| src0_index     | uint32_t  | src0 对应输源                                        |        |        |        | 是      |
+| src1_index     | uint32_t  | src1 对应输源                                        |        |        |        | 是      |
 | margin         | uint32_t  | 可选参数，可不配置                                  |        |        |        | 否      |
 | margin_inv     | uint32_t  | 可选参数，可不配置                                  |        |        |        | 否      |
-| gain_src0_yuv  | uint32_t  | 固定256 //0:y 1:u 2:v                               |        |        |        | 是      |
-| gain_src1_yuv  | uint32_t  | 固定256 //0:y 1:u 2:v                               |        |        |        | 是      |
+| gain_src0_yuv  | uint32_t  | 固定 256 //0:y 1:u 2:v                               |        |        |        | 是      |
+| gain_src1_yuv  | uint32_t  | 固定 256 //0:y 1:u 2:v                               |        |        |        | 是      |
 
 roi_info
 
@@ -3295,8 +3295,8 @@ online 表示硬件直连，offline 表示输出至 ddr 缓存
 
 ### SLOT_ID 与调试模式说明
 
-1. ISP 的 slot_id 参数用来选择 isp 的硬件 context，cim 直连 isp 场景，slot_id 可以选择0\~3，cim-ddr-isp 模式下，slot_id 可以选择为4\~11，不同路需要选择不同的 slot_id；在 isp-online-ynr-online-pym 或者 isp-online-pym 场景下，ynr 与 pym 的 slot_id 需要配置与 isp 的 slot_id 一致。
-2. PYM 的 sched_mode 参数用来选择 isp 的调度模式，在 cim-isp 硬件直连的场景下选择2 passthrough 模式，在其他场景下选择1 manual 模式；在 isp-online-ynr-online-pym 或者 isp-online-pym 场景下，ynr 的 work_mode、pym 的 pym_mode 需要和 isp 的 sched_mode 保持一致。
+1. ISP 的 slot_id 参数用来选择 isp 的硬件 context，cim 直连 isp 场景，slot_id 可以选择 0\~3，cim-ddr-isp 模式下，slot_id 可以选择为 4\~11，不同路需要选择不同的 slot_id；在 isp-online-ynr-online-pym 或者 isp-online-pym 场景下，ynr 与 pym 的 slot_id 需要配置与 isp 的 slot_id 一致。
+2. PYM 的 sched_mode 参数用来选择 isp 的调度模式，在 cim-isp 硬件直连的场景下选择 2 passthrough 模式，在其他场景下选择 1 manual 模式；在 isp-online-ynr-online-pym 或者 isp-online-pym 场景下，ynr 的 work_mode、pym 的 pym_mode 需要和 isp 的 sched_mode 保持一致。
 
 ### 返回值说明
 
@@ -3368,13 +3368,13 @@ online 表示硬件直连，offline 表示输出至 ddr 缓存
 
 ## V4L2
 
-S100 Camsys 部分模块已经接入 V4L2，可以通过标准 V4L2编程及开源工具获取 camsys 数据流
+S100 Camsys 部分模块已经接入 V4L2，可以通过标准 V4L2 编程及开源工具获取 camsys 数据流
 
 ### 使用方式
 
-开机启动后 camsys 默认运行在 hbn 模式，可以通过加载 camsys V4L2 ko，切换到 V4L2模式
+开机启动后 camsys 默认运行在 hbn 模式，可以通过加载 camsys V4L2 ko，切换到 V4L2 模式
 
-切换 v4l2方式：
+切换 v4l2 方式：
 ```c
   #卸载hbn驱动
   rmmod hobot_isp
@@ -3436,27 +3436,27 @@ modprobe vid_v4l2  xxx=xxxx### 场景说明
 
 | scene num | 场景简述                      | 场景描述                            | 对应 video 节点（相对）        |
 |-----------|-------------------------------|-------------------------------------|------------------------------|
-| 0         | CIM-DDR 输出                   | CIM0 输出1路至 DDR （对应 video0）    | video0                       |
-|           |                               | CIM1 输出1路至 DDR                   | video1                       |
-|           |                               | CIM4 输出4路至 DDR（serdes 场景）     | video2~5                     |
+| 0         | CIM-DDR 输出                   | CIM0 输出 1 路至 DDR （对应 video0）    | video0                       |
+|           |                               | CIM1 输出 1 路至 DDR                   | video1                       |
+|           |                               | CIM4 输出 4 路至 DDR（serdes 场景）     | video2~5                     |
 | 1         | CIM-OTF-ISP-DDR               | CIM0-OTF-ISP0-DDR                   | video0                       |
 |           |                               | CIM1-OTF-ISP1-DDR                   | video1                       |
-| 2         | CIM-OTF-ISP-OTF-PYM-DDR 2路   | CIM0-OTF-ISP0-OTF-PYM0,             | video0对应第一路 pym ds0      |
+| 2         | CIM-OTF-ISP-OTF-PYM-DDR 2 路   | CIM0-OTF-ISP0-OTF-PYM0,             | video0 对应第一路 pym ds0      |
 |           |                               | PYM 输出一个通道                     |                              |
-|           |                               | CIM1-OTF-ISP1-OTF-PYM1,             | video1对应第二路 pym ds0      |
+|           |                               | CIM1-OTF-ISP1-OTF-PYM1,             | video1 对应第二路 pym ds0      |
 |           |                               | PYM 输出一个通道                     |                              |
-| 3         | CIM-OTF-ISP-OTF-PYM-DDR       | CIM0-OTF-ISP0-OTF-PYM0,             | video0 ~ video5对应 ds0~5       |
-|           | 2路输出6通道                  | PYM 输出6个通道                      |                              |
-|           |                               | CIM1-OTF-ISP1-OTF-PYM1,             | video6 ~ video11对应 ds0~ds5    |
-|           |                               | PYM 输出6个通道                      |                              |
+| 3         | CIM-OTF-ISP-OTF-PYM-DDR       | CIM0-OTF-ISP0-OTF-PYM0,             | video0 ~ video5 对应 ds0~5       |
+|           | 2 路输出 6 通道                  | PYM 输出 6 个通道                      |                              |
+|           |                               | CIM1-OTF-ISP1-OTF-PYM1,             | video6 ~ video11 对应 ds0~ds5    |
+|           |                               | PYM 输出 6 个通道                      |                              |
 | 4         | CIM-DDR-ISP-DDR               | CIM0-DDR-ISP0-DDR                   | video0                       |
 |           |                               | CIM1-DDR-ISP1-DDR                   | video1                       |
 | 5         | CIM-DDR-ISP-OTF-PYM           | CIM0-DDR-ISP0-OTF-PYM0              | video0                       |
 |           |                               | 输出一个通道                        |                              |
 | 6         | CIM-OTF-ISP-DDR-GDC           | CIM0-OTF-ISP-DDR-GDC                | video0                       |
 |           |                               | 输出一个通道                        |                              |
-| 7         | DDR-PYM-DDR 回灌输出           | 回灌 PYM 输出6路至 DDR                 | video0 ~ 5                   |
-|           |                               | 回灌 PYM 输出6路至 DDR                 | video6 ~ 11                  |
+| 7         | DDR-PYM-DDR 回灌输出           | 回灌 PYM 输出 6 路至 DDR                 | video0 ~ 5                   |
+|           |                               | 回灌 PYM 输出 6 路至 DDR                 | video6 ~ 11                  |
 |           | DDR-GDC-DDR 回灌输出           | 回灌 GDC 输出至 DDR                    | video12                      |
 |           |                               | 回灌 GDC 输出至 DDR                    | video13                      |
 | 9         | CIM-DDR-ISP-OTF-YNR-PYM       | CIM0-DDR-ISP1-OTF-YNR1-OTF-PYM1     | video0                       |
@@ -3467,24 +3467,24 @@ modprobe vid_v4l2  xxx=xxxx### 场景说明
 
 | scene num | 场景简述                      | 场景描述                            | 对应 video 节点（相对）        |
 |-----------|-------------------------------|-------------------------------------|------------------------------|
-| 0         | CIM-DDR 输出                   | CIM4 输出1路至 DDR  （对应 video0）   | video0                         |
-|           |                               | CIM5 输出1路至 DDR                   | video1                         |
-|           |                               | CIM0 输出4路至 DDR（serdes 场景）     | video2~5                       |
-|           |                               | CIM1 输出4路至 DDR（serdes 场景）     | video6~9                       |
-|           |                               | CIM2 输出4路至 DDR（serdes 场景）     | video10~13                     |
-|           |                               | CIM3 输出4路至 DDR（serdes 场景）     | video14~17                     |
+| 0         | CIM-DDR 输出                   | CIM4 输出 1 路至 DDR  （对应 video0）   | video0                         |
+|           |                               | CIM5 输出 1 路至 DDR                   | video1                         |
+|           |                               | CIM0 输出 4 路至 DDR（serdes 场景）     | video2~5                       |
+|           |                               | CIM1 输出 4 路至 DDR（serdes 场景）     | video6~9                       |
+|           |                               | CIM2 输出 4 路至 DDR（serdes 场景）     | video10~13                     |
+|           |                               | CIM3 输出 4 路至 DDR（serdes 场景）     | video14~17                     |
 | 1         | CIM-DDR-ISP-DDR               | CIM4-DDR-ISP0-DDR                   | video0                       |
 |           |                               | CIM5-DDR-ISP1-DDR                   | video1                         |
-| 2         | CIM-DDR-ISP-OTF-YNR-OTF-PYM 2路   | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3-DDR          | video0      |
+| 2         | CIM-DDR-ISP-OTF-YNR-OTF-PYM 2 路   | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3-DDR          | video0      |
 |           |                                   | CIM5-DDR-ISP3-OTF-YNR3-OTF-PYM3-DDR          | video1      |
-| 3         | CIM-DDR-ISP-OTF-YNR-OTF-PYM 2路输出6通道       | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3,PYM 输出6个通道             | video0~video5        |
-|           |                                                | CIM5-DDR-ISP3-OTF-YNR3-OTF-PYM3,PYM 输出6个通道             | video6~video11       |
+| 3         | CIM-DDR-ISP-OTF-YNR-OTF-PYM 2 路输出 6 通道       | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3,PYM 输出 6 个通道             | video0~video5        |
+|           |                                                | CIM5-DDR-ISP3-OTF-YNR3-OTF-PYM3,PYM 输出 6 个通道             | video6~video11       |
 | 4         | CIM-DDR-ISP-DDR               | CIM4-DDR-ISP0-DDR                   | video0                       |
 |           |                               | CIM5-DDR-ISP1-DDR                   | video1                         |
 | 5         | CIM-DDR-ISP-OTF-YNR-OTF-PYM           | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3-DDR              | video0                       |
 | 6         | CIM4-OTF-ISP0-DDR-GDC 输出一个通道           | CIM4-OTF-ISP0-DDR-GDC 输出一个通道                | video0                       |
-| 7         | DDR-PYM-DDR 回灌输出           | 回灌 PYM 输出6路至 DDR                 | video0 ~ 5                   |
-|           |                               | 回灌 PYM 输出6路至 DDR                 | video6 ~ 11                  |
+| 7         | DDR-PYM-DDR 回灌输出           | 回灌 PYM 输出 6 路至 DDR                 | video0 ~ 5                   |
+|           |                               | 回灌 PYM 输出 6 路至 DDR                 | video6 ~ 11                  |
 |           | DDR-GDC-DDR 回灌输出           | 回灌 GDC 输出至 DDR                    | video12                      |
 |           |                               | 回灌 GDC 输出至 DDR                    | video13                      |
 | 9         | CIM-DDR-ISP-OTF-YNR-OTF-PYM   | CIM4-DDR-ISP3-OTF-YNR3-OTF-PYM3                            | video0                           |
@@ -3825,7 +3825,7 @@ if (frame.plane_count > 1)
 hbn_vnode_releaseframe_group(pym_node_handle, 0, out_image_group);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 ```
 
-### 0820c + 96712解串 + MIPI + CIM + PYM:
+### 0820c + 96712 解串 + MIPI + CIM + PYM: {#0820c--96712解串--mipi--cim--pym}
 
 ```c
 // 0820c 的sample 配置
@@ -4306,7 +4306,7 @@ int32_t init_stitch(test_ctx_t *test_ctx)
 
 ### 2v imx219 + MIPI + CIM + ISP + PYM + STITCH 拼接后编码 sample
 
-当前 sample 从两路 imx219 sensor CIM ISP PYM 等模块组成的 pipeline 中获取两路图像，再将两路图像经过 STITCH CODEC 模块上下拼接成一个 h264文件 cim-isp-pym-stitch.h264
+当前 sample 从两路 imx219 sensor CIM ISP PYM 等模块组成的 pipeline 中获取两路图像，再将两路图像经过 STITCH CODEC 模块上下拼接成一个 h264 文件 cim-isp-pym-stitch.h264
 
 测试步骤:
 
@@ -4318,7 +4318,7 @@ sunrise@ubuntu:/app/multimedia_demo/camsys_demo/sample_2v_219_stitch_codec$ ./sa
 
 生成的 cim-isp-pym-stitch.h264 文件播放如下
 
-<img src="http://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/sth_codec_2025-06-24_20-37-19.png" alt="2v imx219 + MIPI + CIM + ISP + PYM + ...示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
+<img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/03_multimedia_development/02_S100/camsys/sth_codec_2025-06-24_20-37-19.png" alt="2v imx219 + MIPI + CIM + ISP + PYM + ...示意图" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
 
 STITCH 配置参数：
@@ -4793,7 +4793,7 @@ struct stitch_ch_attr sth_och_attr = {
 	}
 ```
 
-循环取图并发送个 CODEC 编码，再从 CODEC 中取图保存为 h264文件
+循环取图并发送个 CODEC 编码，再从 CODEC 中取图保存为 h264 文件
 ```c
 	while (imgframe.cnt < 30 * TIMEOUT) {
 		ret = hbn_vnode_getframe(sth_vnode_fd, 0, 1000, &imgframe.vnode_buffer);

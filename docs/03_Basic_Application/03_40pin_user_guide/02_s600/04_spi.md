@@ -6,10 +6,10 @@ sidebar_position: 4
 
 RDK S600 在 14-PIN 自锁接口上引出了 `SPI1` 总线，支持一个片选，IO 电压 1.8V；
 
-请参阅 `/app/40pin_samples/test_spi.py`了解如何使用 SPI 的详细信息。
+请参阅 `/app/40pin_samples/test_spi.py` 了解如何使用 SPI 的详细信息。
 
 :::tip
-以下所提及的管脚仅作示例说明，不同平台的端口值存在差异，实际情况应以实际为准。亦可直接使用`/app/40pin_samples/`目录下的代码，该代码已在板子上经过实际验证。
+以下所提及的管脚仅作示例说明，不同平台的端口值存在差异，实际情况应以实际为准。亦可直接使用 `/app/40pin_samples/` 目录下的代码，该代码已在开发板上经过实际验证。
 :::
 
 ## 回环测试
@@ -32,7 +32,7 @@ RDK S600 在 14-PIN 自锁接口上引出了 `SPI1` 总线，支持一个片选�
 - 重启后，运行 `python3 /app/40pin_samples/test_spi.py`
 - 从打印的 spi 控制器中选择总线号和片选号作为输入选项，例如选择测试 `spidev1.0`，`bus num` 选择 `1` 和 `cs num` 选择 `0`，按回车键确认：
 
-```
+```text
 List of enabled spi controllers:
 /dev/spidev0.0  /dev/spidev1.0 
 Please input SPI bus num:1
@@ -41,7 +41,7 @@ Please input SPI cs num:0
 
 - 程序正确运行起来后会持续打印 `0x55 0xAA`，如果打印的是 `0x00 0x00`，那么就说明 spi 的回环测试失败。
 
-```
+```text
 Starting demo now! Press CTRL+C to exit
 0x55 0xAA
 0x55 0xAA

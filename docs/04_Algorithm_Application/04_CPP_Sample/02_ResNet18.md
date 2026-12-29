@@ -10,12 +10,12 @@ import DocScope from '@site/src/components/DocScope';
 
 <DocScope products="RDK-S100">
 
-本示例演示如何使用`C/C++`部署`ResNet18`模型进行图像分类推理，适用于搭载BPU芯片的 RDK S100 设备，本示例代码位于`/app/cdev_demo/bpu/01_classification_sample/01_resnet18/`目录下。
+本示例演示如何使用 `C/C++` 部署 `ResNet18` 模型进行图像分类推理，适用于搭载 BPU 芯片的 RDK S100 设备，本示例代码位于 `/app/cdev_demo/bpu/01_classification_sample/01_resnet18/` 目录下。
 
 </DocScope>
 <DocScope products="RDK-S600">
 
-本示例演示如何使用`C/C++`部署`ResNet18`模型进行图像分类推理，适用于搭载BPU芯片的 RDK S600 设备，本示例代码位于 `/app/cdev_demo/bpu/classification_sample/resnet18/` 目录下。
+本示例演示如何使用 `C/C++` 部署 `ResNet18` 模型进行图像分类推理，适用于搭载 BPU 芯片的 RDK S600 设备，本示例代码位于 `/app/cdev_demo/bpu/classification_sample/resnet18/` 目录下。
 
 </DocScope>
 
@@ -23,7 +23,7 @@ import DocScope from '@site/src/components/DocScope';
 - 简介：
 
   ResNet（Residual Network）是由微软研究院提出的一种深层卷积神经网络架构，其核心思想是引入“残差连接（Residual Connection）”，通过跨层的快捷连接缓解了深层网络中的梯度消失问题，从而能有效训练数十甚至上百层的深度网络。本示例采用的 ResNet18 是其中的一种较轻量级变种，具有 18 层结构，广泛应用于图像分类、特征提取等任务。
-- HBM模型名称：resnet18_224x224_nv12.hbm
+- HBM 模型名称：resnet18_224x224_nv12.hbm
 
 - 输入格式：NV12，大小为 224x224
 
@@ -117,7 +117,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ResNet/resne
 
 ## 快速运行
 - 运行模型
-    - 确保在`build`目录中
+    - 确保在 `build` 目录中
     - 使用默认参数
         ```bash
         ./resnet_18
