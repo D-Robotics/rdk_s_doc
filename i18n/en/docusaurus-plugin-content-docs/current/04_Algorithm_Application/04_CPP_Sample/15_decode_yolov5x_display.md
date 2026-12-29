@@ -66,7 +66,7 @@ sudo apt install libgflags-dev
 |-- inc
 |   `-- ultralytics_yolov5x.hpp        # YOLOv5x wrapper header: load/preprocess/infer/postprocess interfaces
 `-- src
-    |-- main.cc                        # Program entry: H.264 decode → infer → display overlay (Ctrl+C to exit)
+    |-- main.cc                        # Program entry: H.264 decode → infer → display overlay
     `-- ultralytics_yolov5x.cc         # YOLOv5x implementation: letterbox, NV12 tensor write, decode, NMS, coordinate restoration
 ```
 
@@ -158,7 +158,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 - Exit
 
-    Press `Ctrl+C` in the terminal.
+    Press `Ctrl+C` in the terminal. If the program does not exit, press `Ctrl+\` to force it to exit.
 
 - View the results
 

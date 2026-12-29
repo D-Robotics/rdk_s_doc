@@ -66,7 +66,7 @@ sudo apt install libgflags-dev
 |-- inc
 |   `-- ultralytics_yolov5x.hpp        # YOLOv5x 封装头：加载/预处理/推理/后处理接口
 `-- src
-    |-- main.cc                        # 程序入口：H.264 解码→推理→显示叠加（Ctrl+C 退出）
+    |-- main.cc                        # 程序入口：H.264 解码→推理→显示叠加
     `-- ultralytics_yolov5x.cc         # YOLOv5x 实现：letterbox、NV12 张量写入、解码、NMS、还原坐标
 ```
 
@@ -158,7 +158,7 @@ wget https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_s600/ultralytics_
 
 - 退出运行
 
-    在命令行输入 `Ctrl+C`
+    在命令行输入 `Ctrl+C`；若程序未退出，可按 `Ctrl+\` 强制结束
 
 - 查看结果
 
