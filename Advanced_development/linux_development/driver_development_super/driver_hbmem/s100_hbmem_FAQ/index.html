@@ -15,8 +15,8 @@
 <script defer="defer" src="https://cloud.umami.is/script.js" data-website-id="b0c771b8-947e-4fa4-8880-606ecab89c36"></script>
 <script src="https://hm.baidu.com/hm.js?24dd63cad43b63889ea6bede5fd1ab9e" async></script>
 <script src="/rdk_s_doc/js/umami-events.js" defer="defer"></script><link rel="stylesheet" href="/rdk_s_doc/assets/css/styles.e574e8d5.css">
-<script src="/rdk_s_doc/assets/js/runtime~main.983aa8d7.js" defer="defer"></script>
-<script src="/rdk_s_doc/assets/js/main.5424da1e.js" defer="defer"></script>
+<script src="/rdk_s_doc/assets/js/runtime~main.bfce5337.js" defer="defer"></script>
+<script src="/rdk_s_doc/assets/js/main.7694b863.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;"><defs>
@@ -121,7 +121,7 @@
 </li>
 <li>问：假设申请的地址仅限于 AB 进程 cpu 访问，从性能来看，需要申请 cacheable 的吗？如果 cacheable 的话，b 进程只读的时候需要做 invalidate 吗？<!-- -->
 <ul>
-<li>答：如果只是在 CPU 之间使用，那推荐申请 cacheable 的内存。开启 cacheable 之后，内存的访问速率会加快很多，预期1000倍以上。只是在 CPU 之间进行读写访问，不需要进行 invalid 和 flush 等操作，cache 一致性由 CPU 的 MESI 协议保证。</li>
+<li>答：如果只是在 CPU 之间使用，那推荐申请 cacheable 的内存。开启 cacheable 之后，内存的访问速率会加快很多，预期 1000 倍以上。只是在 CPU 之间进行读写访问，不需要进行 invalid 和 flush 等操作，cache 一致性由 CPU 的 MESI 协议保证。</li>
 </ul>
 </li>
 <li>问：假设内存是要跑某个 ip，比如 gdc/codec 这种，b 进程的 cpu 不会访问，那可以直接传物理地址吗，还是也必须走 buffer？<!-- -->
@@ -131,7 +131,7 @@
 </li>
 <li>问：在进行 yuv 内存申请的时候，对应的虚拟地址为什么要转换成 uint8_t？<!-- -->
 <ul>
-<li>答：将虚拟地址存放在一个 uint8_t *的指针中，主要是为了考虑兼容性的问题。因为有些系统可能是32位的，有些系统为64位。</li>
+<li>答：将虚拟地址存放在一个 uint8_t *的指针中，主要是为了考虑兼容性的问题。因为有些系统可能是 32 位的，有些系统为 64 位。</li>
 </ul>
 </li>
 <li>问：com_buf 和 graphic_buf 中的 offset 的作用是什么？<!-- -->
@@ -162,7 +162,7 @@
 </ul>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="faq006-内存共享">FAQ006: 内存共享<a href="#faq006-内存共享" class="hash-link" aria-label="FAQ006: 内存共享的直接链接" title="FAQ006: 内存共享的直接链接">​</a></h2>
 <ul>
-<li>问：内存在进程间共享时，进程间传 递的是哪些信息？<!-- -->
+<li>问：内存在进程间共享时，进程 间传递的是哪些信息？<!-- -->
 <ul>
 <li>答：传送一个完整的 com_buf 或 graph_buf 结构体信息。</li>
 </ul>
@@ -174,7 +174,7 @@
 </li>
 <li>问：improt 是不是对应有个释放的，对应计数减一？<!-- -->
 <ul>
-<li>答：对。所有的 import 都要做 free 操作。如果一直 import，而没有 free，就会导致 fd 一直增加，超过1024。</li>
+<li>答：对。所有的 import 都要做 free 操作。如果一直 import，而没有 free，就会导致 fd 一直增加，超过 1024。</li>
 </ul>
 </li>
 <li>问：不同的硬件是有不同的内存管理 API 吗？他们之间的内存可以相互转换？且其他硬件模块都能访问？<!-- -->
@@ -194,7 +194,7 @@
 </li>
 <li>问：为什么 dma copy 中小于 PAGE_SIZE 的内存使用 memcopy 而不用 dmacopy？<!-- -->
 <ul>
-<li>答：由于之前 dma copy 对于内存的大小有限制，所以在拷贝内存小于4K 的时候使用 memcopy。现在 dma copy 对于内存大小没有限制，最小支持1B</li>
+<li>答：由于之前 dma copy 对于内存的大小有限制，所以在拷贝内存小于 4K 的时候使用 memcopy。现在 dma copy 对于内存大小没有限制，最小支持 1B</li>
 </ul>
 </li>
 <li>问：import 之后 buffer 不再使用为什么需要释放？<!-- -->
@@ -202,7 +202,7 @@
 <li>答：import 本质上是增加对应 buffer 的引用计数，而 hb_mem_free_buf 本质上是减少对应 buffer 的引用计数。</li>
 </ul>
 </li>
-<li>问：一个线程或者一个进程获得一个 com_buf 如何确认 buffer 的有效性？<!-- -->
+<li>问：一个线程或者一个进程获得一  个 com_buf 如何确认 buffer 的有效性？<!-- -->
 <ul>
 <li>答：用户使用时，存在一种情况当前线程或者进程需要检查获取的 buffer 是否有效，如果无效则自己去申请 buffer。 <br>
 <!-- -->针对同一个进程中的同步线程的场景下，可以通过 hb_mem_get_com_buf/hb_mem_get_graph_buf 接口获取 libhbmem 中保存的该 buffer 的信息，并通过匹配相应的信息判断 buffer 是否是申请得到的。 <br>
@@ -211,7 +211,7 @@
 </li>
 <li>问：进程间共享 buffer 时，如何只共享 buffer 的一部分？<!-- -->
 <ul>
-<li>答：当进程 A 申请了8K 大小的 buffer 时，但是只想将其中后4K 共享给进程 B。进程 A 只需在传递 buffer 时，在要传递的 buffer 中，将物理地址设置为 PA+4KB，将 size 设置为4K。这样在进程 B import 该 buffer 之后，获取到的虚拟地址就是 buffer 映射后起始虚拟地址加上4KB 的偏移量。
+<li>答：当进程 A 申请了 8K 大小的 buffer 时，但是只想将其中后 4K 共享给进程 B。进程 A 只需在传递 buffer 时，在要传递的 buffer 中，将物理地址设置为 PA+4KB，将 size 设置为 4K。这样在进程 B import 该 buffer 之后，获取到的虚拟地址就是 buffer 映射后起始虚拟地址加上 4KB 的偏移量。
 需要注意，设置 offset 不能起到上述的作用，设置 offset 之后，在 buffer import 后返回的 buffer 中，虚拟地址是 mmap 之后的起始虚拟地址。</li>
 </ul>
 </li>
@@ -221,7 +221,7 @@
 同进程之间共享 buffer，必须先进行 import 操作。不然无法保证在正常生命周期中安全使用该 buffer，同时不同进程中的虚拟地址无法直接使用，需要 import 之后生成新的虚拟地址。</li>
 </ul>
 </li>
-<li>问：多个地址的情况下，不确定是否地址统一通过 commonbuffer 或者 graphicbuffer 分配，还是都单独分配的情况应该怎 么使用？<!-- -->
+<li>问：多个地址的情况下，不确定是否地址统一通过 commonbuffer 或者 graphicbuffer 分配，还是都单独分配的 情况应该怎么使用？<!-- -->
 <ul>
 <li>答：通过调用 hb_mem_get_buf_type_and_buf_with_vaddr 接口虚拟地址对应的 buffer 类型和 buffer 结构体数据 import 之后使用，同一个 buffer 支持多次 import。</li>
 </ul>
@@ -242,7 +242,7 @@
 </ul>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="faq008-内存池">FAQ008: 内存池<a href="#faq008-内存池" class="hash-link" aria-label="FAQ008: 内存池的直接链接" title="FAQ008: 内存池的直接链接">​</a></h2>
 <ul>
-<li>问：如何理解先申请一大块内存再去  使用，然后利用自己的内存管理队列管理？<!-- -->
+<li>问：如何理解先申请一大  块内存再去使用，然后利用自己的内存管理队列管理？<!-- -->
 <ul>
 <li>答：内存池分配函数，首先会从某个 heap 中分配得到一大块内存。后续可以在这块内存中去反复分配，它分配时不需要进入内核态处理，所以分配效率是比直接调用对应的 API 接口要高很多。free 的操作相当于将内存还给内存池，最后使用完之后可以将内存池销毁。对于分配得到的多块 buffer，如果需要进行队列管理，可以自己管理，或者利用我们提供的管理队列去管理。</li>
 </ul>
@@ -311,6 +311,6 @@
 <li>答：不建议使用，这是原来的接口，留下来是为了兼容性。如果以前有一套程序基于 Hbmem，就可以使用这个，如果没有，使用新的接口就行。</li>
 </ul>
 </li>
-</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col"></div><div class="col lastUpdated_JAkA"><span class="theme-last-updated">最后<!-- -->于 <b><time datetime="2026-12-28T02:52:09.000Z" itemprop="dateModified">2026年12月28日</time></b> <!-- -->更新</span></div></div></footer></article><nav class="pagination-nav" aria-label="文件选项卡"><a class="pagination-nav__link pagination-nav__link--prev" href="/rdk_s_doc/Advanced_development/linux_development/driver_development_super/driver_hbmem/s100_hbmem_debug"><div class="pagination-nav__sublabel">上一页</div><div class="pagination-nav__label">debug 信息</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/rdk_s_doc/Advanced_development/linux_development/driver_development_super/driver_ethernet/ethernet"><div class="pagination-nav__sublabel">下一页</div><div class="pagination-nav__label">ethernet</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#faq001-内存概念" class="table-of-contents__link toc-highlight">FAQ001: 内存概念</a></li><li><a href="#faq002-结构体说明" class="table-of-contents__link toc-highlight">FAQ002: 结构体说明</a></li><li><a href="#faq003-操作注意点" class="table-of-contents__link toc-highlight">FAQ003: 操作注意点</a></li><li><a href="#faq004-函数接口" class="table-of-contents__link toc-highlight">FAQ004: 函数接口</a></li><li><a href="#faq005-内存分配" class="table-of-contents__link toc-highlight">FAQ005: 内存分配</a></li><li><a href="#faq006-内存共享" class="table-of-contents__link toc-highlight">FAQ006: 内存共享</a></li><li><a href="#faq007-内存队列管理" class="table-of-contents__link toc-highlight">FAQ007: 内存队列管理</a></li><li><a href="#faq008-内存池" class="table-of-contents__link toc-highlight">FAQ008: 内存池</a></li><li><a href="#faq009-软件性能" class="table-of-contents__link toc-highlight">FAQ009: 软件性能</a></li><li><a href="#faq010-内存泄漏" class="table-of-contents__link toc-highlight">FAQ010: 内存泄漏</a></li><li><a href="#faq011-软件调试" class="table-of-contents__link toc-highlight">FAQ011: 软件调试</a></li><li><a href="#faq012-模块使用" class="table-of-contents__link toc-highlight">FAQ012: 模块使用</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">友情链接</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.guyuehome.com/" target="_blank" rel="noopener noreferrer" class="footer__link-item">古月居<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">联系我们</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/D-Robotics" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://space.bilibili.com/437998606" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bilibili<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2024-2026 D-Robotics.</div></div></div></footer></div>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col"></div><div class="col lastUpdated_JAkA"><span class="theme-last-updated">最后<!-- -->于 <b><time datetime="2026-12-29T07:51:40.000Z" itemprop="dateModified">2026年12月29日</time></b> <!-- -->更新</span></div></div></footer></article><nav class="pagination-nav" aria-label="文件选项卡"><a class="pagination-nav__link pagination-nav__link--prev" href="/rdk_s_doc/Advanced_development/linux_development/driver_development_super/driver_hbmem/s100_hbmem_debug"><div class="pagination-nav__sublabel">上一页</div><div class="pagination-nav__label">debug 信息</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/rdk_s_doc/Advanced_development/linux_development/driver_development_super/driver_ethernet/ethernet"><div class="pagination-nav__sublabel">下一页</div><div class="pagination-nav__label">ethernet</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#faq001-内存概念" class="table-of-contents__link toc-highlight">FAQ001: 内存概念</a></li><li><a href="#faq002-结构体说明" class="table-of-contents__link toc-highlight">FAQ002: 结构体说明</a></li><li><a href="#faq003-操作注意点" class="table-of-contents__link toc-highlight">FAQ003: 操作注意点</a></li><li><a href="#faq004-函数接口" class="table-of-contents__link toc-highlight">FAQ004: 函数接口</a></li><li><a href="#faq005-内存分配" class="table-of-contents__link toc-highlight">FAQ005: 内存分配</a></li><li><a href="#faq006-内存共享" class="table-of-contents__link toc-highlight">FAQ006: 内存共享</a></li><li><a href="#faq007-内存队列管理" class="table-of-contents__link toc-highlight">FAQ007: 内存队列管理</a></li><li><a href="#faq008-内存池" class="table-of-contents__link toc-highlight">FAQ008: 内存池</a></li><li><a href="#faq009-软件性能" class="table-of-contents__link toc-highlight">FAQ009: 软件性能</a></li><li><a href="#faq010-内存泄漏" class="table-of-contents__link toc-highlight">FAQ010: 内存泄漏</a></li><li><a href="#faq011-软件调试" class="table-of-contents__link toc-highlight">FAQ011: 软件调试</a></li><li><a href="#faq012-模块使用" class="table-of-contents__link toc-highlight">FAQ012: 模块使用</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">友情链接</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.guyuehome.com/" target="_blank" rel="noopener noreferrer" class="footer__link-item">古月居<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">联系我们</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/D-Robotics" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://space.bilibili.com/437998606" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bilibili<svg width="13.5" height="13.5" aria-hidden="true" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2024-2026 D-Robotics.</div></div></div></footer></div>
 <script>!function(){function r(r,t){if(t)for(var e=document.querySelectorAll('[data-doc-scope-selector="'+r+'"]'),n=0;n<e.length;n+=1){var o=e[n];if(o.textContent!==t){var c=o.firstChild;c&&3===c.nodeType&&!c.nextSibling?c.data=t:o.textContent=t}}}try{var t=function(){const r="doc_scope_version",t="doc_scope_product",e=["zh-Hans","en"];function n(r){var t=Object.keys(r||{});return t.length>0?t[0]:""}function o(r,t){var e=r&&t?r[t]:null;return e&&e.length>0?e[0]:""}function c(r,t){var e=n(r);return{version:e,product:o(r,e)}}function a(e){return{version:r+"__"+e,product:t+"__"+e}}function i(r){return String(r).trim().toLocaleLowerCase("en-US").replace(/\s+/g," ")}function l(r,t){if(null==r||""===String(r).trim())return null;for(var e=i(r),n=Object.keys(t||{}),o=0;o<n.length;o+=1)if(i(n[o])===e)return n[o];return null}function u(r,t,e,n){var o=e?e[t]:null;if(!o||0===o.length)return"";if(null==r||""===String(r).trim())return o[0];var c=l(r,n);if(c)for(var a=0;a<o.length;a+=1)if(o[a]===c)return c;for(var u=0;u<o.length;u+=1)if(i(o[u])===i(r))return o[u];return o[0]}return function(o,i,d){var s=d.v2p,v=o?"?"===o.charAt(0)?o.slice(1):o:"",f=new URLSearchParams(v),g=f.get("v"),p=f.get("p");if(g){var h=function(r,t,e){return r&&e&&e[r]?r:c(e).version||n(e)}(g,0,s);return{version:h,product:u(p,h,s,d.p2v)}}if(null!=p&&""!==String(p).trim()){var S=l(p,d.p2v);if(S){var m=d.p2v[S];if(m&&m.length>0)return{version:m[0],product:u(S,m[0],s,d.p2v)}}}var _=function(n,o){var c=o.v2p,i=null,l=null;try{var d=a(n);if(i=o.readStorage(d.version),l=o.readStorage(d.product),i||"zh-Hans"!==n||(i=o.readStorage(r),l=o.readStorage(t)),!i)for(var s=0;s<e.length;s+=1){var v=e[s];if(v!==n){var f=a(v),g=o.readStorage(f.version);if(g){i=g,l=o.readStorage(f.product);break}}}}catch(r){return null}return i&&c&&c[i]?{version:i,product:u(l,i,c,o.p2v)}:null}(i,d);return _||c(s)}(String(window.location.search||""),"zh-Hans",{v2p:{"5.1.1":["RDK S600"],"5.1.0":["RDK S600"],"4.1.0":["RDK S100"],"4.0.5":["RDK S100"]},p2v:{"RDK S600":["5.1.1","5.1.0"],"RDK S100":["4.1.0","4.0.5"]},readStorage:function(r){try{return window.localStorage.getItem(r)}catch(r){return null}}})}();r("product",t.product),r("version",t.version);var e=document.querySelectorAll(".doc-scope[data-scope-products]");if(e.length){for(var n=0;n<e.length;n+=1){var o=String(e[n].getAttribute("data-scope-products")||"").split(",");e[n].classList.toggle("doc-scope--hidden",-1===o.indexOf(t.product))}!function(){for(var r=document.querySelectorAll(".theme-doc-toc-desktop a.table-of-contents__link[href^='#'], .theme-doc-toc-mobile a.table-of-contents__link[href^='#']"),t=0;t<r.length;t+=1){var e=r[t].closest("li");if(e){var n=String(r[t].getAttribute("href")||"").slice(1),o=n;try{o=decodeURIComponent(n)}catch(r){}var c=document.getElementById(o);if(c){var a=c.closest(".doc-scope--hidden")||c.closest("[role='tabpanel'][hidden]");e.classList.toggle("doc-scope-toc-hidden",!!a)}}}}()}}catch(r){}}()</script></body>
 </html>
