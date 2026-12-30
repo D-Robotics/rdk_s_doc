@@ -123,7 +123,7 @@ The internal data flow of camera triggering, image data, and lidar data on the b
 
 </DocScope>
 
-### Architecture Description{#架构说明}
+### Architecture Description
 
 sample_timesync_camera_lidar has only one executable, camera_lidar_sync. Its source code is split into subdirectories by data source and is located at /app/multimedia_samples/solution/time_sync/sample_timesync_camera_lidar.
 

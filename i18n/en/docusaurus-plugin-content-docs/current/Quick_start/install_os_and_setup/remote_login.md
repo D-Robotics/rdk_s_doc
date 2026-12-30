@@ -213,7 +213,7 @@ On macOS, use the minicom tool to connect to the serial port. The steps are as f
 
 :::tip
 
-If garbled text appears when connecting with minicom, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/troubleshooting/serial-driver#macos-驱动残留导致仍乱码)
+If garbled text appears when connecting with minicom, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/serial-driver#macos-driver-residue-still-causing-garbled-output)
 :::
 
 ## Network Status Confirmation{#network_config}

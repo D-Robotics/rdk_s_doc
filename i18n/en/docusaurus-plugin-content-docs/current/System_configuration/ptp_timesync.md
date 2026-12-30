@@ -122,7 +122,7 @@ The ntp row shows and configures the current state of systemd-timesyncd:
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/02_System_configuration/image/srpi-config/time-sync-ntp-menu_s100.png?v=2" alt="NTP row menu: S1 Enable and start systemd-timesyncd, S2 Disable and stop systemd-timesyncd" style={{ width: '65%', maxWidth: '640px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-### Non-Interactive Commands {#非交互命令}
+### Non-Interactive Commands
 
 For scripts or batch configuration, call the commands below directly; choose one of each command as needed:
 ```bash
@@ -146,7 +146,7 @@ The ptp4l configuration file path actually used by the service is determined by 
 
 | Key | Meaning | Default |
 |---|---|---|
-| TIMESYNC_PORT_ethX | One line per port; the value is role-protocol or off ([value examples](#非交互命令)). Only ports listed here are managed by the service | eth0=master-gptp |
+| TIMESYNC_PORT_ethX | One line per port; the value is role-protocol or off ([value examples](#non-interactive-commands)). Only ports listed here are managed by the service | eth0=master-gptp |
 | TIMESYNC_PHC2SYS_SOURCE | Source port for phc2sys; none means phc2sys does not run | none |
 | TIMESYNC_PHC2SYS_TARGETS | Space-separated target list: other enabled ports and CLOCK_REALTIME, or both. Ignored when the source port is none | Empty |
 | TIMESYNC_UTC_OFFSET | Number of seconds to subtract when synchronizing to CLOCK_REALTIME when the source port is not a slave port; 37 means the PHC uses the TAI (International Atomic Time) timescale. When the source port is a slave, this value is not used; conversion uses the master clock's currentUtcOffset | 37 |

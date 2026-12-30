@@ -81,13 +81,13 @@ The device ships with a test firmware preinstalled. Flash the latest image befor
 
 ### Step 2: Install XBurn and Prepare the Environment
 
-Download and install the XBurn tool, see [Install XBurn](https://developer.d-robotics.cc/xburn_doc/install).
+Download and install the XBurn tool, see [Install XBurn](https://developer.d-robotics.cc/xburn_doc/en/install).
 
 Drivers and dependencies vary by operating system and **must be set up before flashing**; otherwise XBurn cannot detect the device:
 
-- [ ] [Windows environment](https://developer.d-robotics.cc/xburn_doc/environment/windows-setup): USB Driver (ADB, Fastboot, DFU) and CH340 serial driver
-- [ ] [Linux environment](https://developer.d-robotics.cc/xburn_doc/environment/linux-setup): adb/fastboot/dfu-util dependencies and udev rules
-- [ ] [macOS environment](https://developer.d-robotics.cc/xburn_doc/environment/mac-setup): brew dependencies (android-platform-tools, dfu-util)
+- [ ] [Windows environment](https://developer.d-robotics.cc/xburn_doc/en/environment/windows-setup): USB Driver (ADB, Fastboot, DFU) and CH340 serial driver
+- [ ] [Linux environment](https://developer.d-robotics.cc/xburn_doc/en/environment/linux-setup): adb/fastboot/dfu-util dependencies and udev rules
+- [ ] [macOS environment](https://developer.d-robotics.cc/xburn_doc/en/environment/mac-setup): brew dependencies (android-platform-tools, dfu-util)
 
 Expected result: XBurn starts normally and the drivers and dependencies for the corresponding operating system are present.
 
@@ -153,7 +153,7 @@ Failure troubleshooting: If XBurn does not detect the device, first confirm that
 
 **Cause**: The Type-C data cable does not support data transfer, or the drivers and dependencies for the corresponding operating system have not been installed.
 
-**Solution**: Replace the Type-C data cable with a shielded one that supports data transfer; complete the driver and dependency installation according to [Step 2](#step-2-install-xburn-and-prepare-the-environment). If the device is still not detected, refer to the [XBurn official documentation](https://developer.d-robotics.cc/xburn_doc/install) for troubleshooting.
+**Solution**: Replace the Type-C data cable with a shielded one that supports data transfer; complete the driver and dependency installation according to [Step 2](#step-2-install-xburn-and-prepare-the-environment). If the device is still not detected, refer to the [XBurn official documentation](https://developer.d-robotics.cc/xburn_doc/en/install) for troubleshooting.
 
 ### Incorrect `product` Folder Structure
 

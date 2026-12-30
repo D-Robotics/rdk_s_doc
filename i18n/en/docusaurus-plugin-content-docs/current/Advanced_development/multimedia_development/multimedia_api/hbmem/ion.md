@@ -21,7 +21,7 @@ In RDK S100/S600 systems, ION memory is mainly used by the following modules:
 
 ### ION Memory Regions
 
-- The ION memory management subsystem uses independent memory regions: regions reserved in the device tree specifically for the ION system. For detailed adjustment methods, see [Resizing ION Regions](#ion-区域大小调整)
+- The ION memory management subsystem uses independent memory regions: regions reserved in the device tree specifically for the ION system. For detailed adjustment methods, see [Resizing ION Regions](#resizing-ion-regions)
 - General-purpose memory allocators in Linux cannot allocate memory from ION memory regions, such as kmalloc and vmalloc in kernel space and malloc in user space
 - The ION memory management subsystem gives each region a different name. Software commonly uses the heap data structure to manage dynamically allocated memory regions, so each ION region is also called a heap region in this document and in debugging logs
 - ION is an open-source memory management system implemented by Google in Android. For details, see [The Android ION memory allocator](https://lwn.net/Articles/480055/)
@@ -145,7 +145,7 @@ Note: The ion_cma region exists as a fallback for other regions; fallback alloca
 
 ## ION Usage
 
-### Resizing ION Regions {#ion-区域大小调整}
+### Resizing ION Regions
 
 ION regions are a segment of physical address space reserved in the device tree. To adjust them: modify the `reg` (start address and size) of the `ion_*` nodes under `reserved-memory` in the dts file of the corresponding SoC, rebuild the kernel, and create and flash an image.
 

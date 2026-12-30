@@ -552,7 +552,7 @@ On RDK S600, the sample's LPWM trigger source is the gmac pulse-per-second outpu
 
 </DocScope>
 
-For LPWM trigger source selection and the "same source means synchronized" rule, see [LPWM Sync Source](./hardware.md#lpwm-同步源).
+For LPWM trigger source selection and the "same source means synchronized" rule, see [LPWM Sync Source](./hardware.md#lpwm-sync-source).
 
 #### Impact of Acore ETH PPS Mode on Trigger Phase
 
@@ -621,7 +621,7 @@ The main points to note when using LPWM are:
 - LPWM target signal waveform: period, duty_time, and other parameters.
 - LPWM extended features: slow synchronization threshold, adjust_step configuration.
 
-##### LPWM Sync Source{#lpwm-同步源}
+##### LPWM Sync Source
 
 LPWM working principle: LPWM is triggered by a PPS trigger source. As a Target-side device on the Trigger Bus, each LPWM device can independently configure and select its trigger source.
 

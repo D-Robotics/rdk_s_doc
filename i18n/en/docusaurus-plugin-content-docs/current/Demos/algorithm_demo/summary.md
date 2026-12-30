@@ -37,7 +37,7 @@ RDK Model Zoo is a collection of BPU-runnable model samples and tools provided b
 
 :::tip
 Model Zoo GitHub: https://github.com/D-Robotics/rdk_model_zoo
-User manual: https://developer.d-robotics.cc/model_zoo_doc/model_zoo_intro
+User manual: https://developer.d-robotics.cc/model_zoo_doc/en/model_zoo_intro
 :::
 
 Community contributions of new models/optimizations/documentation (Pull Requests) are welcome.

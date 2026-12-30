@@ -90,7 +90,7 @@ At the moment of power-on, press any key (or space) in the serial terminal to in
 ## FAQ
 
 - **No output on the serial port**: The wrong serial port is selected (the board recognizes two serial ports, Main/MCU; select the Main domain); the baud rate is wrong (confirm 921600); the CH340 driver is not installed.
-- **Garbled characters**: The baud rate is wrong (confirm 921600); macOS driver residue, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/troubleshooting/serial-driver).
+- **Garbled characters**: The baud rate is wrong (confirm 921600); macOS driver residue, see [macOS driver residue causing garbled text](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/serial-driver).
 - **Cannot enter U-Boot**: After power-on, you must immediately press any key to interrupt auto-boot; if missed, power on again and retry.
 
 ## Verification

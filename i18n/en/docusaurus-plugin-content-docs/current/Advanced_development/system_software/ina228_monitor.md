@@ -21,7 +21,7 @@ After the Acore enters light sleep, it stops working. At this time, you can run 
 - **Intended audience**: Users who need to measure board voltage, current, or power consumption. Acore-side collection uses the preinstalled tool and is Mode 1 direct use. Light sleep collection requires operating the MCU debug serial port and is suitable for Mode 3 deep customization developers.
 - **Prerequisites**:
   - RDK OS V5.3.0 or later flashed, and logged in to the board as root.
-  - The kernel has the INA228 driver enabled, and the MCU1 firmware contains the INA228 sampling service. The driver must be enabled manually; see [Kernel Driver Configuration](#内核驱动配置). For how to check, see [Check the Runtime Environment](#检查运行环境).
+  - The kernel has the INA228 driver enabled, and the MCU1 firmware contains the INA228 sampling service. The driver must be enabled manually; see [Kernel Driver Configuration](#kernel-driver-configuration). For how to check, see [Check the Runtime Environment](#check-the-runtime-environment).
   - Light sleep collection requires the ability to log in to the MCU debug serial port.
 - **Relationship with other modules**: For configuring, entering, and waking from sleep modes, see [Low Power Mode Debugging Guide](./driver_lowpower.md). For the MCU debug serial port, see [UART Usage Guide](../mcu_development/mcu_uart.md). For compiling and loading MCU1 firmware, see [MCU Quick Start Guide](../mcu_development/basic_information.md#start_mcu1).
 
@@ -131,7 +131,7 @@ Reading `/proc/ina228` consumes samples, and only one reader is allowed at a tim
 
 When the Acore is running, use the preinstalled tool `hobot-ina228` directly for collection. Run the following commands on the board as root.
 
-### Check the Runtime Environment {#检查运行环境}
+### Check the Runtime Environment
 
 Before collecting, confirm that the driver and MCU1 firmware are ready.
 
@@ -140,7 +140,7 @@ lsmod | grep hobot_ina228
 cat /sys/bus/platform/devices/soc:ina228_shm/status
 ```
 
-If the first command outputs a line starting with `hobot_ina228`, the driver is loaded. If the second command outputs a status line starting with `magic=0x31414e49`, the MCU1 firmware is ready. If either condition is not met, refer to [FAQ](#常见问题) for troubleshooting.
+If the first command outputs a line starting with `hobot_ina228`, the driver is loaded. If the second command outputs a status line starting with `magic=0x31414e49`, the MCU1 firmware is ready. If either condition is not met, refer to [FAQ](#faq) for troubleshooting.
 
 ### One-Click Collection and xlsx Export
 
@@ -305,7 +305,7 @@ The tool first writes data to a CSV file in real time, then converts it to an xl
 hobot-ina228-csv-to-xlsx.py input.csv output.xlsx
 ```
 
-### Kernel Driver Configuration {#内核驱动配置}
+### Kernel Driver Configuration
 
 The INA228 driver is released as the kernel module `hobot_ina228` and requires the kernel configuration option `CONFIG_HOBOT_INA228=m`. This option is not enabled by default and must be enabled manually before use.
 
@@ -339,7 +339,7 @@ For how to modify kernel configurations, see [Configuring U-Boot and Kernel Opti
 
 </DocScope>
 
-## FAQ {#常见问题}
+## FAQ
 
 ### Collection Fails to Start with MCU firmware not ready
 
@@ -355,7 +355,7 @@ For how to modify kernel configurations, see [Configuring U-Boot and Kernel Opti
 
 **Cause**: The kernel driver `hobot_ina228` is not loaded. The kernel configuration option `CONFIG_HOBOT_INA228` is not enabled by default; if it was not enabled when building the kernel, the image does not include the module.
 
-**Solution**: Enable `CONFIG_HOBOT_INA228=m` as described in [Kernel Driver Configuration](#内核驱动配置), then rebuild and install the kernel.
+**Solution**: Enable `CONFIG_HOBOT_INA228=m` as described in [Kernel Driver Configuration](#kernel-driver-configuration), then rebuild and install the kernel.
 
 ### watch Displays N/A
 
