@@ -105,7 +105,7 @@ modprobe pym_v4l_drv
 modprobe vid_v4l2 scene=0
 ```
 
-For KANKAN camera modules (sc233hgs, isx031 and og05d1s), the deserializer and serializers are `max96712`, `max96717f` (sc233hgs, isx031) and `max9295d` (og05d1s), the sensor drivers are `sc233hgs`, `isx031` and `og05d1s`, and the load order is the same as above. In the sample directory, `script/switch_hbn_to_v4l2.sh` and `script/install_sensor_sc233hgs_isx031_og05d1s.sh` wrap step 2 and this step, and `script/scene_preset.sh` wraps scene loading; see [Example Code Introduction](../multimedia_sample/overview.md#板端配置脚本).
+For KANKAN camera modules (sc233hgs, isx031 and og05d1s), the deserializer and serializers are `max96712`, `max96717f` (sc233hgs, isx031) and `max9295d` (og05d1s), the sensor drivers are `sc233hgs`, `isx031` and `og05d1s`, and the load order is the same as above. In the sample directory, `script/switch_hbn_to_v4l2.sh` and `script/install_sensor_sc233hgs_isx031_og05d1s.sh` wrap step 2 and this step, and `script/scene_preset.sh` wraps scene loading; see [Example Code Introduction](../multimedia_sample/overview.md#board-side-configuration-scripts).
 
 </DocScope>
 
@@ -250,7 +250,7 @@ rmmod vid_v4l2
 modprobe vid_v4l2 scene=5          # or scene_table="{...}"
 ```
 
-No process may hold `/dev/video*`. Running `modprobe vid_v4l2` without arguments applies the default scene from `/etc/modprobe.d/vid_table.conf`. In the sample directory, `script/switch_scene.sh -s <number> | -t <link table>` wraps the unload and load above and starts `isp_service` when it is not running; see [Example Code Introduction](../multimedia_sample/overview.md#板端配置脚本).
+No process may hold `/dev/video*`. Running `modprobe vid_v4l2` without arguments applies the default scene from `/etc/modprobe.d/vid_table.conf`. In the sample directory, `script/switch_scene.sh -s <number> | -t <link table>` wraps the unload and load above and starts `isp_service` when it is not running; see [Example Code Introduction](../multimedia_sample/overview.md#board-side-configuration-scripts).
 
 ## Switching back to HBN mode
 

@@ -227,7 +227,7 @@ light
 
 ### Enter Sleep and Start Collection
 
-Before sleeping, stop upper-layer services that occupy resources; otherwise, the system may fail to sleep or wake normally. For methods, see [Low Power Mode Debugging Guide](./driver_lowpower.md#休眠唤醒回调).
+Before sleeping, stop upper-layer services that occupy resources; otherwise, the system may fail to sleep or wake normally. For methods, see [Low Power Mode Debugging Guide](./driver_lowpower.md#sleepwakeup-callback).
 
 First let the Acore enter sleep, then log in to the MCU1 serial shell and run the following command.
 
@@ -272,7 +272,7 @@ After measurement, stop collection first, then wake the Acore. Run `ina228 stop`
 ina228 stop
 ```
 
-The wake-up command `wakefromll` is provided by MCU0; for how to run it, see [Low Power Mode Debugging Guide](./driver_lowpower.md#执行唤醒).
+The wake-up command `wakefromll` is provided by MCU0; for how to run it, see [Low Power Mode Debugging Guide](./driver_lowpower.md#wake-up).
 
 ## Configuration and Tools
 
@@ -371,7 +371,7 @@ For how to modify kernel configurations, see [Configuring U-Boot and Kernel Opti
 
 **Cause**: MCU1 cannot read the INA228 device. A common cause is that the INA228 is not powered during sleep.
 
-**Solution**: After waking up, run `cat /sys/devices/platform/suspend-mode/suspend_mode/current_suspend_mode` to confirm the sleep mode. If the output is `deep`, set it again as described in [Switch Sleep Mode](#切换休眠模式). If it still occurs with output `light`, the INA228 power supply is shut off during sleep. In that case, check the sleep power sequencing of the MCU0 firmware.
+**Solution**: After waking up, run `cat /sys/devices/platform/suspend-mode/suspend_mode/current_suspend_mode` to confirm the sleep mode. If the output is `deep`, set it again as described in [Switch Sleep Mode](#switch-sleep-mode). If it still occurs with output `light`, the INA228 power supply is shut off during sleep. In that case, check the sleep power sequencing of the MCU0 firmware.
 
 ### Occasional sample fail in 2 ms Mode
 

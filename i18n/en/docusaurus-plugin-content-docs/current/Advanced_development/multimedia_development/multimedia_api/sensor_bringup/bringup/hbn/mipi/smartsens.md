@@ -18,7 +18,7 @@ description: "SmartSens series sensor adaptation process (using sc132gs as an ex
 
 ## dts Configuration
 
-- For dts configuration and verification of power-on and sensor ID detection, see [Modifying the Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#修改平台设备树-dts)
+- For dts configuration and verification of power-on and sensor ID detection, see [Modifying the Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#modifying-the-platform-device-tree-dts)
 
 ---
 

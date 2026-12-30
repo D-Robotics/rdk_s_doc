@@ -69,7 +69,7 @@ ISP output supports two modes, which can run in parallel:
 - **streaming output**: the processing result goes directly to the downstream module (YNR / PYM) through the online output link.
 - **offline output**: the processing result is written to DDR for the downstream module or CPU to read from memory.
 
-During software configuration, the input mode is distinguished by `slot_id` (online uses 0 to 3, offline uses 4 to 11), and the output mode is configured through `ochn_attr`. See [Data Structures Used by HBN Framework APIs](./isp_hbn_api.md#数据结构).
+During software configuration, the input mode is distinguished by `slot_id` (online uses 0 to 3, offline uses 4 to 11), and the output mode is configured through `ochn_attr`. See [Data Structures Used by HBN Framework APIs](./isp_hbn_api.md#data-structures).
 
 ## ISP Hardware Specifications
 

@@ -317,7 +317,7 @@ Adapting EMB data requires modifying both the vp_sensors configuration and the s
 
 **vp_sensors configuration** requires three things:
 
-1. Select a sensor working mode with EMB output: set the `EMBEDDED_MODE` and `EMBEDDED_DATA` bits in `camera_config_t.config_index`. For definitions, see [config_index Configuration](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/serdes/debug_config#config_index-配置)
+1. Select a sensor working mode with EMB output: set the `EMBEDDED_MODE` and `EMBEDDED_DATA` bits in `camera_config_t.config_index`. For definitions, see [config_index Configuration](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/serdes/debug_config#config_index-configuration)
 2. Fill in `vp_sensor_config_t.vin_emb_ochn_attr`
 3. Note that IEMB requires counting the EMB rows in the input channel: add the number of EMB rows to `vin_ichn_attr_t.height`, otherwise CIM reports a size error.
 

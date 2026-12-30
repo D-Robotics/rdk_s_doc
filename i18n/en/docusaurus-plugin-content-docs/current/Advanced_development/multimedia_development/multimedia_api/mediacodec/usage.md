@@ -16,7 +16,7 @@ MediaCodec is the RDK video and image codec API. It encapsulates two hardware ac
 - **VPU**: Video Processing Unit, responsible for H.264 / H.265 encoding and decoding
 - **JPU**: JPEG Processing Unit, responsible for JPEG / MJPEG encoding and decoding
 
-Encoding compresses YUV images into bitstreams, and decoding goes in the opposite direction. Input and output flow through **buffer queues**, driven throughout by a **state machine**; whether an API can be called depends on the current state. For the specifications of each unit, see [Hardware Specifications](#硬件规格).
+Encoding compresses YUV images into bitstreams, and decoding goes in the opposite direction. Input and output flow through **buffer queues**, driven throughout by a **state machine**; whether an API can be called depends on the current state. For the specifications of each unit, see [Hardware Specifications](#hardware-specifications).
 
 ## Hardware Specifications
 
@@ -42,7 +42,7 @@ Encoding compresses YUV images into bitstreams, and decoding goes in the opposit
 - Supports deblocking filter
 - Supports requesting IDR
 - ROI modes: mode1—up to 64 regions set importance (0–8), requires CBR / AVBR; mode2—up to 64 regions set QP (0–51), incompatible with CBR / AVBR
-- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-与参考帧)
+- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-and-reference-frames)
 - Complies with the ISO/IEC 23008-2 High Efficiency Video Coding (HEVC) standard
 
 </DocScope>
@@ -67,7 +67,7 @@ Encoding compresses YUV images into bitstreams, and decoding goes in the opposit
 - Supports deblocking filter
 - Supports requesting IDR
 - ROI modes: mode1—up to 64 regions set importance (0–8), requires CBR / AVBR; mode2—up to 64 regions set QP (0–51), incompatible with CBR / AVBR
-- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-与参考帧)
+- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-and-reference-frames)
 - Complies with the ISO/IEC 23008-2 High Efficiency Video Coding (HEVC) standard
 
 </DocScope>
@@ -94,7 +94,7 @@ Encoding compresses YUV images into bitstreams, and decoding goes in the opposit
 - Supports deblocking filter
 - Supports requesting IDR
 - ROI modes: mode1—up to 64 regions set importance (0–8), requires CBR / AVBR; mode2—up to 64 regions set QP (0–51), incompatible with CBR / AVBR
-- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-与参考帧)
+- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-and-reference-frames)
 - Complies with the ITU-T H.264 specification
 
 </DocScope>
@@ -119,7 +119,7 @@ Encoding compresses YUV images into bitstreams, and decoding goes in the opposit
 - Supports deblocking filter
 - Supports requesting IDR
 - ROI modes: mode1—up to 64 regions set importance (0–8), requires CBR / AVBR; mode2—up to 64 regions set QP (0–51), incompatible with CBR / AVBR
-- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-与参考帧)
+- GOP modes: 0 custom + 1–9 presets; for structures, see [GOP and Reference Frames](#gop-and-reference-frames)
 - Complies with the ITU-T H.264 specification
 
 </DocScope>
@@ -220,7 +220,7 @@ Note:
 
 - **Combined encoding and decoding capability** refers to the sum of the encoding and decoding loads of all instances at the same moment. It is derived by summing the pixel throughput of each channel's "width × height × frame rate", counting both encoding and decoding, with the upper limit being the combined capability above
 - The VPU 10bit decoding performance of RDK S100 is limited by the bus outstanding bottleneck; the specification target is 4K@80fps
-- If the input size does not meet the alignment requirements, you can use the VPU read-in CROP function to crop before encoding; see [Minimal Encoding Example](#最小编码示例)
+- If the input size does not meet the alignment requirements, you can use the VPU read-in CROP function to crop before encoding; see [Minimal Encoding Example](#minimal-encoding-example)
 - For YUV 4:2:2, the VPU only supports **encoding input** 4:2:2; hardware internally downsamples to 4:2:0 before encoding
 - JPU decoding is mainly limited by bus write bandwidth; throughput for non-YUV420 8bit formats is converted proportionally by output data volume: YUV422 8bit is about 0.75 times YUV420 8bit, and YUV420 12bit is about 0.5 times
 
@@ -257,7 +257,7 @@ The point of external input buffers is to **save one copy**: the image frame out
 
 > Even with external input buffers, **you still need to go through dequeue / queue**: after dequeuing the buffer descriptor, change the address it records to the upstream frame's address, then queue it back. The buffer memory is reused; only the content source changes.
 
-For the complete definition of each buffer field (image frames and bitstreams), see [Core Data Structures](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#核心数据结构).
+For the complete definition of each buffer field (image frames and bitstreams), see [Core Data Structures](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#core-data-structures).
 > **dequeue and queue must be paired**. If a dequeued buffer is not returned, the queue will quickly be exhausted, and subsequent dequeues will keep timing out.
 
 ### Typical Scenarios
@@ -298,7 +298,7 @@ The encoder's trade-off between **image quality** and **bitrate** is determined 
 
 ![Trade-offs of rate control modes](https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/06_multimedia_development/media_codec/fig3-rate-control.svg)
 
-For the parameter field table of each mode, see [Rate Control Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#码率控制).
+For the parameter field table of each mode, see [Rate Control Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#rate-control).
 
 #### Encoding Effect Tuning
 
@@ -435,7 +435,7 @@ Normal P frames reference the previous frame, so errors accumulate frame by fram
 
 At runtime, it can be **dynamically adjusted** via `hb_mm_mc_set_longterm_ref_mode` without restarting the encoder.
 
-See [GOP and Reference Frames](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#gop-与参考帧) for the field table.
+See [GOP and Reference Frames](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#gop-and-reference-frames) for the field table.
 
 
 #### Intra Refresh
@@ -454,11 +454,11 @@ ROI encoding specifies QPs for different regions of the image to achieve "high q
 - Block size is **16 × 16** pixels for H.264 and **32 × 32** pixels for H.265
 - Each QP value occupies 1 byte, with a value range of `[0, 51]`
 
-When ROI and rate control are enabled at the same time, the actual QP of a block is combined from the ROI table and rate control (you need to first use `hb_mm_mc_set_roi_avg_qp` to inform the encoder of the average QP of the ROI table); for the combination formula, see [ROI Encoding Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#roi-编码参数).
+When ROI and rate control are enabled at the same time, the actual QP of a block is combined from the ROI table and rate control (you need to first use `hb_mm_mc_set_roi_avg_qp` to inform the encoder of the average QP of the ROI table); for the combination formula, see [ROI Encoding Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#roi-encoding-parameters).
 
 Related APIs: `hb_mm_mc_set_roi_config` / `hb_mm_mc_get_roi_config`, `hb_mm_mc_set_roi_avg_qp` / `hb_mm_mc_get_roi_avg_qp`, and the index-based `hb_mm_mc_set_roi_config_ex` / `hb_mm_mc_get_roi_config_ex`.
 
-For the field table, see [ROI Encoding Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#roi-编码参数).
+For the field table, see [ROI Encoding Parameters](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#roi-encoding-parameters).
 
 
 #### Frame Skip
@@ -476,7 +476,7 @@ Three constraints:
 
 #### Encoding Tool Switches
 
-Several built-in image quality / performance switches of the encoder can all be adjusted at runtime. For the field table of each switch, see [Encoding Quality Tools](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#编码质量工具).
+Several built-in image quality / performance switches of the encoder can all be adjusted at runtime. For the field table of each switch, see [Encoding Quality Tools](/Advanced_development/multimedia_development/multimedia_api/mediacodec/api#encoding-quality-tools).
 
 - **Encoding tool details** (deblocking filter, SAO, entropy coding, intra prediction, transform, mode decision): adjustment items at the coding standard implementation layer; default values suffice for most scenarios
 - **Smart background encoding**: long-term reference for static background regions to reduce background bitrate
@@ -593,7 +593,7 @@ hb_mm_mc_stop(&context);
 hb_mm_mc_release(&context);
 ```
 
-> For decoding usage, see the next section [Minimal Decoding Example](#最小解码示例)—there are two differences from encoding, and if `feed_mode` is not set it fails directly.
+> For decoding usage, see the next section [Minimal Decoding Example](#minimal-decoding-example)—there are two differences from encoding, and if `feed_mode` is not set it fails directly.
 
 #### Minimal Decoding Example
 

@@ -53,9 +53,9 @@ make
 
 #### Verified environment
 
-The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#示例运行环境).
+The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#sample-running-environment).
 
-Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#板端配置脚本); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#board-side-configuration-scripts); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 
 ```shell
 cd /app/multimedia_samples_v4l2
@@ -67,7 +67,7 @@ sh script/desktop.sh stop                               # Release the DRM master
 
 #### Changing the environment
 
-- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#硬件使用指南).
+- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#hardware-usage-guide).
 - Switch to V4L2 mode: the steps to unload the HBN drivers, load the V4L2 drivers and start `isp_service` are in [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 ### Running the sample
 
@@ -134,5 +134,5 @@ display modes (0 EDID entries, distinct sizes/refreshes listed):
 | No picture for about 2 s after the stream starts | The first 60 warm-up frames are dropped while the auto exposure converges | Expected |
 | The picture freezes and `presented` stops increasing | One channel has no new frames, so a complete set of inputs cannot be assembled | Verify the nodes one by one with [sample_capture User Guide](./sample_v4l2_capture.md) and rule out link problems |
 | `-d expects up to 4 comma-separated node numbers, e.g. 0,2,4,6; got ...` | Malformed node argument, or more than 4 channels | Change to a comma-separated list of node numbers |
-| `outputs 'XXX', not NV12; route it through an ISP or configure the sensor for YUV` | One channel is a RAW node | Switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#场景指定) |
+| `outputs 'XXX', not NV12; route it through an ISP or configure the sensor for YUV` | One channel is a RAW node | Switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#scene-selection) |
 | Display-related errors | The desktop holds the DRM master, HDMI is not connected, or the mode is unsupported | See Troubleshooting in [sample_capture_display User Guide](./sample_v4l2_drm.md) |

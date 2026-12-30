@@ -575,7 +575,7 @@ S600 fixed mode has polarity inversion; the whole-second instant is on the risin
 
 </DocScope>
 
-For mode switching, period configuration, and NIC selection on S600, see [Acore Eth PPS Introduction](./hardware.md#Acore_Eth_PPS). For how to calculate the LPWM offset, see [Synchronization Alignment Scheme](./scenarios/index.md#同步对齐方案).
+For mode switching, period configuration, and NIC selection on S600, see [Acore Eth PPS Introduction](./hardware.md#Acore_Eth_PPS). For how to calculate the LPWM offset, see [Synchronization Alignment Scheme](./scenarios/index.md#synchronization-alignment-scheme).
 
 ## Hardware Using the Time Source and PPS
 

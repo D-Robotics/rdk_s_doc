@@ -70,7 +70,7 @@ Align and press the Audio Driver HAT REV2 onto the 40-pin header (it is the same
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin_i2c_demo_connect.png" alt="Audio Driver HAT stacked with the 40-pin header" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-For audio functions, the **40-pin PCM and Wi-Fi multiplexing DIP switch** must be switched to the PCM side: **40 PIN DIP switch to the left, PCM DIP switch to the right** (for details, see [Audio Debugging Guide — Connecting the Audio Daughter Board to the Development Board](../../Advanced_development/driver_development/driver_audio.md#connecting-the-audio-daughter-board-to-the-development-board)):
+For audio functions, the **40-pin PCM and Wi-Fi multiplexing DIP switch** must be switched to the PCM side: **40 PIN DIP switch to the left, PCM DIP switch to the right** (for details, see [Audio Debugging Guide — Connecting the Audio Daughter Board to the Development Board](../../Advanced_development/driver_development/driver_audio.md#audio-daughter-board-and-development-board-connection)):
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/07_Advanced_development/02_linux_development/driver_development_s100/audio3.png" alt="PCM and Wi-Fi DIP switches" style={{ width: '50%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 

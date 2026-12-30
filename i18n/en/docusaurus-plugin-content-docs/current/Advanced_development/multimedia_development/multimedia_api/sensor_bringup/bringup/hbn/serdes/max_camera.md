@@ -27,7 +27,7 @@ The GMSL camera sensor driver needs to implement content similar to the MIPI dri
 
 ## dts Configuration
 
-- GMSL dts involves vcon GMSL RX, poc_map, deserial nodes, etc. For the configuration method, refer to [Modify Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#修改平台设备树-dts).
+- GMSL dts involves vcon GMSL RX, poc_map, deserial nodes, etc. For the configuration method, refer to [Modify Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#modifying-the-platform-device-tree-dts).
 
 ## Driver
 
@@ -115,7 +115,7 @@ static SENSOR_CONFIG_FUNC sensor_config_index_funcs[B_CONFIG_INDEX_MAX] = {
 
 At the end of `ar0820_init`, `sensor_config_do(sensor_info, CONFIG_INDEX_INIT, sensor_config_index_funcs)` is called to issue the configurations. `sensor_config_do` iterates over each bit and calls the corresponding function when a bit is set in both the mask and config_index.
 
-In this example, the app sets `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**, which corresponds to `sensor_config_index_trig_shutter_mode` and takes the shutter-sync trigger path (see the next section). For the meaning of each bit, see [config_index Configuration](./debug_config.md#config_index-配置).
+In this example, the app sets `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**, which corresponds to `sensor_config_index_trig_shutter_mode` and takes the shutter-sync trigger path (see the next section). For the meaning of each bit, see [config_index Configuration](./debug_config.md#config_index-configuration).
 
 #### sensor_config_index_trig_shutter_mode
 

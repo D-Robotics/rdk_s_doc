@@ -10,7 +10,7 @@ Before debugging a sensor, you need some foundational knowledge. First, you shou
 
 ## System Architecture
 
-Sensor integration on the SoC is part of the Camera portion of the image processing subsystem. The Camera portion mainly includes SENSOR, DESERIAL, POC, and TXSER. For the system structure and framework description, see [Video Input - Camera](/Advanced_development/multimedia_development/multimedia_api/camera_api#框架).
+Sensor integration on the SoC is part of the Camera portion of the image processing subsystem. The Camera portion mainly includes SENSOR, DESERIAL, POC, and TXSER. For the system structure and framework description, see [Video Input - Camera](/Advanced_development/multimedia_development/multimedia_api/camera_api#framework).
 
 The system framework is as follows:
 

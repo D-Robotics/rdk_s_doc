@@ -62,7 +62,7 @@ Generate a GDC bin in window mode and store it in `cfg_buf`, with the size store
 #### Return Value
 
 - Success: 0.
-- Failure: negative error code, see [GDC API Return Value Description](./gdc_api.md#返回值说明).
+- Failure: negative error code, see [GDC API Return Value Description](./gdc_api.md#return-value-description).
 
 ### gdc_cfg_bin_gen {#gdc_cfg_bin_gen}
 

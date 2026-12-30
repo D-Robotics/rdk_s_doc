@@ -59,7 +59,7 @@ The S100 Acore integrates 6 DesignWare I2C controllers (`i2c0`~`i2c5`), correspo
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/images_to_upload/Actual_device_diagram.png" alt="S100 40-pin I2C5 and UART2 DIP switch physical diagram" style={{ width: '70%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-When stacking expansion daughter boards such as the Audio Driver HAT, see [I2C Application (40-pin)](../../Demos/peripheral/40pin/s100/i2c.md#外设连接) or [Audio Usage](../../Demos/peripheral/audio.md#外设连接与拨码) for the stacking diagram.
+When stacking expansion daughter boards such as the Audio Driver HAT, see [I2C Application (40-pin)](../../Demos/peripheral/40pin/s100/i2c.md#peripheral-connection) or [Audio Usage](../../Demos/peripheral/audio.md#peripheral-connection-and-dip-switches) for the stacking diagram.
 
 </DocScope>
 

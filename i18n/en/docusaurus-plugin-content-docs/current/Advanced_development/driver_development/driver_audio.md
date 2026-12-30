@@ -628,7 +628,9 @@ For detailed usage examples of `arecord`/`aplay`, see [Audio Application](../../
 
 </DocScope>
 
-:::info PDMA Alignment
+### PDMA Alignment {#pdma-alignment}
+
+:::info
 
 When configuring `--period-size`, you must ensure that the converted **period byte count** (frames × bytes per frame) is a **multiple of 64**: the PDMA controller works at a fixed 64-byte data width (DTS `pdma,data-width = <64>`, `pdma,is_fix_width = <1>`), and the period byte count and buffer address must be aligned to it; otherwise the kernel log reports `is not align to 0x40`, and DMA transfer cannot start. Note that `--period-size` is a requested value, and ALSA rounds it to the nearest valid value; an error is reported only if the rounded value still does not meet the requirement. Therefore, it is recommended to directly use multiples, for example, for 8 channels at 16 bit (16 bytes per frame), use `--period-size=1024` (period 16384 bytes).
 

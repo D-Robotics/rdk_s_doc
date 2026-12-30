@@ -28,7 +28,7 @@ It is recommended to read this document first to understand the overall steps an
 ## Preparation
 
 - **Software resources**: System BSP, sensor datasheet, and the sensor initialization sequence.
-- **Hardware resources**: RDK development board and the camera module to be adapted, schematic, and PCB. See [Module Hardware Information](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#模组硬件信息) for notes.
+- **Hardware resources**: RDK development board and the camera module to be adapted, schematic, and PCB. See [Module Hardware Information](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#module-hardware-information) for notes.
 
 The number of MIPI RX channels and the I2C/LPWM/GPIO resources differ by platform:
 
@@ -108,22 +108,22 @@ S600 has 6 MIPI RX channels (`mipi_host0-5`), 6 vcon nodes (`vin_vcon0-5`), I2C0
 ### Sensor GPIO Configuration
 
 - The GPIO number needs to be bound to the MIPI RX port in the dts vcon node.
-- For GPIO number configuration, see [GPIO Driver Debugging Guide](/Advanced_development/driver_development/driver_gpio_dev) and [GPIO Application hb_gpioinfo Tool Introduction](/Advanced_development/driver_development/driver_gpio_dev#查看-gpio-使用状态).
+- For GPIO number configuration, see [GPIO Driver Debugging Guide](/Advanced_development/driver_development/driver_gpio_dev) and [GPIO Application hb_gpioinfo Tool Introduction](/Advanced_development/driver_development/driver_gpio_dev#viewing-gpio-usage-status).
 
 ### Sensor I2C Configuration
 
 - The I2C bus number needs to be bound to the MIPI RX port in the dts vcon node.
-- For I2C configuration, see [I2C Driver Debugging Guide](/Advanced_development/driver_development/driver_i2c_dev) [Device Tree Configuration](/Advanced_development/driver_development/driver_i2c_dev#设备树配置).
+- For I2C configuration, see [I2C Driver Debugging Guide](/Advanced_development/driver_development/driver_i2c_dev) [Device Tree Configuration](/Advanced_development/driver_development/driver_i2c_dev#device-tree-configuration).
 
 
 ### Sensor LPWM Configuration
 
 - The lpwm channel number needs to be bound to the MIPI RX port in the dts vcon node.
-- For lpwm configuration, see [PWM Driver Debugging Guide](/Advanced_development/driver_development/driver_pwm) [Device Tree Configuration](/Advanced_development/driver_development/driver_pwm#设备树配置).
+- For lpwm configuration, see [PWM Driver Debugging Guide](/Advanced_development/driver_development/driver_pwm) [Device Tree Configuration](/Advanced_development/driver_development/driver_pwm#device-tree-configuration).
 
 Once the dts is correctly configured and the hardware sensor is properly connected, you can manually power it on and use i2cdetect to detect the module's I2C address.
 
-For detailed steps, see [Hardware Status Confirmation](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#硬件状态确认).
+For detailed steps, see [Hardware Status Confirmation](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#hardware-status-confirmation).
 
 ## Adding Sensor Driver Code
 

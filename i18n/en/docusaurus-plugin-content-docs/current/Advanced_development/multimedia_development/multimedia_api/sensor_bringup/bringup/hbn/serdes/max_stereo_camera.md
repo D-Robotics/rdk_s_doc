@@ -89,7 +89,7 @@ The I2C device addresses in the KK stereo module are as follows (the I2C address
 
 ## dts Configuration
 
-- GMSL dts involves vcon GMSL RX, poc_map, deserial nodes, etc., the same as for mono. For the configuration method, refer to [Modify Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#修改平台设备树-dts).
+- GMSL dts involves vcon GMSL RX, poc_map, deserial nodes, etc., the same as for mono. For the configuration method, refer to [Modify Platform Device Tree](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/overview#modifying-the-platform-device-tree-dts).
 
 ## Sensor Driver
 ### Enumerations and Variables
@@ -130,7 +130,7 @@ enum OG05D1S_MODE_TYPE {
 };
 ```
 
-The enumeration names are decoded according to the actual module (for general field rules, see [SerDes Module Overview](./debug_config.md#emode_data-配置)):
+The enumeration names are decoded according to the actual module (for general field rules, see [SerDes Module Overview](./debug_config.md#emode_data-configuration)):
 
 | Field | Meaning |
 | --- | --- |
@@ -141,8 +141,8 @@ The enumeration names are decoded according to the actual module (for general fi
 | `P0A2` / `E5` | Vendor-defined extended fields, not parsed by the general framework |
 | `S5` | Serializer type MAX9295D (the two sensors share this serializer in a stereo setup) |
 | `N4` | Serializer-side MIPI 4 lanes |
-| `R3` / `R8` | **The reset pins of the two sensors differ**: left eye reset connects to serializer MFP3, right eye reset connects to MFP8 (see [Serializer Pin Assignment](#加串器引脚分配) for the complete pin assignment) |
-| `T7` | Serializer MFP7 (FSYNC) triggers synchronized exposure; left and right eyes share the same trigger link (see [Serializer Pin Assignment](#加串器引脚分配)) |
+| `R3` / `R8` | **The reset pins of the two sensors differ**: left eye reset connects to serializer MFP3, right eye reset connects to MFP8 (see [Serializer Pin Assignment](#serializer-pin-assignment) for the complete pin assignment) |
+| `T7` | Serializer MFP7 (FSYNC) triggers synchronized exposure; left and right eyes share the same trigger link (see [Serializer Pin Assignment](#serializer-pin-assignment)) |
 
 Note that the two emodes differ only in the `A/B` and `R3/R8` segments — the hardware connections of the two sensors are completely identical except for the reset pins, so they share the same init settings, stream on/off settings, and tuning library, with only the I2C address and reset information distinguished by emode.
 
@@ -185,7 +185,7 @@ static const sensor_emode_type_t sensor_emode[OG05D1S_MODE_NUM] = {
 ```
 
 - Left and right eyes share the same MAX9295D (`serial_addr` is the same), the same EEPROM, and the same tuning library `lib_KK_dual_og05d1s_PWL.so`; the only difference is `sensor_addr`.
-- `sensor_addr` in `emode_data` (A: 0x36 / B: 0x10) is the device's **default** I2C address, used during address remapping. The final address accessed on the SoC side is specified by `addr` in the App configuration (for the remapping mechanism, see [SerDes Module Overview](./debug_config.md#emode_data-配置)). **The `addr` configured in the left/right App configurations must be staggered** (0x36 / 0x37 in this example); otherwise, the two sensors will have address conflicts on the same I2C bus.
+- `sensor_addr` in `emode_data` (A: 0x36 / B: 0x10) is the device's **default** I2C address, used during address remapping. The final address accessed on the SoC side is specified by `addr` in the App configuration (for the remapping mechanism, see [SerDes Module Overview](./debug_config.md#emode_data-configuration)). **The `addr` configured in the left/right App configurations must be staggered** (0x36 / 0x37 in this example); otherwise, the two sensors will have address conflicts on the same I2C bus.
 
 ### Callback Functions
 
@@ -284,7 +284,7 @@ static SENSOR_CONFIG_FUNC sensor_config_index_funcs[B_CONFIG_INDEX_MAX] = {
 };
 ```
 
-In this example, the App sets `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**, so `sensor_config_do` calls `sensor_config_index_trig_mode` to configure the deserial TX / serial RX mfp, forwarding the SoC LPWM trigger waveform through the GMSL reverse channel to the sensor-side FSYNC — left and right eyes share the T7 trigger link, ensuring synchronized exposure of the two sensors (a prerequisite for stereo matching). For the meaning of each bit, see [config_index Configuration](./debug_config.md#config_index-配置).
+In this example, the App sets `config_index=512 (0x200)` = **bit9 = B_TRIG_SHUTTER_SYNC**, so `sensor_config_do` calls `sensor_config_index_trig_mode` to configure the deserial TX / serial RX mfp, forwarding the SoC LPWM trigger waveform through the GMSL reverse channel to the sensor-side FSYNC — left and right eyes share the T7 trigger link, ensuring synchronized exposure of the two sensors (a prerequisite for stereo matching). For the meaning of each bit, see [config_index Configuration](./debug_config.md#config_index-configuration).
 
 ```c
 static int32_t sensor_config_index_trig_mode(sensor_info_t *sensor_info)

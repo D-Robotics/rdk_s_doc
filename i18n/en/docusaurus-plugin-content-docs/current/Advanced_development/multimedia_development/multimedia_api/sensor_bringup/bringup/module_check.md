@@ -56,8 +56,8 @@ The following is the configuration for the Camera Expansion Board (RDK S100):
 :::doc_scope{products="RDK S100"}
 
 :::note
-- Switching between LPWM and MCLK (24MHz): see [MIPI Interface Function Switch (Interface 5)](../../../../../Quick_start/hardware_introduction/expansion_board/camera/rdk_camera_expansion_board.md#mipi-接口功能切换开关接口-5)
-- Control signals support 1V8 and 3V3 level switching: see [MIPI Interface Level Switch (Interface 6)](../../../../../Quick_start/hardware_introduction/expansion_board/camera/rdk_camera_expansion_board.md#mipi-接口电平切换开关接口-6)
+- Switching between LPWM and MCLK (24MHz): see [MIPI Interface Function Switch (Interface 5)](../../../../../Quick_start/hardware_introduction/expansion_board/camera/rdk_camera_expansion_board.md#mipi-interface-function-selection-switch-interface-5)
+- Control signals support 1V8 and 3V3 level switching: see [MIPI Interface Level Switch (Interface 6)](../../../../../Quick_start/hardware_introduction/expansion_board/camera/rdk_camera_expansion_board.md#mipi-interface-level-selection-switch-interface-6)
 :::
 
 
@@ -243,7 +243,7 @@ Configuring a vcon node requires the following information (obtained from the ha
 5. **Determine the PHY type**: Confirm from the schematic whether it is DPHY or CPHY.
 
 :::note
-For the detailed meaning and configuration of `poc_map`, see [What is poc_map? How to configure it?](./hbn/serdes/debug_config.md#poc_map-是什么如何配置).
+For the detailed meaning and configuration of `poc_map`, see [What is poc_map? How to configure it?](./hbn/serdes/debug_config.md#poc_map).
 :::
 
 
@@ -440,5 +440,5 @@ At this point the hardware status is basically OK, and coding and debugging can 
 
 :::note
 The above are general confirmation steps before sensor debugging; the confirmation steps may differ slightly depending on the board. However, these confirmation actions are strongly recommended to be done in advance to avoid returning to check the hardware after debugging anomalies occur later.
-GMSL sensor mclk is generally output by the serializer; HBN needs to be configured in the sensor driver code (`serial_rclk_out` / `rclk_mfp`). See [Sensor Configuration Debugging Instructions - emode_data Configuration](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/serdes/debug_config#emode_data-配置).
+GMSL sensor mclk is generally output by the serializer; HBN needs to be configured in the sensor driver code (`serial_rclk_out` / `rclk_mfp`). See [Sensor Configuration Debugging Instructions - emode_data Configuration](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/hbn/serdes/debug_config#emode_data-configuration).
 :::

@@ -449,7 +449,7 @@ The Makefile of `timesync_sample` determines the chip model from `/sys/class/boa
 
 ##### MCU Build{#mcu_build}
 
-The MCU-side build environment uses the build tools in the MCU code; for details, see [MCU Build](/Advanced_development/mcu_development/basic_information#开发环境). To build the FreeRTOS image:
+The MCU-side build environment uses the build tools in the MCU code; for details, see [MCU Build](/Advanced_development/mcu_development/basic_information#development-environment). To build the FreeRTOS image:
 
 ```bash
   # Enter the Build/FreeRtos directory
