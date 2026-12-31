@@ -243,7 +243,7 @@ S600 共 6 路 MIPI RX（vcon0-5）：vcon0-3 接 SerDes 扩展板，vcon4/5 为
 5. **确定 PHY 类型**：从原理图确认 DPHY 还是 CPHY。
 
 :::note
-`poc_map` 的详细含义与配置说明见 [poc_map 是什么？如何配置？](./hbn/serdes/debug_config.md#poc_map-是什么如何配置)。
+`poc_map` 的详细含义与配置说明见 [poc_map 是什么？如何配置？](./hbn/serdes/debug_config.md#poc_map)。
 :::
 
 

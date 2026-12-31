@@ -53,7 +53,7 @@ You must complete the following two DIP switch settings; otherwise, I2C5 or the 
 
 <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/01_Quick_start/image/hardware_interface/image-rdk_100_funcreuse_40pin.png" alt="40-pin UART2/I2C5 DIP switch" style={{ width: '100%', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto' }} />
 
-**2. PCM and Wi-Fi multiplexing (when the audio daughter board uses PCM/I2S)** — if you perform audio functions later, you must set the **40 PIN DIP switch to the left and the PCM DIP switch to the right** (see [Audio Daughter Board Usage Instructions](../../../../Advanced_development/driver_development/driver_audio.md#connecting-the-audio-daughter-board-to-the-development-board)). **When only performing this I2C scanning example, it is sufficient that the I2C5 DIP switch is correct and the daughter board is properly seated.**
+**2. PCM and Wi-Fi multiplexing (when the audio daughter board uses PCM/I2S)** — if you perform audio functions later, you must set the **40 PIN DIP switch to the left and the PCM DIP switch to the right** (see [Audio Daughter Board Usage Instructions](../../../../Advanced_development/driver_development/driver_audio.md#audio-daughter-board-and-development-board-connection)). **When only performing this I2C scanning example, it is sufficient that the I2C5 DIP switch is correct and the daughter board is properly seated.**
 
 ### Pre-Power-On Checks
 

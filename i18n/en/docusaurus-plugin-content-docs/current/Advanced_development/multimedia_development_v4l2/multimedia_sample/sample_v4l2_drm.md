@@ -48,9 +48,9 @@ make
 
 #### Verified environment
 
-The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#示例运行环境).
+The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#sample-running-environment).
 
-Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#板端配置脚本); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#board-side-configuration-scripts); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 
 ```shell
 cd /app/multimedia_samples_v4l2
@@ -62,7 +62,7 @@ sh script/desktop.sh stop                               # Release the DRM master
 
 #### Changing the environment
 
-- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#硬件使用指南).
+- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#hardware-usage-guide).
 - Switch to V4L2 mode: the steps to unload the HBN drivers, load the V4L2 drivers and start `isp_service` are in [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 ### Running the sample
 
@@ -131,5 +131,5 @@ The program reports the error and exits only after both the camera and DRM have 
 | `drmSetMaster failed: stop the desktop first (./toggle_desktop.sh, or: systemctl isolate multi-user.target): Device or resource busy` | The desktop environment holds the DRM master | Run `sh script/desktop.sh stop` to release it and `desktop.sh start` to restore it after the run; `toggle_desktop.sh` in the message is the old script name, superseded by `desktop.sh` |
 | `No connected HDMI connector found on hobot-drm.` | No monitor is connected to HDMI, or the cable was not recognised | Check `cat /sys/class/drm/card0-HDMI-A-1/status`; it should read `connected` |
 | `mode WxH not in the EDID list; run ... -l` | The monitor does not support the resolution given with `-m`, or there is no EDID | List the available modes with `-l` and pick one of them |
-| `outputs 'BG12', not NV12; route it through an ISP or configure the sensor for YUV` | The node is a CIM direct output from a RAW sensor, not NV12 | Switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#场景指定) |
+| `outputs 'BG12', not NV12; route it through an ISP or configure the sensor for YUV` | The node is a CIM direct output from a RAW sensor, not NV12 | Switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#scene-selection) |
 | Scaling path frame rate below 30 fps | Time the CPU takes to scale large frames | Expected; use a 1080p camera to take the zero-copy path when the full frame rate is required |

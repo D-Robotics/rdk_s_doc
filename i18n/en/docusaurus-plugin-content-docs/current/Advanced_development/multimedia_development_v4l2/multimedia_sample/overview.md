@@ -111,7 +111,7 @@ Scene table 0 provides 6 `video` nodes on RDK S100: `cim0-0`, `cim1-0` and `cim4
 
 ### Hardware usage guide
 
-The V4L2 samples and the HBN samples use the same camera hardware: GMSL cameras are connected to the MIPI interfaces through deserializers. For the deserializer ports and MIPI host numbers of S100 and S600, see [Hardware usage guide of the HBN Example Code Introduction](../../multimedia_development/multimedia_sample/overview.md#硬件使用指南).
+The V4L2 samples and the HBN samples use the same camera hardware: GMSL cameras are connected to the MIPI interfaces through deserializers. For the deserializer ports and MIPI host numbers of S100 and S600, see [Hardware usage guide of the HBN Example Code Introduction](../../multimedia_development/multimedia_sample/overview.md#hardware-usage-guide).
 
 V4L2 samples select the capture node with `-d`: most samples take the node number `N` (for `/dev/videoN`), while `sample_capture_metadata` takes the device path (for example `-d /dev/video4`). The mapping from nodes to physical cameras is decided by the scene table currently loaded; confirm the node identity with `cat /sys/class/video4linux/videoN/name` before running.
 
@@ -140,7 +140,7 @@ The other samples are used in the same way; see the corresponding page for the p
 
 Complete the following preparations before running the samples:
 
-- Camera link: confirm that the V4L2 drivers are loaded, a scene table is selected and `isp_service` is running; for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md). With KANKAN camera modules, you can also run `switch_hbn_to_v4l2.sh`, `install_dtb_overlay.sh` (skip if the dtbo is already configured; a reboot is required after a change), `install_sensor_sc233hgs_isx031_og05d1s.sh`, and `switch_scene.sh` or `scene_preset.sh` under `script/` in turn; for the scene command of each sample, see [Scene selection](#场景指定).
+- Camera link: confirm that the V4L2 drivers are loaded, a scene table is selected and `isp_service` is running; for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md). With KANKAN camera modules, you can also run `switch_hbn_to_v4l2.sh`, `install_dtb_overlay.sh` (skip if the dtbo is already configured; a reboot is required after a change), `install_sensor_sc233hgs_isx031_og05d1s.sh`, and `switch_scene.sh` or `scene_preset.sh` under `script/` in turn; for the scene command of each sample, see [Scene selection](#scene-selection).
 - Buffer allocation: `sample_capture` defaults to `-m 0`, the driver allocation (mmap) mode; `-m 1` switches to hbmem allocation with dmabuf import. Both run under the default `mops=ion` setting; for the differences, see [Buffer Management and Zero-Copy](../multimedia_api/buffer.md).
 - DRM display: `sample_capture_display`, `sample_capture_gdc_display` and `sample_multi_capture_stitch_display` need the DRM master held by the desktop to be released before running; run `sh /app/multimedia_samples_v4l2/script/desktop.sh stop`, and run `desktop.sh start` after the run to restore the desktop.
 

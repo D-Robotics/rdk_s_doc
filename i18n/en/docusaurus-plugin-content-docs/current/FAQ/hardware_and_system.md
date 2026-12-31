@@ -88,7 +88,7 @@ RDK OS 4.x/5.x are the current mainline releases: RDK OS 4.x targets RDK S100, a
 
 **Version upgrade**: Updating by flashing a new system image is recommended; see [System Flashing](../Quick_start/install_os_and_setup/burn.md).
 
-**TROS compatibility**: For the correspondence between TROS versions and RDK OS major versions, see the [Release Notes](https://developer.d-robotics.cc/tros_doc/quick_start/changelog?v=4.0.5&p=RDK+S100) in the TROS manual.
+**TROS compatibility**: For the correspondence between TROS versions and RDK OS major versions, see the [Release Notes](https://developer.d-robotics.cc/tros_doc/en/quick_start/changelog?v=4.0.5&p=RDK+S100) in the TROS manual.
 
 ## Hardware Usage and Interfaces
 
@@ -203,8 +203,8 @@ RDK OS 4.x/5.x are the current mainline releases: RDK OS 4.x targets RDK S100, a
 
 Issues such as serial port, driver, and boot abnormalities during flashing and boot are collected in the troubleshooting chapter of the XBurn manual:
 
-- [Serial Port and Driver Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/serial-driver): Ubuntu serial garbled text, Ubuntu 24.04 driver, macOS CH340N driver, etc.
-- [Boot Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues): no display output after flashing, boot disk selection, backup image flashing failure, etc.
+- [Serial Port and Driver Issues](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/serial-driver): Ubuntu serial garbled text, Ubuntu 24.04 driver, macOS CH340N driver, etc.
+- [Boot Issues](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/boot-issues): no display output after flashing, boot disk selection, backup image flashing failure, etc.
 
 :::tip Tip
 
@@ -748,7 +748,7 @@ The choice of method or combination depends on the specific error message, avail
             1. Pull the cross-compilation Docker image for the corresponding TROS version from official channels (such as Docker Hub or D-Robotics official servers).
             2. Start the Docker container according to the official documentation and mount your ROS workspace source directory into the container.
             3. In the Docker container terminal, use `colcon build` with appropriate cross-compilation parameters (usually preset in the Docker environment) to build your workspace.
-        * **Refer to official manuals**: The sections on "Source Installation", "Developer Guide", or "Cross-Compilation" in the TROS User Manual usually provide detailed Docker usage and command examples. See [TROS Manual](https://developer.d-robotics.cc/tros_doc/tros).
+        * **Refer to official manuals**: The sections on "Source Installation", "Developer Guide", or "Cross-Compilation" in the TROS User Manual usually provide detailed Docker usage and command examples. See [TROS Manual](https://developer.d-robotics.cc/tros_doc/en/tros).
     * **Manually configure the ROS/TROS cross-compilation environment (strongly not recommended; very complex and error-prone)**: If you do not use the official Docker environment, manually setting up a complete ROS/TROS cross-compilation environment from scratch is a very complex and time-consuming task. You need to cross-compile all core ROS components, message types, and dependency libraries yourself, and configure a large number of cross-compilation parameters and environment variables for build tools such as Colcon. This is usually only suitable for developers with extensive cross-compilation and ROS build system experience.
 
 **General cross-compilation recommendations**:

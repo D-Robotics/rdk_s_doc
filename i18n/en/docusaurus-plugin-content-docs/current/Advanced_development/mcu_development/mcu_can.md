@@ -16,7 +16,7 @@ This document describes the use of MCU CAN/CAN FD, including hardware resources 
 
 - **Positioning**: Explains MCU-side CAN controller resources and limitations, the CAN2IPC/CANHAL passthrough mechanism, configuration methods for CAN Filter and baud rate, and how to use Acore samples and MCU debug commands.
 - **Target audience**: Developers who need to send and receive CAN/CAN FD data on MCU1/Acore, or who need to adjust filters, baud rate, and packet merge parameters.
-- **Prerequisites**: MCU firmware compilation and loading are complete, and MCU1 is running normally (see [MCU Quick Start Guide](./basic_information.md#mcu1-启动关闭流程)); understand basic CAN/CAN FD concepts and the Can driver.
+- **Prerequisites**: MCU firmware compilation and loading are complete, and MCU1 is running normally (see [MCU Quick Start Guide](./basic_information.md#mcu1-startupshutdown-process)); understand basic CAN/CAN FD concepts and the Can driver.
 - **Relationship with other modules**: CAN data is sent and received by the MCU-domain controller and forwarded to Acore CANHAL through CAN2IPC via IPC. For IPC channels and usage, see [MCU IPC User Guide](./mcu_ipc.md); passthrough timeout detection depends on time synchronization, see [Time Synchronization Documentation](/Advanced_development/solutions/technical_solutions/time_synchronization/hardware); for MCU-side logs, see [Log User Guide](/Advanced_development/system_software/log_introduction).
 
 
@@ -630,7 +630,7 @@ pack.data_num = CAN_FRAME_NUM;
 
 :::info Tip
 
-Before running the sample, MCU1 must be started. For the MCU1 startup process, see [Start MCU](./basic_information.md#mcu1-启动关闭流程).
+Before running the sample, MCU1 must be started. For the MCU1 startup process, see [Start MCU](./basic_information.md#mcu1-startupshutdown-process).
 
 :::
 

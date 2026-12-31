@@ -145,7 +145,7 @@ Using the methods above, you can accurately identify and control different audio
     ```
 
     :::tip
-    In the configuration above, `X` in `device=hw:X,Y` represents the sound card number and `Y` represents the device number. Configure them according to your actual requirements. For how to confirm sound card/device numbers, see [Control Commands](../Demos/peripheral/audio.md#control-commands).
+    In the configuration above, `X` in `device=hw:X,Y` represents the sound card number and `Y` represents the device number. Configure them according to your actual requirements. For how to confirm sound card/device numbers, see [Confirm Sound Card Devices](../Demos/peripheral/audio.md#confirm-sound-card-devices).
     :::
 
 2. After saving the configuration, restart the system. Once the audio driver is loaded, the graphical interface features will work normally.

@@ -628,7 +628,9 @@ card 0: s600snd2 [s600snd2], device 1: s600dailink1 ES8156 HiFi-1 []
 
 </DocScope>
 
-:::info PDMA 对齐
+### PDMA 对齐 {#pdma-对齐}
+
+:::info
 
 配置 `--period-size` 时，须保证换算出的**周期字节数**（帧数 × 每帧字节数）为 **64 的倍数**：PDMA 控制器固定工作在 64 字节数据宽度（DTS `pdma,data-width = <64>`、`pdma,is_fix_width = <1>`），周期字节数、缓冲区地址须与之对齐，否则内核日志会报 `is not align to 0x40`，DMA 传输无法启动。注意 `--period-size` 是请求值，ALSA 会将其归整到最近的合法值，归整后仍不满足时才报错；因此建议直接按倍数取值，例如 8 通道 16 bit（每帧 16 字节）取 `--period-size=1024`（周期 16384 字节）。
 

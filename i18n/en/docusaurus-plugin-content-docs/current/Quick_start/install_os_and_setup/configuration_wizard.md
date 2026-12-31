@@ -292,7 +292,7 @@ After adding it, press `Super` (Windows key) + `Space` to switch between the Chi
 
 RDK Studio is an intelligent-native desktop workbench for robotics development, integrating Moss conversation, project workspaces, device connection, remote development, flashing, local models, and on-board Agent in a single window.
 
-For usage, see the [RDK Studio User Manual](https://developer.d-robotics.cc/rdk_studio_doc/category/1-product-intro).
+For usage, see the [RDK Studio User Manual](https://developer.d-robotics.cc/rdk_studio_doc/en/category/1-product-intro).
 
 ## NoMachine Configuration
 

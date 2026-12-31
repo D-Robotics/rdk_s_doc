@@ -68,7 +68,7 @@ RDK OS works out of the box with:
 
 | Tool | Description |
 | --- | --- |
-| [XBurn](https://developer.d-robotics.cc/xburn_doc/install) | System flashing tool |
+| [XBurn](https://developer.d-robotics.cc/xburn_doc/en/install) | System flashing tool |
 | [RDK Studio](https://developer.d-robotics.cc/rdkstudio) | Integrated development environment |
 | Cross-compilation toolchain | See [Setting Up the Development Environment](/Advanced_development/environment_build/overview) |
 

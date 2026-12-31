@@ -112,7 +112,7 @@ This section answers common questions related to developing and using the D-Robo
 ### Q7: What recommended reference resources are available for multimedia solutions in TROS (such as video stream processing and encoding/decoding)?
 **A:** The official D-Robotics TROS manual usually has dedicated sections or examples explaining how to use RDK multimedia capabilities in a ROS2 environment.
 * **Community manual - Robot Development - Application Examples - Video Applications (video_boxs):**
-    [https://developer.d-robotics.cc/rdk_doc/Robot_development/apps/video_boxs](https://developer.d-robotics.cc/rdk_doc/Robot_development/apps/video_boxs)
+    [https://developer.d-robotics.cc/rdk_doc/en/Robot_development/apps/video_boxs](https://developer.d-robotics.cc/rdk_doc/en/Robot_development/apps/video_boxs)
     The page or its subpages linked here usually include:
     * How to publish image topics using MIPI cameras or USB cameras.
     * How to use the hardware codec (`hobot_codec`) for image/video encoding (such as H.264, H.265, MJPEG) and decoding.
@@ -228,7 +228,7 @@ In this way, compute-intensive visualization and simulation tasks can run on the
         ```
 * **General reference:**
     * Official D-Robotics documentation on TROS communication optimization or specific demos (such as image transmission demos) usually includes zero-copy configuration guides.
-        For example: [RDK Documentation - ROS Communication - Zero-Copy Configuration](https://developer.d-robotics.cc/rdk_doc/Robot_development/quick_demo/demo_communication) (Please confirm the link is up to date).
+        For example: [RDK Documentation - ROS Communication - Zero-Copy Configuration](https://developer.d-robotics.cc/rdk_doc/en/Robot_development/quick_demo/demo_communication) (Please confirm the link is up to date).
 
 ### Q13: Besides the D-Robotics official APT source, are there other public ROS2 software sources available?
 **A:** Yes. Standard ROS2 distributions (such as Foxy, Humble, Iron, etc.) have official APT software sources maintained by Open Robotics (now Intrinsic).

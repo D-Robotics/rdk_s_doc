@@ -28,7 +28,7 @@ It is recommended to read this document first to understand the v4l2 subdev fram
 ## Preparation
 
 - **Software resources**: System BSP, sensor datasheet, sensor initialization sequence, and v4l2 sensor driver source code (`kernel/drivers/media/i2c/`).
-- **Hardware resources**: RDK development board and the camera module to be adapted, schematic, and PCB. See [Module Hardware Information](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#模组硬件信息) for details.
+- **Hardware resources**: RDK development board and the camera module to be adapted, schematic, and PCB. See [Module Hardware Information](/Advanced_development/multimedia_development/multimedia_api/sensor_bringup/bringup/module_check#module-hardware-information) for details.
 
 The number of MIPI RX channels and I2C resources differs by platform:
 

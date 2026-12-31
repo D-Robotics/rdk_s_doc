@@ -48,9 +48,9 @@ make
 
 #### Verified environment
 
-The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#示例运行环境).
+The node numbers and run output on this page come from the environment below; the overall description of the hardware connection, scenes and node numbers is in [Sample running environment](./overview.md#sample-running-environment).
 
-Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#板端配置脚本); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
+Before the verification run, the following scripts were executed in turn as root under `/app/multimedia_samples_v4l2`. When using a KANKAN camera module for the first time, first run `sh script/install_dtb_overlay.sh` so that U-Boot loads the camera dtbo of this board (no change is made if it is already configured; the board reboots automatically after a change). For what each script does, see [Board-side configuration scripts](./overview.md#board-side-configuration-scripts); for the manual steps, see [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 
 ```shell
 cd /app/multimedia_samples_v4l2
@@ -59,11 +59,11 @@ sh script/install_sensor_sc233hgs_isx031_og05d1s.sh     # Load the deserializer,
 sh script/switch_scene.sh -s 0                          # Built-in scene table 0: direct CIM output without ISP or GDC, the node outputs the sensor's raw format
 ```
 
-`sample_capture` was verified with built-in scene table 0, so it uses `switch_scene.sh -s 0` instead of the `sh script/scene_preset.sh gdc_disable` (T1, NV12 through the ISP on every stream) used by the other samples; the difference between the two scenes is described in [Scene selection](./overview.md#场景指定).
+`sample_capture` was verified with built-in scene table 0, so it uses `switch_scene.sh -s 0` instead of the `sh script/scene_preset.sh gdc_disable` (T1, NV12 through the ISP on every stream) used by the other samples; the difference between the two scenes is described in [Scene selection](./overview.md#scene-selection).
 
 #### Changing the environment
 
-- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#硬件使用指南).
+- Wire the cameras according to your own setup: the mapping between the GMSL deserializer ports and the MIPI interfaces, and how the sensor modules are connected, are described in [Hardware usage guide](./overview.md#hardware-usage-guide).
 - Switch to V4L2 mode: the steps to unload the HBN drivers, load the V4L2 drivers and start `isp_service` are in [Switching to V4L2 Mode](../multimedia_api/mode_switch.md).
 ### Running the sample
 
@@ -130,5 +130,5 @@ summary: 12 frames grabbed, 12 saved, 90699264 bytes, last burst 12 frames at 30
 | --- | --- | --- |
 | `STREAMON: Remote I/O error` | The camera link of the channel is not up: the sensor is not bound, the GMSL serializer does not respond, etc. | Reproduce with `v4l2-ctl -d /dev/videoN --stream-mmap --stream-count=3`, then check the `s_stream` log of the sensor in `dmesg`; reload the sensor driver following [Switching to V4L2 Mode](../multimedia_api/mode_switch.md) and check the hardware connection |
 | `S_FMT: Invalid argument` | `-d` does not point to a video capture node (for example a `-meta` node or a `wave5` codec node), or the node has not established its format yet | Confirm with `cat /sys/class/video4linux/videoN/name` that the node is named `vs-videoN` |
-| The file extension is `.raw` | The scene table routes this channel directly from CIM, so the node outputs the sensor's raw format instead of NV12 | For NV12, switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#场景指定) |
+| The file extension is `.raw` | The scene table routes this channel directly from CIM, so the node outputs the sensor's raw format instead of NV12 | For NV12, switch to a scene whose output goes through the ISP; see [Example Code Introduction](./overview.md#scene-selection) |
 | `getframe: Connection timed out` | No frame arrived within 3 s after streaming started | Check the link; the first frame arrives within about 1.2 s at most after streaming starts, so retry once |

@@ -49,7 +49,7 @@ flowchart LR
 
 :::info Scope
 - The wiring, commands, and measured data on this page are based on measured records on RDK S100; for platform applicability, see the description below.
-- For time synchronization principles, see [Time Synchronization](../hardware.md). For hardware wiring, see [Hardware Data Flow Description](#硬件数据流说明) below.
+- For time synchronization principles, see [Time Synchronization](../hardware.md). For hardware wiring, see [Hardware Data Flow Description](#hardware-data-flow-description) below.
 :::
 
 <DocScope products="RDK S100">
@@ -64,7 +64,7 @@ The content on this page is based on measurements on RDK S100. This sample is no
 
 </DocScope>
 
-### Hardware Data Flow Description{#硬件数据流说明}
+### Hardware Data Flow Description
 
 There are five hardware connections:
 
@@ -430,7 +430,7 @@ imu_lidar_sync reads PHC0 and RTC interleaved within the same process, takes eac
 
 #### Code Location and Directory Structure
 
-Code location: `/app/multimedia_samples/solution/time_sync/sample_timesync_imu_lidar/`; for the directory structure, see [Architecture Description](./scenario_camera_lidar.md#架构说明). The top-level Makefile builds imu_lidar_sync.c, helios32/helios32_lidar.cpp, and alubi/alubi_imu.c together; object files are placed in build/, and the two subdirectories are not modified.
+Code location: `/app/multimedia_samples/solution/time_sync/sample_timesync_imu_lidar/`; for the directory structure, see [Architecture Description](./scenario_camera_lidar.md#architecture-description). The top-level Makefile builds imu_lidar_sync.c, helios32/helios32_lidar.cpp, and alubi/alubi_imu.c together; object files are placed in build/, and the two subdirectories are not modified.
 
 ### Prerequisites {#imu-lidar-sync}
 

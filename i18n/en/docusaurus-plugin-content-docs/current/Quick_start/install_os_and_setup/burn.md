@@ -187,8 +187,8 @@ Flashing NVMe requires the NVMe version of the image. The default image provided
    <img src="https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/xburn/s600-full-image-flash.jpg" alt="XBurn flashing the full image (RDK S600)" style={{ width: '100%' }} />
    </DocScope>
 
-5. (Optional) When multiple devices need to be flashed at the same time, see the XBurn manual [Batch Flashing](https://developer.d-robotics.cc/xburn_doc/basics/batch-burn). The software limit is 8 devices, with ≤4 recommended; the more devices, the higher the failure probability, and stability depends on hardware such as cables, hubs, and power supply, which the software does not guarantee. For batch flashing, it is recommended to turn off **Auto-reboot upon completion** below, to avoid a single device rebooting after completion affecting other devices.
-6. (Optional) Expand **Advanced Configuration** and check **Auto-reboot upon completion**; after flashing completes, the device reboots automatically, saving you from manually powering off, exiting download mode (toggling back to normal boot mode), and powering on again. For details, see the XBurn manual [Auto-reboot and Boot Check After Flashing](https://developer.d-robotics.cc/xburn_doc/basics/auto-reboot).
+5. (Optional) When multiple devices need to be flashed at the same time, see the XBurn manual [Batch Flashing](https://developer.d-robotics.cc/xburn_doc/en/basics/batch-burn). The software limit is 8 devices, with ≤4 recommended; the more devices, the higher the failure probability, and stability depends on hardware such as cables, hubs, and power supply, which the software does not guarantee. For batch flashing, it is recommended to turn off **Auto-reboot upon completion** below, to avoid a single device rebooting after completion affecting other devices.
+6. (Optional) Expand **Advanced Configuration** and check **Auto-reboot upon completion**; after flashing completes, the device reboots automatically, saving you from manually powering off, exiting download mode (toggling back to normal boot mode), and powering on again. For details, see the XBurn manual [Auto-reboot and Boot Check After Flashing](https://developer.d-robotics.cc/xburn_doc/en/basics/auto-reboot).
 7. Click **Start Upgrade** and wait for the flashing progress to complete (the device is already powered on in Step 2 or Step 3; no need to power cycle again).
 
    <DocScope products="RDK S100">
@@ -224,7 +224,7 @@ Flashing NVMe requires the NVMe version of the image. The default image provided
    </DocScope>
    :::
 
-   If the device has no display output for a long time after power-on (more than 2 minutes), the boot is abnormal and you need to debug through the serial cable. For boot failure troubleshooting, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
+   If the device has no display output for a long time after power-on (more than 2 minutes), the boot is abnormal and you need to debug through the serial cable. For boot failure troubleshooting, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/boot-issues).
 
    <DocScope products="RDK S100">
 
@@ -371,7 +371,7 @@ For detailed status query commands and sample outputs, see [System Status Query]
 
 **Cause**: Boot is abnormal, and the device has not entered the system normally.
 
-**Solution**: Debug through the serial cable; for troubleshooting steps, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/troubleshooting/boot-issues).
+**Solution**: Debug through the serial cable; for troubleshooting steps, see the XBurn manual [Boot Issues](https://developer.d-robotics.cc/xburn_doc/en/troubleshooting/boot-issues).
 
 ### Indicator LED does not light up and cannot enter DFU mode
 
